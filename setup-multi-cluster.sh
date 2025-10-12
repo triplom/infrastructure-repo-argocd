@@ -28,7 +28,7 @@ for cluster in "${CLUSTERS[@]}"; do
         kubectl create secret docker-registry github-registry \
             --docker-server=ghcr.io \
             --docker-username=triplom \
-            --docker-password=REDACTED_GITHUB_TOKEN \
+            --docker-password=${GITHUB_TOKEN:-ghp_YOUR_TOKEN_HERE} \
             --namespace=$ns \
             --dry-run=client -o yaml | kubectl apply -f -
     done
