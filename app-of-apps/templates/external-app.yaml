@@ -2,7 +2,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: external-app
+  name: external-app1
   namespace: argocd
 spec:
   generators:
@@ -16,19 +16,19 @@ spec:
         cluster: https://kubernetes.default.svc
   template:
     metadata:
-      name: 'external-app-{{`{{env}}`}}'
+      name: 'external-app1-{{`{{env}}`}}'
       namespace: argocd
       finalizers:
       - resources-finalizer.argocd.argoproj.io
     spec:
       project: applications
       source:
-        repoURL: https://github.com/triplom/infrastructure-repo.git
+        repoURL: https://github.com/triplom/infrastructure-repo-argocd.git
         targetRevision: {{ .Values.externalApps.externalApp.targetRevision }}
-        path: apps/external-app/overlays/{{`{{env}}`}}
+        path: apps/external-app1/overlays/{{`{{env}}`}}
       destination:
         server: '{{`{{cluster}}`}}'
-        namespace: external-app-{{`{{env}}`}}
+        namespace: external-app1-{{`{{env}}`}}
       syncPolicy:
         automated:
           prune: true
