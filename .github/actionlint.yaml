@@ -1,0 +1,5 @@
+# Self-hosted runner label used by the cluster-touching workflows (co-located with the KIND clusters).
+# Spec 004 decides the final runner labels; keep this list in sync.
+self-hosted-runner:
+  labels:
+    - triplom-linux

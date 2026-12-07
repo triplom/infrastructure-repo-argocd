@@ -1,0 +1,14 @@
+# rule/gate -> finding ID (specs/000-sdd-bootstrap/baseline.md). Used by quality_gates.py --update-baseline. Tab-separated.
+constitution-lint:IV-simulation	L-05	simulation mode on missing KUBECONFIG
+constitution-lint:IV-masked-failure	L-05	failure masked with || true
+constitution-lint:IV-validate-false	L-05	schema validation disabled (--validate=false)
+constitution-lint:I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
+constitution-lint:I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
+constitution-lint:IX-use-context	L-16	changes the current kubectl context
+gitleaks:git-history	L-15	secret in public git history (see .gitleaksignore)
+kustomize	L-17	kustomization does not build
+kubeconform	L-17	manifest fails schema validation
+kind-smoke	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
+yamllint	L-19	YAML formatting
+shellcheck	L-20	shellcheck warning
+actionlint	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
