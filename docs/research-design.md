@@ -1,6 +1,7 @@
 # Research design (draft for supervisor approval) — thesis v14
 
-Status: **DRAFT**. Not frozen until the supervisor approves the items in §8. Issue: #17 (T1).
+Status: **ACCEPTED by the author on 2026-12-07** (RQ3 and the webhook relay included; experiment built from scratch).
+Supervisor confirmation is still to be recorded (§8, item 1). Issue: #17 (T1).
 Replaces the objectives, RQs and hypotheses of thesis v13 Chapter 1 and defines what Chapter 6 may claim.
 
 ## 1. Problem and gap (as it must be stated in Chapter 1)
@@ -88,13 +89,16 @@ co-location; small application set; operator-dependent manual steps are scripted
 
 ## 7. Traceability rules
 Every number in the thesis is generated from `data/` by `experiments/analysis` (spec 011) and
-imported as `results/*.csv`; nothing is typed by hand. v13 numbers are not reused (issue #28).
+imported as `results/*.csv`; nothing is typed by hand.
 
-## 8. Decisions needed before freezing
-1. Supervisor approval of RQ3 and of the revised hypotheses (directional claims conditional on the
-   detection mechanism).
-2. Author's answer to issue #28 (does raw v13 data exist outside the repositories?).
-3. Treatment PULL-HOOK: accept a relay (smee.io/cloudflared) as the way to deliver webhooks to a
-   local cluster, or restrict the study to reduced polling intervals.
-4. Whether expert/practitioner feedback (promised in Chapter 1 and §3.1.5) will be collected or
-   the promise removed.
+**v13 numbers are not reused.** The author confirmed on 2026-12-07 that no raw data exists for the v13 results
+(issue #28; evidence in `specs/000-sdd-bootstrap/evidence-inventory.md`), so the evaluation is built from scratch:
+all results in v14 come from the new harness. Documents that carry the v13 numbers are tracked in issue #29.
+
+## 8. Decisions
+| # | Decision | Status |
+|---|---|---|
+| 1 | RQ3 (security) and the revised, mechanism-conditional hypotheses | **Included** (author, 2026-12-07). Supervisor confirmation: *pending, to be recorded here* |
+| 2 | v13 raw data | **Resolved**: none exists; experiment from scratch (author, 2026-12-07) |
+| 3 | PULL-HOOK: relay (smee.io/cloudflared) as the way to deliver webhooks to a local cluster | **Accepted** (author, 2026-12-07); the relay and its limits are described in Chapter 6 (spec 006) |
+| 4 | Collect expert/practitioner feedback (promised in Chapter 1 and §3.1.5) or drop the promise | **Open** (decide before T1 closes) |
