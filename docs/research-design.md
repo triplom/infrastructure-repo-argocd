@@ -1,4 +1,4 @@
-# Research design (draft for supervisor approval) — thesis v14
+# Research design — thesis v14
 
 Status: **ACCEPTED by the author on 2026-12-07** (RQ3 and the webhook relay included; experiment built from scratch).
 Supervisor confirmation is still to be recorded (§8, item 1). Issue: #17 (T1).
