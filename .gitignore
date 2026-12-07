@@ -49,3 +49,6 @@ infrastructure/argocd/repositories/github-repo.yaml
 # Setup guides (not tracked)
 GITHUB-ACTIONS-SETUP-GUIDE.md
 argocd-linux-amd64
+
+# CI quality gates: hermetic tool cache and reports (spec 001)
+.tools/

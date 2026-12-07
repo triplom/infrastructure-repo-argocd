@@ -22,6 +22,7 @@ help:
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
+	@echo "  gates               Install pinned tools and run the quality gates (also: make test)"
 
 # Setup all clusters
 .PHONY: setup-clusters
@@ -144,3 +145,12 @@ update-image:
 	cd ../.. && \
 	./update-image.sh app1 $(VERSION)
 	@echo "Image updated and configuration committed!"
+
+# Quality gates (constitution principle VI, spec 001). Failures are never masked.
+.PHONY: gates test
+gates:
+	./scripts/ci/install-tools.sh gates
+	python3 scripts/ci/quality_gates.py
+
+# No application unit tests exist yet (documented gap, spec 001): tests = gates.
+test: gates

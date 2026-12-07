@@ -1,0 +1,151 @@
+# Implementation Plan: CI quality gates (pull repo + umbrella)
+
+**Branch**: `001-ci-quality-gates` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/001-ci-quality-gates/spec.md`
+
+## Summary
+Add the mandatory gates of constitution principle VI as one hermetic, pinned toolchain with a ratchet over the
+known legacy defects. A Python (stdlib only) runner orchestrates eight gates; a Bash installer downloads
+SHA-256-verified tools into `.tools/`; a GitHub workflow runs the gates and a KIND smoke test; a self-test proves each
+gate can fail. The same files are in `infrastructure-repo` (parity, FR-013); this repository also adds Helm charts to the gate set.
+
+## Technical Context
+
+**Language/Version**: Python 3 (stdlib only; 3.12 on the host, available on `ubuntu-latest`) for the runner; Bash for installer and smoke script
+**Primary Dependencies** (pinned in `versions.env`, linux-amd64): shellcheck v0.12.0, actionlint v1.7.12, yamllint 1.38.0 (venv), gitleaks v8.30.1, kustomize v5.8.3, kubeconform v0.8.0, helm v3.22.2 (Helm 4 deliberately not used), kubectl v1.32.13, kind v0.27.0 (initial, owned by spec 002)
+**Storage**: files only (`.quality-gates/known-failures.txt`, JSON report under `.tools/report/`)
+**Testing**: `quality_gates.py --self-test` (fixtures under `scripts/ci/tests/fixtures/`, secret fixture generated at run time); smoke test on KIND
+**Target Platform**: Linux x86-64 (GitHub `ubuntu-latest`, WSL2 host)
+**Project Type**: infrastructure repository (CI tooling, no application code)
+**Performance Goals**: full gate run + install < 10 min on a hosted runner (SC-004)
+**Constraints**: no `sudo`; no writes outside the repository; no secrets needed; no global tool use; IX-compliant kubeconfig handling
+**Scale/Scope**: ~141 YAML files, 17 shell scripts (excluding `.specify/`), 7 workflows, 39 kustomizations, 4 Helm charts
+
+## Constitution Check
+
+| Principle | How this plan complies |
+|---|---|
+| I Reproducibility by pinning | all tools pinned with SHA-256 in `versions.env`; Actions pinned to major versions; `constitution-lint` enforces the rule for repo content |
+| II Scenario parity | identical runner/installer/workflow/`versions.env` layout in both repos (FR-013), checked by spec 013 |
+| III Git is the source of truth | n/a (tooling only) |
+| IV Fail loudly | missing tool, missing schema or empty enumeration never skip silently; `make test` no longer masks failures |
+| V Least privilege | workflow `permissions: contents: read`; no secrets; installer without sudo |
+| VI Verifiable gates | this spec; acceptance checks written first (self-test fixtures precede the runner) |
+| VII Measurement integrity | n/a; baseline results recorded below with the exact commands |
+| VIII Brownfield safety | no functional file changes except `Makefile test`; baseline recorded before the ratchet |
+| IX (proposal #11) Local-only blast radius | smoke test uses an isolated kubeconfig and a loopback guard; no `use-context` anywhere |
+
+No violations; no complexity exceptions beyond D1 (Python runner).
+
+## Gate definitions
+
+| Gate | Targets (enumerated from `git ls-files`) | Command (per target) | Notes |
+|---|---|---|---|
+| `shellcheck` | `*.sh` and files with a bash shebang | `shellcheck --severity=warning <file>` | excludes `.specify/` |
+| `actionlint` | `.github/workflows/*.y*ml` | `actionlint <file>` (uses pinned shellcheck) | |
+| `yamllint` | `*.y*ml` | `yamllint -c .yamllint.yaml <file>` | excludes Helm `templates/`, `.specify/`, `.opencode/`, fixtures |
+| `gitleaks` | whole repository (history + worktree) | `gitleaks git` and `gitleaks dir`, `.gitleaks.toml`, `.gitleaksignore` | one target `repo`; baseline via fingerprints |
+| `kustomize` | every directory with a `kustomization.yaml` | `kustomize build <dir>` | rendered output kept for kubeconform |
+| `kubeconform` | rendered kustomize + Helm output | `kubeconform -strict -kubernetes-version <v> -schema-location default -schema-location <CRD catalog @ pinned commit>` | missing schema = failure |
+| `helm` | every `Chart.yaml` directory | `helm lint <dir>`; `helm template <dir>` | 4 charts here (`root-app`, `app-of-apps`, `app-of-apps-infra`, `app-of-apps-monitoring`) |
+| `constitution-lint` | workflows, `*.sh`, `Makefile`, manifests, values | regex rules, unit = (file, rule) | rules in FR-007 |
+| `kind-smoke` (separate script) | every kustomization directory under `apps/` and `templates/` | `kustomize build` then `kubectl apply --server-side --dry-run=server` on a throwaway KIND cluster | results go through the same ratchet (`--ratchet-file`) |
+
+Exclusions live in one place (`scripts/ci/quality_gates.py`, `EXCLUDES`, documented in `docs/ci-gates.md`):
+`.specify/`, `.opencode/`, `.tools/`, `actions-runner/`, `scripts/ci/tests/fixtures/`, `specs/` (documents).
+
+## Ratchet
+`.quality-gates/known-failures.txt`, tab-separated: `gate  target  rule  finding  note`. Rule is `-` for gates
+without sub-rules. Result per unit: pass / known (fail + listed) / FAIL (fail + unlisted) / STALE (pass + listed,
+fails the run). `--update-baseline` rewrites the file from current failures (used once now; reviewed by hand).
+
+## Project Structure
+
+### Documentation
+```text
+specs/001-ci-quality-gates/{spec.md, plan.md, tasks.md, checklists/requirements.md}
+docs/ci-gates.md
+```
+
+### Source Code
+```text
+versions.env                              # pinned versions + sha256 + CRD catalog commit
+.yamllint.yaml  .gitleaks.toml  .gitleaksignore
+.quality-gates/known-failures.txt
+scripts/ci/install-tools.sh               # verified download into .tools/
+scripts/ci/quality_gates.py               # runner (+ --self-test, --update-baseline, --report)
+scripts/ci/kind-smoke.sh                  # throwaway cluster, isolated kubeconfig
+scripts/ci/tests/fixtures/{good,bad}/...  # self-test inputs
+.github/workflows/quality-gates.yaml
+Makefile                                  # test/gates targets
+.gitignore                                # + .tools/
+```
+
+**Structure Decision**: tooling lives under `scripts/ci/` and config at the repository root so that the counterpart
+repository can copy the files unchanged.
+
+## Design decisions
+- **D1 Python runner**: ratchet, JSON report and the self-test are simpler and more reliable in Python stdlib than in
+  Bash; it adds no dependency (python3 is on runners and on the host). Bash remains for installer and smoke.
+- **D2 Hermetic tools**: `.tools/` (gitignored) + venv for yamllint; the runner prepends `.tools/bin` to `PATH` and
+  refuses to fall back to global tools (version check against `versions.env`).
+- **D3 Helm 3.x**: charts target Helm 3 (`helm-v3.22.2`); Helm 4 changes are out of scope.
+- **D4 kubeconform schemas**: default Kubernetes schemas for the pinned minor plus the datreeio CRDs catalog pinned to
+  a commit (so ArgoCD, cert-manager and Prometheus CRDs validate); a missing schema fails the gate.
+- **D5 gitleaks**: history and worktree are both scanned because the repository is public; findings in history that
+  cannot be rewritten are recorded as fingerprints in `.gitleaksignore` with a finding note.
+- **D6 Smoke scope**: every kustomization directory under `apps/` and `templates/` (bases and overlays; core kinds only);
+  CRD-based infrastructure overlays are covered by kubeconform. Namespaces are created in the throwaway cluster before the server-side dry run.
+- **D7 No fork secrets**: gates need no secrets, so pull requests from forks run the same checks.
+- **D8 kubeconform and CRDs**: objects of kind `CustomResourceDefinition` are skipped (no schema is published; the API server
+  validates them). Other CRD-backed kinds are validated through the pinned catalog.
+- **D9 Smoke and CRDs**: a bare KIND cluster has no CRDs, so "no matches for kind" rejections are not failures of the
+  manifest; they are skipped (and covered by kubeconform) while every other rejection in the same file still fails the target.
+
+## Baseline results
+Run on branch `001-ci-quality-gates` (base `main` @ `5555108`), 2026-12-07, host WSL2, tools from `versions.env`:
+`python3 scripts/ci/quality_gates.py --no-ratchet` (raw) and `scripts/ci/kind-smoke.sh`.
+
+| Gate | Targets | Failing (raw) | Finding(s) | Notes |
+|---|---:|---:|---|---|
+| shellcheck | 17 | 4 | L-20 | `access.sh`, `bootstrap.sh`, `kind/setup-kind.sh`, `setup-registry.sh` |
+| actionlint | 7 | 6 | L-21 | SC2086/SC2337 inside `run:` steps; runner label `triplom-linux` declared in `.github/actionlint.yaml` |
+| yamllint | 141 | 76 | L-19 | formatting |
+| gitleaks | 1 (history + worktree) | history: 16 findings (all refs) | L-15 | worktree of tracked files clean; fingerprints in `.gitleaksignore` with an explanation each |
+| kustomize | 39 | 9 | L-17 | `external-app2` overlays (patch target missing), `apps/prometheus` (missing `rbac.yaml`), `ingress-nginx` (empty base) |
+| kubeconform | 34 | 0 | - | CRD kinds validate through the pinned catalog; `CustomResourceDefinition` objects skipped (D8) |
+| helm | 4 charts (8 units) | 0 | - | lint and template pass for all four charts |
+| constitution-lint | 175 files x 6 rules | 42 | L-05 (10), L-06 (15), L-11 (9), L-16 (8) | |
+| kind-smoke | 26 | 5 | L-17 | the 5 kustomizations that do not render; 21 pass (CRD-backed objects skipped, D9) |
+
+Known-failure baseline: 142 entries (137 static + 5 smoke), every entry with a finding ID.
+
+**Security note (L-15):** gitleaks found 16 findings in the public history (all refs): a hard-coded GitHub token, an
+OpenSSH private key in a setup guide (looks real), the n8n stack Secret manifest, local test passwords and the same
+8 KIND kubeconfig key occurrences as the push repository. The files are removed from the tree; see the SECURITY issue.
+
+
+## Parity with the push repository (FR-013, SC-006)
+Shared files are byte-identical in `infrastructure-repo` and `infrastructure-repo-argocd` (30 files incl. fixtures; all equal: **True**).
+Repo-specific by design: `.gitleaksignore`, `.quality-gates/*`, `.github/actionlint.yaml`, `Makefile`, `.gitignore`, `specs/`.
+The permanent check is the parity gate of spec 013.
+
+| Shared file | SHA-256 (first 16) |
+|---|---|
+| `versions.env` | `a8f4840247ae3b77` |
+| `.yamllint.yaml` | `7ead8d657047d1e7` |
+| `.gitleaks.toml` | `09c40490d4f891c1` |
+| `.github/workflows/quality-gates.yaml` | `4955ce517cc7726c` |
+| `docs/ci-gates.md` | `f9df8124b4e632c0` |
+| `scripts/ci/__pycache__/quality_gates.cpython-312.pyc` | `9c29be25f24f84da` |
+| `scripts/ci/install-tools.sh` | `77ec59a99552f7a6` |
+| `scripts/ci/kind-smoke.sh` | `0307d5b427a448dc` |
+| `scripts/ci/quality_gates.py` | `86b54d652851c146` |
+| `scripts/ci/tests/fixtures/**` | identical |
+
+## Risks
+- Tool or schema-catalog outage -> install/gate failure (mitigation: pinned versions, retry in workflow, cache of `.tools`).
+- kubeconform catalog drift -> pinned commit.
+- The first gitleaks history scan may report historical findings -> triaged in T013, never ignored blindly.
+- shellcheck v0.12.0 is very recent; if it misbehaves on hosted runners the pin can move to v0.11.0 (needs new SHA).
