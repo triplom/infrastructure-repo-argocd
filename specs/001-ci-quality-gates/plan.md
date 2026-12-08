@@ -93,8 +93,9 @@ repository can copy the files unchanged.
 - **D3 Helm 3.x**: charts target Helm 3 (`helm-v3.22.2`); Helm 4 changes are out of scope.
 - **D4 kubeconform schemas**: default Kubernetes schemas for the pinned minor plus the datreeio CRDs catalog pinned to
   a commit (so ArgoCD, cert-manager and Prometheus CRDs validate); a missing schema fails the gate.
-- **D5 gitleaks**: history and worktree are both scanned because the repository is public; findings in history that
-  cannot be rewritten are recorded as fingerprints in `.gitleaksignore` with a finding note.
+- **D5 gitleaks**: history and worktree are both scanned because the repository is public; a finding in history
+  is fixed by rewriting the history (done on 2026-12-08, `docs/security/history-rewrite-2026-12-08.md`); `.gitleaksignore` is
+  empty and must stay empty for any secret that is still valid.
 - **D6 Smoke scope**: every kustomization directory under `apps/` and `templates/` (bases and overlays; core kinds only);
   CRD-based infrastructure overlays are covered by kubeconform. Namespaces are created in the throwaway cluster before the server-side dry run.
 - **D7 No fork secrets**: gates need no secrets, so pull requests from forks run the same checks.
@@ -104,7 +105,7 @@ repository can copy the files unchanged.
   manifest; they are skipped (and covered by kubeconform) while every other rejection in the same file still fails the target.
 
 ## Baseline results
-Run on branch `001-ci-quality-gates` (base `main` @ `5555108`), 2026-12-07, host WSL2, tools from `versions.env`:
+Run on branch `001-ci-quality-gates` (base `main` @ `b909e03`), 2026-12-07, host WSL2, tools from `versions.env`:
 `python3 scripts/ci/quality_gates.py --no-ratchet` (raw) and `scripts/ci/kind-smoke.sh`.
 
 | Gate | Targets | Failing (raw) | Finding(s) | Notes |
@@ -112,7 +113,7 @@ Run on branch `001-ci-quality-gates` (base `main` @ `5555108`), 2026-12-07, host
 | shellcheck | 17 | 4 | L-20 | `access.sh`, `bootstrap.sh`, `kind/setup-kind.sh`, `setup-registry.sh` |
 | actionlint | 7 | 6 | L-21 | SC2086/SC2337 inside `run:` steps; runner label `triplom-linux` declared in `.github/actionlint.yaml` |
 | yamllint | 141 | 76 | L-19 | formatting |
-| gitleaks | 1 (history + worktree) | history: 16 findings (all refs) | L-15 | worktree of tracked files clean; fingerprints in `.gitleaksignore` with an explanation each |
+| gitleaks | 1 (history + worktree) | 0 (history rewritten on 2026-12-08; 16 findings before) | L-15 | history and worktree clean; `.gitleaksignore` empty |
 | kustomize | 39 | 9 | L-17 | `external-app2` overlays (patch target missing), `apps/prometheus` (missing `rbac.yaml`), `ingress-nginx` (empty base) |
 | kubeconform | 34 | 0 | - | CRD kinds validate through the pinned catalog; `CustomResourceDefinition` objects skipped (D8) |
 | helm | 4 charts (8 units) | 0 | - | lint and template pass for all four charts |
@@ -121,28 +122,7 @@ Run on branch `001-ci-quality-gates` (base `main` @ `5555108`), 2026-12-07, host
 
 Known-failure baseline: 142 entries (137 static + 5 smoke), every entry with a finding ID.
 
-**Security note (L-15):** gitleaks found 16 findings in the public history (all refs): a hard-coded GitHub token, an
-OpenSSH private key in a setup guide (looks real), the n8n stack Secret manifest, local test passwords and the same
-8 KIND kubeconfig key occurrences as the push repository. The files are removed from the tree; see the SECURITY issue.
-
-
-## Parity with the push repository (FR-013, SC-006)
-Shared files are byte-identical in `infrastructure-repo` and `infrastructure-repo-argocd` (30 files incl. fixtures; all equal: **True**).
-Repo-specific by design: `.gitleaksignore`, `.quality-gates/*`, `.github/actionlint.yaml`, `Makefile`, `.gitignore`, `specs/`.
-The permanent check is the parity gate of spec 013.
-
-| Shared file | SHA-256 (first 16) |
-|---|---|
-| `versions.env` | `a8f4840247ae3b77` |
-| `.yamllint.yaml` | `7ead8d657047d1e7` |
-| `.gitleaks.toml` | `09c40490d4f891c1` |
-| `.github/workflows/quality-gates.yaml` | `4955ce517cc7726c` |
-| `docs/ci-gates.md` | `f9df8124b4e632c0` |
-| `scripts/ci/__pycache__/quality_gates.cpython-312.pyc` | `9c29be25f24f84da` |
-| `scripts/ci/install-tools.sh` | `77ec59a99552f7a6` |
-| `scripts/ci/kind-smoke.sh` | `0307d5b427a448dc` |
-| `scripts/ci/quality_gates.py` | `86b54d652851c146` |
-| `scripts/ci/tests/fixtures/**` | identical |
+**Security note (L-15):** the first gate run found secrets in the public history. They were removed by a history rewrite on 2026-12-08 (`docs/security/history-rewrite-2026-12-08.md`). The gate scans with `GIT_NO_REPLACE_OBJECTS=1` so it sees what the public remote has, and `.gitleaksignore` is empty. Old commits stay reachable by SHA through `refs/pull/*` until GitHub Support purges them, so the owner must revoke the credentials.
 
 ## Risks
 - Tool or schema-catalog outage -> install/gate failure (mitigation: pinned versions, retry in workflow, cache of `.tools`).

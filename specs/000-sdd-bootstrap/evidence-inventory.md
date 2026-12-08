@@ -18,7 +18,7 @@ assumption about data that may exist elsewhere (see "Open question for the autho
 
 1. **Repositories (full history, both repos):** no script, CSV, notebook or log that records repeated
    deployment timings; no occurrence of 34.2, 18.1, `47%`, or a statistical test in any tracked file.
-2. **Measurement scripts that existed in history** (removed in `d386068`, 2026-03-24, pull repo;
+2. **Measurement scripts that existed in history** (removed in `39be632`, 2026-03-24, pull repo;
    `0133991` push repo): `test-metrics-chapter6.sh`, `validate-chapter6-metrics.sh`,
    `monitor-gitops-pipeline.sh`, `thesis-dashboard.json`, `test-end-to-end-workflow.sh`,
    `validate-external-apps-workflow.sh`. They print **point-in-time status** (application counts,
@@ -26,7 +26,7 @@ assumption about data that may exist elsewhere (see "Open question for the autho
    commit-to-ready timing loop. The closing "next steps" of `validate-chapter6-metrics.sh` list
    "collect data over time", "compare against push-based scenario" as *still to do*.
 3. **Prometheus recording rules** (`apps/prometheus/base/thesis-chapter6-metrics.yaml`, commit
-   `aae8854`): all rules carry the label `deployment_method: "pull-based"` or no method; there is no
+   `3ae45ae`): all rules carry the label `deployment_method: "pull-based"` or no method; there is no
    push-based equivalent. Notable definitions:
    - `rq1_deployment_time_improvement:percentage` = (avg incremental duration *now* − avg incremental
      duration *offset 1d*) / (…*offset 1d*) × 100, i.e. **ArgoCD vs ArgoCD yesterday**, not push vs pull.

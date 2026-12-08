@@ -1,6 +1,6 @@
 # Baseline analysis — pull-based repository (as-is at `thesis-v14-pre-remediation`)
 
-Commit analysed: `0cad017` (main, 2026-11-06). Tag `thesis-v13-baseline` points to `ad37116`
+Commit analysed: `ee6824b` (main, 2026-11-06). Tag `thesis-v13-baseline` points to `1de949f`
 (last commit before the v13 document date, 2026-04-23). Every statement below was verified against
 the files at the analysed commit.
 
@@ -29,7 +29,7 @@ the App-of-Apps concept (root application -> child applications) and one ArgoCD 
 |---|---|---|---|
 | L-01 | **Two CI pipelines trigger on `src/**` push to main**: `ci-pipeline.yaml` (GHCR, `GHCR_TOKEN`) and `deploy-apps.yaml` (Docker Hub, `DOCKERHUB_*`) -> double builds, concurrent commits to `main`, two registries | I, II | 003 |
 | L-02 | `ci-pipeline.yaml` publishes and deploys tag **`latest`** (L104, L192, L207 `newTag = "latest"`): mutable, ArgoCD sees no diff | I | 003 |
-| L-03 | Overlays are out of step: `app1` dev/qa `newTag: sha-ead41b0`, **prod `main-dcdaf90`**; image match key is the placeholder `ghcr.io/triplom/app1:pipeline-test` | I, III | 003, 007 |
+| L-03 | Overlays are out of step: `app1` dev/qa `newTag: sha-a6f61e3`, **prod `main-dcdaf90`**; image match key is the placeholder `ghcr.io/triplom/app1:pipeline-test` | I, III | 003, 007 |
 | L-04 | **CI touches the cluster**: `deploy-apps` (self-hosted + `KUBECONFIG` + `argocd` CLI), `promote-apps` (`KUBECONFIG`), `deploy-monitoring` (`argocd app sync ... \|\| true`). Contradicts the pull-based premise "CI never holds cluster credentials" | II, V | 003, 007 |
 | L-05 | "simulation mode" `exit 0` on missing kubeconfig (`deploy-infrastructure` L122); `\|\| true` after waits/sync in `deploy-apps` L206,208, `deploy-argocd` L291, `deploy-infrastructure` L161,222-223, `deploy-monitoring` L112,119,177-185, `promote-apps` L176,179 | IV | 004, 007, 008 |
 | L-06 | Unpinned tooling: `argocd-linux-amd64` from `releases/latest` (5 workflows), `yq` from `releases/latest`; no recorded ArgoCD version; kind/node image not pinned | I | 002, 004 |
@@ -39,14 +39,14 @@ the App-of-Apps concept (root application -> child applications) and one ArgoCD 
 | L-10 | Application source lives in `src/<app>` here but `apps/<app>` in the push repo; different Dockerfile paths -> not the same image build | II | 003 |
 | L-11 | `root-app`/child apps use `targetRevision: HEAD` and `project: default`; all three environments are declared against `https://kubernetes.default.svc` in each cluster (per-cluster ArgoCD must select only its own environment) | III | 005 |
 | L-12 | No automated verification of the root-level helper scripts or of rendered manifests; overlap between scripts and workflows | VI | 001 (gates), all specs |
-| L-13 | No instrumentation that measures deployment/detection/recovery time. The only recording rules in history (`aae8854`, removed in `d386068`) compare ArgoCD *today vs yesterday* (`offset 1d`) rather than push vs pull | VII | 009 |
+| L-13 | No instrumentation that measures deployment/detection/recovery time. The only recording rules in history (`3ae45ae`, removed in `39be632`) compare ArgoCD *today vs yesterday* (`offset 1d`) rather than push vs pull | VII | 009 |
 | L-14 | `actions-runner`-style self-hosted runner is referenced by label `[self-hosted, linux, x64, triplom-linux]`; the registration script is `scripts/setup-self-hosted-runner.sh` (not pinned, no teardown) | I, V | 004 |
 
 _Findings L-15 to L-21 were added by spec 001 (first run of the quality gates on 2026-12-07)._
 
 | ID | Finding | Principle | Addressed by |
 |---|---|---|---|
-| L-15 | **Secrets in public git history** (16 findings): a hard-coded GitHub token in `setup-multi-cluster.sh` (`fa9ab6a`, 2025-10-12, removed next commit); an **OpenSSH private key** pasted in `GITHUB-ACTIONS-SETUP-GUIDE.md` (`3b3d665`, 2025-10-12; looks real); n8n stack Secret manifest with database/redis passwords (`1d7ac90`, 2026-04-02); an ArgoCD admin password of a local KIND cluster in three report files (2025-08-30); default Grafana credentials in a script; 8 KIND kubeconfig key occurrences (same as the push repo). The current tree is clean | V | owner action (revoke/rotate), SECURITY issue, spec 004 |
+| L-15 | **Secrets in public git history** (16 findings; remediated 2026-12-08, see `docs/security/history-rewrite-2026-12-08.md`): a hard-coded GitHub token in `setup-multi-cluster.sh` (2025-10-12, removed in the next commit); an **OpenSSH private key** pasted in `GITHUB-ACTIONS-SETUP-GUIDE.md` (2025-10-12; looks real); the n8n stack Secret manifest with database/redis passwords (2026-04-02); the ArgoCD admin password of a local KIND cluster in three report files (2025-08-30); default Grafana credentials in a script; 8 KIND kubeconfig key occurrences (same as the push repo). The history was rewritten and the stale branch deleted; the old commits stay reachable by SHA through `refs/pull/*` until GitHub Support purges them, so the credentials count as compromised and the owner must revoke/rotate them | V | history rewrite (done), owner action (revoke/rotate), issue #32, spec 004 |
 | L-16 | 8 files change the current kubectl context (`kubectl config use-context`): 5 workflows, `kind/*.sh`, `setup-multi-cluster.sh` | IX | 002, 004, 007 |
 | L-17 | 9 kustomizations do not build: `apps/external-app2/overlays/*` (patch targets `external-app-deployment`, which does not exist), `apps/prometheus/base` (missing `rbac.yaml`) + its dev overlay, `infrastructure/ingress-nginx/base` (empty kustomization) + 3 overlays | III, VI | 005, 008 |
 | L-18 | (reserved) kubeconform: vendored ArgoCD CRDs have no published schema; handled by skipping the kind `CustomResourceDefinition` in the gate | VI | spec 001 |
