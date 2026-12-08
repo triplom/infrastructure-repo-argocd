@@ -1,36 +1,3 @@
-# gitleaks ratchet baseline: findings in the PUBLIC git history (all refs, replace refs ignored) that cannot be fixed without rewriting history.
-# Each fingerprint is a known, triaged finding: L-15, tracked in issue #32 (SECURITY: secrets in public git history).
+# gitleaks ratchet baseline for secrets in git history.
+# EMPTY since 2026-12-08: the history was rewritten (see docs/security/history-rewrite-2026-12-08.md) and a fresh clone scans clean.
 # NEVER add a fingerprint for a secret that is still valid: revoke/rotate it first.
-
-# curl-auth-header: placeholder token in documentation (false positive) [GITHUB-ACTIONS-SETUP.md:165 @ d411775]
-d411775a6932041d75c9e700b3589fc8f807036a:GITHUB-ACTIONS-SETUP.md:curl-auth-header:165
-# curl-auth-user: default local Grafana admin credentials in a script (local KIND) [access-thesis-dashboard.sh:19 @ 78cf099]
-78cf099baef89ba5f60fd709cc5be60f79da9d99:access-thesis-dashboard.sh:curl-auth-user:19
-# generic-api-key: ArgoCD admin password of a local KIND cluster in a report (2025-08-30, cluster gone) [FINAL-ARGOCD-SUCCESS-REPORT.md:171 @ 6d890f8]
-6d890f84bfccddeeb4ee97ae67c6909e3a55e618:FINAL-ARGOCD-SUCCESS-REPORT.md:generic-api-key:171
-# generic-api-key: ArgoCD admin password of a local KIND cluster in a report (2025-08-30, cluster gone) [FINAL-RESOLUTION-REPORT.md:127 @ 2bf3ab5]
-2bf3ab531786e4d77162bd40d73a54f179e137d7:FINAL-RESOLUTION-REPORT.md:generic-api-key:127
-# generic-api-key: ArgoCD admin password of a local KIND cluster in a report (2025-08-30, cluster gone) [MONITORING-SYNC-RESOLUTION.md:122 @ 6d890f8]
-6d890f84bfccddeeb4ee97ae67c6909e3a55e618:MONITORING-SYNC-RESOLUTION.md:generic-api-key:122
-# github-pat: hard-coded GitHub token in setup-multi-cluster.sh (2025-10-12), removed next commit; REVOKE if not already [setup-multi-cluster.sh:31 @ fa9ab6a]
-fa9ab6af755d70c59468dc11f7a4a26792a4be1d:setup-multi-cluster.sh:github-pat:31
-# kubernetes-secret-yaml: n8n stack Secret manifest with database/redis passwords (2026-04-02, removed 2026-11-06): rotate if reused [apps/n8n-waha-automation/base/secrets.yaml:2 @ 1d7ac90]
-1d7ac900cc5d73506e3a6be99ff3ac7acc033d8c:apps/n8n-waha-automation/base/secrets.yaml:kubernetes-secret-yaml:2
-# private-key: OpenSSH private key pasted in a setup guide (2025-10-12), looks real: remove the matching key from GitHub [GITHUB-ACTIONS-SETUP-GUIDE.md:50 @ 3b3d665]
-3b3d6659922e44d4695435af242d24c0d84f0bad:GITHUB-ACTIONS-SETUP-GUIDE.md:private-key:50
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [dev-cluster-kubeconfig:19 @ 22ed9d2]
-22ed9d24f050f846a26894cd4f7d9e86a065e211:dev-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [dev-cluster-kubeconfig:19 @ 69670b1]
-69670b151f21fc6e0be37e83cc8e0f9a6964b657:dev-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [dev-cluster-kubeconfig:19 @ 8bfcdc4]
-8bfcdc40b16c4c3ff3b3ef8ef94294e661405f6e:dev-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [dev-cluster-kubeconfig:19 @ ae88cd5]
-ae88cd50f27956e69a3a20e3badfd2be97db3c2d:dev-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [prod-cluster-kubeconfig:19 @ 22ed9d2]
-22ed9d24f050f846a26894cd4f7d9e86a065e211:prod-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [prod-cluster-kubeconfig:19 @ ae88cd5]
-ae88cd50f27956e69a3a20e3badfd2be97db3c2d:prod-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [qa-cluster-kubeconfig:19 @ 22ed9d2]
-22ed9d24f050f846a26894cd4f7d9e86a065e211:qa-cluster-kubeconfig:private-key:19
-# private-key: KIND cluster kubeconfig client key (2025-04-23, removed; clusters no longer exist) [qa-cluster-kubeconfig:19 @ ae88cd5]
-ae88cd50f27956e69a3a20e3badfd2be97db3c2d:qa-cluster-kubeconfig:private-key:19
