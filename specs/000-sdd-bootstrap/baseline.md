@@ -42,6 +42,18 @@ the App-of-Apps concept (root application -> child applications) and one ArgoCD 
 | L-13 | No instrumentation that measures deployment/detection/recovery time. The only recording rules in history (`aae8854`, removed in `d386068`) compare ArgoCD *today vs yesterday* (`offset 1d`) rather than push vs pull | VII | 009 |
 | L-14 | `actions-runner`-style self-hosted runner is referenced by label `[self-hosted, linux, x64, triplom-linux]`; the registration script is `scripts/setup-self-hosted-runner.sh` (not pinned, no teardown) | I, V | 004 |
 
+_Findings L-15 to L-21 were added by spec 001 (first run of the quality gates on 2026-12-07)._
+
+| ID | Finding | Principle | Addressed by |
+|---|---|---|---|
+| L-15 | **Secrets in public git history** (16 findings): a hard-coded GitHub token in `setup-multi-cluster.sh` (`fa9ab6a`, 2025-10-12, removed next commit); an **OpenSSH private key** pasted in `GITHUB-ACTIONS-SETUP-GUIDE.md` (`3b3d665`, 2025-10-12; looks real); n8n stack Secret manifest with database/redis passwords (`1d7ac90`, 2026-04-02); an ArgoCD admin password of a local KIND cluster in three report files (2025-08-30); default Grafana credentials in a script; 8 KIND kubeconfig key occurrences (same as the push repo). The current tree is clean | V | owner action (revoke/rotate), SECURITY issue, spec 004 |
+| L-16 | 8 files change the current kubectl context (`kubectl config use-context`): 5 workflows, `kind/*.sh`, `setup-multi-cluster.sh` | IX | 002, 004, 007 |
+| L-17 | 9 kustomizations do not build: `apps/external-app2/overlays/*` (patch targets `external-app-deployment`, which does not exist), `apps/prometheus/base` (missing `rbac.yaml`) + its dev overlay, `infrastructure/ingress-nginx/base` (empty kustomization) + 3 overlays | III, VI | 005, 008 |
+| L-18 | (reserved) kubeconform: vendored ArgoCD CRDs have no published schema; handled by skipping the kind `CustomResourceDefinition` in the gate | VI | spec 001 |
+| L-19 | 76 YAML files fail yamllint (mostly formatting) | VI | opportunistic, ratchet (spec 001) |
+| L-20 | shellcheck warnings in `access.sh`, `bootstrap.sh`, `kind/setup-kind.sh`, `setup-registry.sh` | IV, VI | 002, 003 |
+| L-21 | shellcheck findings (SC2086 info, SC2337) inside `run:` steps of 6 workflows | VI | 003, 004, 007 |
+
 ## Verification baseline (to be re-run as the first task of each spec)
 - `kustomize build` for every overlay; `helm template`/`helm lint` for the three Helm charts;
   `actionlint`; `shellcheck`; `yamllint` with the repo config; `kubeconform` on rendered output
