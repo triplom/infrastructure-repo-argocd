@@ -134,6 +134,13 @@ Entries expected to disappear from `.quality-gates/known-failures.txt`: `kind/se
 shellcheck), `kind/clusters/*.yaml` (yamllint, no newline at end of file).
 The Makefile entry (I-mutable-reference) is not related to kind and stays. The exact numbers are recorded in `evidence.md` after the run.
 
+## Impact on other scripts (follow-ups, outside this spec)
+The clusters are no longer registered in `~/.kube/config`, so a script that expects the context `kind-<env>-cluster` there stops
+working until its own spec moves it to `--kubeconfig` (found with `git grep`):
+`kind/monitoring-stack.sh`, `setup-multi-cluster.sh` and `infrastructure/github-registry/github-setup.sh`
+(specs 004, 005, 007). The workflows read their kubeconfig from the `KUBECONFIG` secret and are not affected by this spec; spec 004
+replaces that secret by one credential per cluster. The pull request description states this behaviour change.
+
 ## Risks
 - Docker or kind behaviour differs on the hosted runner (cgroup, IPv6) -> the CI job is the proof; failures there are findings, not skipped.
 - Nine nodes plus later platform components may exceed 16 GB -> memory is measured here (SC-001); the answer feeds spec 010 and 013.
