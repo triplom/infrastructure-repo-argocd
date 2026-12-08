@@ -13,23 +13,48 @@ help:
 	@echo "  make <target>"
 	@echo ""
 	@echo "Targets:"
-	@echo "  setup-clusters      Create KIND clusters for all environments"
+	@echo "  setup-clusters      Create KIND clusters for all environments (same as kind-up)"
+	@echo "  kind-up             Create the dev, qa and prod KIND clusters (idempotent)"
+	@echo "  kind-verify         Check that the KIND clusters are healthy"
+	@echo "  kind-down           Delete the KIND clusters and their kubeconfig files"
+	@echo "  kind-test           Lifecycle test of the KIND scripts (ALL=1 for all three clusters)"
+	@echo "  kind-evidence       Full lifecycle run that writes the thesis evidence (docs/evidence.md)"
 	@echo "  setup-argocd        Install ArgoCD on current cluster"
 	@echo "  bootstrap-argocd    Bootstrap ArgoCD with root application"
 	@echo "  get-argocd-password Get the ArgoCD admin password"
 	@echo "  port-forward-argocd Port forward ArgoCD UI to localhost:8080"
 	@echo "  build-app           Build and push app1 Docker image"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
-	@echo "  clean-clusters      Delete all KIND clusters"
+	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
 	@echo "  gates               Install pinned tools and run the quality gates (also: make test)"
 
+# KIND clusters (spec 002): pinned versions, idempotent, one kubeconfig per cluster under .kube/, ~/.kube/config untouched
+.PHONY: kind-up kind-down kind-verify kind-test kind-evidence
+kind-up:
+	./scripts/ci/install-tools.sh smoke
+	./kind/setup-kind.sh
+
+kind-verify:
+	./kind/setup-kind.sh --verify
+
+kind-down:
+	./kind/teardown-kind.sh
+
+# Create, verify, re-run and delete dev-cluster (needs Docker; refuses to run if dev-cluster exists). make kind-test ALL=1 tests all three.
+kind-test:
+	./scripts/ci/install-tools.sh smoke
+	bash kind/tests/lifecycle.sh $(if $(ALL),--all,)
+
+# Thesis evidence of spec 002 (docs/evidence.md): all three clusters from zero, 60 s idle sample, full transcript, tables, screenshots.
+# Run from a clean, committed tree. OTHER=<path of the other scenario repository> records its commit in the manifest.
+kind-evidence:
+	./scripts/ci/install-tools.sh all
+	bash kind/tests/lifecycle.sh --all --settle 60 --evidence specs/002-kind-cluster-provisioning/evidence $(if $(OTHER),--other $(OTHER),)
+
 # Setup all clusters
 .PHONY: setup-clusters
-setup-clusters:
-	@echo "Creating KIND clusters..."
-	@chmod +x kind/setup-kind.sh
-	@./kind/setup-kind.sh
+setup-clusters: kind-up
 
 # ArgoCD setup
 .PHONY: setup-argocd
@@ -83,13 +108,7 @@ setup-registry:
 
 # Clean all clusters
 .PHONY: clean-clusters
-clean-clusters:
-	@echo "Deleting KIND clusters..."
-	@for cluster in $(CLUSTERS); do \
-		echo "Deleting $$cluster..."; \
-		kind delete cluster --name $$cluster; \
-	done
-	@echo "All clusters deleted."
+clean-clusters: kind-down
 
 # Setup monitoring
 .PHONY: setup-monitoring
@@ -152,5 +171,8 @@ gates:
 	./scripts/ci/install-tools.sh gates
 	python3 scripts/ci/quality_gates.py
 
-# No application unit tests exist yet (documented gap, spec 001): tests = gates.
+# No application unit tests exist yet (documented gap, spec 001): tests = gates + static checks of the KIND toolkit (spec 002).
 test: gates
+	bash kind/tests/static-checks.sh
+	bash kind/tests/static-checks.sh --self-test
+	bash scripts/parity-check.sh --self-test
