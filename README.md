@@ -54,8 +54,6 @@ root  (Helm chart: root-app/)
 └── app-of-apps              (Helm chart: app-of-apps/)
     ├── app1-<env>           → apps/app1/overlays/<env>/
     ├── app2-<env>           → apps/app2/overlays/<env>/
-    ├── external-app1        → apps/external-app1/
-    ├── external-app2        → apps/external-app2/
     └── php-web-app          → apps/php-web-app/
 ```
 
@@ -87,7 +85,6 @@ infrastructure-repo-argocd/
 │   └── templates/
 │       ├── app1.yaml
 │       ├── app2.yaml
-│       ├── external-app.yaml
 │       └── php-web-app.yaml
 ├── app-of-apps-infra/               # Helm chart — leaf Application objects for infra
 │   ├── Chart.yaml
@@ -105,8 +102,6 @@ infrastructure-repo-argocd/
 │   ├── app1/                        # Python Flask app (base + dev/qa/prod overlays)
 │   ├── app2/                        # Python Flask app (base + dev/qa/prod overlays)
 │   ├── alertmanager/                # Alertmanager (base + dev overlay)
-│   ├── external-app1/               # External app (base + dev/qa/prod overlays)
-│   ├── external-app2/               # External app (base + dev/qa/prod overlays)
 │   ├── grafana/                     # Grafana + dashboards (base + dev overlay)
 │   ├── php-web-app/                 # PHP + nginx app (base + dev/qa/prod overlays)
 │   └── prometheus/                  # Prometheus (base + dev overlay)

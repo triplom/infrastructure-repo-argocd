@@ -24,8 +24,6 @@ constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	L-16	change
 constitution-lint	app-of-apps-infra/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps-monitoring/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
-constitution-lint	apps/external-app1/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/external-app2/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	cleanup.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/argocd/applications/infrastructure.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	infrastructure/argocd/applications/monitoring.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
@@ -42,9 +40,6 @@ kind-smoke	apps/external-app2/overlays/prod	-	L-17	manifest not accepted by a re
 kind-smoke	apps/external-app2/overlays/qa	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
 kind-smoke	apps/prometheus/base	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
 kind-smoke	apps/prometheus/overlays/dev	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
-kustomize	apps/external-app2/overlays/dev	-	L-17	kustomization does not build
-kustomize	apps/external-app2/overlays/prod	-	L-17	kustomization does not build
-kustomize	apps/external-app2/overlays/qa	-	L-17	kustomization does not build
 kustomize	apps/prometheus/base	-	L-17	kustomization does not build
 kustomize	apps/prometheus/overlays/dev	-	L-17	kustomization does not build
 kustomize	infrastructure/ingress-nginx/base	-	L-17	kustomization does not build
