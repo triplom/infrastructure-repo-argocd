@@ -23,6 +23,7 @@ help:
 	@echo "  images-build        Build and smoke-test the missing images locally (no publish)"
 	@echo "  images-test         Static checks, self-test and build-flow test of the image pipeline"
 	@echo "  images-evidence     Thesis evidence of the image pipeline (docs/evidence.md)"
+	@echo "  deps-evidence       Thesis evidence of the automated dependency updates (spec 003b)"
 	@echo "  setup-argocd        Install ArgoCD on current cluster"
 	@echo "  bootstrap-argocd    Bootstrap ArgoCD with root application"
 	@echo "  get-argocd-password Get the ArgoCD admin password"
@@ -145,7 +146,7 @@ port-forward-app:
 
 
 # Images (spec 003): content-addressed tags, build what is missing, smoke-test, never publish from here (CI publishes). See docs/images.md.
-.PHONY: images-plan images-build images-test images-evidence
+.PHONY: images-plan images-build images-test images-evidence deps-evidence
 images-plan:
 	bash scripts/images/build.sh --plan
 
@@ -163,6 +164,11 @@ EVIDENCE_DIR ?= specs/003-ghcr-ci-pipeline/evidence
 images-evidence:
 	./scripts/ci/install-tools.sh all
 	bash scripts/images/tests/images-evidence.sh --evidence $(EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
+
+DEPS_EVIDENCE_DIR ?= specs/003b-dependency-updates/evidence
+deps-evidence:
+	./scripts/ci/install-tools.sh all
+	bash scripts/images/tests/deps-evidence.sh --evidence $(DEPS_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Quality gates (constitution principle VI, spec 001). Failures are never masked.
 .PHONY: gates test
