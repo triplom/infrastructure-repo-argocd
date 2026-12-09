@@ -1,0 +1,89 @@
+step	check	result
+0. clusters from spec 002 (created from zero unless --use-existing)	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+0. clusters from spec 002 (created from zero unless --use-existing)	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+0. clusters from spec 002 (created from zero unless --use-existing)	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	non-loopback API server: exit 2	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	non-loopback API server: the message says not loopback	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	non-loopback API server: no RESULT line	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	wrong checksum: exit 1	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	wrong checksum: the message names the checksum	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	wrong checksum: the namespace argocd was not created	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	digest drift (kustomization differs from versions.env): exit 1	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	digest drift: the message names the digest	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	digest drift: the namespace argocd was not created	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	workloads not Ready within 5 s: exit 1	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	workloads not Ready within 5 s: the message names the timeout	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	workloads not Ready within 5 s: no RESULT line	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	teardown after the failed install: exit 0	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	teardown: the namespace argocd is gone	ok
+1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed	teardown: the ArgoCD CRDs are gone	ok
+2. dev-cluster: install from zero, idempotent re-run	dev: bootstrap exits 0	ok
+2. dev-cluster: install from zero, idempotent re-run	dev: result line says installed with the pinned version	ok
+2. dev-cluster: install from zero, idempotent re-run	dev: the READY lines name the six workloads	ok
+2. dev-cluster: install from zero, idempotent re-run	dev: re-run exits 0 and reports reconciled	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: every container of every pod is pinned by digest	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: every container image equals the digest in argocd/versions.env	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: all ArgoCD pods are Running and Ready	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: timeout.reconciliation is 180s in argocd-cm	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: server.insecure is true (UI through loopback port-forward)	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: Dex runs at zero replicas	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: every container has memory requests and limits	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: the initial admin Secret exists (its data is never read)	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: /api/version reports v3.4.16	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: controller metrics endpoint answers with Prometheus text	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: server metrics endpoint answers with Prometheus text	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: repo-server metrics endpoint answers with Prometheus text	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: the probe revision is a full commit SHA (main resolved now, then pinned)	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: the repo-server reads the public repository without credentials (sync status Synced)	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: the probe Application is deleted (manual sync: nothing was applied)	ok
+3. dev-cluster: pinned images, live settings, version, metrics, repository access	dev: no Application is left	ok
+2. qa-cluster: install from zero, idempotent re-run	qa: bootstrap exits 0	ok
+2. qa-cluster: install from zero, idempotent re-run	qa: result line says installed with the pinned version	ok
+2. qa-cluster: install from zero, idempotent re-run	qa: the READY lines name the six workloads	ok
+2. qa-cluster: install from zero, idempotent re-run	qa: re-run exits 0 and reports reconciled	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: every container of every pod is pinned by digest	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: every container image equals the digest in argocd/versions.env	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: all ArgoCD pods are Running and Ready	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: timeout.reconciliation is 180s in argocd-cm	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: server.insecure is true (UI through loopback port-forward)	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: Dex runs at zero replicas	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: every container has memory requests and limits	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: the initial admin Secret exists (its data is never read)	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: /api/version reports v3.4.16	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: controller metrics endpoint answers with Prometheus text	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: server metrics endpoint answers with Prometheus text	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: repo-server metrics endpoint answers with Prometheus text	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: the probe revision is a full commit SHA (main resolved now, then pinned)	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: the repo-server reads the public repository without credentials (sync status Synced)	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: the probe Application is deleted (manual sync: nothing was applied)	ok
+3. qa-cluster: pinned images, live settings, version, metrics, repository access	qa: no Application is left	ok
+2. prod-cluster: install from zero, idempotent re-run	prod: bootstrap exits 0	ok
+2. prod-cluster: install from zero, idempotent re-run	prod: result line says installed with the pinned version	ok
+2. prod-cluster: install from zero, idempotent re-run	prod: the READY lines name the six workloads	ok
+2. prod-cluster: install from zero, idempotent re-run	prod: re-run exits 0 and reports reconciled	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: every container of every pod is pinned by digest	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: every container image equals the digest in argocd/versions.env	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: all ArgoCD pods are Running and Ready	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: timeout.reconciliation is 180s in argocd-cm	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: server.insecure is true (UI through loopback port-forward)	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: Dex runs at zero replicas	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: every container has memory requests and limits	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: the initial admin Secret exists (its data is never read)	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: /api/version reports v3.4.16	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: controller metrics endpoint answers with Prometheus text	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: server metrics endpoint answers with Prometheus text	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: repo-server metrics endpoint answers with Prometheus text	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: the probe revision is a full commit SHA (main resolved now, then pinned)	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: the repo-server reads the public repository without credentials (sync status Synced)	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: the probe Application is deleted (manual sync: nothing was applied)	ok
+3. prod-cluster: pinned images, live settings, version, metrics, repository access	prod: no Application is left	ok
+4. optional credentials: refused without the variables	repo-credentials.sh without the variables: exit 2	ok
+4. optional credentials: refused without the variables	repo-credentials.sh without the variables: no Secret was created	ok
+5. teardown and the user's kubeconfig	dev: teardown exits 0 and reports removed	ok
+5. teardown and the user's kubeconfig	dev: the namespace argocd is gone	ok
+5. teardown and the user's kubeconfig	qa: teardown exits 0 and reports removed	ok
+5. teardown and the user's kubeconfig	qa: the namespace argocd is gone	ok
+5. teardown and the user's kubeconfig	prod: teardown exits 0 and reports removed	ok
+5. teardown and the user's kubeconfig	prod: the namespace argocd is gone	ok
+5. teardown and the user's kubeconfig	the sandbox kubeconfig is byte-identical	ok
+5. teardown and the user's kubeconfig	the user's real ~/.kube/config is byte-identical	ok

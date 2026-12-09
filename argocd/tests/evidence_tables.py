@@ -70,7 +70,8 @@ def main(d):
         envs = list(dict.fromkeys(r["environment"] for r in timings))
         workloads = list(dict.fromkeys(r["workload"] for r in timings))
         cell = {(r["environment"], r["workload"]): r["seconds"] for r in timings}
-        add("Seconds from the start of the apply until each ArgoCD workload is Ready, per cluster (bootstrap from zero; the images are pulled in this time).",
+        add("Seconds from the start of the apply until each ArgoCD workload is Ready, per cluster. The first cluster ran the negative tests before this install, and their timed-out attempt had already pulled images into its nodes, "
+            "so its time is not a cold-start time; the other clusters pulled the images in this time.",
             table(["Workload"] + envs, [[w] + [cell.get((e, w), "-") for e in envs] for w in workloads]), "`timings.csv` (the `READY` and `RESULT` lines of `argocd/bootstrap.sh`)")
 
     comps = read_csv(d / "components.csv")

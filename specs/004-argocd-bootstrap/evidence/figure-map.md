@@ -19,6 +19,10 @@ Thesis locations follow the issue "Thesis impact" (Ch. 5 §5.8.5, Appendix B.6 a
 | `../../../docs/argocd.md` | - | Ch. 5 §5.8.5; Appendix A | Commands, pins, version rationale, polling interval, login and repository access |
 | `screenshots/README.md`, `SHA256SUMS` | - | Appendix E | What each image shows, where it came from; integrity of the evidence files |
 
+## Notes
+- `tables.md` was regenerated from the raw files after the run with a corrected caption of the timings table (the first cluster is not a cold start, see the checklist); no raw file changed.
+- The UI screenshots come from a separate session (`argocd-ui.md`), not from the acceptance test run, because the test removes ArgoCD at its end.
+
 ## Reproduce
 
 ```bash

@@ -41,3 +41,4 @@ Residual risks, not closable in this spec:
 - `kustomize build` (the `kustomize` gate and the bootstrap) fetches the manifest by commit over the network; only the bootstrap verifies the checksum, the gate does not. A moved or removed upstream commit would fail loudly, not silently.
 - ArgoCD 3.4 is a supported minor today; its end of support during the thesis period is a threat to state in Chapter 6.
 - The throw-away Application depends on GitHub and on the `docs/` path of `main`; a failure names which.
+- **The timing of the first cluster is not a cold start.** The negative tests run on it first and the timed-out attempt (5 s) already pulls images into its nodes: in the evidence run dev was Ready in about a third of the time of qa and prod. The table caption says so; a cold-start comparison across clusters needs the experiment harness (spec 010), which resets the host between runs.

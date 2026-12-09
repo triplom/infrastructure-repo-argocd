@@ -1,0 +1,103 @@
+== ArgoCD bootstrap test (dev qa prod), ArgoCD v3.4.16 (fc7754f, 2026-12-09T17:52Z)
+-- 0. clusters from spec 002 (created from zero unless --use-existing)
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+-- 1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed
+ok   non-loopback API server: exit 2
+ok   non-loopback API server: the message says not loopback
+ok   non-loopback API server: no RESULT line
+ok   wrong checksum: exit 1
+ok   wrong checksum: the message names the checksum
+ok   wrong checksum: the namespace argocd was not created
+ok   digest drift (kustomization differs from versions.env): exit 1
+ok   digest drift: the message names the digest
+ok   digest drift: the namespace argocd was not created
+ok   workloads not Ready within 5 s: exit 1
+ok   workloads not Ready within 5 s: the message names the timeout
+ok   workloads not Ready within 5 s: no RESULT line
+ok   teardown after the failed install: exit 0
+ok   teardown: the namespace argocd is gone
+ok   teardown: the ArgoCD CRDs are gone
+-- 2. dev-cluster: install from zero, idempotent re-run
+ok   dev: bootstrap exits 0
+ok   dev: result line says installed with the pinned version
+ok   dev: the READY lines name the six workloads
+ok   dev: re-run exits 0 and reports reconciled
+settling for 60s to sample the idle footprint
+-- 3. dev-cluster: pinned images, live settings, version, metrics, repository access
+ok   dev: every container of every pod is pinned by digest
+ok   dev: every container image equals the digest in argocd/versions.env
+ok   dev: all ArgoCD pods are Running and Ready
+ok   dev: timeout.reconciliation is 180s in argocd-cm
+ok   dev: server.insecure is true (UI through loopback port-forward)
+ok   dev: Dex runs at zero replicas
+ok   dev: every container has memory requests and limits
+ok   dev: the initial admin Secret exists (its data is never read)
+ok   dev: /api/version reports v3.4.16
+ok   dev: controller metrics endpoint answers with Prometheus text
+ok   dev: server metrics endpoint answers with Prometheus text
+ok   dev: repo-server metrics endpoint answers with Prometheus text
+ok   dev: the probe revision is a full commit SHA (main resolved now, then pinned)
+ok   dev: the repo-server reads the public repository without credentials (sync status Synced)
+ok   dev: the probe Application is deleted (manual sync: nothing was applied)
+ok   dev: no Application is left
+-- 2. qa-cluster: install from zero, idempotent re-run
+ok   qa: bootstrap exits 0
+ok   qa: result line says installed with the pinned version
+ok   qa: the READY lines name the six workloads
+ok   qa: re-run exits 0 and reports reconciled
+settling for 60s to sample the idle footprint
+-- 3. qa-cluster: pinned images, live settings, version, metrics, repository access
+ok   qa: every container of every pod is pinned by digest
+ok   qa: every container image equals the digest in argocd/versions.env
+ok   qa: all ArgoCD pods are Running and Ready
+ok   qa: timeout.reconciliation is 180s in argocd-cm
+ok   qa: server.insecure is true (UI through loopback port-forward)
+ok   qa: Dex runs at zero replicas
+ok   qa: every container has memory requests and limits
+ok   qa: the initial admin Secret exists (its data is never read)
+ok   qa: /api/version reports v3.4.16
+ok   qa: controller metrics endpoint answers with Prometheus text
+ok   qa: server metrics endpoint answers with Prometheus text
+ok   qa: repo-server metrics endpoint answers with Prometheus text
+ok   qa: the probe revision is a full commit SHA (main resolved now, then pinned)
+ok   qa: the repo-server reads the public repository without credentials (sync status Synced)
+ok   qa: the probe Application is deleted (manual sync: nothing was applied)
+ok   qa: no Application is left
+-- 2. prod-cluster: install from zero, idempotent re-run
+ok   prod: bootstrap exits 0
+ok   prod: result line says installed with the pinned version
+ok   prod: the READY lines name the six workloads
+ok   prod: re-run exits 0 and reports reconciled
+settling for 60s to sample the idle footprint
+-- 3. prod-cluster: pinned images, live settings, version, metrics, repository access
+ok   prod: every container of every pod is pinned by digest
+ok   prod: every container image equals the digest in argocd/versions.env
+ok   prod: all ArgoCD pods are Running and Ready
+ok   prod: timeout.reconciliation is 180s in argocd-cm
+ok   prod: server.insecure is true (UI through loopback port-forward)
+ok   prod: Dex runs at zero replicas
+ok   prod: every container has memory requests and limits
+ok   prod: the initial admin Secret exists (its data is never read)
+ok   prod: /api/version reports v3.4.16
+ok   prod: controller metrics endpoint answers with Prometheus text
+ok   prod: server metrics endpoint answers with Prometheus text
+ok   prod: repo-server metrics endpoint answers with Prometheus text
+ok   prod: the probe revision is a full commit SHA (main resolved now, then pinned)
+ok   prod: the repo-server reads the public repository without credentials (sync status Synced)
+ok   prod: the probe Application is deleted (manual sync: nothing was applied)
+ok   prod: no Application is left
+-- 4. optional credentials: refused without the variables
+ok   repo-credentials.sh without the variables: exit 2
+ok   repo-credentials.sh without the variables: no Secret was created
+-- 5. teardown and the user's kubeconfig
+ok   dev: teardown exits 0 and reports removed
+ok   dev: the namespace argocd is gone
+ok   qa: teardown exits 0 and reports removed
+ok   qa: the namespace argocd is gone
+ok   prod: teardown exits 0 and reports removed
+ok   prod: the namespace argocd is gone
+ok   the sandbox kubeconfig is byte-identical
+ok   the user's real ~/.kube/config is byte-identical
+== ArgoCD bootstrap test: 88 checks, 0 failed
