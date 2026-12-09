@@ -15,4 +15,4 @@
 ## Phase 3: Verification and delivery
 - [x] T009 Local: static checks, bootstrap test on dev, all CI steps, parity
 - [x] T010 Evidence run from a clean tree on dev, qa and prod; screenshots; figure map
-- [ ] T011 CI run of the new workflow collected; `/speckit.analyze`, `/speckit.converge`; PR (not merged)
+- [x] T011 CI run of the new workflow collected; `/speckit.analyze`, `/speckit.converge`; PR (not merged)

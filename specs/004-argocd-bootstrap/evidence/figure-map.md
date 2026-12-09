@@ -14,7 +14,7 @@ Thesis locations follow the issue "Thesis impact" (Ch. 5 §5.8.5, Appendix B.6 a
 | `tables.md`, footprint and host tables; `resources.csv`, `host.csv` | E7 | Ch. 6 §6.1.2 (host budget) | What ArgoCD costs per cluster next to the nine KIND nodes |
 | `screenshots/argocd-login-*.png` | E8 | Ch. 5 §5.8.5 (figure) | The ArgoCD UI of each cluster after the bootstrap, through a loopback port-forward (login page only: no password is typed or shown) |
 | `screenshots/bootstrap-*.png`, `bootstrap.log` | E8 | Appendix B (cited, not printed) | Terminal rendering and complete transcript of the acceptance test |
-| `ci/` and `screenshots/ci-*.png` | E8 | Appendix B | The same test passing on a GitHub-hosted runner (`.github/workflows/argocd-bootstrap.yaml`, dev only) |
+| `ci/argocd-bootstrap/` (`run.json`, `job.log`) and `screenshots/ci-argocd-bootstrap-01.png` | E8 | Appendix B | The acceptance test passing on a GitHub-hosted runner (`.github/workflows/argocd-bootstrap.yaml`, dev only: 42 checks, 0 failed, 2 min 33 s). The run tested commit `d834385` of this branch (the first run of the workflow, run 48370850456, failed because `argocd/lib/common.sh` was not committed: checklist, finding 8) |
 | `env-manifest.json` | E1 | Ch. 4 §4.x environment | Host, tool versions, pins and commit of the run |
 | `../../../docs/argocd.md` | - | Ch. 5 §5.8.5; Appendix A | Commands, pins, version rationale, polling interval, login and repository access |
 | `screenshots/README.md`, `SHA256SUMS` | - | Appendix E | What each image shows, where it came from; integrity of the evidence files |

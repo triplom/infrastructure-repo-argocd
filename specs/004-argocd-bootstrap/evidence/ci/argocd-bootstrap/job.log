@@ -1,0 +1,309 @@
+argocd-bootstrap	Set up job	﻿2026-12-09T18:33:52.1373616Z Current runner version: '2.338.2'
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1410523Z ##[group]Runner Image Provisioner
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1411682Z Hosted Compute Agent
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1412536Z Version: 20261111.635
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1413470Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1414471Z Build Date: 2026-11-11T01:49:01Z
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1415440Z Worker ID: {27525485-fa03-4f5f-872f-cfdd82680184}
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1416457Z Region: eastus2
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1417470Z Cloud: Azure
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1418241Z ##[endgroup]
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1420999Z ##[group]Operating System
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1422010Z Ubuntu
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1422753Z 26.04.1
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1423546Z LTS
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1424355Z ##[endgroup]
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1425175Z ##[group]Runner Image
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1426076Z Image: ubuntu-26.04
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1427127Z Version: 20261129.15.1
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1428650Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1431120Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1432550Z ##[endgroup]
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1434055Z ##[group]GITHUB_TOKEN Permissions
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1437422Z Contents: read
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1438441Z Metadata: read
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1439276Z ##[endgroup]
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1441943Z Secret source: Actions
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1443150Z Cache mode: write
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1444659Z Prepare workflow directory
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.1955080Z Prepare all required actions
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.2058403Z Getting action download info
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.5019871Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+argocd-bootstrap	Set up job	2026-12-09T18:33:52.6818568Z Complete job name: argocd-bootstrap
+argocd-bootstrap	Checkout	﻿2026-12-09T18:33:52.7619220Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7620253Z with:
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7620835Z   repository: triplom/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7625163Z   token: ***
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7625909Z   ssh-strict: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7626443Z   ssh-user: git
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7627289Z   persist-credentials: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7627903Z   clean: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7628465Z   sparse-checkout-cone-mode: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7629056Z   fetch-depth: 1
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7629580Z   fetch-tags: false
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7630109Z   show-progress: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7630646Z   lfs: false
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7631160Z   submodules: false
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7631698Z   set-safe-directory: true
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7632286Z   allow-unsafe-pr-checkout: false
+argocd-bootstrap	Checkout	2026-12-09T18:33:52.7633120Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0236719Z Syncing repository: triplom/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0240274Z ##[group]Getting Git version info
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0242139Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0244107Z [command]/usr/bin/git version
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0244943Z git version 2.56.1
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0262147Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0283712Z Temporarily overriding HOME='/home/runner/work/_temp/1de957dd-5568-4a80-955c-befe7463a63e' before making global git config changes
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0287282Z Adding repository directory to the temporary git global config as a safe directory
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0290194Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0352260Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0354930Z ##[group]Determining repository object format
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0356718Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0358411Z ##[group]Initializing the repository
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0361293Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0447859Z hint: Using 'master' as the name for the initial branch. This default branch name
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0450282Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0452154Z hint: to use in all of your new repositories, which will suppress this warning,
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0453739Z hint: call:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0454781Z hint:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0455908Z hint: 	git config --global init.defaultBranch <name>
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0457660Z hint:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0459147Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0461238Z hint: 'development'. The just-created branch can be renamed via this command:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0462773Z hint:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0463731Z hint: 	git branch -m <name>
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0464944Z hint:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0466296Z hint: Disable this message with "git config set advice.defaultBranchName false"
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0469139Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0473873Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0520275Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0521955Z ##[group]Disabling automatic garbage collection
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0523057Z [command]/usr/bin/git config --local gc.auto 0
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0570597Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0572779Z ##[group]Setting up auth
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0574012Z Removing SSH command configuration
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0575611Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.0607152Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1098194Z Removing HTTP extra header
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1100304Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1123077Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1368234Z Removing includeIf entries pointing to credentials config files
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1378325Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1412143Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1650125Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1690686Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1720857Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1755013Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1786432Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1812682Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1814033Z ##[group]Fetching the repository
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.1819909Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +754042688b29c4fe2c6e313137351719195ca383:refs/remotes/pull/46/merge
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8191908Z From https://github.com/triplom/infrastructure-repo-argocd
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8195572Z  * [new ref]         754042688b29c4fe2c6e313137351719195ca383 -> pull/46/merge
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8201220Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8203056Z ##[group]Determining the checkout info
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8204876Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8205992Z [command]/usr/bin/git sparse-checkout disable
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8262509Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8293056Z ##[group]Checking out the ref
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8295857Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/46/merge
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8875647Z Note: switching to 'refs/remotes/pull/46/merge'.
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8877304Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8878578Z You are in 'detached HEAD' state. You can look around, make experimental
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8881594Z changes and commit them, and you can discard any commits you make in this
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8884049Z state without impacting any branches by switching back to a branch.
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8885452Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8886527Z If you want to create a new branch to retain commits you create, you may
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8888949Z do so (now or later) by using -c with the switch command. Example:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8890155Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8890720Z   git switch -c <new-branch-name>
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8891591Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8892456Z Or undo this operation with:
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8893470Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8894105Z   git switch -
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8894819Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8895935Z Turn off this advice by setting config variable advice.detachedHead to false
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8897823Z 
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8899702Z HEAD is now at 7540426 Merge d83438544e94ea5f4109aed061f65a1e28a52cbe into 6cfa43ab39b1e21d1fc518c3946ec55df3d70da1
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8905455Z ##[endgroup]
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8935724Z [command]/usr/bin/git log -1 --format=%H
+argocd-bootstrap	Checkout	2026-12-09T18:33:53.8959797Z 754042688b29c4fe2c6e313137351719195ca383
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	﻿2026-12-09T18:33:53.9233611Z ##[group]Run scripts/ci/install-tools.sh all
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:53.9235495Z [36;1mscripts/ci/install-tools.sh all[0m
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:53.9266139Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:53.9268307Z ##[endgroup]
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:54.1457690Z installed shellcheck 0.12.0 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:54.2940725Z installed actionlint 1.7.12 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:54.6146351Z installed kustomize 5.8.3 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:54.8468236Z installed kubeconform 0.8.0 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:55.0840839Z installed gitleaks 8.30.1 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:55.6247587Z installed helm 3.22.2 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:58.7274606Z installed yamllint 1.38.0 (pip, version pinned)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:59.0445811Z installed kubectl 1.32.13 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:59.1739983Z installed kind 0.27.0 (sha256 verified)
+argocd-bootstrap	Install pinned tools (SHA-256 verified)	2026-12-09T18:33:59.1741967Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	﻿2026-12-09T18:33:59.2069908Z ##[group]Run argocd/tests/static-checks.sh
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2070383Z [36;1margocd/tests/static-checks.sh[0m
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2070856Z [36;1margocd/tests/static-checks.sh --self-test[0m
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2094695Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2095144Z ##[endgroup]
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2844686Z ok   argocd/versions.env exists
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2845478Z ok   versions.env defines ARGOCD_VERSION
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2846485Z ok   versions.env defines ARGOCD_COMMIT
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2847696Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2848728Z ok   versions.env defines ARGOCD_IMAGE
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2849732Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2850612Z ok   versions.env defines DEX_IMAGE
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2851171Z ok   versions.env defines DEX_IMAGE_DIGEST
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2852357Z ok   versions.env defines REDIS_IMAGE
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2852869Z ok   versions.env defines REDIS_IMAGE_DIGEST
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2853631Z ok   versions.env defines ARGOCD_RECONCILIATION
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2854422Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2855270Z ok   ARGOCD_COMMIT is a full commit SHA
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2855779Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2856362Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2857227Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2857773Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2858442Z ok   ARGOCD_RECONCILIATION is a duration in seconds
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2859037Z ok   install kustomization: namespace argocd
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2859767Z ok   install kustomization references manifests/install.yaml by the recorded commit
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2860609Z ok   no branch, tag or 'stable' reference to the manifest
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2861342Z ok   image argocd: digest in the kustomization equals versions.env
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2862165Z ok   image dex: digest in the kustomization equals versions.env
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2862940Z ok   image redis: digest in the kustomization equals versions.env
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2863611Z ok   argocd-cm patch sets timeout.reconciliation 180s
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2864381Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2865080Z ok   install kustomization runs Dex at zero replicas
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2866016Z ok   resources patch sets requests and limits for at least five workloads
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2867060Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2867832Z ok   forbidden-patterns.txt is present
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2868459Z ok   forbidden patterns use Python syntax
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2869307Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2870189Z ok   argocd/bootstrap.sh: no forbidden pattern
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2870875Z ok   argocd/bootstrap.sh: set -euo pipefail
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2871550Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2872587Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2873689Z ok   argocd/teardown.sh: no forbidden pattern
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2874529Z ok   argocd/teardown.sh: set -euo pipefail
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2875358Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2876249Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2877257Z ok   argocd/repo-credentials.sh: no forbidden pattern
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2878012Z ok   argocd/repo-credentials.sh: set -euo pipefail
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2878800Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2879733Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2880482Z ok   argocd/lib/common.sh: no forbidden pattern
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2881448Z ok   argocd/lib/common.sh: set -euo pipefail
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2882212Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2882958Z ok   legacy infrastructure/argocd/base is removed
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2883639Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2884451Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2885459Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2886342Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2887258Z ok   argocd-bootstrap.yaml: permissions contents: read
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2887990Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2888735Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.2889789Z argocd static checks: all passed
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6077670Z ok   self-test: the unmodified copy passes
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6078464Z ok   self-test: 'commit not in the manifest URL' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6079071Z ok   self-test: 'manifest by tag' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6079501Z ok   self-test: 'kustomization digest differs' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6079951Z ok   self-test: 'versions.env digest malformed' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6080406Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6080838Z ok   self-test: 'reconciliation differs' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6081225Z ok   self-test: 'insecure removed' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6081675Z ok   self-test: 'validate=false in bootstrap' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6082106Z ok   self-test: 'masked failure in bootstrap' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6082584Z ok   self-test: 'kubectl without kubeconfig' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6083011Z ok   self-test: 'use-context in common.sh' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6083394Z ok   self-test: 'legacy base back' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6083815Z ok   self-test: 'script hidden by .gitignore' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6084221Z ok   self-test: 'docs without the version' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6084646Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+argocd-bootstrap	Static checks of the bootstrap and proof that each check fails on a deliberate drift	2026-12-09T18:33:59.6085123Z ok   self-test: 'workflow action unpinned' is detected
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	﻿2026-12-09T18:33:59.6215877Z ##[group]Run argocd/tests/bootstrap.sh
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:33:59.6216288Z [36;1margocd/tests/bootstrap.sh[0m
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:33:59.6238241Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:33:59.6238729Z ##[endgroup]
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:33:59.7302867Z == ArgoCD bootstrap test (dev), ArgoCD v3.4.16 (7540426, 2026-12-09T18:33Z)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:33:59.7345801Z -- 0. clusters from spec 002 (created from zero unless --use-existing)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:34:58.2924650Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.3380534Z -- 1. negative tests on dev-cluster: nothing is applied and nothing is reported as installed
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.3973049Z ok   non-loopback API server: exit 2
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.3986785Z ok   non-loopback API server: the message says not loopback
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.4000361Z ok   non-loopback API server: no RESULT line
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.6197806Z ok   wrong checksum: exit 1
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.6209594Z ok   wrong checksum: the message names the checksum
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:00.6725656Z ok   wrong checksum: the namespace argocd was not created
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:01.6529590Z ok   digest drift (kustomization differs from versions.env): exit 1
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:01.6542541Z ok   digest drift: the message names the digest
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:01.7070583Z ok   digest drift: the namespace argocd was not created
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:11.4679149Z ok   workloads not Ready within 5 s: exit 1
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:11.4698000Z ok   workloads not Ready within 5 s: the message names the timeout
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:11.4716527Z ok   workloads not Ready within 5 s: no RESULT line
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:29.0740524Z ok   teardown after the failed install: exit 0
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:29.1241586Z ok   teardown: the namespace argocd is gone
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:29.1754422Z ok   teardown: the ArgoCD CRDs are gone
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:29.1758890Z -- 2. dev-cluster: install from zero, idempotent re-run
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:48.4692451Z ok   dev: bootstrap exits 0
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:48.4707456Z ok   dev: result line says installed with the pinned version
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:48.5011909Z ok   dev: the READY lines name the six workloads
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:52.4214758Z ok   dev: re-run exits 0 and reports reconciled
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.4632555Z -- 3. dev-cluster: pinned images, live settings, version, metrics, repository access
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.5616191Z ok   dev: every container of every pod is pinned by digest
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.5650585Z ok   dev: every container image equals the digest in argocd/versions.env
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.6212799Z ok   dev: all ArgoCD pods are Running and Ready
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.7918383Z ok   dev: timeout.reconciliation is 180s in argocd-cm
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.7920580Z ok   dev: server.insecure is true (UI through loopback port-forward)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.7922183Z ok   dev: Dex runs at zero replicas
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.7922939Z ok   dev: every container has memory requests and limits
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:54.8398749Z ok   dev: the initial admin Secret exists (its data is never read)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:55.8922494Z ok   dev: /api/version reports v3.4.16
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:56.9262590Z ok   dev: controller metrics endpoint answers with Prometheus text
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:57.9662688Z ok   dev: server metrics endpoint answers with Prometheus text
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:58.9956762Z ok   dev: repo-server metrics endpoint answers with Prometheus text
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:35:59.2091911Z ok   dev: the probe revision is a full commit SHA (main resolved now, then pinned)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.7220477Z ok   dev: the repo-server reads the public repository without credentials (sync status Synced)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.8267827Z ok   dev: the probe Application is deleted (manual sync: nothing was applied)
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.8758430Z ok   dev: no Application is left
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.8759334Z -- 4. optional credentials: refused without the variables
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.8914981Z ok   repo-credentials.sh without the variables: exit 2
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.9434273Z ok   repo-credentials.sh without the variables: no Secret was created
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:03.9435053Z -- 5. teardown and the user's kubeconfig
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:17.3816769Z ok   dev: teardown exits 0 and reports removed
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:17.4331737Z ok   dev: the namespace argocd is gone
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:17.4416667Z ok   the sandbox kubeconfig is byte-identical
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:17.4488609Z ok   the user's real ~/.kube/config is byte-identical
+argocd-bootstrap	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)	2026-12-09T18:36:17.4489496Z == ArgoCD bootstrap test: 42 checks, 0 failed
+argocd-bootstrap	Post Checkout	﻿2026-12-09T18:36:23.3912472Z Post job cleanup.
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4784624Z [command]/usr/bin/git version
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4833212Z git version 2.56.1
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4873170Z Temporarily overriding HOME='/home/runner/work/_temp/bd13884f-e073-4b60-be92-f05906603474' before making global git config changes
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4874306Z Adding repository directory to the temporary git global config as a safe directory
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4879788Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4915869Z Removing SSH command configuration
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4921345Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.4956261Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5269185Z Removing HTTP extra header
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5270252Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5307119Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5607852Z Removing includeIf entries pointing to credentials config files
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5609573Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5627588Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5629236Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5630676Z includeif.gitdir:/github/workspace/.git.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5631977Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5636126Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5659802Z /home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5673167Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1eb16f77\-29f5\-40b3\-b558\-bea50bb279cd\.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5719001Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5739066Z /home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5746793Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1eb16f77\-29f5\-40b3\-b558\-bea50bb279cd\.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5778480Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5818033Z /github/runner_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5849257Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1eb16f77\-29f5\-40b3\-b558\-bea50bb279cd\.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5851720Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5868128Z /github/runner_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5871628Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1eb16f77\-29f5\-40b3\-b558\-bea50bb279cd\.config
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.5898036Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-bootstrap	Post Checkout	2026-12-09T18:36:23.6135885Z Removing credentials config '/home/runner/work/_temp/git-credentials-1eb16f77-29f5-40b3-b558-bea50bb279cd.config'
+argocd-bootstrap	Complete job	﻿2026-12-09T18:36:23.6308788Z Cleaning up orphan processes
