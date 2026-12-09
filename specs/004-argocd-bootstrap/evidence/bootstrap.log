@@ -1,4 +1,4 @@
-== ArgoCD bootstrap test (dev qa prod), ArgoCD v3.4.16 (fc7754f, 2026-12-09T17:52Z)
+== ArgoCD bootstrap test (dev qa prod), ArgoCD v3.4.16 (a162356, 2026-12-09T18:21Z)
 -- 0. clusters from spec 002 (created from zero unless --use-existing)
 ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
 ok   qa: kind/setup-kind.sh creates the cluster (exit 0)

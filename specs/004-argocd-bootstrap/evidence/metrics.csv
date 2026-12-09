@@ -1,6 +1,6 @@
 environment,component,endpoint,ok,series
 dev,controller,argocd-metrics:8082/metrics,yes,460
-dev,server,argocd-server-metrics:8083/metrics,yes,2371
+dev,server,argocd-server-metrics:8083/metrics,yes,2372
 dev,repo-server,argocd-repo-server:8084/metrics,yes,48
 qa,controller,argocd-metrics:8082/metrics,yes,460
 qa,server,argocd-server-metrics:8083/metrics,yes,2371

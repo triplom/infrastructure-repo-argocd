@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T17:52:12Z",
+  "generated_utc": "2026-12-09T18:21:51Z",
   "host": {
     "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "kernel": "6.18.33.2-microsoft-standard-WSL2",
@@ -38,7 +38,7 @@
   "node_image_id_local": "sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f",
   "git": {
     "repository": "infrastructure-repo-argocd",
-    "commit": "fc7754f81e40ba64329425f4f648fd98b7207dc9",
+    "commit": "a1623564a9b8f1260cc4475a77629cef586f9881",
     "branch": "004-argocd-bootstrap",
     "tracked_files_modified": false
   },
@@ -47,8 +47,8 @@
   },
   "git_other_repository": {
     "repository": "infrastructure-repo",
-    "commit": "1f105f0535a5e6d06c4809967363227f823f489e",
-    "branch": "main",
+    "commit": "431d6bd70277c14e4f2d62deac592cbef5621274",
+    "branch": "fix-evidence-build-tracking",
     "tracked_files_modified": false
   }
 }

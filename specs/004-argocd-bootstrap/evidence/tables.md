@@ -46,13 +46,13 @@ _Source: `checks.tsv`, step 1._
 
 | Workload | dev | qa | prod |
 |---|---|---|---|
-| statefulset/argocd-application-controller | 10 | 44 | 42 |
-| deployment/argocd-repo-server | 21 | 45 | 44 |
-| deployment/argocd-redis | 21 | 45 | 44 |
-| deployment/argocd-server | 21 | 64 | 63 |
-| deployment/argocd-applicationset-controller | 21 | 64 | 63 |
-| deployment/argocd-notifications-controller | 22 | 64 | 63 |
-| total (RESULT line) | 22 | 64 | 63 |
+| statefulset/argocd-application-controller | 19 | 38 | 42 |
+| deployment/argocd-repo-server | 19 | 42 | 43 |
+| deployment/argocd-redis | 19 | 42 | 44 |
+| deployment/argocd-server | 39 | 62 | 60 |
+| deployment/argocd-applicationset-controller | 39 | 62 | 61 |
+| deployment/argocd-notifications-controller | 39 | 63 | 61 |
+| total (RESULT line) | 39 | 63 | 61 |
 
 _Source: `timings.csv` (the `READY` and `RESULT` lines of `argocd/bootstrap.sh`)._
 
@@ -96,7 +96,7 @@ _Source: `settings.csv`._
 | Cluster | Component | Endpoint | OK | Series |
 |---|---|---|---|---|
 | dev | controller | `argocd-metrics:8082/metrics` | yes | 460 |
-| dev | server | `argocd-server-metrics:8083/metrics` | yes | 2371 |
+| dev | server | `argocd-server-metrics:8083/metrics` | yes | 2372 |
 | dev | repo-server | `argocd-repo-server:8084/metrics` | yes | 48 |
 | qa | controller | `argocd-metrics:8082/metrics` | yes | 460 |
 | qa | server | `argocd-server-metrics:8083/metrics` | yes | 2371 |
@@ -112,7 +112,7 @@ _Source: `metrics.csv`._
 | Cluster | Repository | Revision (main, pinned) | Path | Seconds to a status | Sync status | Error condition | Credentials used |
 |---|---|---|---|---|---|---|---|
 | dev | https://github.com/triplom/infrastructure-repo-argocd.git | `6cfa43ab39b1` | `docs` | 5 | Synced | none | no |
-| qa | https://github.com/triplom/infrastructure-repo-argocd.git | `6cfa43ab39b1` | `docs` | 6 | Synced | none | no |
+| qa | https://github.com/triplom/infrastructure-repo-argocd.git | `6cfa43ab39b1` | `docs` | 5 | Synced | none | no |
 | prod | https://github.com/triplom/infrastructure-repo-argocd.git | `6cfa43ab39b1` | `docs` | 6 | Synced | none | no |
 
 _Source: `repo-access.csv`._
@@ -121,9 +121,9 @@ _Source: `repo-access.csv`._
 
 | Cluster | Memory before (MiB) | Memory after (MiB) | Difference (MiB) | CPU before (%) | CPU after (%) |
 |---|---|---|---|---|---|
-| dev | 930 | 2012 | +1082 | 23.3 | 14.4 |
-| qa | 878 | 1700 | +822 | 8.7 | 10.6 |
-| prod | 1103 | 1954 | +851 | 9.5 | 11.9 |
+| dev | 880 | 1803 | +923 | 10.8 | 14.2 |
+| qa | 738 | 1649 | +911 | 13.8 | 13.0 |
+| prod | 1049 | 1850 | +801 | 10.7 | 10.4 |
 
 _Source: `resources.csv`._
 
@@ -131,14 +131,14 @@ _Source: `resources.csv`._
 
 | Phase | Available memory (MiB) | Load (1 min) |
 |---|---|---|
-| start | 10673 | 1.06 |
-| before-dev | 8827 | 3.16 |
-| before-qa | 8830 | 3.07 |
-| before-prod | 8832 | 3.07 |
-| after-dev | 9715 | 2.06 |
-| after-qa | 9060 | 1.78 |
-| after-prod | 8720 | 1.07 |
-| end | 8274 | 1.54 |
+| start | 12167 | 0.56 |
+| before-dev | 10289 | 4.54 |
+| before-qa | 10299 | 4.54 |
+| before-prod | 10312 | 4.18 |
+| after-dev | 9726 | 1.66 |
+| after-qa | 9190 | 1.38 |
+| after-prod | 8784 | 2.63 |
+| end | 8207 | 2.12 |
 
 _Source: `host.csv`._
 
