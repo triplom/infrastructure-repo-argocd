@@ -21,4 +21,4 @@ configMapGenerator:
   name: app1-config
 images:
 - name: ghcr.io/triplom/app1
-  newTag: sha-e579ebb
+  newTag: sha-9d2ac38

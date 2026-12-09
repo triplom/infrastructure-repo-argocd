@@ -5,3 +5,8 @@ resources:
 patchesStrategicMerge:
 - nginx-patch.yaml
 - php-patch.yaml
+images:
+- name: ghcr.io/triplom/php-web-app-fpm
+  newTag: sha-86d7299
+- name: ghcr.io/triplom/php-web-app-nginx
+  newTag: sha-97e3d6d

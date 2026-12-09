@@ -1,16 +1,10 @@
 # Known failures (ratchet). gate<TAB>target<TAB>rule<TAB>finding<TAB>note
 # A target listed here that passes makes the run FAIL ('stale'): remove the line when you fix the defect.
 # Finding IDs refer to specs/000-sdd-bootstrap/baseline.md. 'UNTRIAGED' is not accepted.
-actionlint	.github/workflows/ci-pipeline.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
-actionlint	.github/workflows/deploy-apps.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-argocd.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-infrastructure.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-monitoring.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/promote-apps.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
-constitution-lint	.github/workflows/ci-pipeline.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	.github/workflows/deploy-apps.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	.github/workflows/deploy-apps.yaml	IV-masked-failure	L-05	failure masked with || true
-constitution-lint	.github/workflows/deploy-apps.yaml	IX-use-context	L-16	changes the current kubectl context
 constitution-lint	.github/workflows/deploy-argocd.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	.github/workflows/deploy-argocd.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	.github/workflows/deploy-argocd.yaml	IV-masked-failure	L-05	failure masked with || true
@@ -27,15 +21,11 @@ constitution-lint	.github/workflows/deploy-monitoring.yaml	IX-use-context	L-16	c
 constitution-lint	.github/workflows/promote-apps.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	.github/workflows/promote-apps.yaml	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	L-16	changes the current kubectl context
-constitution-lint	Makefile	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	app-of-apps-infra/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps-monitoring/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
-constitution-lint	apps/app2/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	apps/external-app1/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	apps/external-app2/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/php-web-app/base/nginx-deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/php-web-app/base/php-deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	cleanup.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/argocd/applications/infrastructure.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	infrastructure/argocd/applications/monitoring.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
@@ -64,7 +54,6 @@ kustomize	infrastructure/ingress-nginx/overlays/qa	-	L-17	kustomization does not
 shellcheck	access.sh	-	L-20	shellcheck warning
 shellcheck	bootstrap.sh	-	L-20	shellcheck warning
 shellcheck	infrastructure/github-registry/setup-registry.sh	-	L-20	shellcheck warning
-yamllint	.github/workflows/ci-pipeline.yaml	-	L-19	YAML formatting
 yamllint	.github/workflows/deploy-argocd.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-infra/values.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-monitoring/Chart.yaml	-	L-19	YAML formatting
@@ -76,7 +65,6 @@ yamllint	apps/alertmanager/base/service.yaml	-	L-19	YAML formatting
 yamllint	apps/alertmanager/overlays/dev/kustomization.yaml	-	L-19	YAML formatting
 yamllint	apps/app1/base/configmap.yaml	-	L-19	YAML formatting
 yamllint	apps/app1/base/kustomization.yaml	-	L-19	YAML formatting
-yamllint	apps/app1/base/service.yaml	-	L-19	YAML formatting
 yamllint	apps/app1/overlays/dev/patches.yaml	-	L-19	YAML formatting
 yamllint	apps/app1/overlays/prod/ingress.yaml	-	L-19	YAML formatting
 yamllint	apps/app1/overlays/prod/patches.yaml	-	L-19	YAML formatting
@@ -90,10 +78,8 @@ yamllint	apps/app2/base/service.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/dev/ingress.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/dev/patches.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/prod/ingress.yaml	-	L-19	YAML formatting
-yamllint	apps/app2/overlays/prod/kustomization.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/prod/patches.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/qa/ingress.yaml	-	L-19	YAML formatting
-yamllint	apps/app2/overlays/qa/kustomization.yaml	-	L-19	YAML formatting
 yamllint	apps/app2/overlays/qa/patches.yaml	-	L-19	YAML formatting
 yamllint	apps/grafana/base/argocd-dashboard-configmap.yaml	-	L-19	YAML formatting
 yamllint	apps/grafana/base/dashboard-k8s-comprehensive.yaml	-	L-19	YAML formatting

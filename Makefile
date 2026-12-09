@@ -19,11 +19,14 @@ help:
 	@echo "  kind-down           Delete the KIND clusters and their kubeconfig files"
 	@echo "  kind-test           Lifecycle test of the KIND scripts (ALL=1 for all three clusters)"
 	@echo "  kind-evidence       Full lifecycle run that writes the thesis evidence (docs/evidence.md)"
+	@echo "  images-plan         Which images would be built and which reused"
+	@echo "  images-build        Build and smoke-test the missing images locally (no publish)"
+	@echo "  images-test         Static checks, self-test and build-flow test of the image pipeline"
+	@echo "  images-evidence     Thesis evidence of the image pipeline (docs/evidence.md)"
 	@echo "  setup-argocd        Install ArgoCD on current cluster"
 	@echo "  bootstrap-argocd    Bootstrap ArgoCD with root application"
 	@echo "  get-argocd-password Get the ArgoCD admin password"
 	@echo "  port-forward-argocd Port forward ArgoCD UI to localhost:8080"
-	@echo "  build-app           Build and push app1 Docker image"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -84,15 +87,6 @@ port-forward-argocd:
 	@echo "Port forwarding ArgoCD server to http://localhost:8080"
 	kubectl port-forward svc/argocd-server -n argocd 8080:443
 
-# Build and push app1
-.PHONY: build-app
-build-app:
-	@echo "Building and pushing app1 Docker image..."
-	cd src/app1 && \
-	docker build -t ghcr.io/triplom/app1:latest . && \
-	docker push ghcr.io/triplom/app1:latest
-	@echo "Image built and pushed successfully!"
-
 # Setup GitHub Container Registry
 .PHONY: github-setup
 setup-registry:
@@ -149,21 +143,24 @@ port-forward-app:
 	@echo "Port forwarding app1 to http://localhost:8081"
 	kubectl port-forward svc/app1 -n app1-dev 8081:80
 
-# Update application image
-.PHONY: update-image
-update-image:
-	@if [ -z "$$VERSION" ]; then \
-		echo "Error: VERSION environment variable not set"; \
-		echo "Usage: VERSION=v1.0.0 make update-image"; \
-		exit 1; \
-	fi
-	@echo "Updating app1 image to version $(VERSION)..."
-	cd src/app1 && \
-	docker build -t ghcr.io/triplom/app1:$(VERSION) . && \
-	docker push ghcr.io/triplom/app1:$(VERSION) && \
-	cd ../.. && \
-	./update-image.sh app1 $(VERSION)
-	@echo "Image updated and configuration committed!"
+
+# Images (spec 003): content-addressed tags, build what is missing, smoke-test, never publish from here (CI publishes). See docs/images.md.
+.PHONY: images-plan images-build images-test images-evidence
+images-plan:
+	bash scripts/images/build.sh --plan
+
+images-build:
+	bash scripts/images/build.sh
+
+images-test:
+	bash scripts/images/static-checks.sh
+	bash scripts/images/static-checks.sh --self-test
+	bash scripts/images/tests/build-flow.sh
+
+# Thesis evidence of spec 003 (docs/evidence.md): needs published images and a clean committed tree. OTHER=<other scenario repository>.
+images-evidence:
+	./scripts/ci/install-tools.sh all
+	bash scripts/images/tests/images-evidence.sh --evidence specs/003-ghcr-ci-pipeline/evidence $(if $(OTHER),--other $(OTHER),)
 
 # Quality gates (constitution principle VI, spec 001). Failures are never masked.
 .PHONY: gates test
@@ -175,4 +172,6 @@ gates:
 test: gates
 	bash kind/tests/static-checks.sh
 	bash kind/tests/static-checks.sh --self-test
+	bash scripts/images/static-checks.sh
+	bash scripts/images/static-checks.sh --self-test
 	bash scripts/parity-check.sh --self-test

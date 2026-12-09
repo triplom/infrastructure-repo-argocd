@@ -68,11 +68,11 @@ root  (Helm chart: root-app/)
 ```
 infrastructure-repo-argocd/
 ├── .github/workflows/
-│   ├── ci-pipeline.yaml             # Legacy CI: build + update manifests (GHCR)
+│   ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
+│   ├── ci-pipeline.yaml             # Calls build-images, then commits the new tags to the dev overlays
 │   ├── deploy-argocd.yaml           # One-shot: install ArgoCD + bootstrap root app
 │   ├── deploy-infrastructure.yaml   # Validate manifests + bootstrap ArgoCD (KIND)
 │   ├── deploy-monitoring.yaml       # Validate + GitOps-commit monitoring changes
-│   ├── deploy-apps.yaml             # Build images → update kustomization → ArgoCD syncs
 │   └── promote-apps.yaml            # Promote image tag dev → qa → prod via Git commit
 ├── root-app/                        # Helm chart — creates the three app-of-apps
 │   ├── Chart.yaml
@@ -183,35 +183,30 @@ validate (helm lint + kustomize build)
         └── [optional] argocd-sync (force sync via ArgoCD CLI)
 ```
 
-### 4. Deploy Apps (`deploy-apps.yaml`)
+### 4. CI Pipeline (`ci-pipeline.yaml`, spec 003)
 
-Builds Docker images for `app1` and `app2`, pushes them to Docker Hub, and updates the image tag in the Kustomize overlay for the target environment. The Git commit triggers ArgoCD to sync — no `kubectl` is run by CI.
+Calls the shared image workflow (`build-images.yaml`): images for `app1`, `app2` and the PHP app are built from `src/`, smoke-tested and published to GHCR with
+content-addressed tags (`sha-<7 hex>`, see [docs/images.md](docs/images.md)). On `main` a second job commits the new tags to `apps/*/overlays/dev/kustomization.yaml`
+(and nothing else, one `[skip ci]` commit, serialised). The Git commit triggers ArgoCD to sync; CI never holds cluster credentials and never calls `argocd` or `kubectl`.
 
-**Triggers:** push to `main` affecting `src/**` or `apps/**`; pull requests; manual dispatch.
+**Triggers:** push to `main` affecting `src/**` or `scripts/images/**`; manual dispatch (input `publish`). Pull requests that change `src/**` run `build-images.yaml` directly (build and smoke test, no publish).
 
 ```
-build (matrix: app1, app2) → push Docker Hub
-  └── gitops-update (update kustomization newTag → git commit → ArgoCD auto-syncs)
-        └── argocd-status (report sync status if cluster accessible)
+images (build-images.yaml: plan → build missing → smoke test → publish)
+  └── update-dev-overlay (set dev tags → only dev files changed? → one commit → ArgoCD auto-syncs)
 ```
 
 ### 5. Promote Apps (`promote-apps.yaml`)
 
 Copies the image tag from the source environment's `kustomization.yaml` to the target environment and commits. ArgoCD on the target cluster detects and applies the change — no cluster credentials needed in CI for promotion.
 
-**Triggers:** manual dispatch (choose source env, target env, application, and optional tag); auto-triggered after `Deploy Apps` succeeds on `main`.
+**Triggers:** manual dispatch (choose source env, target env, application, and optional tag); the former automatic trigger after the old `Deploy Apps` workflow no longer exists (promotion is redesigned in spec 007).
 
 ```
 resolve tag (from source env kustomization or git SHA)
   └── update target env kustomizations → git commit
         └── [optional] argocd-sync (force sync on target cluster)
 ```
-
-### 6. CI Pipeline (`ci-pipeline.yaml`)
-
-Original CI pipeline — builds images and updates all environment manifests in one pass. Retained for reference; `deploy-apps.yaml` is the primary pipeline for GitOps deployments.
-
-**Triggers:** push to `main` affecting `src/**`; manual dispatch.
 
 ---
 
@@ -326,11 +321,11 @@ Each promotion step:
 
 | Secret | Value | Used by |
 |---|---|---|
-| `DOCKERHUB_USERNAME` | `triplom` | `deploy-apps.yaml`, `ci-pipeline.yaml` |
-| `DOCKERHUB_TOKEN` | Docker Hub PAT | `deploy-apps.yaml`, `ci-pipeline.yaml` |
-| `PAT` | GitHub PAT (for manifest commits) | `deploy-apps.yaml`, `promote-apps.yaml`, `deploy-monitoring.yaml` |
+| `PAT` | GitHub PAT (for manifest commits) | `promote-apps.yaml`, `deploy-monitoring.yaml` |
 | `KUBECONFIG` | base64-encoded kubeconfig (bootstrap only) | `deploy-infrastructure.yaml`, `deploy-argocd.yaml` |
 | `SSH_PRIVATE_KEY` | SSH key for ArgoCD repo access | `deploy-argocd.yaml` |
+
+Image publishing and the dev overlay commit (`build-images.yaml`, `ci-pipeline.yaml`) use only the built-in `GITHUB_TOKEN`: no Docker Hub, no PAT, no cluster credential.
 
 Generate the kubeconfig secret:
 ```bash
@@ -370,12 +365,13 @@ networking:
 
 ## Container Images
 
-Images are pushed to Docker Hub under `triplom/`:
+Images are published to GHCR under `ghcr.io/triplom/` (public, no pull secret) with content-addressed tags `sha-<7 hex>`; see [docs/images.md](docs/images.md):
 
-| Application | Image |
-|---|---|
-| app1 | `triplom/app1:<sha-tag>` |
-| app2 | `triplom/app2:<sha-tag>` |
+| Application | Image | Source |
+|---|---|---|
+| app1 | `ghcr.io/triplom/app1:sha-<7 hex>` | `src/app1` |
+| app2 | `ghcr.io/triplom/app2:sha-<7 hex>` | `src/app2` |
+| PHP app (two containers) | `ghcr.io/triplom/php-web-app-fpm:sha-<7 hex>`, `ghcr.io/triplom/php-web-app-nginx:sha-<7 hex>` | `src/php-web-app/{fpm,nginx}` |
 
 ---
 
