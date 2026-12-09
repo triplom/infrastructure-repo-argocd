@@ -1,54 +1,48 @@
+"""Sample application of the GitOps comparison. Every app speaks the contract in docs/app-contract.md."""
+import logging
 import os
 import time
-from flask import Flask, jsonify
-from prometheus_client import start_http_server, Counter, Histogram
-import logging
 
-# Configure logging  
-# Thesis Chapter 6 Evaluation: End-to-End GitOps Pipeline Test
-logging_level = os.environ.get('LOG_LEVEL', 'INFO').upper()
-logging.basicConfig(level=getattr(logging, logging_level),
-                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger('app1')
+from flask import Flask, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
-# Create the Flask application
-app = Flask(__name__)
+APP_NAME = os.environ.get("APP_NAME", "app")
+APP_VERSION = os.environ.get("APP_VERSION", "dev")
+ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
 
-# Define metrics
-REQUEST_COUNT = Counter('app_request_count', 'Application Request Count',
-                       ['method', 'endpoint', 'http_status'])
-REQUEST_LATENCY = Histogram('app_request_latency_seconds', 'Application Request Latency',
-                           ['method', 'endpoint'])
+logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger(APP_NAME)
 
-@app.route('/')
+app = Flask(APP_NAME)
+
+REQUEST_COUNT = Counter("app_request_count", "Application request count", ["method", "endpoint", "http_status"])
+REQUEST_LATENCY = Histogram("app_request_latency_seconds", "Application request latency in seconds", ["method", "endpoint"])
+KNOWN_ENDPOINTS = {"/", "/health", "/metrics"}
+
+
+@app.before_request
+def start_timer():
+    g.started = time.perf_counter()
+
+
+@app.after_request
+def record(response):
+    endpoint = request.path if request.path in KNOWN_ENDPOINTS else "other"
+    REQUEST_COUNT.labels(request.method, endpoint, response.status_code).inc()
+    REQUEST_LATENCY.labels(request.method, endpoint).observe(time.perf_counter() - g.started)
+    return response
+
+
+@app.route("/")
 def index():
-    start_time = time.time()
-    logger.info("Received request for index page")
-    
-    response_data = {
-        'app': 'app1',
-        'version': '1.0.0',
-        'environment': os.environ.get('ENVIRONMENT', 'development')
-    }
-    
-    # Record metrics
-    REQUEST_COUNT.labels('GET', '/', 200).inc()
-    REQUEST_LATENCY.labels('GET', '/').observe(time.time() - start_time)
-    
-    return jsonify(response_data)
+    return jsonify({"app": APP_NAME, "version": APP_VERSION, "environment": ENVIRONMENT})
 
-@app.route('/health')
+
+@app.route("/health")
 def health():
-    return jsonify({
-        'status': 'ok',
-        'version': 'thesis-evaluation-v1.0',
-        'deployment_test': 'Chapter 6 GitOps End-to-End Pipeline'
-    })
+    return jsonify({"status": "ok"})
 
-if __name__ == '__main__':
-    # Start up the server to expose metrics
-    start_http_server(9090)
-    logger.info("Metrics server started on port 9090")
-    
-    # Start the Flask application
-    app.run(host='0.0.0.0', port=8080)# Testing GHCR auth fix - Sun Oct 12 16:36:32 WEST 2025
+
+@app.route("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}

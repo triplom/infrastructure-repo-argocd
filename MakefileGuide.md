@@ -40,7 +40,8 @@ make help
 | `make bootstrap-argocd` | Bootstrap ArgoCD with the root application |
 | `make get-argocd-password` | Get the ArgoCD admin password |
 | `make port-forward-argocd` | Port forward ArgoCD UI to localhost:8080 |
-| `make build-app` | Build and push app1 Docker image |
+| `make images-plan` | Which images would be built and which reused |
+| `make images-build` | Build and smoke-test the missing images locally (CI publishes) |
 | `make clean-clusters` | Delete all KIND clusters |
 
 ### Infrastructure Commands
@@ -58,7 +59,6 @@ make help
 | Command | Description |
 | --- | --- |
 | `make port-forward-app` | Port forward app1 to localhost:8081 |
-| `VERSION=v1.0.0 make update-image` | Update app1 image to specified version |
 
 ### Monitoring Commands
 
@@ -106,11 +106,11 @@ GITHUB_PAT=your_github_token make setup-registry
 ### Building and Updating Applications
 
 ```bash
-# Build and push the latest version of app1
-make build-app
+# Which images would be built, which reused (content-addressed tags, see docs/images.md)
+make images-plan
 
-# Build and push a specific version
-VERSION=v1.2.3 make update-image
+# Build and smoke-test the missing images locally; CI publishes them
+make images-build
 ```
 
 ### Testing Applications
