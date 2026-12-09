@@ -20,7 +20,8 @@ Thesis locations follow the issue "Thesis impact" (Ch. 5 §5.8.5, Appendix B.6 a
 | `screenshots/README.md`, `SHA256SUMS` | - | Appendix E | What each image shows, where it came from; integrity of the evidence files |
 
 ## Notes
-- `tables.md` was regenerated from the raw files after the run with a corrected caption of the timings table (the first cluster is not a cold start, see the checklist); no raw file changed.
+- The first cluster of the run is not a cold start (the negative tests ran on it first and pulled images): see the caption of the timings table and the checklist.
+- The evidence was produced twice. The first run used a file that git did not track (checklist, finding 8); it was repeated from the corrected commit and only the second run is kept.
 - The UI screenshots come from a separate session (`argocd-ui.md`), not from the acceptance test run, because the test removes ArgoCD at its end.
 
 ## Reproduce
