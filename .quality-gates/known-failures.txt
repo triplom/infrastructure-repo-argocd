@@ -45,8 +45,6 @@ constitution-lint	infrastructure/github-registry/setup-registry.sh	I-mutable-ref
 constitution-lint	infrastructure/github-registry/setup-registry.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/monitoring/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	kind/monitoring-stack.sh	IX-use-context	L-16	changes the current kubectl context
-constitution-lint	kind/setup-kind.sh	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	kind/setup-kind.sh	IX-use-context	L-16	changes the current kubectl context
 constitution-lint	root-app/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	setup-multi-cluster.sh	IX-use-context	L-16	changes the current kubectl context
 kind-smoke	apps/external-app2/overlays/dev	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
@@ -66,7 +64,6 @@ kustomize	infrastructure/ingress-nginx/overlays/qa	-	L-17	kustomization does not
 shellcheck	access.sh	-	L-20	shellcheck warning
 shellcheck	bootstrap.sh	-	L-20	shellcheck warning
 shellcheck	infrastructure/github-registry/setup-registry.sh	-	L-20	shellcheck warning
-shellcheck	kind/setup-kind.sh	-	L-20	shellcheck warning
 yamllint	.github/workflows/ci-pipeline.yaml	-	L-19	YAML formatting
 yamllint	.github/workflows/deploy-argocd.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-infra/values.yaml	-	L-19	YAML formatting
@@ -140,6 +137,3 @@ yamllint	infrastructure/monitoring/overlays/prod/kustomization.yaml	-	L-19	YAML 
 yamllint	infrastructure/monitoring/overlays/prod/values-patch.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/monitoring/overlays/qa/kustomization.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/monitoring/overlays/qa/values-patch.yaml	-	L-19	YAML formatting
-yamllint	kind/clusters/dev-cluster-config.yaml	-	L-19	YAML formatting
-yamllint	kind/clusters/prod-cluster-config.yaml	-	L-19	YAML formatting
-yamllint	kind/clusters/qa-cluster-config.yaml	-	L-19	YAML formatting

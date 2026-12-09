@@ -124,7 +124,10 @@ infrastructure-repo-argocd/
 │   └── app2/                        # app2 source code + Dockerfile
 ├── kind/
 │   ├── clusters/                    # KIND cluster config files (dev/qa/prod)
-│   ├── setup-kind.sh                # Provision local KIND clusters
+│   ├── setup-kind.sh                # Provision local KIND clusters (pinned, idempotent)
+│   ├── teardown-kind.sh             # Delete them again
+│   ├── lib/common.sh                # Shared helpers
+│   ├── tests/                       # static checks and lifecycle test
 │   └── monitoring-stack.sh          # Install monitoring on a cluster
 ├── docs/
 │   ├── chapter-5-argocd-implementation.md
@@ -230,14 +233,16 @@ chmod +x /usr/local/bin/argocd
 ### 1. Provision KIND clusters
 
 ```bash
-./kind/setup-kind.sh
-# Creates: kind-dev-cluster, kind-qa-cluster, kind-prod-cluster
+scripts/ci/install-tools.sh smoke   # once: pinned kind and kubectl in .tools/bin (Docker must be installed)
+./kind/setup-kind.sh                # idempotent; --verify checks, --force <env> re-creates, kind/teardown-kind.sh deletes
+# Creates dev-cluster, qa-cluster, prod-cluster (contexts kind-<env>-cluster) with one kubeconfig each in .kube/;
+# ~/.kube/config is never touched. See docs/kind-clusters.md and docs/versions.md.
 ```
 
 ### 2. Bootstrap ArgoCD (one-time)
 
 ```bash
-kubectl config use-context kind-dev-cluster
+export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
 
 # Install ArgoCD
 kubectl create namespace argocd

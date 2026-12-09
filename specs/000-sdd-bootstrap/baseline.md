@@ -53,6 +53,12 @@ _Findings L-15 to L-21 were added by spec 001 (first run of the quality gates on
 | L-19 | 76 YAML files fail yamllint (mostly formatting) | VI | opportunistic, ratchet (spec 001) |
 | L-20 | shellcheck warnings in `access.sh`, `bootstrap.sh`, `kind/setup-kind.sh`, `setup-registry.sh` | IV, VI | 002, 003 |
 | L-21 | shellcheck findings (SC2086 info, SC2337) inside `run:` steps of 6 workflows | VI | 003, 004, 007 |
+| L-22 | **The configs mount the host `/etc/resolv.conf` into the control-plane node** (`extraMounts`, read-only; the push repo has no mount): on this host (Docker 29.10.1, systemd-resolved stub) the node never boots (kind: `could not find a log line that matches "Reached target .*Multi-User System.*"`), so the committed configs cannot create a cluster here and parity with the push repo is broken. A plain config resolves `github.com` and `ghcr.io` from pods and pulls images (probe 2026-12-08) | II | 002 |
+| L-23 | Same defects as P-21: `kind/setup-kind.sh` is byte-identical to the push repo's (sudo installs, unpinned tools, kubeconfig and base64 files in the repository root, no `--kubeconfig`, `--wait` returns before workers are Ready, broken clusters skipped) | I, V, IV, IX | 002 |
+| L-24 | `kind/clusters/girus-cluster-config.yaml` (Kubernetes v1.33.7, API server `192.168.1.85`, non-loopback) is committed next to the experiment clusters; the `girus` cluster is a separate learning environment, not part of the experiment | II, IX | 002 |
+| L-25 | CI warning on every run (observed 2026-12-08): `actions/checkout@v4` and `actions/upload-artifact@v4` target Node.js 20, which GitHub is deprecating (forced to Node 24); the actions are pinned by major version only | I | 001 follow-up (bump when pinning actions) |
+
+_Findings L-22 to L-24 were added by spec 002 (2026-12-08); L-25 was observed in the first CI run of spec 002._
 
 ## Verification baseline (to be re-run as the first task of each spec)
 - `kustomize build` for every overlay; `helm template`/`helm lint` for the three Helm charts;

@@ -17,8 +17,8 @@ This chapter details the complete implementation of ArgoCD as the pull-based Git
 ### 5.2.2 Cluster Preparation
 
 ```bash
-# Create KIND cluster with ingress support
-kind create cluster --name dev-cluster --config kind-cluster-config.yaml
+# Create the KIND cluster (pinned node image, ingress host ports from kind/clusters/dev-cluster-config.yaml)
+./kind/setup-kind.sh dev
 
 # Install ingress-nginx controller
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml

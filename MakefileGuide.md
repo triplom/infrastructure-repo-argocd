@@ -76,8 +76,8 @@ To set up the entire infrastructure from scratch:
 # Create all clusters
 make setup-clusters
 
-# Switch to dev cluster
-kubectl config use-context kind-dev-cluster
+# Use the dev cluster in this shell (kubeconfigs are in .kube/, ~/.kube/config is not touched)
+export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"
 
 # Install all infrastructure components
 make setup-infra
@@ -137,14 +137,14 @@ make port-forward-argocd
 ### Working with Different Clusters
 
 ```bash
-# Switch to development cluster
-kubectl config use-context kind-dev-cluster
+# Use the development cluster in this shell
+export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"
 
-# Switch to QA cluster
-kubectl config use-context kind-qa-cluster
+# Use the QA cluster in this shell
+export KUBECONFIG="$PWD/.kube/qa-cluster.kubeconfig"
 
-# Switch to production cluster
-kubectl config use-context kind-prod-cluster
+# Use the production cluster in this shell
+export KUBECONFIG="$PWD/.kube/prod-cluster.kubeconfig"
 ```
 
 ### Cleaning Up
@@ -210,7 +210,7 @@ If cluster creation fails:
 3. Try creating clusters individually:
 
    ```bash
-   kind create cluster --name dev-cluster --config kind/clusters/dev-cluster-config.yaml
+   ./kind/setup-kind.sh dev       # add --force to re-create it
    ```
 
 ---

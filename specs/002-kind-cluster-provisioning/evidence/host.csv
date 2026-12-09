@@ -1,0 +1,6 @@
+phase,mem_available_mib,load1
+baseline-before-decoy,10180,4.05
+decoy-up,9747,4.68
+after-create,7808,4.38
+settled-60s,7848,2.25
+after-teardown,9877,3.51
