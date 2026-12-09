@@ -1,0 +1,4 @@
+environment,fpm_tag,nginx_tag,ready_seconds,fetch_seconds,page_status,version_in_page,environment_in_page,info_json_version
+dev,sha-74e7a95,sha-97e3d6d,9,0.046,200,yes,yes,sha-74e7a95
+qa,sha-74e7a95,sha-97e3d6d,7,0.030,200,yes,yes,sha-74e7a95
+prod,sha-74e7a95,sha-97e3d6d,7,0.029,200,yes,yes,sha-74e7a95
