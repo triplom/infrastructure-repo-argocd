@@ -1,15 +1,9 @@
 # Known failures (ratchet). gate<TAB>target<TAB>rule<TAB>finding<TAB>note
 # A target listed here that passes makes the run FAIL ('stale'): remove the line when you fix the defect.
 # Finding IDs refer to specs/000-sdd-bootstrap/baseline.md. 'UNTRIAGED' is not accepted.
-actionlint	.github/workflows/deploy-argocd.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-infrastructure.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-monitoring.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/promote-apps.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
-constitution-lint	.github/workflows/deploy-argocd.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
-constitution-lint	.github/workflows/deploy-argocd.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	.github/workflows/deploy-argocd.yaml	IV-masked-failure	L-05	failure masked with || true
-constitution-lint	.github/workflows/deploy-argocd.yaml	IV-validate-false	L-05	schema validation disabled (--validate=false)
-constitution-lint	.github/workflows/deploy-argocd.yaml	IX-use-context	L-16	changes the current kubectl context
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	IV-masked-failure	L-05	failure masked with || true
@@ -54,7 +48,6 @@ kustomize	infrastructure/ingress-nginx/overlays/qa	-	L-17	kustomization does not
 shellcheck	access.sh	-	L-20	shellcheck warning
 shellcheck	bootstrap.sh	-	L-20	shellcheck warning
 shellcheck	infrastructure/github-registry/setup-registry.sh	-	L-20	shellcheck warning
-yamllint	.github/workflows/deploy-argocd.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-infra/values.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-monitoring/Chart.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps/Chart.yaml	-	L-19	YAML formatting
@@ -99,9 +92,6 @@ yamllint	apps/prometheus/base/service.yaml	-	L-19	YAML formatting
 yamllint	apps/prometheus/overlays/dev/deployment-patch.yaml	-	L-19	YAML formatting
 yamllint	apps/prometheus/overlays/dev/kustomization.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/argocd/applications/monitoring.yaml	-	L-19	YAML formatting
-yamllint	infrastructure/argocd/base/install.yaml	-	L-19	YAML formatting
-yamllint	infrastructure/argocd/base/kustomization.yaml	-	L-19	YAML formatting
-yamllint	infrastructure/argocd/base/namespace.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/argocd/projects/default.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/argocd/projects/infrastructure.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/cert-manager/base/kustomization.yaml	-	L-19	YAML formatting
