@@ -9,6 +9,7 @@ import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -60,6 +61,14 @@ def versions(root):
             if m:
                 out[m.group(1)] = m.group(2)
     return out
+
+
+def visible_to_git(root, rel):
+    """True when git would see the file (tracked, or untracked and not ignored). Always True outside a git work tree."""
+    if not os.path.isdir(os.path.join(root, ".git")):
+        return True
+    r = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "--", rel], capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == rel
 
 
 def strip_comment(line):
@@ -120,6 +129,7 @@ def check_scripts(root, res):
         if not exists(root, rel):
             res.check(False, "", f"{rel} is missing")
             continue
+        res.check(visible_to_git(root, rel), f"{rel}: visible to git (not hidden by .gitignore)", f"{rel}: ignored by .gitignore, so it would never be committed (a CI checkout would not have it)")
         lines = [strip_comment(l) for l in read(root, rel).splitlines()]
         text = "\n".join(lines)
         bad = [p for p in patterns if re.search(p, text)]
@@ -175,6 +185,8 @@ def self_test():
             s = os.path.join(REPO, p)
             if os.path.exists(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(os.path.join(REPO, ".gitignore"), os.path.join(base, ".gitignore"))
+        subprocess.run(["git", "init", "-q", base], check=True)
         res = run_checks(base)
         if res.fails:
             print("FAIL self-test: the unmodified copy must pass")
@@ -214,6 +226,7 @@ def self_test():
             ("kubectl without kubeconfig", append("argocd/teardown.sh", "\nkubectl get ns\n")),
             ("use-context in common.sh", append("argocd/lib/common.sh", "\nkubectl --kubeconfig x config use-context y\n")),
             ("legacy base back", restore_legacy),
+            ("script hidden by .gitignore", sub(".gitignore", r"^!argocd/lib/\n", "")),
             ("docs without the version", sub("docs/argocd.md", r"v3\.4\.\d+", "v0.0.0", count=0)),
             ("workflow with a kubeconfig secret", append(".github/workflows/argocd-bootstrap.yaml", "\n# KUBECONFIG: ${{ secrets.KUBECONFIG }}\n")),
             ("workflow action unpinned", sub(".github/workflows/argocd-bootstrap.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
