@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: php-fpm
-        image: ghcr.io/triplom/php-fpm:latest
+        image: ghcr.io/triplom/php-web-app-fpm
         ports:
         - containerPort: 9000
         resources:

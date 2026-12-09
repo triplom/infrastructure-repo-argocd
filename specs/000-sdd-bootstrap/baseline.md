@@ -57,8 +57,11 @@ _Findings L-15 to L-21 were added by spec 001 (first run of the quality gates on
 | L-23 | Same defects as P-21: `kind/setup-kind.sh` is byte-identical to the push repo's (sudo installs, unpinned tools, kubeconfig and base64 files in the repository root, no `--kubeconfig`, `--wait` returns before workers are Ready, broken clusters skipped) | I, V, IV, IX | 002 |
 | L-24 | `kind/clusters/girus-cluster-config.yaml` (Kubernetes v1.33.7, API server `192.168.1.85`, non-loopback) is committed next to the experiment clusters; the `girus` cluster is a separate learning environment, not part of the experiment | II, IX | 002 |
 | L-25 | CI warning on every run (observed 2026-12-08): `actions/checkout@v4` and `actions/upload-artifact@v4` target Node.js 20, which GitHub is deprecating (forced to Node 24); the actions are pinned by major version only | I | 001 follow-up (bump when pinning actions) |
+| L-26 | **The two repositories build different programs called `app1` and `app2`**: push = Flask under gunicorn on port 8000 with `ENV`, `/metrics` as JSON; pull = Flask development server on 8080 with a metrics server on 9090 and `ENVIRONMENT`; Dockerfiles, dependency pins (Flask/Werkzeug/gunicorn/requests versus Flask/Werkzeug/prometheus_client) and manifests (ports, probes) differ. "Same applications, images" (constitution II) does not hold | II | 003 |
+| L-27 | The thesis' PHP app (`triplom/k8s-web-app-php`) is Sylius 1.7.0 RC on PHP ^7.3 (end of life) with MySQL and 151 Composer packages; its php-fpm and nginx images contain no application code (the source is mounted from a volume), so it cannot be deployed as an immutable image pair; neither scenario repository contains a PHP app source | II, I | 003 (stand-in, owner to confirm) |
+| L-28 | Overlays of the standard apps have no `images:` entry (push: the deploy `sed -i s/newTag:.../` is a silent no-op) or placeholder and stale tags (`ghcr.io/triplom/app1:pipeline-test` as match key, `main-dcdaf90` in prod); base deployments use `:latest` (push) or `:pipeline-test` (pull) | I, III | 003 |
 
-_Findings L-22 to L-24 were added by spec 002 (2026-12-08); L-25 was observed in the first CI run of spec 002._
+_Findings L-22 to L-24 were added by spec 002 (2026-12-08); L-25 was observed in the first CI run of spec 002; L-26 to L-28 were added by spec 003 (2026-12-09)._
 
 ## Verification baseline (to be re-run as the first task of each spec)
 - `kustomize build` for every overlay; `helm template`/`helm lint` for the three Helm charts;

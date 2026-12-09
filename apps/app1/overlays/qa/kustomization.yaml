@@ -12,15 +12,13 @@ patches:
     kind: Deployment
     name: app1
 
-images:
-- name: ghcr.io/triplom/app1:pipeline-test
-  newName: ghcr.io/triplom/app1
-  newTag: "sha-ead41b0"
 
 configMapGenerator:
-- name: app1-config
-  behavior: merge
+- behavior: merge
   literals:
   - ENVIRONMENT=qa
   - LOG_LEVEL=INFO
-
+  name: app1-config
+images:
+- name: ghcr.io/triplom/app1
+  newTag: sha-e579ebb

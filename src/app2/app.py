@@ -1,56 +1,48 @@
-# File: src/app1/app.py
-from flask import Flask, jsonify
+"""Sample application of the GitOps comparison. Every app speaks the contract in docs/app-contract.md."""
+import logging
 import os
-import socket
-import prometheus_client
-from prometheus_client import Counter, Histogram
 import time
 
-# Create metrics
-REQUEST_COUNT = Counter(
-    'app_request_count', 
-    'Application Request Count',
-    ['method', 'endpoint', 'http_status']
-)
-REQUEST_LATENCY = Histogram(
-    'app_request_latency_seconds', 
-    'Application Request Latency', 
-    ['method', 'endpoint']
-)
+from flask import Flask, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
-app = Flask(__name__)
+APP_NAME = os.environ.get("APP_NAME", "app")
+APP_VERSION = os.environ.get("APP_VERSION", "dev")
+ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
 
-# Expose metrics endpoint
-@app.route('/metrics')
-def metrics():
-    return prometheus_client.generate_latest()
+logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger(APP_NAME)
 
-# Define handlers
-@app.route('/')
-def home():
-    start_time = time.time()
-    host_name = socket.gethostname()
-    host_ip = socket.gethostbyname(host_name)
-    environment = os.environ.get('ENVIRONMENT', 'unknown')
-    
-    response = {
-        'message': 'Hello from App1!',
-        'hostname': host_name,
-        'hostip': host_ip,
-        'environment': environment,
-        'version': os.environ.get('VERSION', '1.0.0')
-    }
-    
-    request_latency = time.time() - start_time
-    REQUEST_LATENCY.labels('GET', '/').observe(request_latency)
-    REQUEST_COUNT.labels('GET', '/', 200).inc()
-    
-    return jsonify(response)
+app = Flask(APP_NAME)
 
-@app.route('/health')
+REQUEST_COUNT = Counter("app_request_count", "Application request count", ["method", "endpoint", "http_status"])
+REQUEST_LATENCY = Histogram("app_request_latency_seconds", "Application request latency in seconds", ["method", "endpoint"])
+KNOWN_ENDPOINTS = {"/", "/health", "/metrics"}
+
+
+@app.before_request
+def start_timer():
+    g.started = time.perf_counter()
+
+
+@app.after_request
+def record(response):
+    endpoint = request.path if request.path in KNOWN_ENDPOINTS else "other"
+    REQUEST_COUNT.labels(request.method, endpoint, response.status_code).inc()
+    REQUEST_LATENCY.labels(request.method, endpoint).observe(time.perf_counter() - g.started)
+    return response
+
+
+@app.route("/")
+def index():
+    return jsonify({"app": APP_NAME, "version": APP_VERSION, "environment": ENVIRONMENT})
+
+
+@app.route("/health")
 def health():
-    REQUEST_COUNT.labels('GET', '/health', 200).inc()
-    return jsonify({'status': 'ok'})
+    return jsonify({"status": "ok"})
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8080)
+
+@app.route("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}

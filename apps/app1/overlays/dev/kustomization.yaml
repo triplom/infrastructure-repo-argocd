@@ -13,6 +13,5 @@ patches:
     kind: Deployment
     name: app1
 images:
-- name: ghcr.io/triplom/app1:pipeline-test
-  newName: ghcr.io/triplom/app1
-  newTag: "sha-b5dbe98"
+- name: ghcr.io/triplom/app1
+  newTag: sha-e579ebb

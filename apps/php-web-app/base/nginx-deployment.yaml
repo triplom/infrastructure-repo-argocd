@@ -16,9 +16,12 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: ghcr.io/triplom/nginx:latest
+        image: ghcr.io/triplom/php-web-app-nginx
+        env:
+        - name: FPM_UPSTREAM
+          value: php-fpm-service:9000
         ports:
-        - containerPort: 80
+        - containerPort: 8080
         resources:
           requests:
             memory: "32Mi"
