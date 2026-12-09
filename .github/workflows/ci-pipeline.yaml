@@ -57,32 +57,10 @@ jobs:
       - name: Install pinned kustomize (SHA-256 verified)
         run: scripts/ci/install-tools.sh smoke
 
-      - name: Set the dev image tags from the build output
+      - name: Commit the dev tags (dev overlays only, serialised, [skip ci])
         env:
           IMAGES: ${{ needs.images.outputs.images }}
         run: |
           [ -n "${IMAGES}" ] || { echo "the build workflow returned no images" >&2; exit 1; }
-          while read -r name tag; do
-            scripts/images/set-overlay-tag.sh "${name}" "${tag}" dev
-          done < <(jq -r '.[] | "\(.name) \(.tag)"' <<<"${IMAGES}")
-
-      - name: Only dev overlay files may have changed
-        run: |
-          bad="$(git diff --name-only | awk '!/^apps\/[^\/]+\/overlays\/dev\/kustomization\.yaml$/')"
-          if [ -n "${bad}" ]; then echo "unexpected changes:" >&2; echo "${bad}" >&2; exit 1; fi
-          git diff --stat
-
-      - name: Commit and push (serialised; the commit carries [skip ci])
-        run: |
-          if git diff --quiet; then echo "dev overlays already up to date"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: update dev image tags to ${GITHUB_SHA::7} sources [skip ci]"
-          for attempt in 1 2 3; do
-            git pull --rebase origin main
-            if git push origin HEAD:main; then exit 0; fi
-            echo "push attempt ${attempt} failed, retrying"
-            sleep $((attempt * 5))
-          done
-          echo "could not push the overlay commit" >&2
-          exit 1
+          printf '%s' "${IMAGES}" > images.json
+          scripts/images/update-dev-overlay.sh images.json --push
