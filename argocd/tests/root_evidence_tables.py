@@ -117,15 +117,27 @@ def main(d):
                            ("control", "Order of the layers WITHOUT it (control): the same root and fixture with `resource.customizations.health.argoproj.io_Application` removed from `argocd-cm`.")):
         for e in envs:
             rows, problems = order_rows(label, e)
-            if rows and ((label == "main" and e == envs[0]) or label == "control"):
+            if rows:
                 verdict = "every child was created after the previous layer was Healthy" if not problems else "; ".join(problems)
                 add(f"{caption} Verdict: {verdict}.", table(["Cluster", "Layer", "Application", "Created (s)", "Sync started (s)", "Healthy since (s)"], rows),
                     f"`raw/{e}-{label}-applications.json` (timestamps of ArgoCD, one-second resolution)")
 
-    rows = [[r["environment"], r["revision"], r["seconds_to_converge"], r["children"]] for r in read_csv(d / "converge.csv")]
+    rows = [[r["environment"] + "-cluster", r["label"], r["revision"], r["seconds_to_converge"], r["children"]] for r in read_csv(d / "converge.csv")]
     if rows:
-        add("Time from `argocd/root.sh` to a converged root (root Synced and Healthy, every child Synced and Healthy), including the image pulls.",
-            table(["Cluster", "Revision", "Seconds", "Children"], rows), "`converge.csv`")
+        add("Time from `argocd/root.sh` to a converged root (root Synced and Healthy, every child Synced and Healthy), including the image pulls. `control` is the run without the Application health check, `main` the shipped configuration.",
+            table(["Cluster", "Run", "Revision", "Seconds", "Children"], rows), "`converge.csv`")
+
+    rows = []
+    for e in ENVS:
+        for label in ("control", "main"):
+            f = raw / f"{e}-{label}-argocd-cm.json"
+            if f.exists():
+                cm = json.loads(f.read_text())
+                rows.append([f"{e}-cluster", label, cm.get("timeout.reconciliation", "-"), "yes" if "resource.customizations.health.argoproj.io_Application" in cm else "NO",
+                             "yes" if "resource.customizations.health.networking.k8s.io_Ingress" in cm else "NO"])
+    if rows:
+        add("Settings of `argocd-cm` in effect for each run: the polling interval and whether the health of child Applications and of Ingress objects is assessed (the control run has the Application health removed on purpose).",
+            table(["Cluster", "Run", "timeout.reconciliation", "Application health defined", "Ingress health defined"], rows), "`raw/<env>-<run>-argocd-cm.json`")
 
     rows = [[r["environment"] + "-cluster", r["case"], r["seconds_to_restored"], r["seconds_to_ready"] or "-"] for r in read_csv(d / "heal.csv")]
     if rows:
@@ -149,6 +161,11 @@ def main(d):
     for f in sorted(raw.glob("*-default-project-refusal.txt")) if raw.exists() else []:
         msg = f.read_text().strip().replace("\n", " ")
         add("The refusal of ArgoCD when an Application names the locked-down `default` project (the condition message).", table(["Message"], [[msg[:300]]]), f"`raw/{f.name}`")
+
+    for f in sorted(raw.glob("*-bad-revision.log")) if raw.exists() else []:
+        lines = [x for x in f.read_text().splitlines() if x.strip()]
+        add("Output of `argocd/root.sh` for a revision that does not exist, after a converged root (the children keep running; the run fails loudly and says why).",
+            table(["Output"], [[x[:230].replace("|", "/")] for x in lines]), f"`raw/{f.name}`")
 
     out = d / "tables.md"
     out.write_text("\n".join(parts))

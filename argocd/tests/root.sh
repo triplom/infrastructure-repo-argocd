@@ -190,7 +190,7 @@ probe() { python3 "${PROBE}" "$@"; }
 real_sha_now() { HOME="$(getent passwd "$(id -un)" | cut -d: -f6)" bash -c 'if [ -f "${HOME}/.kube/config" ]; then sha256sum "${HOME}/.kube/config" | cut -d" " -f1; else echo absent; fi'; }
 
 printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
-echo 'environment,revision,seconds_to_converge,children' >"${DATA}/converge.csv"
+echo 'environment,label,revision,seconds_to_converge,children' >"${DATA}/converge.csv"
 echo 'environment,case,seconds_to_restored,seconds_to_ready' >"${DATA}/heal.csv"
 
 snap() { # ENV LABEL: raw kubectl output of the cluster; the evidence tables are built from these files
@@ -198,6 +198,7 @@ snap() { # ENV LABEL: raw kubectl output of the cluster; the evidence tables are
   kc "${e}" -n argocd get applications.argoproj.io -o json >"${DATA}/raw/${e}-${l}-applications.json"
   kc "${e}" -n argocd get appprojects.argoproj.io -o json >"${DATA}/raw/${e}-${l}-appprojects.json"
   kc "${e}" get namespaces -o json >"${DATA}/raw/${e}-${l}-namespaces.json"
+  kc "${e}" -n argocd get configmap argocd-cm -o jsonpath='{.data}' >"${DATA}/raw/${e}-${l}-argocd-cm.json"
 }
 
 cleanup() {
@@ -270,7 +271,7 @@ converge() { # ENV LABEL: root.sh with the fixture, raw snapshot, convergence ro
   t0="$(now_ms)"
   run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --timeout 600 "${e}"
   snap "${e}" "${l}"
-  printf '%s,%s,%s,%s\n' "${e}" "${REVISION}" "$(secs_since "${t0}")" "$(sed -n "s/^RESULT ${e}-cluster root synced children=\([0-9]*\) .*/\1/p" "${OUT}")" >>"${DATA}/converge.csv"
+  printf '%s,%s,%s,%s,%s\n' "${e}" "${l}" "${REVISION}" "$(secs_since "${t0}")" "$(sed -n "s/^RESULT ${e}-cluster root synced children=\([0-9]*\) .*/\1/p" "${OUT}")" >>"${DATA}/converge.csv"
 }
 
 if [ "${CONTROL}" = 1 ]; then
