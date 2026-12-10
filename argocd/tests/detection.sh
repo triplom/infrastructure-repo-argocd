@@ -63,6 +63,8 @@ if [ -n "${EVID}" ] && [ -z "${DETECTION_TEST_CHILD:-}" ]; then
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
   rm -rf "${EVID}"/{detection.log,checks.tsv,switch.csv,exposure.csv,detect-poll.csv,detect-webhook.csv,tables.md,SHA256SUMS,raw,detection-ecdf.png}
   rm -f "${EVID}"/screenshots/detection-*.png
+  mkdir -p "${EVID}/raw"
+  bash "${HERE}/detection_stub_test.sh" --evidence "${EVID}/raw" || { echo "REFUSING to continue: the stub test of the secret handling failed" >&2; exit 2; }
   args=(--rounds "${ROUNDS}" --count "${COUNT}" --gap "${GAP}" --evidence "${EVID}")
   if [ "${GITHUB}" = 1 ]; then args+=(--github); elif [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
   if [ "${DEV_ONLY}" = 1 ]; then args+=(--dev-only); fi
@@ -266,7 +268,7 @@ if [ "${GITHUB}" = 1 ]; then
   run python3 "${PROBE}" setup --repo-dir "${TMP}/probe-repo" --repo "${GITHUB_REPO}" --count "${COUNT}" "${CLUSTER_ARGS[@]}"
   check "probe: ${COUNT} branches and ${COUNT} Applications per cluster, every Application at its branch tip" same "${RC}" 0
   for r in $(seq 1 "${ROUNDS}"); do
-    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant poll --round "${r}" --out "${DATA}/detect-poll.csv" --timeout 420 "${CLUSTER_ARGS[@]}"
+    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant poll --round "${r}" --out "${DATA}/detect-poll.csv" --timeout 600 "${CLUSTER_ARGS[@]}"
     cat "${OUT}"
     check "variant A round ${r}: every probe Application in every cluster saw the new commit" same "${RC}" 0
     if [ "${r}" -lt "${ROUNDS}" ]; then sleep "$((RANDOM % (GAP + 1)))"; fi

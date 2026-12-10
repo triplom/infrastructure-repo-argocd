@@ -130,7 +130,6 @@ detection-test:
 DETECTION_EVIDENCE_DIR ?= specs/006-change-detection-variants/evidence
 detection-evidence:
 	./scripts/ci/install-tools.sh all
-	./argocd/tests/detection_stub_test.sh --evidence $(DETECTION_EVIDENCE_DIR)/raw
 	./argocd/tests/detection.sh --github --evidence $(DETECTION_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Thesis evidence of spec 005 (docs/evidence.md): clean committed and pushed tree, no existing cluster. OTHER=<other scenario repository>.
