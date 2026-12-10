@@ -29,7 +29,7 @@ This repository implements the **pull-based GitOps** scenario used as the experi
 
 **Key characteristics vs push-based CD:**
 - CI commits manifest changes to Git; it never runs `kubectl apply` against the cluster
-- ArgoCD polls Git every ~3 minutes and reconciles any detected diff
+- ArgoCD polls Git every 120 to 180 s (default: 120 s plus up to 60 s jitter; a webhook through a relay is the alternative, see docs/detection.md) and reconciles any detected diff
 - Cluster credentials are not required in CI secrets (only needed for the one-time bootstrap)
 - Drift is corrected automatically via ArgoCD's self-heal policy
 
@@ -372,7 +372,7 @@ kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80
 | Promotion mechanism | CI applies to next cluster | CI commits to Git; ArgoCD syncs |
 | Audit trail | GitHub Actions logs | Git history + ArgoCD UI |
 | Setup complexity | Low (no operator) | Higher (ArgoCD bootstrap) |
-| Reconciliation loop | None | Every ~3 minutes |
+| Reconciliation loop | None | Every 120 to 180 s (polling) or on a webhook |
 
 See Chapter 6 of the thesis for quantitative evaluation metrics.
 

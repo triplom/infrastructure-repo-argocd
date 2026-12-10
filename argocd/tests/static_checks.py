@@ -22,7 +22,7 @@ import root_checks  # noqa: E402  (spec 005: the root application)
 REPO = os.path.dirname(os.path.dirname(HERE))
 SCRIPTS = ("argocd/bootstrap.sh", "argocd/teardown.sh", "argocd/repo-credentials.sh", "argocd/lib/common.sh", "argocd/root.sh")
 KEYS = ("ARGOCD_VERSION", "ARGOCD_COMMIT", "ARGOCD_INSTALL_SHA256", "ARGOCD_IMAGE", "ARGOCD_IMAGE_DIGEST", "DEX_IMAGE", "DEX_IMAGE_DIGEST",
-        "REDIS_IMAGE", "REDIS_IMAGE_DIGEST", "ARGOCD_RECONCILIATION")
+        "REDIS_IMAGE", "REDIS_IMAGE_DIGEST", "ARGOCD_RECONCILIATION", "ARGOCD_RECONCILIATION_JITTER")
 LEGACY = ("infrastructure/argocd/base", ".github/workflows/deploy-argocd.yaml", "infrastructure/argocd/repositories/setup-repo-access.sh")
 KUSTOMIZATION = "infrastructure/argocd/install/kustomization.yaml"
 
@@ -89,6 +89,8 @@ def check_versions(root, res, v):
     res.check(re.fullmatch(r"[0-9a-f]{64}", v.get("ARGOCD_INSTALL_SHA256", "")) is not None, "ARGOCD_INSTALL_SHA256 is a SHA-256", "ARGOCD_INSTALL_SHA256 must be 64 hex characters")
     for k in ("ARGOCD_IMAGE_DIGEST", "DEX_IMAGE_DIGEST", "REDIS_IMAGE_DIGEST"):
         res.check(re.fullmatch(r"sha256:[0-9a-f]{64}", v.get(k, "")) is not None, f"{k} is a sha256 digest", f"{k} must be sha256:<64 hex>")
+    res.check(v.get("ARGOCD_RECONCILIATION") == "120s" and v.get("ARGOCD_RECONCILIATION_JITTER") == "60s", "variant A is the upstream default: 120s and 60s jitter",
+              f"ARGOCD_RECONCILIATION / _JITTER must be the upstream default 120s / 60s (got {v.get('ARGOCD_RECONCILIATION')} / {v.get('ARGOCD_RECONCILIATION_JITTER')}); spec 004 had 180s by mistake")
     res.check(re.fullmatch(r"[0-9]+s", v.get("ARGOCD_RECONCILIATION", "")) is not None, "ARGOCD_RECONCILIATION is a duration in seconds", "ARGOCD_RECONCILIATION must look like 180s")
 
 
@@ -114,6 +116,8 @@ def check_patches(root, res, v):
     cm = load_yaml(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") if exists(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") else None
     got = ((cm or {}).get("data") or {}).get("timeout.reconciliation")
     res.check(got == v.get("ARGOCD_RECONCILIATION") and got is not None, f"argocd-cm patch sets timeout.reconciliation {got}", f"argocd-cm patch must set timeout.reconciliation to {v.get('ARGOCD_RECONCILIATION')} (got {got})")
+    gj = ((cm or {}).get("data") or {}).get("timeout.reconciliation.jitter")
+    res.check(gj == v.get("ARGOCD_RECONCILIATION_JITTER") and gj is not None, f"argocd-cm patch sets timeout.reconciliation.jitter {gj}", f"argocd-cm patch must set timeout.reconciliation.jitter to {v.get('ARGOCD_RECONCILIATION_JITTER')} (got {gj})")
     cp = load_yaml(root, "infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml") if exists(root, "infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml") else None
     res.check(((cp or {}).get("data") or {}).get("server.insecure") == "true", "cmd-params patch sets server.insecure (UI behind loopback port-forward)", "argocd-cmd-params-cm patch must set server.insecure: \"true\"")
     text = read(root, KUSTOMIZATION) if exists(root, KUSTOMIZATION) else ""
@@ -233,6 +237,8 @@ def self_test():
             ("versions.env digest malformed", sub("argocd/versions.env", r"^REDIS_IMAGE_DIGEST=sha256:[0-9a-f]+", "REDIS_IMAGE_DIGEST=sha256:abc")),
             ("ArgoCD 3.6 pinned", sub("argocd/versions.env", r"^ARGOCD_VERSION=3\.4\.\d+", "ARGOCD_VERSION=3.6.4")),
             ("reconciliation differs", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"timeout\.reconciliation: \S+", "timeout.reconciliation: 30s")),
+            ("jitter differs", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"timeout\.reconciliation\.jitter: \S+", "timeout.reconciliation.jitter: 0s")),
+            ("polling interval 180s again", sub("argocd/versions.env", r"^ARGOCD_RECONCILIATION=\S+", "ARGOCD_RECONCILIATION=180s")),
             ("insecure removed", sub("infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml", r"server\.insecure: \S+", "server.insecure: \"false\"")),
             ("validate=false in bootstrap", append("argocd/bootstrap.sh", "\nkubectl --kubeconfig x apply --validate=false -f y\n")),
             ("masked failure in bootstrap", append("argocd/bootstrap.sh", "\nfalse || true\n")),

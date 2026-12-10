@@ -32,7 +32,7 @@ moving Kubernetes (every spec depends on it) or leaving the tested matrix: a the
 |---|---|---|
 | Manifest | the official `manifests/install.yaml` (not HA: one replica per component) at the **commit** of the tag `v3.4.16`, SHA-256 recorded; `bootstrap.sh` downloads it and compares the checksum before applying | `argocd/versions.env`, `infrastructure/argocd/install/kustomization.yaml` |
 | Images | ArgoCD, Dex, Redis **by digest** (the manifest uses tags); the bootstrap fails if a rendered image is not one of the recorded digests | `argocd/versions.env`, kustomization `images:` |
-| `timeout.reconciliation` | `180s` in `argocd-cm`, written explicitly (the upstream default) | `infrastructure/argocd/install/patches/argocd-cm.yaml` |
+| `timeout.reconciliation` and `.jitter` | `120s` and `60s` in `argocd-cm`: the upstream default made explicit (a change is noticed after 0 to 180 s; spec 004 had 180 s by mistake, corrected in spec 006) | `infrastructure/argocd/install/patches/argocd-cm.yaml` |
 | `server.insecure` | `true`: the UI is reached through `kubectl port-forward` on loopback, so the server does not terminate TLS | `patches/argocd-cmd-params-cm.yaml` |
 | Resources | requests and limits for the six workloads (upstream sets none), sized for 4 CPU / 16 GB with nine KIND nodes; the measured idle footprint is in the evidence | `patches/resources.yaml` |
 | Dex | zero replicas: nothing uses SSO | kustomization `replicas:` |
@@ -41,14 +41,10 @@ moving Kubernetes (every spec depends on it) or leaving the tested matrix: a the
 
 ## Polling interval (variants A and B of spec 006)
 
-ArgoCD notices a change in Git by polling every `timeout.reconciliation` (a webhook relay is the other variant, spec 006). To change it, edit the value in **both**
-`argocd/versions.env` (`ARGOCD_RECONCILIATION`) and `patches/argocd-cm.yaml` (the static check requires them equal), run `./argocd/bootstrap.sh <env>` and restart the application controller:
+ArgoCD notices a change in Git by polling every `timeout.reconciliation` plus a random `timeout.reconciliation.jitter` per Application: by default **120 s + up to 60 s**, so the interval between two checks is 120 to 180 s and a change is noticed after 0 to 180 s (the other variant, a webhook through a relay, is [detection.md](detection.md)). Both values are read **at start** by the application controller (and the interval by the repo-server): changing them needs a restart of both.
+`argocd/set-detection.sh <poll|webhook>` switches the variant; to change the baseline itself edit the values in **both** `argocd/versions.env` (`ARGOCD_RECONCILIATION`, `ARGOCD_RECONCILIATION_JITTER`) and `patches/argocd-cm.yaml` (the static check requires them equal) and run `./argocd/bootstrap.sh <env>`.
 
-```bash
-kubectl --kubeconfig .kube/dev-cluster.kubeconfig -n argocd rollout restart statefulset/argocd-application-controller
-```
-
-The effective interval is verified by measurement in spec 006, not assumed here.
+Spec 004 configured 180 s and called it the default; the pinned release has 120 s and 60 s (spec 006, finding 1). The evidence of 004 records what was then configured.
 
 ## Logging in
 
