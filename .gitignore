@@ -24,6 +24,7 @@ __pycache__/
 .Python
 env/
 build/
+!specs/**/evidence/build/
 develop-eggs/
 dist/
 downloads/
