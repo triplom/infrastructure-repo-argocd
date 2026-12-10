@@ -133,7 +133,7 @@ def main(d):
             f = raw / f"{e}-{label}-argocd-cm.json"
             if f.exists():
                 cm = json.loads(f.read_text())
-                rows.append([f"{e}-cluster", label, cm.get("timeout.reconciliation", "-"), "yes" if "resource.customizations.health.argoproj.io_Application" in cm else "NO",
+                rows.append([f"{e}-cluster", label, cm.get("timeout.reconciliation", "unset (default)"), "yes" if "resource.customizations.health.argoproj.io_Application" in cm else "NO",
                              "yes" if "resource.customizations.health.networking.k8s.io_Ingress" in cm else "NO"])
     if rows:
         add("Settings of `argocd-cm` in effect for each run: the polling interval and whether the health of child Applications and of Ingress objects is assessed (the control run has the Application health removed on purpose).",

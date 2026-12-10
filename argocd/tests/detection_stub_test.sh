@@ -43,11 +43,12 @@ case "${tool}" in
   kubectl)
     case "${args}" in
       *" config view "*) echo https://127.0.0.1:6443 ;;
-      *" exec "*) case "${args}" in *ARGOCD_RECONCILIATION_JITTER*) echo 60s ;; *) echo "${STUB_INTERVAL}" ;; esac ;;
+      *" exec "*) if [ "${STUB_INTERVAL}" = unset ]; then exit 1; fi; case "${args}" in *ARGOCD_RECONCILIATION_JITTER*) echo 60s ;; *) echo "${STUB_INTERVAL}" ;; esac ;;
       *" get deployment webhook-relay "*) [ "${STUB_RELAY}" = 1 ] || exit 1 ;;
-      *" patch "*"remove"*) touch "${STUB_LOG}/secret-removed" ;;
+      *" patch "*"/data/webhook.github.secret"*) touch "${STUB_LOG}/secret-removed" ;;
       *" patch "*) if grep -q stringData "${STUB_LOG}/stdin-${n}-${tool}.txt" 2>/dev/null; then touch "${STUB_LOG}/secret-set"; fi ;;
       *" logs "*) echo "INF |  https://stub-relay-test.trycloudflare.com  |" ;;
+      *" get configmap argocd-cm "*go-template*) printf 'timeout.reconciliation\ntimeout.reconciliation.jitter\n' ;;
       *go-template*) printf 'admin.password\n'; if [ -e "${STUB_LOG}/secret-set" ] || { [ "${STUB_SECRET_PRESENT}" = 1 ] && [ ! -e "${STUB_LOG}/secret-removed" ]; }; then printf 'webhook.github.secret\n'; fi ;;
       *" get configmap detection "* | *" get cm detection "*) echo "${STUB_HOOK_ID}" ;;
     esac ;;
@@ -98,7 +99,7 @@ run_script() { # NAME INTERVAL SECRET_PRESENT HOOK_ID ARGS...
   RC=0
   # kubectl never sees the real kubeconfig: KIND_KUBECONFIG_DIR holds the stub one; HOME is the scratch directory
   local relay=1
-  if [ "${interval}" = 120s ]; then relay=0; fi
+  if [ "${interval}" = unset ]; then relay=0; fi
   env PATH="${BIN}:/usr/bin:/bin" STUB_LOG="${LOGDIR}" STUB_INTERVAL="${interval}" STUB_SECRET_PRESENT="${present}" STUB_HOOK_ID="${hook}" STUB_RELAY="${relay}" \
     STUB_GH_FAIL="${STUB_GH_FAIL:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
     bash "${SCRIPT}" "$@" >"${TMP}/${name}.out" 2>&1 </dev/null || RC=$?
@@ -109,7 +110,7 @@ secret_in() { grep -rqF -- "${SECRET}" "$@"; }
 
 echo "== set-detection stub test ($(date -u +%Y-%m-%dT%H:%MZ))" | tee "${LOG}"
 for variant in poll webhook; do
-  if [ "${variant}" = webhook ]; then interval=3600s; present=0; else interval=120s; present=1; fi
+  if [ "${variant}" = webhook ]; then interval=3600s; present=0; else interval="unset"; present=1; fi
   run_script "${variant}" "${interval}" "${present}" 4242 "${variant}" dev
   check "${variant}: exits 0" test "${RC}" = 0
   check "${variant}: the secret is not in any argument of any tool" bash -c "! grep -qF -- '${SECRET}' '${TMP}/${variant}.argv'"
@@ -119,9 +120,11 @@ for variant in poll webhook; do
   if [ "${variant}" = webhook ]; then
     check "webhook: the secret reached kubectl through standard input" bash -c "grep -lF -- '${SECRET}' '${LOGDIR}'/stdin-*-kubectl.txt"
     check "webhook: the secret reached gh through standard input" bash -c "grep -lF -- '${SECRET}' '${LOGDIR}'/stdin-*-gh.txt"
+    check "webhook: the polling interval is set to the fallback and the jitter kept at the default (applied through standard input)" bash -c "grep -lF -- 'timeout.reconciliation: 3600s' '${LOGDIR}'/stdin-*-kubectl.txt && grep -hF -- 'timeout.reconciliation.jitter: 60s' '${LOGDIR}'/stdin-*-kubectl.txt"
     check "webhook: the hook is created with TLS verification on and the push event only" bash -c "grep -hF -- 'insecure_ssl' '${LOGDIR}'/stdin-*-gh.txt | grep -q '\"insecure_ssl\":\"0\"' && grep -hF -- '\"events\":[\"push\"]' '${LOGDIR}'/stdin-*-gh.txt"
     check "webhook: the tunnel URL found in the log is the one given to GitHub" bash -c "grep -hF -- 'stub-relay-test.trycloudflare.com/api/webhook' '${LOGDIR}'/stdin-*-gh.txt"
   else
+    check "poll: the polling settings are removed from argocd-cm (ArgoCD's defaults apply again)" bash -c "grep -F -- 'timeout.reconciliation' '${TMP}/poll.argv' | grep -F -- 'remove' | grep -q 'timeout.reconciliation.jitter'"
     check "poll: the webhook secret key is removed from argocd-secret" bash -c "grep -F -- 'webhook.github.secret' '${TMP}/poll.argv' | grep -q remove"
     check "poll: the GitHub hook of the record is deleted" bash -c "grep -F -- 'DELETE' '${TMP}/poll.argv' | grep -q hooks/4242"
   fi

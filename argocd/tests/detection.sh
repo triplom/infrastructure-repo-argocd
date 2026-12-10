@@ -6,6 +6,7 @@
 #     --github      the real thing: one GitHub webhook per cluster, K probe branches `detect/*` (temporary), T_detect measured under both variants. Needs `gh`
 #                   logged in with the repo scope and the owner's go-ahead (public effects on the repository: see docs/detection.md). Implies --all unless
 #                   clusters are named by --use-existing.
+#     --dev-only    with --github: only dev-cluster (a small rehearsal)
 #     --all         dev, qa and prod       --rounds N  rounds per variant (default 2)   --count K  probe Applications per cluster (default 10)
 #     --gap S       maximum random pause between rounds of variant A, so rounds do not share the phase of the polling cycles (default 45)
 #     --evidence DIR  write thesis evidence into DIR (docs/evidence.md)   --keep  leave the clusters   --use-existing  never deletes a cluster it did not create
@@ -29,6 +30,7 @@ EVID=""
 KEEP=0
 USE_EXISTING=0
 GITHUB=0
+DEV_ONLY=0
 ROUNDS=2
 COUNT=10
 GAP=45
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --github) GITHUB=1; ENVS=(dev qa prod); shift ;;
     --all) ENVS=(dev qa prod); shift ;;
+    --dev-only) DEV_ONLY=1; shift ;;
     --rounds) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --rounds N" >&2; exit 2; }; ROUNDS="$2"; shift 2 ;;
     --count) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --count K" >&2; exit 2; }; COUNT="$2"; shift 2 ;;
     --gap) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --gap SECONDS" >&2; exit 2; }; GAP="$2"; shift 2 ;;
@@ -44,9 +47,10 @@ while [ $# -gt 0 ]; do
     --keep) KEEP=1; shift ;;
     --use-existing) USE_EXISTING=1; shift ;;
     --other) [ -d "${2:-}" ] || { echo "usage: --other DIR (a directory)" >&2; exit 2; }; OTHER="$(cd "$2" && pwd)"; shift 2 ;;
-    *) echo "usage: $0 [--github] [--all] [--rounds N] [--count K] [--gap S] [--evidence DIR] [--keep] [--use-existing] [--other DIR]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--github] [--dev-only] [--all] [--rounds N] [--count K] [--gap S] [--evidence DIR] [--keep] [--use-existing] [--other DIR]" >&2; exit 2 ;;
   esac
 done
+if [ "${DEV_ONLY}" = 1 ]; then ENVS=(dev); fi
 E1="${ENVS[0]}"
 
 if [ -n "${EVID}" ] && [ -z "${DETECTION_TEST_CHILD:-}" ]; then
@@ -61,6 +65,7 @@ if [ -n "${EVID}" ] && [ -z "${DETECTION_TEST_CHILD:-}" ]; then
   rm -f "${EVID}"/screenshots/detection-*.png
   args=(--rounds "${ROUNDS}" --count "${COUNT}" --gap "${GAP}" --evidence "${EVID}")
   if [ "${GITHUB}" = 1 ]; then args+=(--github); elif [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
+  if [ "${DEV_ONLY}" = 1 ]; then args+=(--dev-only); fi
   if [ "${KEEP}" = 1 ]; then args+=(--keep); fi
   if [ "${USE_EXISTING}" = 1 ]; then args+=(--use-existing); fi
   if [ -n "${OTHER}" ]; then args+=(--other "${OTHER}"); fi
@@ -164,7 +169,7 @@ secs_since() { awk -v a="$1" -v b="$(now_ms)" 'BEGIN {printf "%.1f", (b - a) / 1
 jget() { python3 -c 'import json,sys; v=json.load(open(sys.argv[1])).get(sys.argv[2]); print("" if v is None else (str(v).lower() if isinstance(v,bool) else v))' "$1" "$2"; }
 CLUSTER_ARGS=()
 for e in "${ENVS[@]}"; do CLUSTER_ARGS+=(--cluster "${e}=${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"); done
-live_interval() { kc "$1" -n argocd exec statefulset/argocd-application-controller -- printenv ARGOCD_RECONCILIATION_TIMEOUT; }
+live_interval() { kc "$1" -n argocd exec statefulset/argocd-application-controller -- printenv ARGOCD_RECONCILIATION_TIMEOUT 2>/dev/null || echo unset; }
 no_record() { ! kc "$1" -n argocd get configmap detection; }
 tunnel_hooks() { gh api "repos/${GITHUB_REPO}/hooks" --jq '[.[] | select(.config.url | test("trycloudflare.com"))] | length'; }
 real_sha_now() { HOME="$(getent passwd "$(id -un)" | cut -d: -f6)" bash -c 'if [ -f "${HOME}/.kube/config" ]; then sha256sum "${HOME}/.kube/config" | cut -d" " -f1; else echo absent; fi'; }
@@ -244,15 +249,15 @@ check "variant webhook without a working GitHub login: exit 2" rc_and_out 2 "not
 run bash "${SETD}" --status "${E1}"
 check "--status before any switch: exit 1 and says there is no record" rc_and_out 1 "no record"
 check "${E1}: no refused run left a record or a relay" bash -c "! kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${E1}-cluster.kubeconfig' -n argocd get configmap detection && ! kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${E1}-cluster.kubeconfig' -n argocd get deployment webhook-relay"
-check "${E1}: the interval is still the default 120s after the refusals" same "$(live_interval "${E1}")" "${ARGOCD_RECONCILIATION}"
+check "${E1}: the polling is still at ArgoCD's defaults (not set) after the refusals" same "$(live_interval "${E1}")" unset
 
-step "2. variant A (poll): the upstream default, proved from the running pods"
+step "2. variant A (poll): ArgoCD as installed, proved from the running pods"
 switch poll
 check "set-detection.sh poll exits 0 in every cluster" same "${RC}" 0
 status_all poll
 for e in "${ENVS[@]}"; do
-  check "${e}: --status is consistent: poll, ${ARGOCD_RECONCILIATION} and ${ARGOCD_RECONCILIATION_JITTER} in the controller and the repo-server, no secret, no relay" consistent "${e}" poll
-  check "${e}: the live values are ${ARGOCD_RECONCILIATION} / ${ARGOCD_RECONCILIATION_JITTER}" bash -c "[ '$(jget "${DATA}/raw/status-${e}-poll.json" live_controller_interval)' = '${ARGOCD_RECONCILIATION}' ] && [ '$(jget "${DATA}/raw/status-${e}-poll.json" live_controller_jitter)' = '${ARGOCD_RECONCILIATION_JITTER}' ] && [ '$(jget "${DATA}/raw/status-${e}-poll.json" live_repo_server_interval)' = '${ARGOCD_RECONCILIATION}' ]"
+  check "${e}: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay" consistent "${e}" poll
+  check "${e}: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults ${ARGOCD_DEFAULT_RECONCILIATION} + ${ARGOCD_DEFAULT_RECONCILIATION_JITTER}, cache ${ARGOCD_DEFAULT_REVISION_CACHE} apply)" bash -c "[ '$(jget "${DATA}/raw/status-${e}-poll.json" live_controller_interval)' = '-' ] && [ '$(jget "${DATA}/raw/status-${e}-poll.json" live_controller_jitter)' = '-' ] && [ '$(jget "${DATA}/raw/status-${e}-poll.json" live_repo_server_interval)' = '-' ]"
 done
 run bash "${SETD}" poll "${ENVS[@]}"
 check "re-running poll is idempotent (exit 0, still consistent)" same "${RC}" 0
@@ -274,7 +279,7 @@ check "set-detection.sh webhook exits 0 in every cluster" same "${RC}" 0
 status_all webhook
 for e in "${ENVS[@]}"; do
   check "${e}: --status is consistent: webhook, fallback ${WEBHOOK_FALLBACK}, secret present, relay Ready" consistent "${e}" webhook
-  check "${e}: the live interval is the fallback ${WEBHOOK_FALLBACK}" same "$(jget "${DATA}/raw/status-${e}-webhook.json" live_controller_interval)" "${WEBHOOK_FALLBACK}"
+  check "${e}: the live interval is the fallback ${WEBHOOK_FALLBACK} (controller and repo-server)" same "$(jget "${DATA}/raw/status-${e}-webhook.json" live_controller_interval)" "${WEBHOOK_FALLBACK}"
   check "${e}: the relay is Ready and has a quick-tunnel URL" bash -c "[ '$(jget "${DATA}/raw/status-${e}-webhook.json" relay_ready)' = true ] && [[ '$(jget "${DATA}/raw/status-${e}-webhook.json" tunnel_url)' == https://*.trycloudflare.com ]]"
 done
 URL="$(jget "${DATA}/raw/status-${E1}-webhook.json" tunnel_url)"

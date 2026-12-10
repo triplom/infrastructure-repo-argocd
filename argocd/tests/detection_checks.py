@@ -149,9 +149,9 @@ def check_script(root, res):
 
 def check_docs(root, res):
     d = read(root, "docs/detection.md") if exists(root, "docs/detection.md") else ""
-    need = ("set-detection.sh", "120", "60", "relay", "trycloudflare", "webhook.github.secret", "X-Hub-Signature-256", "smee", "fallback")
+    need = ("set-detection.sh", "120", "60", "180", "revision cache", "relay", "trycloudflare", "webhook.github.secret", "X-Hub-Signature-256", "smee", "fallback")
     res.check(all(w in d for w in need), "docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives", f"docs/detection.md must mention {[w for w in need if w not in d]}")
-    res.check("180s" not in d and "180 s default" not in d, "docs/detection.md does not repeat the 180 s mistake", "docs/detection.md must not call 180 s the default")
+    res.check("as installed" in d.lower() or "stock" in d.lower(), "docs/detection.md says that variant A is ArgoCD as installed (the keys unset)", "docs/detection.md must say that variant A leaves timeout.reconciliation unset (ArgoCD as installed)")
 
 
 def mutations(sub, append, create):
@@ -178,5 +178,5 @@ def mutations(sub, append, create):
         ("script checks the login with gh auth status", append(SCRIPT, "\ngh auth status\n")),
         ("script turns xtrace on", append(SCRIPT, "\nset -x\n")),
         ("script accepts any variant", sub(SCRIPT, r"\*\) die 2 \"unknown variant[^\n]*;;", "*) ;;")),
-        ("docs repeat the 180 s mistake", append("docs/detection.md", "\nThe default is 180s.\n")),
+        ("docs forget the revision cache", sub("docs/detection.md", r"revision cache", "cache", 0)),
     ]

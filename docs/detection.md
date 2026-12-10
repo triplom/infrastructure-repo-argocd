@@ -5,12 +5,16 @@ How ArgoCD learns that Git changed is an experimental factor of the thesis (rese
 | | Variant A `poll` | Variant B `webhook` |
 |---|---|---|
 | Mechanism | ArgoCD polls Git | GitHub sends a `push` event; ArgoCD refreshes the Applications of that repository and branch |
-| `timeout.reconciliation` | **120 s** (the upstream default) | the fallback, **3600 s** by default (`--fallback`) |
-| `timeout.reconciliation.jitter` | **60 s** (the upstream default) | 60 s (unchanged, so the variants differ by the interval and the hook only) |
-| Time until a change is noticed | uniform over the polling cycle: between 0 and 180 s | seconds: GitHub's delivery plus the relay (measured, see the evidence) |
+| `timeout.reconciliation` | **not set**: ArgoCD as installed (controller default **120 s**) | the fallback, **3600 s** by default (`--fallback`) |
+| `timeout.reconciliation.jitter` | **not set** (default **60 s** per Application) | 60 s (the default, written explicitly, so the variants differ by the interval and the hook only) |
+| Repo-server cache of branch-to-commit resolutions (the *revision cache*) | **180 s** (its default when the key is unset) | the fallback (3600 s), **bypassed** by a webhook-triggered refresh |
+| Time until a change is noticed | a distribution, not "about three minutes": see below and the evidence | seconds: GitHub's delivery plus the relay (measured, see the evidence) |
 | Needs | nothing | a relay in the cluster, a GitHub webhook, `webhook.github.secret` |
 
-The default is 120 s plus up to 60 s of jitter per Application. Spec 004 had configured 180 s and called it the default; that was an error, found in spec 006 and corrected (`specs/004-argocd-bootstrap/checklists/requirements.md`, erratum).
+**Variant A is ArgoCD as installed.** `argocd-cm` has neither key, so every component uses its own default (read from the pinned release, recorded in `argocd/versions.env`): the application controller refreshes each Application every 120 s plus a random 0 to 60 s of jitter, and the repo-server caches the branch-to-commit resolution of a repository for 180 s. One key, `timeout.reconciliation`, feeds both the controller and the repo-server, so writing `120s` explicitly would have changed the cache from 180 s to 120 s: a stock install is reproduced only by leaving the keys unset. Spec 004 had configured 180 s and called it the default; that was wrong (erratum in `specs/004-argocd-bootstrap/checklists/requirements.md`).
+
+### Why polling takes longer than the interval
+A timer-based refresh asks the repo-server for the current commit of the branch and gets the **cached** answer until it expires (180 s), and the cache is shared by every Application of the repository. A commit therefore waits for the cache to expire (up to 180 s) and then for the next refresh of that Application (120 to 180 s later): the latency is bounded by about the sum, not by the interval. A **webhook-triggered refresh bypasses the cache** (a normal refresh requested by the webhook handler), which is why variant B works with a fallback of an hour. The measured distribution is in `specs/006-change-detection-variants/evidence/` (tables and figure); a rehearsal already saw a sample at 244 s, beyond the 180 s the interval alone would allow.
 
 ## Commands
 
@@ -23,7 +27,7 @@ argocd/set-detection.sh --status dev qa prod            # JSON per cluster; exit
 argocd/set-detection.sh --cleanup-hooks [--yes]         # list (delete) the webhooks of this repository that point at a quick tunnel
 ```
 
-The controller and the repo-server read the interval **at start**, so a switch restarts both and waits for them. The variant is recorded in the ConfigMap `detection` of the `argocd` namespace; `--status` compares it with what the running pods report (`ARGOCD_RECONCILIATION_TIMEOUT`, `ARGOCD_RECONCILIATION_JITTER`), the presence (never the value) of the webhook secret, the relay and the GitHub webhook. Re-running `argocd/bootstrap.sh` resets the interval to 120 s: `--status` then reports the disagreement for a cluster recorded as `webhook`.
+The controller and the repo-server read the interval **at start**, so a switch restarts both and waits for them. The variant is recorded in the ConfigMap `detection` of the `argocd` namespace; `--status` compares it with what the running pods report (`ARGOCD_RECONCILIATION_TIMEOUT` and `ARGOCD_RECONCILIATION_JITTER`; **absent** under variant A), the presence (never the value) of the webhook secret, the relay and the GitHub webhook. Re-running `argocd/bootstrap.sh` does not touch the polling keys it no longer owns; a cluster recorded as `webhook` stays `webhook`.
 
 ## How variant B works
 

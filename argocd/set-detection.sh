@@ -5,7 +5,8 @@
 #   argocd/set-detection.sh --status [dev|qa|prod ...]       JSON per cluster; exit 1 when the recorded variant and the live settings disagree
 #   argocd/set-detection.sh --cleanup-hooks [--yes]           list (and with --yes delete) the webhooks of this repository that point at a quick tunnel
 #
-# poll     the upstream default made explicit (120 s + up to 60 s jitter, argocd/versions.env); no webhook secret, no relay, no GitHub webhook.
+# poll     ArgoCD AS INSTALLED: argocd-cm has no timeout.reconciliation and no jitter, so the defaults of each component apply (controller 120 s + up to 60 s
+#          jitter, repo-server revision cache 180 s: argocd/versions.env); no webhook secret, no relay, no GitHub webhook.
 # webhook  the polling interval becomes a long fallback (default WEBHOOK_FALLBACK, --fallback); a path-gating relay (infrastructure/argocd/detection/relay) is
 #          deployed, a GitHub webhook to its quick-tunnel URL is created and ArgoCD gets the webhook secret. The secret is generated per cluster
 #          (or taken from DETECTION_WEBHOOK_SECRET in tests), travels only on standard input and is never an argument, a file or a message.
@@ -91,9 +92,17 @@ for e in "${ENVS[@]}"; do
   kctl "${e}" -n argocd rollout status statefulset/argocd-application-controller --timeout=20s >/dev/null 2>&1 || die 2 "${e}-cluster: ArgoCD is not running (argocd/bootstrap.sh ${e})"
 done
 
-apply_settings() { # ENV INTERVAL JITTER: the two values of argocd-cm, under their own field manager
+apply_settings() { # ENV INTERVAL JITTER: the two values of argocd-cm, under their own field manager (variant webhook only)
   printf 'apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cm\n  namespace: argocd\ndata:\n  timeout.reconciliation: %s\n  timeout.reconciliation.jitter: %s\n' "$2" "$3" |
     kctl "$1" apply --server-side --force-conflicts --field-manager argocd-detection -f - >/dev/null || die 1 "$1-cluster: the polling settings could not be applied"
+}
+clear_settings() { # ENV: remove the two keys again, so that ArgoCD's own defaults apply (variant poll)
+  local keys ops="" k
+  keys="$(kctl "$1" -n argocd get configmap argocd-cm -o go-template='{{range $k, $v := .data}}{{$k}}{{"\n"}}{{end}}')" || die 1 "$1-cluster: argocd-cm could not be read"
+  for k in timeout.reconciliation timeout.reconciliation.jitter; do
+    if grep -qx "${k}" <<<"${keys}"; then ops="${ops:+${ops},}{\"op\":\"remove\",\"path\":\"/data/${k}\"}"; fi
+  done
+  if [ -n "${ops}" ]; then kctl "$1" -n argocd patch configmap argocd-cm --type=json -p "[${ops}]" >/dev/null || die 1 "$1-cluster: the polling settings could not be removed"; fi
 }
 restart_argocd() { # ENV: the interval is read at start by the controller and the repo-server
   kctl "$1" -n argocd rollout restart statefulset/argocd-application-controller deployment/argocd-repo-server >/dev/null || die 1 "$1-cluster: the restart could not be requested"
@@ -116,15 +125,17 @@ live_env() { # ENV WORKLOAD VAR
   kctl "$1" -n argocd exec "$2" -- printenv "$3" 2>/dev/null || echo "-"
 }
 
-# verify ENV VARIANT INTERVAL: the live settings agree with the variant; prints one problem per line, none when consistent
+# verify_live ENV VARIANT INTERVAL: the live settings agree with the variant; prints one problem per line, none when consistent. Under poll the
+# variables must be ABSENT in the running pods ("-"): that is what "as installed" means.
 verify_live() {
-  local e="$1" variant="$2" interval="$3" c_int c_jit r_int
+  local e="$1" variant="$2" interval="$3" c_int c_jit r_int want_int="$3" want_jit="${ARGOCD_DEFAULT_RECONCILIATION_JITTER}"
   c_int="$(live_env "${e}" statefulset/argocd-application-controller ARGOCD_RECONCILIATION_TIMEOUT)"
   c_jit="$(live_env "${e}" statefulset/argocd-application-controller ARGOCD_RECONCILIATION_JITTER)"
   r_int="$(live_env "${e}" deployment/argocd-repo-server ARGOCD_RECONCILIATION_TIMEOUT)"
-  [ "${c_int}" = "${interval}" ] || echo "controller interval ${c_int}, expected ${interval}"
-  [ "${r_int}" = "${interval}" ] || echo "repo-server interval ${r_int}, expected ${interval}"
-  [ "${c_jit}" = "${ARGOCD_RECONCILIATION_JITTER}" ] || echo "controller jitter ${c_jit}, expected ${ARGOCD_RECONCILIATION_JITTER}"
+  if [ "${variant}" = poll ]; then want_int="-"; want_jit="-"; fi
+  [ "${c_int}" = "${want_int}" ] || echo "controller interval ${c_int}, expected ${want_int/#-/unset}"
+  [ "${r_int}" = "${want_int}" ] || echo "repo-server interval ${r_int}, expected ${want_int/#-/unset}"
+  [ "${c_jit}" = "${want_jit}" ] || echo "controller jitter ${c_jit}, expected ${want_jit/#-/unset}"
   if [ "${variant}" = poll ]; then
     if secret_key_present "${e}"; then echo "webhook secret present"; fi
     if relay_present "${e}"; then echo "relay present"; fi
@@ -163,22 +174,22 @@ wait_tunnel_reachable() { # URL: the gate answers 404 for / through the public U
 
 to_poll() { # ENV
   local e="$1" problems
-  apply_settings "${e}" "${ARGOCD_RECONCILIATION}" "${ARGOCD_RECONCILIATION_JITTER}"
+  clear_settings "${e}"
   if secret_key_present "${e}"; then
     kctl "${e}" -n argocd patch secret argocd-secret --type=json -p '[{"op":"remove","path":"/data/webhook.github.secret"}]' >/dev/null || die 1 "${e}-cluster: the webhook secret could not be removed"
   fi
   github_delete_hook "${e}"
   kustomize build "${RELAY_DIR}" | kctl "${e}" delete --ignore-not-found --wait=true --timeout=120s -f - >/dev/null || die 1 "${e}-cluster: the relay could not be removed"
   restart_argocd "${e}"
-  state_write "${e}" poll "${ARGOCD_RECONCILIATION}" "" ""
-  problems="$(verify_live "${e}" poll "${ARGOCD_RECONCILIATION}")"
+  state_write "${e}" poll "default" "" ""
+  problems="$(verify_live "${e}" poll "default")"
   [ -z "${problems}" ] || die 1 "${e}-cluster: variant poll is not consistent: ${problems//$'\n'/; }"
 }
 
 to_webhook() { # ENV
   local e="$1" url hook problems WEBHOOK_SECRET
   WEBHOOK_SECRET="${DETECTION_WEBHOOK_SECRET:-$(openssl rand -hex 32)}"
-  apply_settings "${e}" "${FALLBACK}" "${ARGOCD_RECONCILIATION_JITTER}"
+  apply_settings "${e}" "${FALLBACK}" "${ARGOCD_DEFAULT_RECONCILIATION_JITTER}"
   printf '{"stringData":{"webhook.github.secret":"%s"}}' "${WEBHOOK_SECRET}" | kctl "${e}" -n argocd patch secret argocd-secret --type=merge --patch-file /dev/stdin >/dev/null || die 1 "${e}-cluster: the webhook secret could not be set"
   kustomize build "${RELAY_DIR}" | kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-detection -f - >/dev/null || die 1 "${e}-cluster: the relay could not be applied"
   kctl "${e}" -n argocd rollout status deployment/webhook-relay --timeout="${ARGOCD_TIMEOUT}s" >/dev/null || die 1 "${e}-cluster: the relay did not become Ready within ${ARGOCD_TIMEOUT}s"
@@ -249,5 +260,5 @@ fi
 for e in "${ENVS[@]}"; do
   start="$(date +%s)"
   if [ "${VARIANT}" = poll ]; then to_poll "${e}"; else to_webhook "${e}"; fi
-  log "RESULT ${e}-cluster detection ${VARIANT} interval=$([ "${VARIANT}" = poll ] && echo "${ARGOCD_RECONCILIATION}" || echo "${FALLBACK}") jitter=${ARGOCD_RECONCILIATION_JITTER} elapsed=$(($(date +%s) - start))s"
+  log "RESULT ${e}-cluster detection ${VARIANT} interval=$([ "${VARIANT}" = poll ] && echo default || echo "${FALLBACK}") elapsed=$(($(date +%s) - start))s"
 done

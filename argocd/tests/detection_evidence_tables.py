@@ -42,6 +42,10 @@ def quantile(xs, p):
     return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
 
 
+def unset(v):
+    return "unset (default)" if v in (None, "-", "") else v
+
+
 def stats_row(label, xs, detected=None, total=None):
     if not xs:
         return [label, 0, "-", "-", "-", "-", "-", "-", "-"]
@@ -133,7 +137,7 @@ def main(d):
                 s = json.loads(f.read_text())
                 status[(e, lab)] = s
                 if s:
-                    rows.append([f"{e}-cluster", lab, s.get("recorded_variant") or "-", s.get("live_controller_interval", "-"), s.get("live_controller_jitter", "-"), s.get("live_repo_server_interval", "-"),
+                    rows.append([f"{e}-cluster", lab, s.get("recorded_variant") or "-", unset(s.get("live_controller_interval")), unset(s.get("live_controller_jitter")), unset(s.get("live_repo_server_interval")),
                                  "yes" if s.get("webhook_secret_present") else "no", "yes" if s.get("relay_present") else "no", "yes" if s.get("tunnel_url") else "no",
                                  "yes" if s.get("github_hook") else "no", "yes" if s.get("consistent") else "NO"])
     if rows:
@@ -149,16 +153,15 @@ def main(d):
     hook_rows, hook = samples(d / "detect-webhook.csv")
     s0 = status.get(("dev", "poll")) or next((v for (e, l), v in status.items() if l == "poll" and v), {})
 
-    def window():
-        try:
-            a = float(str(s0["live_controller_interval"]).rstrip("s"))
-            j = float(str(s0["live_controller_jitter"]).rstrip("s"))
-        except (KeyError, ValueError):
-            return None
-        m = a + j / 2
-        return a, j, (m * m + j * j / 12) / (2 * m)
+    def defaults():
+        out = {}
+        for line in (pathlib.Path(__file__).resolve().parents[2] / "argocd/versions.env").read_text().splitlines():
+            m = re.match(r"^(ARGOCD_DEFAULT_[A-Z_]+)=([0-9]+)s$", line)
+            if m:
+                out[m.group(1)] = float(m.group(2))
+        return out
     if poll_rows:
-        w = window()
+        w = defaults()
         rows = [stats_row("all clusters", poll, total=len(poll_rows))]
         for e in ENVS:
             xs = [float(r["seconds"]) for r in poll_rows if r["environment"] == e and r["detected"] == "yes"]
@@ -166,10 +169,13 @@ def main(d):
                 rows.append(stats_row(f"{e}-cluster", xs))
         for rd in sorted({r["round"] for r in poll_rows}, key=int):
             rows.append(stats_row(f"round {rd}", [float(r["seconds"]) for r in poll_rows if r["round"] == rd and r["detected"] == "yes"]))
-        cap = "Variant A (polling): time from the return of `git push` to the first watch event that shows the new commit, per probe Application."
-        if w:
-            cap += (f" The settings in the pods ({w[0]:g} s + up to {w[1]:g} s of jitter) imply a window of 0 to {w[0] + w[1]:g} s and, for a commit at a random moment, a mean of {w[2]:.0f} s"
-                    f" (derived: E[I^2] / (2 E[I]) for an interval I uniform over {w[0]:g} to {w[0] + w[1]:g} s). Largest sample: {max(poll):.0f} s.")
+        cap = "Variant A (polling, ArgoCD as installed): time from the return of `git push` to the first watch event that shows the new commit, per probe Application."
+        if len(w) == 3:
+            rec, jit, cache = w["ARGOCD_DEFAULT_RECONCILIATION"], w["ARGOCD_DEFAULT_RECONCILIATION_JITTER"], w["ARGOCD_DEFAULT_REVISION_CACHE"]
+            cap += (f" The defaults of the pinned release are a refresh every {rec:g} to {rec + jit:g} s and a {cache:g} s cache of the branch resolution in the repo-server, so a commit can wait for the cache to expire"
+                    f" (up to {cache:g} s) and then for the Application's next refresh (up to {rec + jit:g} s): about {cache + rec + jit:g} s at most, not {rec + jit:g} s. Largest sample: {max(poll):.0f} s.")
+        else:
+            cap += f" Largest sample: {max(poll):.0f} s."
         add(cap, table(STAT_HEAD, rows), "`detect-poll.csv`")
     if hook_rows:
         rows = [stats_row("all clusters", hook, total=len(hook_rows))]

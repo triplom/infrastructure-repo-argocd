@@ -287,8 +287,9 @@ PYEOF
   check "${e}: every container image equals the digest in argocd/versions.env" bash -c "! awk -F, -v e=${e} '\$1==e && \$6!=\"yes\"' '${DATA}/components.csv' | grep -q ."
   check "${e}: all ArgoCD pods are Running and Ready" bash -c "[ -z \"\$(kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get pods --no-headers | awk '{split(\$2,a,\"/\"); if (a[1]!=a[2] || \$3!=\"Running\") print}')\" ]"
   local want_rec actual_rec insecure dex lim_missing
-  want_rec="${ARGOCD_RECONCILIATION}"
+  want_rec="unset"
   actual_rec="$(kc "${e}" -n argocd get configmap argocd-cm -o jsonpath='{.data.timeout\.reconciliation}')"
+  actual_rec="${actual_rec:-unset}"
   insecure="$(kc "${e}" -n argocd get configmap argocd-cmd-params-cm -o jsonpath='{.data.server\.insecure}')"
   dex="$(kc "${e}" -n argocd get deployment argocd-dex-server -o jsonpath='{.spec.replicas}')"
   lim_missing="$(python3 - "${pods}" <<'PYEOF'
@@ -306,7 +307,7 @@ PYEOF
   printf '%s,server.insecure (argocd-cmd-params-cm),true,%s,%s\n' "${e}" "${insecure}" "$([ "${insecure}" = true ] && echo yes || echo no)" >>"${DATA}/settings.csv"
   printf '%s,argocd-dex-server replicas,0,%s,%s\n' "${e}" "${dex}" "$([ "${dex}" = 0 ] && echo yes || echo no)" >>"${DATA}/settings.csv"
   printf '%s,containers without memory requests and limits,0,%s,%s\n' "${e}" "${lim_missing}" "$([ "${lim_missing}" = 0 ] && echo yes || echo no)" >>"${DATA}/settings.csv"
-  check "${e}: timeout.reconciliation is ${want_rec} in argocd-cm" same "${actual_rec}" "${want_rec}"
+  check "${e}: timeout.reconciliation is not set in argocd-cm (ArgoCD's own defaults apply: variant A of spec 006)" same "${actual_rec}" "${want_rec}"
   check "${e}: server.insecure is true (UI through loopback port-forward)" same "${insecure}" true
   check "${e}: Dex runs at zero replicas" same "${dex}" 0
   check "${e}: every container has memory requests and limits" same "${lim_missing}" 0

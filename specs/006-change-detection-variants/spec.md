@@ -11,9 +11,10 @@
 **Milestone**: M1 Artefacts | **Depends on**: 004 (ArgoCD) | **Counterpart**: none (the push scenario has no controller; its detection is the workflow trigger, measured by spec 008/010)
 
 ## Facts that shape this spec (verified against the pinned release, commit `49548d9` of Argo CD v3.4.16)
-- The **default** polling is `timeout.reconciliation` **120 s plus a random `timeout.reconciliation.jitter` of up to 60 s** (`defaultAppResyncPeriod = 120`, `defaultAppResyncPeriodJitter = 60` in the application controller). So the interval between two checks of an Application is uniform in 120 to 180 s ("about three minutes").
-- **Spec 004 set `timeout.reconciliation: 180s` and called it the upstream default. That is wrong**: with 180 s plus the default jitter the interval is 180 to 240 s. Variant A must be the real default, so spec 004's value is corrected here (an erratum, with the evidence of 004 kept as the record of what was then configured).
-- The setting is read **at start** by the application controller (interval and jitter) and by the repo-server (interval; it also sets the expiry of its cached Git revisions): changing it needs a restart of both.
+- The **default** polling: the application controller refreshes every Application every **120 s plus a random 0 to 60 s of jitter** (`defaultAppResyncPeriod = 120`, `defaultAppResyncPeriodJitter = 60`), and the repo-server **caches the branch-to-commit resolution of a repository for 180 s** (`--revision-cache-expiration`, 3 minutes when the key is unset). A timer-based refresh uses that cache (shared by all Applications of the repository), a webhook-triggered refresh does not: so a commit can wait for the cache to expire and then for the next refresh: the latency under polling is NOT bounded by 180 s (a rehearsal saw 244 s).
+- **One key, `timeout.reconciliation`, feeds both** the controller and the repo-server. Writing `120s` explicitly therefore changes the cache from 180 s to 120 s: a stock install is reproduced only by leaving the keys **unset**. Variant A is ArgoCD as installed.
+- **Spec 004 set `timeout.reconciliation: 180s` and called it the upstream default. That is wrong** (an interval of 180 to 240 s and a 180 s cache). Corrected here: the keys are no longer set; an erratum in spec 004's checklist keeps its evidence as the record of what was then configured.
+- The setting is read **at start** by the application controller and by the repo-server: changing it needs a restart of both.
 - A GitHub `push` webhook to `argocd-server` `/api/webhook` triggers a **normal refresh of every Application whose repository URL and `targetRevision` (branch) match** (`util/webhook/webhook.go`), is answered immediately and processed from a queue; `ping` events are accepted and ignored. With `webhook.github.secret` in `argocd-secret` the payload must carry a valid `X-Hub-Signature-256`.
 - The clusters are KIND on a laptop behind loopback API servers: GitHub cannot reach them, so a **relay** is needed (smee.io or a tunnel). Both `smee.io` and the Cloudflare tunnel edge are reachable from the host; the repository's GitHub token may manage webhooks (admin on the repository).
 
@@ -26,7 +27,7 @@ As the experimenter, I want `argocd/set-detection.sh <poll|webhook> [dev|qa|prod
 **Independent Test**: switch dev, qa and prod to `webhook`, back to `poll`, to `webhook` again; after each step `--status` reports the variant, the live settings agree, and a re-run changes nothing.
 
 **Acceptance Scenarios**:
-1. **Given** ArgoCD from spec 004, **When** `set-detection.sh poll` runs, **Then** the controller and the repo-server run with `ARGOCD_RECONCILIATION_TIMEOUT=120s` and `ARGOCD_RECONCILIATION_JITTER=60s` (read from the running pods), no webhook secret exists, no relay runs, no webhook of this repository points at the cluster.
+1. **Given** ArgoCD from spec 004, **When** `set-detection.sh poll` runs, **Then** the running controller and repo-server have no `ARGOCD_RECONCILIATION_TIMEOUT` or `ARGOCD_RECONCILIATION_JITTER` (ArgoCD as installed), no webhook secret exists, no relay runs, no webhook of this repository points at the cluster.
 2. **When** `set-detection.sh webhook` runs, **Then** the polling interval is the fallback (default 3600 s, `--fallback`), the relay is Ready, a GitHub webhook exists for the cluster and GitHub's `ping` was answered with 200, and `--status` says `webhook`.
 3. **When** an unknown variant, an invalid duration, a non-loopback kubeconfig or a missing GitHub login (variant `webhook`) is given, **Then** the script exits 2 before any change.
 
@@ -35,7 +36,7 @@ As the experimenter, I want `argocd/set-detection.sh <poll|webhook> [dev|qa|prod
 As the author, I want the latency from `git push` to "ArgoCD has seen the new commit" measured under variant A with an instrument that does not depend on the variant, so that Chapter 6 can state the distribution instead of "about three minutes".
 
 **Acceptance Scenarios**:
-1. **Given** variant A, **When** a commit is pushed to the branch ten probe Applications follow, **Then** each one reports the new revision; the 30 or more samples (ten Applications, several rounds) give min, quartiles, median, maximum, and fall inside the 0 to 180 s window the settings imply.
+1. **Given** variant A, **When** a commit is pushed to the branches ten probe Applications follow, **Then** each one reports the new revision; the 30 or more samples (ten Applications, several rounds, three clusters) give min, quartiles, median and maximum, which are compared with what the defaults imply (a refresh every 120 to 180 s behind a 180 s cache).
 
 ### User Story 3 - Variant B works end to end without a committed secret (Priority: P1)
 
@@ -71,7 +72,7 @@ Tables, raw data, a figure of the two distributions and the decision records in 
 
 ### Functional Requirements
 - **FR-001**: `argocd/set-detection.sh [--fallback DURATION] [--no-github-hook] [--status] [--cleanup-hooks] <poll|webhook> [dev|qa|prod ...]` MUST implement the two variants, address clusters by kubeconfig file only, refuse non-loopback API servers, restart the controller and the repo-server and wait for them, record the variant in a ConfigMap `detection` of the `argocd` namespace and be idempotent.
-- **FR-002**: Variant A MUST be the upstream default made explicit: `ARGOCD_RECONCILIATION=120s` and a new `ARGOCD_RECONCILIATION_JITTER=60s` in `argocd/versions.env`, in `infrastructure/argocd/install/patches/argocd-cm.yaml` (spec 004's patch, corrected) and checked by the static checks; the documents that said 180 s are corrected.
+- **FR-002**: Variant A MUST be ArgoCD as installed: `argocd-cm` (spec 004's patch, corrected) sets neither `timeout.reconciliation` nor the jitter; `argocd/versions.env` records the defaults of the pinned release (`ARGOCD_DEFAULT_RECONCILIATION`, `_JITTER`, `ARGOCD_DEFAULT_REVISION_CACHE`), checked by the static checks; spec 004's acceptance test expects the key unset; the documents that said 180 s are corrected.
 - **FR-003**: Variant B MUST set the polling interval to a fallback (default 3600 s), deploy the relay (`infrastructure/argocd/detection/relay`), create the webhook on GitHub, set `webhook.github.secret` and verify the chain with GitHub's `ping`.
 - **FR-004**: The relay MUST consist of a path-gating nginx (only `POST /api/webhook` reaches `argocd-server`) and a Cloudflare quick tunnel to it, images pinned by digest, non-root, read-only root file system, resource limits, no `latest`; the tunnel needs no account and no credential.
 - **FR-005**: The webhook secret MUST be generated per cluster at switch time (or taken from `DETECTION_WEBHOOK_SECRET` for tests), travel only on standard input, and never appear in an argument, a file, a log line or the evidence; nothing secret is committed (gitleaks stays green).
@@ -82,9 +83,9 @@ Tables, raw data, a figure of the two distributions and the decision records in 
 - **FR-010**: Evidence per `docs/evidence.md` in `specs/006-change-detection-variants/evidence/`.
 
 ## Success Criteria *(mandatory)*
-- **SC-001**: After `set-detection.sh poll` the pods run 120 s and 60 s; after `webhook` the fallback interval; both read from the running pods in all three clusters; `~/.kube/config` unchanged.
+- **SC-001**: After `set-detection.sh poll` the running pods have no polling variable; after `webhook` both carry the fallback interval; read from the running pods in all three clusters; `~/.kube/config` unchanged.
 - **SC-002**: The sequence poll, webhook, poll, webhook leaves every cluster in the stated variant each time; a re-run changes nothing.
-- **SC-003**: Variant A: n of 30 or more samples, all within the window the settings imply.
+- **SC-003**: Variant A: n of 30 or more samples; the distribution is reported against what the defaults imply, including any sample beyond the 180 s interval (the revision cache).
 - **SC-004**: Variant B: n of 30 or more samples detected by the webhook, the median in seconds, none by the fallback; each cluster verified.
 - **SC-005**: Through the public URL only the signed `POST /api/webhook` reaches ArgoCD; every other request is answered by the gate.
 - **SC-006**: The webhook secret is found nowhere (arguments, files, logs, evidence, Git history).
