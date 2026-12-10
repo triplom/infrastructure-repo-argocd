@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["environment", "targetRevision", "repoURL"],
+  "properties": {
+    "environment": {"enum": ["dev", "qa", "prod"]},
+    "targetRevision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
+      "not": {"enum": ["HEAD"]}
+    },
+    "repoURL": {"type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\\.git$"},
+    "server": {"const": "https://kubernetes.default.svc"}
+  }
+}

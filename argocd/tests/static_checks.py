@@ -16,8 +16,11 @@ import tempfile
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import root_checks  # noqa: E402  (spec 005: the root application)
+
 REPO = os.path.dirname(os.path.dirname(HERE))
-SCRIPTS = ("argocd/bootstrap.sh", "argocd/teardown.sh", "argocd/repo-credentials.sh", "argocd/lib/common.sh")
+SCRIPTS = ("argocd/bootstrap.sh", "argocd/teardown.sh", "argocd/repo-credentials.sh", "argocd/lib/common.sh", "argocd/root.sh")
 KEYS = ("ARGOCD_VERSION", "ARGOCD_COMMIT", "ARGOCD_INSTALL_SHA256", "ARGOCD_IMAGE", "ARGOCD_IMAGE_DIGEST", "DEX_IMAGE", "DEX_IMAGE_DIGEST",
         "REDIS_IMAGE", "REDIS_IMAGE_DIGEST", "ARGOCD_RECONCILIATION")
 LEGACY = ("infrastructure/argocd/base", ".github/workflows/deploy-argocd.yaml", "infrastructure/argocd/repositories/setup-repo-access.sh")
@@ -172,6 +175,7 @@ def run_checks(root):
     check_scripts(root, res)
     check_legacy(root, res)
     check_docs_and_workflow(root, res, v)
+    root_checks.check_root(root, res)
     return res
 
 
@@ -181,11 +185,12 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure/argocd", "docs", ".github/workflows"):
+        for p in ("argocd", "infrastructure/argocd", "docs", ".github/workflows", "root-app", "apps", "kind"):
             s = os.path.join(REPO, p)
             if os.path.exists(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copy2(os.path.join(REPO, ".gitignore"), os.path.join(base, ".gitignore"))
+        for f in (".gitignore", "versions.env"):
+            shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
         subprocess.run(["git", "init", "-q", base], check=True)
         res = run_checks(base)
         if res.fails:
@@ -213,6 +218,14 @@ def self_test():
             os.makedirs(os.path.join(root, "infrastructure/argocd/base"), exist_ok=True)
             open(os.path.join(root, "infrastructure/argocd/base/install.yaml"), "w").write("# legacy\n")
 
+        def create(rel, text):
+            def f(root):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                open(os.path.join(root, rel), "w", encoding="utf-8").write(text)
+            return f
+
+        H = "root-app/templates/_helpers.tpl"
+        V = "root-app/values.yaml"
         muts = [
             ("commit not in the manifest URL", sub(KUSTOMIZATION, r"argo-cd/[0-9a-f]{40}/", "argo-cd/stable/")),
             ("manifest by tag", sub(KUSTOMIZATION, r"argo-cd/[0-9a-f]{40}/manifests", "argo-cd/v3.4.16/manifests")),
@@ -230,6 +243,36 @@ def self_test():
             ("docs without the version", sub("docs/argocd.md", r"v3\.4\.\d+", "v0.0.0", count=0)),
             ("workflow with a kubeconfig secret", append(".github/workflows/argocd-bootstrap.yaml", "\n# KUBECONFIG: ${{ secrets.KUBECONFIG }}\n")),
             ("workflow action unpinned", sub(".github/workflows/argocd-bootstrap.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
+            # spec 005: the root application
+            ("environment gets a default", sub(V, r"^repoURL:", "environment: dev\nrepoURL:")),
+            ("targetRevision gets the default HEAD", sub(V, r"^repoURL:", "targetRevision: HEAD\nrepoURL:")),
+            ("schema accepts staging", sub("root-app/values.schema.json", r'"enum": \["dev", "qa", "prod"\]', '"enum": ["dev", "qa", "prod", "staging"]')),
+            ("schema accepts HEAD", sub("root-app/values.schema.json", r',\n      "not": \{"enum": \["HEAD"\]\}', "")),
+            ("a child path does not exist", sub(V, r"- name: app2", "- name: app9")),
+            ("wave of the platform layer wrong", sub(V, r"platform: -10", "platform: 20")),
+            ("child in the default project", sub(H, r"project: \{\{ \.layer \}\}", "project: default")),
+            ("selfHeal off", sub(H, r"selfHeal: true", "selfHeal: false")),
+            ("retry removed", sub(H, r"    retry:\n      limit: 5\n      backoff:\n        duration: 5s\n        factor: 2\n        maxDuration: 3m\n", "")),
+            ("resources finalizer removed", sub(H, r"  finalizers:\n    - resources-finalizer\.argocd\.argoproj\.io\n", "")),
+            ("directory recursion", sub(H, r"    path: \{\{ include", "    directory:\n      recurse: true\n    path: {{ include")),
+            ("wildcard kind in the apps project", sub(V, r"\{group: networking\.k8s\.io, kind: Ingress\}", "{group: networking.k8s.io, kind: '*'}")),
+            ("wildcard source in the projects", sub("root-app/templates/projects.yaml", r"^    - \{\{ \$\.Values\.repoURL \}\}$", "    - '*'")),
+            ("environment-specific content in a template", sub(H, r"gitops\.thesis/layer: \{\{ \.layer \}\}", 'gitops.thesis/layer: {{ .layer }}\n    only-dev: "{{ if eq $env "dev" }}x{{ end }}"')),
+            ("an overlay renders a ClusterRole", lambda r: (create("apps/app1/base/extra-role.yaml", "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: x\nrules: []\n")(r),
+                                                          sub("apps/app1/base/kustomization.yaml", r"- deployment\.yaml", "- deployment.yaml\n- extra-role.yaml")(r))),
+            ("an overlay sets the namespace of another environment", sub("apps/app1/overlays/dev/kustomization.yaml", r"namespace: app1-dev", "namespace: app1-qa")),
+            ("order fixture path missing", sub("root-app/ci/order-values.yaml", r"path: root-app/ci/fixtures/platform", "path: root-app/ci/fixtures/nope")),
+            ("root project with a wildcard", sub("argocd/root/project.yaml", r"clusterResourceWhitelist: \[\]", "clusterResourceWhitelist:\n    - group: '*'\n      kind: '*'")),
+            ("default project not locked down", sub("argocd/root/default-project.yaml", r"sourceRepos: \[\]", "sourceRepos:\n    - '*'")),
+            ("root application on HEAD", sub("argocd/root/application.yaml", r'targetRevision: "@REVISION@"', "targetRevision: HEAD")),
+            ("root application in the default project", sub("argocd/root/application.yaml", r"project: root", "project: default")),
+            ("root.sh accepts HEAD", sub("argocd/root.sh", r'\[ "\$\{REVISION\}" != "HEAD" \]', "true")),
+            ("root.sh accepts a wildcard revision", sub("argocd/root.sh", r"\[\[ \"\$\{REVISION\}\" =~ [^\n]*\]\] \|\| die", "true || die")),
+            ("legacy app-of-apps chart back", create("app-of-apps/Chart.yaml", "name: app-of-apps\n")),
+            ("legacy root application back", create("infrastructure/argocd/applications/root.yaml", "kind: Application\n")),
+            ("Application health removed from argocd-cm", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"resource\.customizations\.health\.argoproj\.io_Application:", "resource.customizations.other:")),
+            ("php page shows another environment", sub("apps/php-web-app/overlays/qa/php-patch.yaml", r"value: qa", "value: dev")),
+            ("deprecated patchesStrategicMerge back", sub("apps/php-web-app/overlays/dev/kustomization.yaml", r"patches:\n- path: nginx-patch\.yaml\n- path: php-patch\.yaml", "patchesStrategicMerge:\n- nginx-patch.yaml\n- php-patch.yaml")),
         ]
         for name, fn in muts:
             work = os.path.join(tmp, "work")

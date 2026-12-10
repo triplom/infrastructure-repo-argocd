@@ -1,0 +1,3 @@
+# Values the gates (helm lint, helm template, kubeconform) and the static checks render the chart with.
+environment: dev
+targetRevision: main

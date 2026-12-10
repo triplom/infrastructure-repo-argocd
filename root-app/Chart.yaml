@@ -1,5 +1,5 @@
-# Chart.yaml
 apiVersion: v2
 name: root-app
-description: Root app-of-apps pattern for managing all ArgoCD applications
-version: 0.1.0
+description: Root of one cluster (spec 005). Renders the AppProjects and one child Application per entry of the layers platform, monitoring and apps, for ONE environment.
+type: application
+version: 1.0.0

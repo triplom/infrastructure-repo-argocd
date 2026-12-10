@@ -7,6 +7,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
+export PATH="${REPO}/.tools/bin:${PATH}"
 PY="${REPO}/.tools/venv/bin/python"
 [ -x "${PY}" ] || PY="$(command -v python3)"
 exec "${PY}" "${HERE}/static_checks.py" "$@"

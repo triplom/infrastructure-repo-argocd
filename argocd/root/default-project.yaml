@@ -1,0 +1,13 @@
+# Locks down the built-in `default` project (spec 005): ArgoCD creates it allowing every source, destination and kind. With no sources and
+# no destinations nothing can be deployed through it, so every Application has to name a project that says what it may do.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  description: Locked down - no sources, no destinations (use root, platform, monitoring or apps)
+  sourceRepos: []
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist: []
