@@ -1,3 +1,4 @@
 # Values the gates (helm lint, helm template, kubeconform) and the static checks render the chart with.
 environment: dev
+# qg-allow: I-floating-revision CI value only: the real revision is the parameter of the root Application (never a default)
 targetRevision: main

@@ -1,4 +1,4 @@
-# ArgoCD in the pull scenario (spec 004)
+# ArgoCD in the pull scenario (specs 004 and 005)
 
 ArgoCD **v3.4.16** runs in each KIND cluster and reconciles the cluster from this repository. It is installed by one command, from pins that live in one file
 ([`argocd/versions.env`](../argocd/versions.env)); the push scenario has no controller and none of these files.
@@ -74,6 +74,30 @@ The token goes through the environment and a pipe to `kubectl` only: no file, no
 
 Controller (`argocd-metrics:8082`), API server (`argocd-server-metrics:8083`) and repo-server (`argocd-repo-server:8084`) expose Prometheus metrics; the test reads them through a loopback `kubectl port-forward` (the upstream NetworkPolicies admit pods of any namespace, such as Prometheus, but block the API server proxy for the controller and the repo-server).
 `infrastructure/argocd/monitoring/` holds the three ServiceMonitors; spec 008 applies them once the Prometheus Operator exists and verifies the scrape.
+
+## The root application (spec 005)
+
+Each cluster runs ONE environment. `argocd/root.sh [--revision REV] [--values FILE] [dev|qa|prod ...]` starts the root of the cluster after `argocd/bootstrap.sh`:
+
+1. it locks down the built-in `default` project (no sources, no destinations: every Application has to name a project that says what it may do) and applies the `root` project (this repository only, namespace `argocd` only, Applications and AppProjects only);
+2. it applies the root Application, which renders the chart `root-app/` with the parameters `environment` and `targetRevision` (strings; `HEAD` is refused, as is anything that is not a plain branch or tag name; the default is `main`);
+3. it waits, with an explicit timeout (`--timeout`, default 600 s), until the root is Synced and Healthy and so is every child; otherwise it prints which Application is not ready and why, and exits 1.
+
+The chart creates the AppProjects `platform`, `monitoring` and `apps` (wave -20), then the children of the layers in this order: `platform` (wave -10), `monitoring` (0), `apps` (10). A child is called `<name>-<environment>`, follows `apps/<name>/overlays/<environment>` and deploys into the namespace `<name>-<environment>`; the three environments therefore render identically except for the environment name. The children are the standard application set `app1`, `app2` and `php-web-app` (the demo page shows its environment); the lists `platform` and `monitoring` are empty until spec 008 fills them.
+
+**Why Helm and not an ApplicationSet**: [decisions/005-helm-templated-applications.md](decisions/005-helm-templated-applications.md).
+
+**Order of the layers.** ArgoCD does not assess the health of child Applications by default (removed upstream in 1.8). Without it a wave does not wait for the previous layer. The patch of `argocd-cm` in `infrastructure/argocd/install/patches/argocd-cm.yaml` adds the check recommended upstream, and `argocd/tests/root.sh --control` shows what happens without it.
+
+**The ServiceMonitor of `app1` and `app2`** is accepted only when its CRD exists, which is the monitoring layer's job (spec 008). Until then `root.sh` without `--values` does not converge for those two; the test uses `--values ci/order-values.yaml`, a fixture that adds one child per layer (a platform Deployment that needs ~20 s to be Ready and a stub of the CRD in the monitoring layer).
+
+**Least privilege.** The destinations of each project are the namespaces of its children (derived, not listed by hand); the allowed kinds are explicit in `root-app/values.yaml`; there is no wildcard anywhere, which `argocd/tests/static-checks.sh` checks by rendering the chart for the three environments and comparing the kinds of every app overlay with the whitelist of the `apps` project.
+
+```
+make argocd-up ENVS=dev                       # ArgoCD (spec 004)
+make argocd-root ENVS=dev REVISION=main       # the root application (spec 005)
+make argocd-root-test REVISION=<pushed branch>   # static checks, self-test, acceptance test on a throw-away dev-cluster (ArgoCD reads GitHub: push first)
+```
 
 ## Evidence
 

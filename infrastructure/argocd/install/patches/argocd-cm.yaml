@@ -2,6 +2,9 @@
 # Health of child Applications (spec 005): upstream removed the health assessment of argoproj.io/Application in 1.8, so without the
 # Lua check below a sync wave of the root application does not wait for the previous layer to be Healthy. The script is the one
 # recommended by https://argo-cd.readthedocs.io/en/stable/operator-manual/health/ (Argo CD App health, "Application CRD").
+# Health of Ingress objects (spec 005): ArgoCD calls an Ingress Healthy only when it has a load balancer address. KIND has no load balancer,
+# so the Ingress of app1 and app2 would keep their Applications Progressing for ever (found by the first run of argocd/tests/root.sh).
+# On KIND an Ingress counts as Healthy once it exists; whether it routes is not measured by ArgoCD (state this in the threats to validity).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -20,4 +23,9 @@ data:
         end
       end
     end
+    return hs
+  resource.customizations.health.networking.k8s.io_Ingress: |
+    hs = {}
+    hs.status = "Healthy"
+    hs.message = "KIND has no load balancer: an Ingress never gets an address"
     return hs

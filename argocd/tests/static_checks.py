@@ -271,6 +271,11 @@ def self_test():
             ("legacy app-of-apps chart back", create("app-of-apps/Chart.yaml", "name: app-of-apps\n")),
             ("legacy root application back", create("infrastructure/argocd/applications/root.yaml", "kind: Application\n")),
             ("Application health removed from argocd-cm", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"resource\.customizations\.health\.argoproj\.io_Application:", "resource.customizations.other:")),
+            ("Ingress health removed from argocd-cm", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"resource\.customizations\.health\.networking\.k8s\.io_Ingress:", "resource.customizations.other2:")),
+            ("fixture image is mutable", sub("root-app/ci/fixtures/platform/platform-ready.yaml", r"app1:sha-[0-9a-f]{7}", "app1:latest")),
+            ("root workflow action unpinned", sub(".github/workflows/argocd-root.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
+            ("root workflow with a kubeconfig secret", append(".github/workflows/argocd-root.yaml", "\n# KUBECONFIG: ${{ secrets.KUBECONFIG }}\n")),
+            ("root workflow puts the branch name in a script", sub(".github/workflows/argocd-root.yaml", r'--revision "\$\{REVISION\}"', '--revision "${{ github.head_ref }}"')),
             ("php page shows another environment", sub("apps/php-web-app/overlays/qa/php-patch.yaml", r"value: qa", "value: dev")),
             ("deprecated patchesStrategicMerge back", sub("apps/php-web-app/overlays/dev/kustomization.yaml", r"patches:\n- path: nginx-patch\.yaml\n- path: php-patch\.yaml", "patchesStrategicMerge:\n- nginx-patch.yaml\n- php-patch.yaml")),
         ]

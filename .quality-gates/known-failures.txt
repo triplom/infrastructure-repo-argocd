@@ -17,17 +17,14 @@ constitution-lint	.github/workflows/promote-apps.yaml	IV-masked-failure	L-05	fai
 constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	L-16	changes the current kubectl context
 constitution-lint	app-of-apps-infra/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps-monitoring/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
-constitution-lint	app-of-apps/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	cleanup.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/argocd/applications/infrastructure.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	infrastructure/argocd/applications/monitoring.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
-constitution-lint	infrastructure/argocd/applications/root.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	infrastructure/github-registry/github-setup.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/github-registry/setup-registry.sh	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	infrastructure/github-registry/setup-registry.sh	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	infrastructure/monitoring/base/deployment.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	kind/monitoring-stack.sh	IX-use-context	L-16	changes the current kubectl context
-constitution-lint	root-app/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	setup-multi-cluster.sh	IX-use-context	L-16	changes the current kubectl context
 kind-smoke	apps/prometheus/base	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
 kind-smoke	apps/prometheus/overlays/dev	-	L-17	manifest not accepted by a real API server (render error, or CRD missing in a bare cluster)
@@ -42,7 +39,6 @@ shellcheck	bootstrap.sh	-	L-20	shellcheck warning
 shellcheck	infrastructure/github-registry/setup-registry.sh	-	L-20	shellcheck warning
 yamllint	app-of-apps-infra/values.yaml	-	L-19	YAML formatting
 yamllint	app-of-apps-monitoring/Chart.yaml	-	L-19	YAML formatting
-yamllint	app-of-apps/Chart.yaml	-	L-19	YAML formatting
 yamllint	apps/alertmanager/base/configmap.yaml	-	L-19	YAML formatting
 yamllint	apps/alertmanager/base/deployment.yaml	-	L-19	YAML formatting
 yamllint	apps/alertmanager/base/kustomization.yaml	-	L-19	YAML formatting
@@ -84,7 +80,6 @@ yamllint	apps/prometheus/base/service.yaml	-	L-19	YAML formatting
 yamllint	apps/prometheus/overlays/dev/deployment-patch.yaml	-	L-19	YAML formatting
 yamllint	apps/prometheus/overlays/dev/kustomization.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/argocd/applications/monitoring.yaml	-	L-19	YAML formatting
-yamllint	infrastructure/argocd/projects/default.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/argocd/projects/infrastructure.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/cert-manager/base/kustomization.yaml	-	L-19	YAML formatting
 yamllint	infrastructure/ingress-nginx/base/kustomization.yaml	-	L-19	YAML formatting

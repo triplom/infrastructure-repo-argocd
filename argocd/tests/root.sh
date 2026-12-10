@@ -184,7 +184,7 @@ child_state() { kc "$1" -n argocd get application "$2" -o jsonpath='{.status.syn
 is_synced_healthy() { [ "$(child_state "$1" "$2")" = Synced/Healthy ]; }
 replicas_of() { kc "$1" -n "$2" get deployment "$3" -o jsonpath='{.spec.replicas}'; }
 has_condition() { local types; types="$(kc "$1" -n argocd get application "$2" -o jsonpath='{.status.conditions[*].type}')"; grep -q "$3" <<<"${types}"; }
-generations() { kc "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"="}{.metadata.generation}{" "}{end}'; }
+specs_digest() { kc "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"="}{.spec}{"\n"}{end}' | sha256sum | cut -d' ' -f1; }
 count_children() { kc "$1" -n argocd get applications.argoproj.io -o name | awk '$0 != "application.argoproj.io/root" {n++} END {print n + 0}'; }
 probe() { python3 "${PROBE}" "$@"; }
 real_sha_now() { HOME="$(getent passwd "$(id -un)" | cut -d: -f6)" bash -c 'if [ -f "${HOME}/.kube/config" ]; then sha256sum "${HOME}/.kube/config" | cut -d" " -f1; else echo absent; fi'; }
@@ -280,7 +280,7 @@ if [ "${CONTROL}" = 1 ]; then
   sleep 15
   converge "${E1}" control
   check "${E1} control: the root still converges (the layers are created, only unordered)" same "${RC}" 0
-  check "${E1} control: some layer started before the previous one finished" same "$(probe order-violated "${DATA}/raw/${E1}-control-applications.json")" yes
+  check "${E1} control: some child was created before the previous layer was Healthy" same "$(probe order-violated "${DATA}/raw/${E1}-control-applications.json")" yes
   dispose_root "${E1}"
   run bash "${BOOTSTRAP}" "${E1}"
   check "${E1}: argocd/bootstrap.sh restores the health assessment (exit 0)" same "${RC}" 0
@@ -304,7 +304,7 @@ for e in "${ENVS[@]}"; do
   other_ns="$(probe namespaces "${DATA}/raw/${e}-main-namespaces.json" | awk -v e="${e}" '/-(dev|qa|prod)$/ && $0 !~ ("-" e "$") {printf "%s ", $0}')"
   check "${e}: no namespace of another environment exists (found: ${other_ns:-none})" same "${other_ns}" ""
   for ns in "app1-${e}" "app2-${e}" "php-web-app-${e}"; do check "${e}: namespace ${ns} exists" kc "${e}" get namespace "${ns}"; done
-  check "${e}: order of the layers: each started after the previous one finished" same "$(probe order-ok "${F}")" ok
+  check "${e}: order of the layers: every child was created after the previous layer was Healthy" same "$(probe order-ok "${F}")" ok
   probe order "${F}" >"${DATA}/raw/${e}-main-order.csv"
   check "${e}: the page of php-web-app shows ENVIRONMENT=${e}" same "$(kc "${e}" -n "php-web-app-${e}" get deployment php-fpm-deployment -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="ENVIRONMENT")].value}')" "${e}"
 done
@@ -335,10 +335,10 @@ for e in "${ENVS[@]}"; do
 done
 
 step "5. ${E1}-cluster: idempotence, the locked default project, a revision that does not exist"
-gen_before="$(generations "${E1}")"
+specs_before="$(specs_digest "${E1}")"
 run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" "${E1}"
 check "re-run exits 0 and reports the same result" rc_and_out 0 "^RESULT ${E1}-cluster root synced"
-check "re-run changes no Application (generations equal)" same "$(generations "${E1}")" "${gen_before}"
+check "re-run changes no Application (the specs are byte-identical)" same "$(specs_digest "${E1}")" "${specs_before}"
 kc "${E1}" apply -f - >/dev/null <<APPEOF
 apiVersion: argoproj.io/v1alpha1
 kind: Application

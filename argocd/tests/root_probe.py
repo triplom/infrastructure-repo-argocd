@@ -9,9 +9,12 @@ usage: root_probe.py COMMAND ARGS...
   projects-used FILE                 project names used by the Applications, sorted, unique
   wildcards FILE                     number of strings that contain '*' in the specs of the AppProjects in FILE
   floating FILE                      number of Applications whose targetRevision is HEAD or empty
-  order FILE                         CSV of layer, name, created, started, finished (epoch seconds) of the children (and the projects)
-  order-ok FILE                      "ok" when each layer started at or after the end of the previous one, else a message
-  order-violated FILE                "yes" when some layer started before the previous one finished, else "no"
+  order FILE                         CSV of layer, name, created, started, healthy (epoch seconds) of the children
+  order-ok FILE                      "ok" when every child was created at or after the previous layer was Healthy, else a message
+  order-violated FILE                "yes" when some child was created before the previous layer was Healthy, else "no"
+
+A layer is complete when its children are Healthy (status.health.lastTransitionTime). The sync operation of a child is NOT that moment:
+it finishes as soon as the resources are applied, while a Deployment may still be starting.
   namespaces FILE                    namespace names in FILE, sorted
 """
 import json
@@ -39,8 +42,9 @@ def layers(path):
     out = {}
     for a in children(path):
         layer = (a["metadata"].get("labels") or {}).get(LAYER_LABEL, "?")
-        op = a.get("status", {}).get("operationState", {})
-        out.setdefault(layer, []).append((a["metadata"]["name"], epoch(a["metadata"]["creationTimestamp"]), epoch(op.get("startedAt")), epoch(op.get("finishedAt"))))
+        st = a.get("status", {})
+        healthy = epoch(st.get("health", {}).get("lastTransitionTime")) if st.get("health", {}).get("status") == "Healthy" else 0
+        out.setdefault(layer, []).append((a["metadata"]["name"], epoch(a["metadata"]["creationTimestamp"]), epoch(st.get("operationState", {}).get("startedAt")), healthy))
     return out
 
 
@@ -51,10 +55,13 @@ def order_problems(path):
         if not ly.get(prev) or not ly.get(nxt):
             msgs.append(f"layer {prev} or {nxt} has no child")
             continue
-        end = max(f for _, _, _, f in ly[prev])
-        for name, _, started, _ in ly[nxt]:
-            if started < end:
-                msgs.append(f"{name} started {end - started}s before the {prev} layer finished")
+        if not all(h for _, _, _, h in ly[prev]):
+            msgs.append(f"a {prev} child is not Healthy")
+            continue
+        end = max(h for _, _, _, h in ly[prev])
+        for name, created, _, _ in ly[nxt]:
+            if created < end:
+                msgs.append(f"{name} was created {end - created}s before the {prev} layer was Healthy")
     return msgs
 
 
@@ -86,10 +93,10 @@ def main(argv):
     elif cmd == "floating":
         print(sum(1 for a in items(argv[2]) if a["spec"]["source"].get("targetRevision", "") in ("HEAD", "")))
     elif cmd == "order":
-        print("layer,name,created,started,finished")
+        print("layer,name,created,started,healthy")
         for layer in ORDER:
-            for name, c, s, f in sorted(layers(argv[2]).get(layer, []), key=lambda x: x[0]):
-                print(f"{layer},{name},{c},{s},{f}")
+            for name, c, s, h in sorted(layers(argv[2]).get(layer, []), key=lambda x: x[0]):
+                print(f"{layer},{name},{c},{s},{h}")
     elif cmd == "order-ok":
         msgs = order_problems(argv[2])
         print("ok" if not msgs else "; ".join(msgs))

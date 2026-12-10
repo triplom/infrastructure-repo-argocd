@@ -218,6 +218,7 @@ def check_root(root, res):
               "fixture images are the immutable app1 image of the dev overlay", f"fixture images must be ghcr.io/triplom/app1:<the tag of apps/app1/overlays/dev> (got {fx}, overlay {app1})")
 
     check_bootstrap_objects(root, res, values)
+    check_workflow(root, res)
     check_overlays(root, res)
     for rel in LEGACY:
         res.check(not exists(root, rel), f"legacy {rel} is removed", f"legacy {rel} must be removed (competing root, wildcard project)")
@@ -259,8 +260,27 @@ def check_bootstrap_objects(root, res, values):
         res.check(p.returncode == 2 and word in p.stderr, f"argocd/root.sh refuses {desc} with exit 2 before any cluster call", f"argocd/root.sh must refuse {desc} with exit 2 and a message naming it (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
     cm = load(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") or {}
     lua = (cm.get("data") or {}).get("resource.customizations.health.argoproj.io_Application", "")
+    ing = (cm.get("data") or {}).get("resource.customizations.health.networking.k8s.io_Ingress", "")
+    res.check("hs.status" in ing and "Healthy" in ing, "argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)",
+              "the argocd-cm patch must define resource.customizations.health.networking.k8s.io_Ingress: without it app1 and app2 stay Progressing on KIND")
     res.check("obj.status.health" in lua and "hs.status" in lua, "argocd-cm assesses the health of child Applications (needed for sync waves between layers)",
               "the argocd-cm patch must define resource.customizations.health.argoproj.io_Application (upstream removed it in 1.8; without it a wave does not wait for the previous one)")
+
+
+def check_workflow(root, res):
+    wf = ".github/workflows/argocd-root.yaml"
+    if not exists(root, wf):
+        res.check(False, "", f"{wf} is missing")
+        return
+    text = read(root, wf)
+    doc = load(root, wf) or {}
+    res.check("self-hosted" not in text and "KUBECONFIG" not in text, "argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret", "argocd-root.yaml must run on a GitHub-hosted runner without a kubeconfig secret")
+    res.check((doc.get("permissions") or {}) == {"contents": "read"}, "argocd-root.yaml: permissions contents: read", "argocd-root.yaml: workflow permissions must be exactly contents: read")
+    res.check("argocd/tests/root.sh" in text and "argocd/tests/static-checks.sh" in text, "argocd-root.yaml: runs the static checks and argocd/tests/root.sh", "argocd-root.yaml must run argocd/tests/static-checks.sh and argocd/tests/root.sh")
+    res.check("${{ github.head_ref" not in "\n".join(l for l in text.splitlines() if l.strip().startswith(("run:", "- ")) or "root.sh" in l), "argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text",
+              "argocd-root.yaml: never put ${{ github.head_ref }} in a script (script injection); pass it as an environment variable")
+    unpinned = [m for m in re.findall(r"uses:\s*([^\s@]+)@(\S+)", text) if not re.fullmatch(r"[0-9a-f]{40}", m[1]) and not m[0].startswith("./")]
+    res.check(not unpinned, "argocd-root.yaml: actions pinned by commit SHA", f"argocd-root.yaml: unpinned actions {unpinned}")
 
 
 def check_overlays(root, res):

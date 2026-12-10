@@ -2,6 +2,7 @@
 # the order of the layers. The platform child is a Deployment that needs about 20 seconds to become Ready, the monitoring child a stub of the ServiceMonitor CRD that app1 and app2 need.
 # environment and targetRevision are overridden by the parameters of the root Application; they are here so that the gates can render this file alone.
 environment: dev
+# qg-allow: I-floating-revision CI value only: the real revision is the parameter of the root Application (never a default)
 targetRevision: main
 platform:
   - name: order-platform

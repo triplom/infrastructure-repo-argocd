@@ -37,27 +37,20 @@ This repository implements the **pull-based GitOps** scenario used as the experi
 
 ## App-of-Apps Pattern
 
-The entire cluster configuration is managed through a nested hierarchy of ArgoCD applications:
+Each cluster runs ONE environment and is started from ONE root (spec 005, [docs/argocd.md](docs/argocd.md), [decision record](docs/decisions/005-helm-templated-applications.md)):
 
 ```
-root  (Helm chart: root-app/)
-├── app-of-apps-infra        (Helm chart: app-of-apps-infra/)
-│   ├── cert-manager         → infrastructure/cert-manager/
-│   ├── cert-manager-config  → infrastructure/cert-manager/
-│   └── ingress-nginx        → infrastructure/ingress-nginx/
-│
-├── app-of-apps-monitoring   (Helm chart: app-of-apps-monitoring/)
-│   ├── prometheus           → apps/prometheus/
-│   ├── grafana              → apps/grafana/
-│   └── alertmanager         → apps/alertmanager/
-│
-└── app-of-apps              (Helm chart: app-of-apps/)
-    ├── app1-<env>           → apps/app1/overlays/<env>/
-    ├── app2-<env>           → apps/app2/overlays/<env>/
-    └── php-web-app          → apps/php-web-app/
+root  (Helm chart: root-app/, parameters: environment and targetRevision, applied by argocd/root.sh)
+├── AppProjects: platform, monitoring, apps          (wave -20; root and the locked-down default are applied by root.sh)
+├── platform layer     (wave -10)   spec 008: ingress-nginx, cert-manager
+├── monitoring layer   (wave 0)     spec 008: kube-prometheus-stack
+└── apps layer         (wave 10)
+    ├── app1-<env>           → apps/app1/overlays/<env>/           namespace app1-<env>
+    ├── app2-<env>           → apps/app2/overlays/<env>/           namespace app2-<env>
+    └── php-web-app-<env>    → apps/php-web-app/overlays/<env>/    namespace php-web-app-<env>
 ```
 
-**Bootstrap sequence:** a single `kubectl apply` of `infrastructure/argocd/applications/root.yaml` registers the root ArgoCD Application. ArgoCD then renders the `root-app` Helm chart, which creates the three child app-of-apps Applications, each of which creates their leaf Applications. All subsequent reconciliation is automatic.
+**Bootstrap sequence:** `argocd/bootstrap.sh` installs ArgoCD (spec 004); `argocd/root.sh --revision <branch or tag> <env>` applies the `root` project and the root Application, which renders `root-app/` for that environment and creates the layer projects and the children in wave order. All subsequent reconciliation is automatic.
 
 ---
 
@@ -72,28 +65,19 @@ infrastructure-repo-argocd/
 │   ├── deploy-infrastructure.yaml   # Validate manifests + bootstrap ArgoCD (KIND)
 │   ├── deploy-monitoring.yaml       # Validate + GitOps-commit monitoring changes
 │   └── promote-apps.yaml            # Promote image tag dev → qa → prod via Git commit
-├── root-app/                        # Helm chart — creates the three app-of-apps
-│   ├── Chart.yaml
-│   ├── values.yaml
-│   └── templates/
-│       ├── app-of-apps.yaml
-│       ├── app-of-apps-infra.yaml
-│       └── app-of-apps-monitoring.yaml
-├── app-of-apps/                     # Helm chart — leaf Application objects for apps
-│   ├── Chart.yaml
-│   ├── values.yaml
-│   └── templates/
-│       ├── app1.yaml
-│       ├── app2.yaml
-│       └── php-web-app.yaml
-├── app-of-apps-infra/               # Helm chart — leaf Application objects for infra
+├── root-app/                        # Helm chart: the root of one cluster (spec 005)
+│   ├── Chart.yaml  values.yaml  values.schema.json
+│   ├── templates/                   # projects.yaml, applications.yaml, _helpers.tpl
+│   └── ci/                          # values for the gates and the order-test fixture
+├── argocd/                          # bootstrap.sh, root.sh, root/ (root project, root Application), tests/
+├── app-of-apps-infra/               # Helm chart — leaf Application objects for infra (replaced by spec 008)
 │   ├── Chart.yaml
 │   ├── values.yaml
 │   └── templates/
 │       ├── cert-manager.yaml
 │       ├── cert-manager-config.yaml
 │       └── ingress-nginx.yaml
-├── app-of-apps-monitoring/          # Helm chart — leaf Application objects for monitoring
+├── app-of-apps-monitoring/          # Helm chart — leaf Application objects for monitoring (replaced by spec 008)
 │   ├── Chart.yaml
 │   ├── values.yaml
 │   └── templates/
@@ -272,7 +256,7 @@ kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80
 |---|---|
 | `make setup-clusters` | Create all KIND clusters |
 | `make setup-argocd` | Install ArgoCD on current cluster |
-| `make bootstrap-argocd` | Register root ArgoCD application |
+| `make argocd-root` | Start the root application of each cluster (`REVISION=<pushed branch>`) |
 | `make get-argocd-password` | Print ArgoCD admin password |
 | `make port-forward-argocd` | Forward ArgoCD UI to localhost:8080 |
 | `make setup-infra` | Install ingress-nginx + cert-manager + monitoring + ArgoCD |

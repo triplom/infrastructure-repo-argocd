@@ -27,7 +27,7 @@ Usage: $0 [--revision REV] [--values FILE] [--timeout SECONDS] [dev|qa|prod ...]
 
 Environment: KIND_KUBECONFIG_DIR (default .kube), ROOT_TIMEOUT
 Exit codes: 0 ok | 1 apply failure or not converged in time | 2 usage or pre-flight failure (nothing was changed)
-Output: "READY <env>-cluster <application> <n>s" per Application and "RESULT <env>-cluster root synced children=<n> revision=<rev> elapsed=<n>s".
+Output (on success): "READY <env>-cluster <application> <n>s" per child, in the order they became ready, and "RESULT <env>-cluster root synced children=<n> revision=<rev> elapsed=<n>s".
 EOF2
 }
 
@@ -82,14 +82,17 @@ for e in "${ENVS[@]}"; do
       n=$((n + 1))
       state="$(awk -F'\t' -v c="${c}" '$1 == c {print $2 "/" $3}' <<<"${table}")"
       if [ "${state}" = "Synced/Healthy" ]; then
-        if [ -z "${seen[${c}]:-}" ]; then seen[${c}]=1; log "READY ${e}-cluster ${c} $(($(date +%s) - start))s"; fi
+        if [ -z "${seen[${c}]:-}" ]; then seen[${c}]="$(($(date +%s) - start))"; fi
       else
         all=0
       fi
     done <<<"${children}"
     root_state="$(awk -F'\t' '$1 == "root" {print $2 "/" $3}' <<<"${table}")"
     phase="$(kctl "${e}" -n argocd get application root -o jsonpath='{.status.operationState.phase}' 2>/dev/null)" || phase=""
-    if [ "${n}" -gt 0 ] && [ "${all}" -eq 1 ] && [ "${root_state}" = "Synced/Healthy" ] && [ "${phase}" = "Succeeded" ]; then
+    # the status must belong to the spec that was just applied: right after a change the controller still reports the previous comparison
+    spec_src="$(kctl "${e}" -n argocd get application root -o jsonpath='{.spec.source}' 2>/dev/null)" || spec_src=""
+    cmp_src="$(kctl "${e}" -n argocd get application root -o jsonpath='{.status.sync.comparedTo.source}' 2>/dev/null)" || cmp_src=""
+    if [ "${n}" -gt 0 ] && [ "${all}" -eq 1 ] && [ "${root_state}" = "Synced/Healthy" ] && [ "${phase}" = "Succeeded" ] && [ -n "${spec_src}" ] && [ "${spec_src}" = "${cmp_src}" ]; then
       ready=1
       break
     fi
@@ -101,6 +104,7 @@ for e in "${ENVS[@]}"; do
     if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
     die 1 "${e}-cluster: not converged"
   fi
+  for c in "${!seen[@]}"; do printf '%s %s\n' "${seen[${c}]}" "${c}"; done | sort -n -k1,1 -k2,2 | while read -r secs c; do log "READY ${e}-cluster ${c} ${secs}s"; done
   unset seen
   log "RESULT ${e}-cluster root synced children=${n} revision=${REVISION} elapsed=$(($(date +%s) - start))s"
 done
