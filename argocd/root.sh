@@ -62,37 +62,45 @@ render_root() { # ENV: the root Application with its values filled in
     if [ -n "${VALUES}" ]; then awk -v f="${VALUES}" '{print} /^    helm:$/ {print "      valueFiles:"; print "        - " f}'; else cat; fi
 }
 
-app_table() { # ENV: name, sync, health of every Application, one per line
-  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\n"}{end}' 2>/dev/null
+app_rows() { # ENV: name, sync, health, spec.source, comparedTo.source of every Application (tab separated)
+  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\t"}{.spec.source}{"\t"}{.status.sync.comparedTo.source}{"\n"}{end}' 2>/dev/null
+}
+
+# is_ready NAME: reads the rows on standard input; true when the Application is Synced and Healthy AND its status belongs to its current spec
+# (right after a change the controller still reports the previous comparison, which must not count as success)
+is_ready() {
+  awk -F'\t' -v c="$1" '$1 == c && $2 == "Synced" && $3 == "Healthy" && $4 != "" && $4 == $5 {f = 1} END {exit !f}'
 }
 
 for e in "${ENVS[@]}"; do
   start="$(date +%s)"
   kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f "${SCRIPT_DIR}/root/default-project.yaml" -f "${SCRIPT_DIR}/root/project.yaml" >/dev/null || die 1 "${e}-cluster: the projects could not be applied"
   render_root "${e}" | kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f - >/dev/null || die 1 "${e}-cluster: the root application could not be applied"
+  # ask for a refresh and wait until the controller has consumed it: only then does the status describe what was just applied
+  kctl "${e}" -n argocd annotate application root argocd.argoproj.io/refresh=normal --overwrite >/dev/null || die 1 "${e}-cluster: the refresh of the root application could not be requested"
+  while [ -n "$(kctl "${e}" -n argocd get application root -o jsonpath='{.metadata.annotations.argocd\.argoproj\.io/refresh}' 2>/dev/null)" ]; do
+    [ "$(($(date +%s) - start))" -lt "${ROOT_TIMEOUT}" ] || die 1 "${e}-cluster: the controller did not refresh the root application within ${ROOT_TIMEOUT}s"
+    sleep 1
+  done
   declare -A seen=()
   ready=0
+  n=0
   while [ "$(($(date +%s) - start))" -lt "${ROOT_TIMEOUT}" ]; do
-    table="$(app_table "${e}")"
+    rows="$(app_rows "${e}")"
     children="$(kctl "${e}" -n argocd get application root -o jsonpath='{range .status.resources[?(@.kind=="Application")]}{.name}{"\n"}{end}' 2>/dev/null)" || children=""
     all=1
     n=0
     while IFS= read -r c; do
       [ -n "${c}" ] || continue
       n=$((n + 1))
-      state="$(awk -F'\t' -v c="${c}" '$1 == c {print $2 "/" $3}' <<<"${table}")"
-      if [ "${state}" = "Synced/Healthy" ]; then
+      if is_ready "${c}" <<<"${rows}"; then
         if [ -z "${seen[${c}]:-}" ]; then seen[${c}]="$(($(date +%s) - start))"; fi
       else
         all=0
       fi
     done <<<"${children}"
-    root_state="$(awk -F'\t' '$1 == "root" {print $2 "/" $3}' <<<"${table}")"
     phase="$(kctl "${e}" -n argocd get application root -o jsonpath='{.status.operationState.phase}' 2>/dev/null)" || phase=""
-    # the status must belong to the spec that was just applied: right after a change the controller still reports the previous comparison
-    spec_src="$(kctl "${e}" -n argocd get application root -o jsonpath='{.spec.source}' 2>/dev/null)" || spec_src=""
-    cmp_src="$(kctl "${e}" -n argocd get application root -o jsonpath='{.status.sync.comparedTo.source}' 2>/dev/null)" || cmp_src=""
-    if [ "${n}" -gt 0 ] && [ "${all}" -eq 1 ] && [ "${root_state}" = "Synced/Healthy" ] && [ "${phase}" = "Succeeded" ] && [ -n "${spec_src}" ] && [ "${spec_src}" = "${cmp_src}" ]; then
+    if [ "${n}" -gt 0 ] && [ "${all}" -eq 1 ] && [ "${phase}" = "Succeeded" ] && is_ready root <<<"${rows}"; then
       ready=1
       break
     fi
@@ -100,7 +108,7 @@ for e in "${ENVS[@]}"; do
   done
   if [ "${ready}" -ne 1 ]; then
     fail "${e}-cluster: the root application did not converge within ${ROOT_TIMEOUT}s (revision ${REVISION}); state of each Application (name, sync, health):"
-    if ! app_table "${e}" >&2; then echo "(the state could not be read)" >&2; fi
+    if ! app_rows "${e}" | cut -f1-3 >&2; then echo "(the state could not be read)" >&2; fi
     if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
     die 1 "${e}-cluster: not converged"
   fi
