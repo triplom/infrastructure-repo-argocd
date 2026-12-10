@@ -1,7 +1,10 @@
 c2b8c8d45ef5d704cc0c0130eb3a8b6f7351dfb9440c4356e4d9e4c3a13d6b2b  ./checks.tsv
+4c4030602c43d3e38f492a58de154c0178ad3cc9562edaafb8c9b320269fe190  ./ci/argocd-root/job.log
+fc9a7f6dc274d05face6edcc6e505331d473ec45d2b9920ea366699cb6308513  ./ci/argocd-root/run.json
+3f5fb73ef08985333a24303ebe1e312614800b6fe351d13deb74cf5fdaa59029  ./ci/quality-gates/run.json
 80a89d82488ba7842da4900dea6495e08052279ad6d6284a83f929a7a29bc3db  ./converge.csv
 99572c5bc8cf0663686a2f0ba45c4f2cb6efc2993be8be02629a3cbfcfcb0684  ./env-manifest.json
-93a8d3fbc280ec9010fdfd31040a45bb418417bbc7a358941a440781c0ff0a1d  ./figure-map.md
+abadd87d1cfc23add6cfdd64f3ec2aaf0a810d096bc82df85febf28bbcfa0253  ./figure-map.md
 0fd68414c7ef98b468ebd2b7c0685de104fd00c7c9ba35d626cc44402c4ec54b  ./heal.csv
 2745a2c922b58764a63ed7d8102baac9b167c1c50e3ff117a19b288ba6cb4370  ./raw/dev-bad-revision.log
 5cb52cdd81e94974a5b01aa5b47f3988f2dacd7db95e86c06b44a080768a5a68  ./raw/dev-control-applications.json
@@ -44,13 +47,14 @@ a8c9419b433d27007953b654606d9a3fcd7321a1a3e0b2f1d7f3ea9639b52936  ./raw/qa-main-
 0f1aee5fb947ed0a22408bcc1cfa8982609f39c0c323a198dc84e0426cd7ac86  ./rendered/prod.yaml
 e2c179710b27b98faeaa988c6619be1f970721c99356c59d5e367bed99407ec8  ./rendered/qa.yaml
 e3d14c6d7027346923c7cad6ed4a1d5f89142d9353ba6dd3825ecd0be4feb058  ./root.log
-d7165283fdee6d4a867ffc162aa62e98b4d2dfb80f6274cfe7ecc8e8cab4ea27  ./screenshots/README.md
+1fa19dd83d552012b0948f102bef9481613c2726eaecc39a64249e88db8c246a  ./screenshots/README.md
 a7d506b2ef6c505ad1e5737e061a3ecd3e0105d058a02ac62eca130ef755c9c8  ./screenshots/argocd-apps-dev-01.png
 84f11c98c9b18024513ba0eabaac0e6c13ae6e45a74465438b1f28b5cf0d4fcf  ./screenshots/argocd-apps-prod-01.png
 eff5be822493674ddea83eeeb9beae1d1f3fab43e6b5ddbdde763272f6732bc1  ./screenshots/argocd-apps-qa-01.png
 cb3b94a0d8be580c3a723bf56b8e5e5b9379f8e40f2dfd26791add1a4b670662  ./screenshots/argocd-tree-dev-01.png
 0e910466933f4e31469611955b34abed0defcf71e059cd3582633ac73dd13970  ./screenshots/argocd-tree-prod-01.png
 e2c607618cdd9a6ffad7a99bc2cd7ca2f2e60c8a77fb27ebf5a96719274d2b24  ./screenshots/argocd-tree-qa-01.png
+6ff7553dd0d55a7907f6f5c7619169fba06b6d879a0fe90fd2645df12caaeb91  ./screenshots/ci-argocd-root-01.png
 11512d2894a4dd5c95b50bb2dea7848a01860c906763f18ff0d16330857a8ebe  ./screenshots/root-01.png
 023fae69d9fedc6de06fbb2d568a158411d05a6fecab6517ddd59ca1ed2ef168  ./screenshots/root-02.png
 f911465102b897d39b2e66fbf3df0fcf83207f511cc075a23171e8931d426ea0  ./screenshots/root-03.png

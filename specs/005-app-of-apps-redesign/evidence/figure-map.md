@@ -15,6 +15,7 @@ Thesis locations follow the issue "Thesis impact" (Ch. 4 §4.2.3, Ch. 5 §5.8.6,
 | `screenshots/argocd-tree-<env>-01.png` | E8 | Ch. 4 Figure of the App-of-Apps; Ch. 5 §5.8.6 | The structure the thesis describes is the structure that runs (root, five children, three projects) |
 | `screenshots/argocd-apps-<env>-01.png` | E8 | Ch. 5 §5.8.6 | The six Applications of each cluster with project, status, revision, path and namespace |
 | `screenshots/root-*.png`, `root.log` | E9 | Appendix B (cited, not printed) | Terminal rendering and complete transcript of the acceptance test |
+| `ci/argocd-root/` (`run.json`, `job.log`), `ci/quality-gates/run.json` and `screenshots/ci-argocd-root-01.png` | E9 | Appendix B | The static checks with their self-test and the acceptance test passing on a GitHub-hosted runner (`.github/workflows/argocd-root.yaml`, dev only), and the quality gates of the same commit (`5c26c9a`, documents only after the evidence commit `72f4cd2`) |
 | `env-manifest.json` | E1 | Ch. 4 §4.x environment | Tool versions, pins and commit of the run |
 | `../../../docs/argocd.md` | - | Ch. 5 §5.8.6; Appendix A | Commands, the root, the layers, least privilege, the ServiceMonitor and Ingress caveats |
 | `converge.csv`, `tables.md` convergence table | E1 | Ch. 6 §6.1.2 | Seconds from `argocd/root.sh` to a converged root (includes the image pulls); not a performance measurement of ArgoCD |
@@ -25,7 +26,7 @@ Thesis locations follow the issue "Thesis impact" (Ch. 4 §4.2.3, Ch. 5 §5.8.6,
 - **An Ingress counts as Healthy once it exists** (`argocd-cm` patch): KIND has no load balancer, so ArgoCD would never see an address. State this in the threats to validity: whether an Ingress routes is not something ArgoCD measures here.
 - The seconds of the convergence and healing tables vary between runs (image pulls, host load); the claims are about the order and the mechanism, not the numbers. The evidence was produced twice (the second run adds the `label` column, the `argocd-cm` snapshot and the tables for every cluster); only the second is kept, from commit `72f4cd2` (see `env-manifest.json`).
 - The UI screenshots come from the same session as the second run, on the same clusters, with anonymous read-only access enabled only for the capture (`screenshots/README.md`).
-- The static checks and their self-test (the unmodified copy passes, every deliberate drift is detected: `argocd/tests/static-checks.sh --self-test`) and the hosted-runner run of the workflow are collected into `ci/` once the PR has run (added by the evidence commit that follows the CI run).
+- The static checks and their self-test (the unmodified copy passes, every deliberate drift is detected: `argocd/tests/static-checks.sh --self-test`) and the hosted-runner run of the workflow were collected into `ci/` from the PR run.
 
 ## Reproduce
 
