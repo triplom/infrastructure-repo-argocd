@@ -81,7 +81,7 @@ As the author, I want the decision record, the per-environment deployment table,
 - **SC-002**: No wildcard in any live AppProject; no Application in `default`; no `HEAD`.
 - **SC-003**: Every child of a layer is created after the previous layer is Healthy (creation time against `status.health.lastTransitionTime`; the sync operation of a child finishes when its resources are applied, not when they are Healthy, so it is not the marker). The control without the Application health check shows the order is lost.
 - **SC-004**: A deleted Deployment, a drifted replica count and a deleted child Application are healed (seconds recorded).
-- **SC-005**: The page of each PHP deployment shows its own environment.
+- **SC-005**: The PHP deployment of each cluster sets `ENVIRONMENT` to its own environment (checked live in the cluster); that the page shows the variable is proved by the image smoke test of spec 003a. A screenshot of the served page per environment belongs to the harness (spec 010), which regenerates the thesis figures of the PHP demo.
 - **SC-006**: The negative tests (environment outside dev/qa/prod, `HEAD`, non-loopback) fail as specified; `~/.kube/config` is unchanged.
 
 ## Assumptions

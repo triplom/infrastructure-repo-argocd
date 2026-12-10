@@ -1,0 +1,235 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/apps",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/apps\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"apps\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"}],\"description\":\"The standard application set (prod)\",\"destinations\":[{\"namespace\":\"app1-prod\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"app2-prod\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"php-web-app-prod\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"apps\",\"kind\":\"Deployment\"},{\"group\":\"\",\"kind\":\"Service\"},{\"group\":\"\",\"kind\":\"ConfigMap\"},{\"group\":\"networking.k8s.io\",\"kind\":\"Ingress\"},{\"group\":\"monitoring.coreos.com\",\"kind\":\"ServiceMonitor\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:03:26Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "apps",
+                "namespace": "argocd",
+                "resourceVersion": "1580",
+                "uid": "e56e8788-6b83-4c2d-9856-0ce7c56ef84c"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    }
+                ],
+                "description": "The standard application set (prod)",
+                "destinations": [
+                    {
+                        "namespace": "app1-prod",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "app2-prod",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "php-web-app-prod",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "apps",
+                        "kind": "Deployment"
+                    },
+                    {
+                        "group": "",
+                        "kind": "Service"
+                    },
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    },
+                    {
+                        "group": "networking.k8s.io",
+                        "kind": "Ingress"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:58:11Z",
+                "generation": 2,
+                "name": "default",
+                "namespace": "argocd",
+                "resourceVersion": "1558",
+                "uid": "519ba6c7-13fb-45ea-87c4-e532a9f56ae3"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [],
+                "description": "Locked down - no sources, no destinations (use root, platform, monitoring or apps)",
+                "destinations": [],
+                "namespaceResourceWhitelist": [],
+                "sourceRepos": []
+            },
+            "status": {}
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/monitoring",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/monitoring\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"monitoring\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"},{\"group\":\"apiextensions.k8s.io\",\"kind\":\"CustomResourceDefinition\"}],\"description\":\"Monitoring stack (prod)\",\"destinations\":[{\"namespace\":\"order-monitoring\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"\",\"kind\":\"ConfigMap\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:03:26Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "monitoring",
+                "namespace": "argocd",
+                "resourceVersion": "1581",
+                "uid": "c8fedeb0-fc34-4d92-a543-f61e7c5ba496"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition"
+                    }
+                ],
+                "description": "Monitoring stack (prod)",
+                "destinations": [
+                    {
+                        "namespace": "order-monitoring",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/platform",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/platform\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"platform\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"},{\"group\":\"apiextensions.k8s.io\",\"kind\":\"CustomResourceDefinition\"}],\"description\":\"Cluster platform (ingress, certificates) (prod)\",\"destinations\":[{\"namespace\":\"order-platform\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"apps\",\"kind\":\"Deployment\"},{\"group\":\"\",\"kind\":\"ConfigMap\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:03:26Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "platform",
+                "namespace": "argocd",
+                "resourceVersion": "1582",
+                "uid": "bd443a88-be6f-48d1-a3d7-de8133d16f83"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition"
+                    }
+                ],
+                "description": "Cluster platform (ingress, certificates) (prod)",
+                "destinations": [
+                    {
+                        "namespace": "order-platform",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "apps",
+                        "kind": "Deployment"
+                    },
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T15:03:19Z",
+                "generation": 1,
+                "name": "root",
+                "namespace": "argocd",
+                "resourceVersion": "1559",
+                "uid": "e836a1d7-6659-493c-b10d-3c6dd1dc1b5e"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [],
+                "description": "Root application (creates the layer projects and the children)",
+                "destinations": [
+                    {
+                        "namespace": "argocd",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

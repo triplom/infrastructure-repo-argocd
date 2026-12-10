@@ -21,3 +21,22 @@
 12. **Deviation from principle VI**: the static checks were written and seen failing first, but the cluster test was written after a first draft of `root.sh`; the first live run of the test found findings 8 to 10.
 13. The locked-down `default` project works as designed: an Application naming it gets `InvalidSpecError` ("application repo ... is not permitted in project 'default'").
 14. The constitution-lint rule `I-floating-revision` flags `targetRevision: main` in the CI values files; waived with a reason (the real revision is always a parameter). Five baseline lines became stale (old roots and `HEAD` revisions) and were removed by the ratchet.
+
+## Analysis (spec, plan, tasks, code, evidence)
+| Requirement | Verified by |
+|---|---|
+| FR-001 chart, environment required, schema | static checks (render for dev, qa, prod; five refusals; defaults), live: children equal the chart's render (`checks.tsv` step 3) |
+| FR-002 children: overlay path, namespace, project, sync policy | static checks per child and environment; live Applications table |
+| FR-003 waves; layer complete when Healthy | static checks (wave values and per child); evidence E4 with and without the health check |
+| FR-004 projects without wildcard, derived destinations | static checks; live AppProjects table (0 wildcards, `default` locked) |
+| FR-005 `root.sh` refusals, loopback, kubeconfig binding, timeout, fail loudly | behavioural checks in the static checks (exit 2 before any call); live negative tests and the bad-revision run (repeated six times by hand after the fix, then in the test) |
+| FR-006 PHP `ENVIRONMENT`, legacy removed, docs | static checks |
+| FR-007 static checks with self-test, cluster test, CI job | `argocd/tests/static-checks.sh --self-test`, `argocd/tests/root.sh`, `.github/workflows/argocd-root.yaml` (run collected after the PR) |
+| FR-008 evidence and decision record | `evidence/`, `docs/decisions/005-helm-templated-applications.md` |
+| FR-009 health of Application and Ingress | static checks; the test asserts the setting in every cluster and removes it in the control |
+| FR-010 convergence needs the current spec | the bad-revision case (live, six repetitions by hand and in the test) |
+| FR-011 `--values` | static behavioural refusal; the test uses `ci/order-values.yaml` |
+| SC-001 / SC-002 / SC-003 / SC-004 / SC-006 | tables 2 and 3 / table 4 / order tables / healing table / negative tests table and the unchanged kubeconfig checks |
+| SC-005 | two parts: the Deployment's variable in each cluster (this test) and the image smoke test of spec 003a; the served page per environment is left to the harness |
+
+Gaps found and accepted: the real platform and monitoring layers are spec 008 (the fixture stands in, stated everywhere); `app1`/`app2` do not converge without the fixture until then; the timings are one run each (no statistics: the claims are about the mechanism).
