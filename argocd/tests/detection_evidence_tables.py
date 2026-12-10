@@ -172,8 +172,8 @@ def main(d):
         cap = "Variant A (polling, ArgoCD as installed): time from the return of `git push` to the first watch event that shows the new commit, per probe Application."
         if len(w) == 3:
             rec, jit, cache = w["ARGOCD_DEFAULT_RECONCILIATION"], w["ARGOCD_DEFAULT_RECONCILIATION_JITTER"], w["ARGOCD_DEFAULT_REVISION_CACHE"]
-            cap += (f" The defaults of the pinned release are a refresh every {rec:g} to {rec + jit:g} s and a {cache:g} s cache of the branch resolution in the repo-server, so a commit can wait for the cache to expire"
-                    f" (up to {cache:g} s) and then for the Application's next refresh (up to {rec + jit:g} s): about {cache + rec + jit:g} s at most, not {rec + jit:g} s. Largest sample: {max(poll):.0f} s.")
+            cap += (f" The defaults of the pinned release are a refresh every {rec:g} to {rec + jit:g} s and a {cache:g} s cache of the branch resolution in the repo-server: a commit can wait for the cache to expire"
+                    f" (up to {cache:g} s) and then for the Application's next refresh (up to {rec + jit:g} s), so the latency is not bounded by the interval of {rec + jit:g} s. Largest sample: {max(poll):.0f} s.")
         else:
             cap += f" Largest sample: {max(poll):.0f} s."
         add(cap, table(STAT_HEAD, rows), "`detect-poll.csv`")
@@ -222,12 +222,20 @@ def main(d):
         add("What the PUBLIC URL of the relay answers: only a correctly signed `POST /api/webhook` reaches ArgoCD; everything else is answered by the gate or rejected by ArgoCD.",
             table(["Method", "Path", "Signature", "Expected", "Got", "Result"], rows), "`exposure.csv`")
 
-    srv = next(iter(sorted(raw.glob("*-webhook-server.log"))), None) if raw.exists() else None
-    if srv:
-        lines = [l for l in srv.read_text().splitlines() if "refreshing app" in l]
-        apps = collections.Counter(re.findall(r"refreshing app '([^']+)'", " ".join(lines)))
-        add(f"ArgoCD's own log (argocd-server): applications refreshed from a webhook, counted per application ({len(lines)} refreshes in the logged window).",
-            table(["Application", "Refreshes from webhook"], sorted(apps.items())[:14]), f"`raw/{srv.name}`")
+    rows = []
+    for srv in sorted(raw.glob("*-webhook-server.log")) if raw.exists() else []:
+        text = srv.read_text()
+        rows.append([srv.name.split("-")[0] + "-cluster", text.count("Received push event"), text.count("refreshing app"), len(set(re.findall(r"refreshing app '([^']+)'", text)))])
+    if rows:
+        add("ArgoCD's own log (argocd-server) of each cluster: push events received from the relay, refreshes of Applications caused by them and how many different Applications were refreshed.",
+            table(["Cluster", "Push events received", "Refreshes from a webhook", "Different Applications"], rows), "`raw/<env>-webhook-server.log`")
+    diag = []
+    for f in sorted(raw.glob("diag-*.json")) if raw.exists() else []:
+        for x in json.loads(f.read_text()):
+            diag.append([f.stem[5:], x["environment"] + "-cluster", x["application"], x["expected_revision"], x["reported_revision"] or "-", x["sync"] or "-", x["reconciledAt"] or "-", "; ".join(c["type"] for c in x["conditions"]) or "none", x["refresh_annotation"] or "none"])
+    if diag:
+        add("Applications that had NOT reported the new commit when a round timed out: what they showed at that moment.",
+            table(["Round", "Cluster", "Application", "Expected revision", "Reported revision", "Sync", "Reconciled at", "Conditions", "Refresh annotation"], diag), "`raw/diag-*.json`")
 
     cl = raw / "cleanup.json"
     if cl.exists():

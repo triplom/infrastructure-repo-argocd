@@ -7,7 +7,7 @@
 #                   logged in with the repo scope and the owner's go-ahead (public effects on the repository: see docs/detection.md). Implies --all unless
 #                   clusters are named by --use-existing.
 #     --dev-only    with --github: only dev-cluster (a small rehearsal)
-#     --all         dev, qa and prod       --rounds N  rounds per variant (default 2)   --count K  probe Applications per cluster (default 10)
+#     --all         dev, qa and prod       --rounds N  rounds of variant A (default 2)   --rounds-b N  rounds of variant B (default: as --rounds; they take seconds)   --count K  probe Applications per cluster (default 10)
 #     --gap S       maximum random pause between rounds of variant A, so rounds do not share the phase of the polling cycles (default 45)
 #     --evidence DIR  write thesis evidence into DIR (docs/evidence.md)   --keep  leave the clusters   --use-existing  never deletes a cluster it did not create
 #
@@ -32,6 +32,7 @@ USE_EXISTING=0
 GITHUB=0
 DEV_ONLY=0
 ROUNDS=2
+ROUNDS_B=""
 COUNT=10
 GAP=45
 OTHER=""
@@ -41,16 +42,18 @@ while [ $# -gt 0 ]; do
     --all) ENVS=(dev qa prod); shift ;;
     --dev-only) DEV_ONLY=1; shift ;;
     --rounds) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --rounds N" >&2; exit 2; }; ROUNDS="$2"; shift 2 ;;
+    --rounds-b) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --rounds-b N" >&2; exit 2; }; ROUNDS_B="$2"; shift 2 ;;
     --count) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --count K" >&2; exit 2; }; COUNT="$2"; shift 2 ;;
     --gap) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: --gap SECONDS" >&2; exit 2; }; GAP="$2"; shift 2 ;;
     --evidence) [ -n "${2:-}" ] || { echo "usage: --evidence DIR" >&2; exit 2; }; mkdir -p "$2"; EVID="$(cd "$2" && pwd)"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     --use-existing) USE_EXISTING=1; shift ;;
     --other) [ -d "${2:-}" ] || { echo "usage: --other DIR (a directory)" >&2; exit 2; }; OTHER="$(cd "$2" && pwd)"; shift 2 ;;
-    *) echo "usage: $0 [--github] [--dev-only] [--all] [--rounds N] [--count K] [--gap S] [--evidence DIR] [--keep] [--use-existing] [--other DIR]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--github] [--dev-only] [--all] [--rounds N] [--rounds-b N] [--count K] [--gap S] [--evidence DIR] [--keep] [--use-existing] [--other DIR]" >&2; exit 2 ;;
   esac
 done
 if [ "${DEV_ONLY}" = 1 ]; then ENVS=(dev); fi
+if [ -z "${ROUNDS_B}" ]; then ROUNDS_B="${ROUNDS}"; fi
 E1="${ENVS[0]}"
 
 if [ -n "${EVID}" ] && [ -z "${DETECTION_TEST_CHILD:-}" ]; then
@@ -65,7 +68,7 @@ if [ -n "${EVID}" ] && [ -z "${DETECTION_TEST_CHILD:-}" ]; then
   rm -f "${EVID}"/screenshots/detection-*.png
   mkdir -p "${EVID}/raw"
   bash "${HERE}/detection_stub_test.sh" --evidence "${EVID}/raw" || { echo "REFUSING to continue: the stub test of the secret handling failed" >&2; exit 2; }
-  args=(--rounds "${ROUNDS}" --count "${COUNT}" --gap "${GAP}" --evidence "${EVID}")
+  args=(--rounds "${ROUNDS}" --rounds-b "${ROUNDS_B}" --count "${COUNT}" --gap "${GAP}" --evidence "${EVID}")
   if [ "${GITHUB}" = 1 ]; then args+=(--github); elif [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
   if [ "${DEV_ONLY}" = 1 ]; then args+=(--dev-only); fi
   if [ "${KEEP}" = 1 ]; then args+=(--keep); fi
@@ -210,7 +213,7 @@ cleanup() {
   if [ "${KEEP}" = 0 ] && [ "${#OWNED[@]}" -gt 0 ]; then
     for e in "${OWNED[@]}"; do bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2; done
   fi
-  if [ "${rc}" -eq 0 ] && [ "${FAILED}" -eq 0 ]; then rm -rf "${TMP}"; else echo "logs kept in ${TMP}" >&2; fi
+  if [ "${rc}" -eq 0 ] && [ "${FAILED}" -eq 0 ]; then rm -rf "${TMP}"; else echo "logs kept in ${TMP#"${REPO}"/}" >&2; fi
   exit "${rc}"
 }
 trap cleanup EXIT
@@ -268,7 +271,7 @@ if [ "${GITHUB}" = 1 ]; then
   run python3 "${PROBE}" setup --repo-dir "${TMP}/probe-repo" --repo "${GITHUB_REPO}" --count "${COUNT}" "${CLUSTER_ARGS[@]}"
   check "probe: ${COUNT} branches and ${COUNT} Applications per cluster, every Application at its branch tip" same "${RC}" 0
   for r in $(seq 1 "${ROUNDS}"); do
-    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant poll --round "${r}" --out "${DATA}/detect-poll.csv" --timeout 600 "${CLUSTER_ARGS[@]}"
+    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant poll --round "${r}" --out "${DATA}/detect-poll.csv" --timeout 600 --diag "${DATA}/raw/diag-poll-r${r}.json" "${CLUSTER_ARGS[@]}"
     cat "${OUT}"
     check "variant A round ${r}: every probe Application in every cluster saw the new commit" same "${RC}" 0
     if [ "${r}" -lt "${ROUNDS}" ]; then sleep "$((RANDOM % (GAP + 1)))"; fi
@@ -305,8 +308,8 @@ if [ "${GITHUB}" = 1 ]; then
     check "${e}: GitHub's ping of the webhook was answered with 200" bash -c "[ \"\$(gh api 'repos/${GITHUB_REPO}/hooks/$(jget "${DATA}/raw/status-${e}-webhook.json" github_hook)/deliveries' --jq '[.[] | select(.event==\"ping\")][0].status_code')\" = 200 ]"
   done
   check "one GitHub webhook per cluster exists" same "$(tunnel_hooks)" "${#ENVS[@]}"
-  for r in $(seq 1 "${ROUNDS}"); do
-    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant webhook --round "${r}" --out "${DATA}/detect-webhook.csv" --timeout 120 "${CLUSTER_ARGS[@]}"
+  for r in $(seq 1 "${ROUNDS_B}"); do
+    run python3 "${PROBE}" round --repo-dir "${TMP}/probe-repo" --count "${COUNT}" --variant webhook --round "${r}" --out "${DATA}/detect-webhook.csv" --timeout 120 --diag "${DATA}/raw/diag-webhook-r${r}.json" "${CLUSTER_ARGS[@]}"
     cat "${OUT}"
     check "variant B round ${r}: every probe Application in every cluster saw the new commit within 120 s (the fallback is ${WEBHOOK_FALLBACK})" same "${RC}" 0
     sleep 5
@@ -314,8 +317,12 @@ if [ "${GITHUB}" = 1 ]; then
   for e in "${ENVS[@]}"; do
     gh api "repos/${GITHUB_REPO}/hooks/$(jget "${DATA}/raw/status-${e}-webhook.json" github_hook)/deliveries" --jq '[.[] | {event: .event, status_code: .status_code, duration: .duration, delivered_at: .delivered_at}]' >"${DATA}/raw/deliveries-${e}.json"
   done
-  kc "${E1}" -n argocd logs deployment/argocd-server --since=40m | grep -E 'Received push event|refreshing app' >"${DATA}/raw/${E1}-webhook-server.log" || echo "no webhook lines" >"${DATA}/raw/${E1}-webhook-server.log"
-  check "${E1}: ArgoCD's log shows the webhook as the cause of the refreshes" bash -c "grep -q 'refreshing app .detect-probe-' '${DATA}/raw/${E1}-webhook-server.log'"
+  for e in "${ENVS[@]}"; do
+    kc "${e}" -n argocd logs deployment/argocd-server --since=90m | grep -E 'Received push event|refreshing app' >"${DATA}/raw/${e}-webhook-server.log" || echo "no webhook lines" >"${DATA}/raw/${e}-webhook-server.log"
+    kc "${e}" -n argocd logs statefulset/argocd-application-controller --since=90m | grep -E 'detect-probe' | tail -400 >"${DATA}/raw/${e}-webhook-controller.log" || echo "no lines" >"${DATA}/raw/${e}-webhook-controller.log"
+    kc "${e}" -n argocd logs deployment/argocd-repo-server --since=90m | grep -E '"level":"(error|warning)"' | tail -200 >"${DATA}/raw/${e}-webhook-reposerver-errors.log" || echo "no lines" >"${DATA}/raw/${e}-webhook-reposerver-errors.log"
+    check "${e}: ArgoCD's log shows the webhook as the cause of the refreshes" bash -c "grep -q 'refreshing app .detect-probe-' '${DATA}/raw/${e}-webhook-server.log'"
+  done
   check "no detection in variant B was by the fallback: every sample is far below the fallback interval" bash -c "python3 - '${DATA}/detect-webhook.csv' <<'PYEOF'
 import csv, sys
 rows = list(csv.DictReader(open(sys.argv[1])))

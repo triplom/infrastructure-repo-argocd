@@ -204,6 +204,19 @@ def cmd_round(a):
                 ts = found.get((env, name))
                 w.writerow([a.variant, a.round, env, name, sha[:12], f"{t_start:.3f}", f"{t_push:.3f}", f"{ts:.3f}" if ts else "", f"{ts - t_push:.3f}" if ts else "", "yes" if ts else "no"])
     n = len(found)
+    if a.diag and n < len(shas) * len(cl):
+        diag = []
+        for env, kc in cl.items():
+            for name in shas:
+                if (env, name) in found:
+                    continue
+                o = json.loads(kubectl(kc, "-n", NS, "get", "application", name, "-o", "json", check=False).stdout or "{}")
+                st = o.get("status", {})
+                diag.append({"environment": env, "application": name, "expected_revision": shas[name][:12], "reported_revision": (st.get("sync", {}).get("revision") or "")[:12],
+                             "reconciledAt": st.get("reconciledAt"), "sync": st.get("sync", {}).get("status"), "conditions": [{"type": c.get("type"), "message": (c.get("message") or "")[:300]} for c in st.get("conditions", [])],
+                             "refresh_annotation": (o.get("metadata", {}).get("annotations") or {}).get("argocd.argoproj.io/refresh")})
+        with open(a.diag, "w") as f:
+            json.dump(diag, f, indent=1)
     print(f"round {a.round} ({a.variant}): {n} of {len(shas) * len(cl)} detected; push took {t_push - t_start:.1f}s; "
           f"first {min((t - t_push for t in found.values()), default=float('nan')):.2f}s, last {max((t - t_push for t in found.values()), default=float('nan')):.2f}s")
     if n < len(shas) * len(cl):
@@ -255,6 +268,7 @@ def main():
             s.add_argument("--round", type=int, required=True)
             s.add_argument("--out", required=True)
             s.add_argument("--timeout", type=int, default=420)
+            s.add_argument("--diag", help="write the status of every Application that did not see the new commit (JSON)")
     s = sub.add_parser("send")
     s.add_argument("--url", required=True)
     s.add_argument("--path", default="/api/webhook")
