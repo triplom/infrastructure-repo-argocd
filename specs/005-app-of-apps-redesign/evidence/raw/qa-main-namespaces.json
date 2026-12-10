@@ -1,0 +1,258 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"app1-qa\"},\"spec\":{},\"status\":{}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:42Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "app1-qa"
+                },
+                "name": "app1-qa",
+                "resourceVersion": "1716",
+                "uid": "5d6dc91a-c5e4-40b9-a54c-26d591d5d3dd"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"app2-qa\"},\"spec\":{},\"status\":{}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:42Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "app2-qa"
+                },
+                "name": "app2-qa",
+                "resourceVersion": "1719",
+                "uid": "df044154-68f1-4bc6-90f7-0b2cdbcd4381"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:56:01Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "argocd"
+                },
+                "name": "argocd",
+                "resourceVersion": "735",
+                "uid": "d027303b-057f-414f-89b3-332a5564c86c"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:53:21Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "default"
+                },
+                "name": "default",
+                "resourceVersion": "66",
+                "uid": "f067686c-ab03-450a-baf4-61375be9e1c6"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:53:21Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "kube-node-lease"
+                },
+                "name": "kube-node-lease",
+                "resourceVersion": "67",
+                "uid": "c89283fa-e655-48b7-8e79-99955831b587"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:53:21Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "kube-public"
+                },
+                "name": "kube-public",
+                "resourceVersion": "54",
+                "uid": "c368a334-f03c-4748-bcff-2d390fa58442"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T14:53:21Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "kube-system"
+                },
+                "name": "kube-system",
+                "resourceVersion": "11",
+                "uid": "547f62ab-b7b0-420d-a6bc-70adb713b66b"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"local-path-storage\"}}\n"
+                },
+                "creationTimestamp": "2026-12-10T14:53:25Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "local-path-storage"
+                },
+                "name": "local-path-storage",
+                "resourceVersion": "277",
+                "uid": "fab3e2d5-a702-4655-8e17-62e39b3c3f1e"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"order-monitoring\"},\"spec\":{},\"status\":{}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:36Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "order-monitoring"
+                },
+                "name": "order-monitoring",
+                "resourceVersion": "1652",
+                "uid": "31738a59-fa96-4a3e-a98b-58db4667116c"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"order-platform\"},\"spec\":{},\"status\":{}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:01Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "order-platform"
+                },
+                "name": "order-platform",
+                "resourceVersion": "1546",
+                "uid": "30f0cb87-2556-4bee-a57f-8f42ed87fd12"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Namespace\",\"metadata\":{\"annotations\":{},\"name\":\"php-web-app-qa\"},\"spec\":{},\"status\":{}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:42Z",
+                "labels": {
+                    "kubernetes.io/metadata.name": "php-web-app-qa"
+                },
+                "name": "php-web-app-qa",
+                "resourceVersion": "1713",
+                "uid": "4c5d59dc-7645-492b-aff8-1c65fdafa6be"
+            },
+            "spec": {
+                "finalizers": [
+                    "kubernetes"
+                ]
+            },
+            "status": {
+                "phase": "Active"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

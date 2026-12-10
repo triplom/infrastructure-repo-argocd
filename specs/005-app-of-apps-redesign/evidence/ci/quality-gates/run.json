@@ -1,0 +1,223 @@
+{
+    "branch": "005-app-of-apps-redesign",
+    "commit": "5c26c9a5eb68af5c8547e1e68d901bbb402a5f93",
+    "conclusion": "success",
+    "created_utc": "2026-12-10T15:12:02Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-10T15:12:57Z",
+            "conclusion": "success",
+            "name": "quality-gates",
+            "started_utc": "2026-12-10T15:12:05Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout with full history (gitleaks scans it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Self-test (every gate must be able to fail)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Run gates",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the images (pins, contract, overlays, build workflow) and their self-test",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Upload report",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout with full history (gitleaks scans it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/48577248363/job/149260977746"
+        },
+        {
+            "completed_utc": "2026-12-10T15:14:31Z",
+            "conclusion": "success",
+            "name": "image-build-flow",
+            "started_utc": "2026-12-10T15:13:00Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Build-flow test against a throw-away local registry (reuse, new tag, broken image, overwrite refusal)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Rehearsal of the dev overlay commit against a throw-away bare repository",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/48577248363/job/149261656617"
+        },
+        {
+            "completed_utc": "2026-12-10T15:13:58Z",
+            "conclusion": "success",
+            "name": "kind-smoke",
+            "started_utc": "2026-12-10T15:12:59Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Server-side dry run of rendered manifests on a throwaway KIND cluster",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/48577248363/job/149261656683"
+        },
+        {
+            "completed_utc": "2026-12-10T15:17:47Z",
+            "conclusion": "success",
+            "name": "kind-lifecycle",
+            "started_utc": "2026-12-10T15:12:59Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/48577248363/job/149261656806"
+        }
+    ],
+    "run_id": 48577248363,
+    "status": "completed",
+    "updated_utc": "2026-12-10T15:17:48Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/48577248363"
+}

@@ -1,13 +1,57 @@
-# Root application configuration
-apps:
-  applications:
-    enabled: true
-  monitoring:
-    enabled: true
-  infrastructure:
-    enabled: true
+# Root of ONE cluster (spec 005). Not defined here on purpose, and required by values.schema.json:
+#   environment     dev, qa or prod (the cluster this root runs in)
+#   targetRevision  the branch or tag every child follows (never HEAD)
+# argocd/root.sh passes both as parameters of the root Application.
 
-# Repository configuration
 repoURL: https://github.com/triplom/infrastructure-repo-argocd.git
-targetRevision: HEAD
+server: https://kubernetes.default.svc
 
+# Sync waves: the AppProjects first, then the layers in order. A wave waits for the Healthy children of the previous one only because
+# argocd-cm assesses the health of Application resources (infrastructure/argocd/install/patches/argocd-cm.yaml).
+waves:
+  projects: -20
+  platform: -10
+  monitoring: 0
+  apps: 10
+
+# Layers. An entry has:
+#   name       the child is called <name>-<environment>
+#   path       repository path; apps default to apps/<name>; platform and monitoring entries must say it
+#   overlays   true (default): the child renders <path>/overlays/<environment>; false: <path> itself
+#   namespace  default <name>-<environment>
+# The destinations of each AppProject are derived from the namespaces of its entries.
+platform: []     # spec 008: ingress-nginx, cert-manager
+monitoring: []   # spec 008: kube-prometheus-stack
+apps:
+  - name: app1
+  - name: app2
+  - name: php-web-app
+
+# What each layer may create. No wildcard anywhere (checked by argocd/tests/static-checks.sh); spec 008 extends platform and monitoring
+# when it adds the real components, with the rendered kinds as evidence.
+projects:
+  platform:
+    description: Cluster platform (ingress, certificates)
+    clusterResources:
+      - {group: "", kind: Namespace}
+      - {group: apiextensions.k8s.io, kind: CustomResourceDefinition}
+    namespacedResources:
+      - {group: apps, kind: Deployment}
+      - {group: "", kind: ConfigMap}
+  monitoring:
+    description: Monitoring stack
+    clusterResources:
+      - {group: "", kind: Namespace}
+      - {group: apiextensions.k8s.io, kind: CustomResourceDefinition}
+    namespacedResources:
+      - {group: "", kind: ConfigMap}
+  apps:
+    description: The standard application set
+    clusterResources:
+      - {group: "", kind: Namespace}
+    namespacedResources:
+      - {group: apps, kind: Deployment}
+      - {group: "", kind: Service}
+      - {group: "", kind: ConfigMap}
+      - {group: networking.k8s.io, kind: Ingress}
+      - {group: monitoring.coreos.com, kind: ServiceMonitor}

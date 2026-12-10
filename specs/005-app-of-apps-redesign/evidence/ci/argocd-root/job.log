@@ -1,0 +1,420 @@
+argocd-root	Set up job	﻿2026-12-10T15:12:06.9771659Z Current runner version: '2.338.2'
+argocd-root	Set up job	2026-12-10T15:12:06.9790837Z ##[group]Runner Image Provisioner
+argocd-root	Set up job	2026-12-10T15:12:06.9791640Z Hosted Compute Agent
+argocd-root	Set up job	2026-12-10T15:12:06.9792059Z Version: 20261207.648
+argocd-root	Set up job	2026-12-10T15:12:06.9792512Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+argocd-root	Set up job	2026-12-10T15:12:06.9793157Z Build Date: 2026-12-07T12:11:09Z
+argocd-root	Set up job	2026-12-10T15:12:06.9793659Z Worker ID: {62dd4cf8-72d9-4275-aa2d-cce11a7617ba}
+argocd-root	Set up job	2026-12-10T15:12:06.9794203Z Region: us-west-2
+argocd-root	Set up job	2026-12-10T15:12:06.9794595Z Cloud: AWS
+argocd-root	Set up job	2026-12-10T15:12:06.9794963Z ##[endgroup]
+argocd-root	Set up job	2026-12-10T15:12:06.9796025Z ##[group]Operating System
+argocd-root	Set up job	2026-12-10T15:12:06.9796460Z Ubuntu
+argocd-root	Set up job	2026-12-10T15:12:06.9796861Z 26.04.1
+argocd-root	Set up job	2026-12-10T15:12:06.9797220Z LTS
+argocd-root	Set up job	2026-12-10T15:12:06.9797578Z ##[endgroup]
+argocd-root	Set up job	2026-12-10T15:12:06.9797981Z ##[group]Runner Image
+argocd-root	Set up job	2026-12-10T15:12:06.9798458Z Image: ubuntu-26.04
+argocd-root	Set up job	2026-12-10T15:12:06.9798873Z Version: 20261207.23.1
+argocd-root	Set up job	2026-12-10T15:12:06.9799872Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261207.23/images/ubuntu/Ubuntu2604-Readme.md
+argocd-root	Set up job	2026-12-10T15:12:06.9801160Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261207.23
+argocd-root	Set up job	2026-12-10T15:12:06.9801834Z ##[endgroup]
+argocd-root	Set up job	2026-12-10T15:12:06.9802660Z ##[group]GITHUB_TOKEN Permissions
+argocd-root	Set up job	2026-12-10T15:12:06.9804271Z Contents: read
+argocd-root	Set up job	2026-12-10T15:12:06.9804687Z Metadata: read
+argocd-root	Set up job	2026-12-10T15:12:06.9805111Z ##[endgroup]
+argocd-root	Set up job	2026-12-10T15:12:06.9806605Z Secret source: Actions
+argocd-root	Set up job	2026-12-10T15:12:06.9807255Z Cache mode: write
+argocd-root	Set up job	2026-12-10T15:12:06.9807730Z Prepare workflow directory
+argocd-root	Set up job	2026-12-10T15:12:07.0175324Z Prepare all required actions
+argocd-root	Set up job	2026-12-10T15:12:07.0228785Z Getting action download info
+argocd-root	Set up job	2026-12-10T15:12:07.4997346Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+argocd-root	Set up job	2026-12-10T15:12:08.2481169Z Complete job name: argocd-root
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	﻿2026-12-10T15:12:08.3205533Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3207063Z with:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3207923Z   ref: 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3209121Z   repository: triplom/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3216040Z   token: ***
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3216869Z   ssh-strict: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3217667Z   ssh-user: git
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3218475Z   persist-credentials: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3219358Z   clean: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3220288Z   sparse-checkout-cone-mode: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3221280Z   fetch-depth: 1
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3222096Z   fetch-tags: false
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3222934Z   show-progress: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3223775Z   lfs: false
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3224549Z   submodules: false
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3225365Z   set-safe-directory: true
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3226306Z   allow-unsafe-pr-checkout: false
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3227397Z env:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3228170Z   REVISION: 005-app-of-apps-redesign
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:08.3229280Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4258150Z Syncing repository: triplom/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4260473Z ##[group]Getting Git version info
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4261254Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4262365Z [command]/usr/bin/git version
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4269159Z git version 2.56.1
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4285535Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4295136Z Temporarily overriding HOME='/home/runner/work/_temp/84ff8efa-3149-4075-8b04-b0b77f40a686' before making global git config changes
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4295929Z Adding repository directory to the temporary git global config as a safe directory
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4298226Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4733878Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4742342Z ##[group]Determining repository object format
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4743355Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4749579Z ##[group]Initializing the repository
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.4750777Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5810747Z hint: Using 'master' as the name for the initial branch. This default branch name
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5811559Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5812246Z hint: to use in all of your new repositories, which will suppress this warning,
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5812700Z hint: call:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5812944Z hint:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5813339Z hint: 	git config --global init.defaultBranch <name>
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5813673Z hint:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5814025Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5814509Z hint: 'development'. The just-created branch can be renamed via this command:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5814975Z hint:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5815279Z hint: 	git branch -m <name>
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5815899Z hint:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5816304Z hint: Disable this message with "git config set advice.defaultBranchName false"
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5842008Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5860712Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5934718Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5935291Z ##[group]Disabling automatic garbage collection
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5938270Z [command]/usr/bin/git config --local gc.auto 0
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5964108Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5964736Z ##[group]Setting up auth
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5965230Z Removing SSH command configuration
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5969027Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.5993559Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9137708Z Removing HTTP extra header
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9141840Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9167770Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9354871Z Removing includeIf entries pointing to credentials config files
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9359261Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9382433Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9562593Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9590561Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9612453Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9640298Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9661605Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9680394Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9681050Z ##[group]Fetching the repository
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:10.9684996Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3131133Z From https://github.com/triplom/infrastructure-repo-argocd
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3131856Z  * branch            5c26c9a5eb68af5c8547e1e68d901bbb402a5f93 -> FETCH_HEAD
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3138768Z [command]/usr/bin/git rev-parse --verify --quiet 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93^{object}
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3160321Z 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3171271Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3172192Z ##[group]Determining the checkout info
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3172891Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3173315Z [command]/usr/bin/git sparse-checkout disable
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3231450Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3253249Z ##[group]Checking out the ref
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3255627Z [command]/usr/bin/git checkout --progress --force 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3863389Z Note: switching to '5c26c9a5eb68af5c8547e1e68d901bbb402a5f93'.
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3864211Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3864431Z You are in 'detached HEAD' state. You can look around, make experimental
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3864884Z changes and commit them, and you can discard any commits you make in this
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3865364Z state without impacting any branches by switching back to a branch.
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3865668Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3865880Z If you want to create a new branch to retain commits you create, you may
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3866316Z do so (now or later) by using -c with the switch command. Example:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3866535Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3866684Z   git switch -c <new-branch-name>
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3866908Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3867023Z Or undo this operation with:
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3867465Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3868097Z   git switch -
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3868276Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3868472Z Turn off this advice by setting config variable advice.detachedHead to false
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3868767Z 
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3869085Z HEAD is now at 5c26c9a docs(005): evidence of the root application on three clusters (79 checks, 15 tables, UI screenshots), figure map, analysis
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3879741Z ##[endgroup]
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3936011Z [command]/usr/bin/git log -1 --format=%H
+argocd-root	Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:12:12.3955488Z 5c26c9a5eb68af5c8547e1e68d901bbb402a5f93
+argocd-root	Install pinned tools (SHA-256 verified)	﻿2026-12-10T15:12:12.4129735Z ##[group]Run scripts/ci/install-tools.sh all
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.4130235Z [36;1mscripts/ci/install-tools.sh all[0m
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.5796360Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.5796770Z env:
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.5797087Z   REVISION: 005-app-of-apps-redesign
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.5797379Z ##[endgroup]
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:12.9643299Z installed shellcheck 0.12.0 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:13.1202481Z installed actionlint 1.7.12 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:13.4442408Z installed kustomize 5.8.3 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:13.6608814Z installed kubeconform 0.8.0 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:13.8958190Z installed gitleaks 8.30.1 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:14.3865502Z installed helm 3.22.2 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:17.8208815Z installed yamllint 1.38.0 (pip, version pinned)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:18.2082380Z installed kubectl 1.32.13 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:18.3949971Z installed kind 0.27.0 (sha256 verified)
+argocd-root	Install pinned tools (SHA-256 verified)	2026-12-10T15:12:18.3951112Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	﻿2026-12-10T15:12:18.4174305Z ##[group]Run argocd/tests/static-checks.sh
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4174673Z [36;1margocd/tests/static-checks.sh[0m
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4175085Z [36;1margocd/tests/static-checks.sh --self-test[0m
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4191087Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4191416Z env:
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4191650Z   REVISION: 005-app-of-apps-redesign
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.4192081Z ##[endgroup]
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9244975Z ok   argocd/versions.env exists
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9245487Z ok   versions.env defines ARGOCD_VERSION
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9252469Z ok   versions.env defines ARGOCD_COMMIT
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9253772Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9254595Z ok   versions.env defines ARGOCD_IMAGE
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9255340Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9256023Z ok   versions.env defines DEX_IMAGE
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9256581Z ok   versions.env defines DEX_IMAGE_DIGEST
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9257007Z ok   versions.env defines REDIS_IMAGE
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9257562Z ok   versions.env defines REDIS_IMAGE_DIGEST
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9258031Z ok   versions.env defines ARGOCD_RECONCILIATION
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9258577Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9259139Z ok   ARGOCD_COMMIT is a full commit SHA
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9259747Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9260125Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9260515Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9260920Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9261354Z ok   ARGOCD_RECONCILIATION is a duration in seconds
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9261782Z ok   install kustomization: namespace argocd
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9262243Z ok   install kustomization references manifests/install.yaml by the recorded commit
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9262811Z ok   no branch, tag or 'stable' reference to the manifest
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9263321Z ok   image argocd: digest in the kustomization equals versions.env
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9263879Z ok   image dex: digest in the kustomization equals versions.env
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9264443Z ok   image redis: digest in the kustomization equals versions.env
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9264938Z ok   argocd-cm patch sets timeout.reconciliation 180s
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9265470Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9266047Z ok   install kustomization runs Dex at zero replicas
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9266573Z ok   resources patch sets requests and limits for at least five workloads
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9267231Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9267765Z ok   forbidden-patterns.txt is present
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9268136Z ok   forbidden patterns use Python syntax
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9268596Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9269102Z ok   argocd/bootstrap.sh: no forbidden pattern
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9269777Z ok   argocd/bootstrap.sh: set -euo pipefail
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9270399Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9270969Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9271448Z ok   argocd/teardown.sh: no forbidden pattern
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9271830Z ok   argocd/teardown.sh: set -euo pipefail
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9272326Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9272973Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9273455Z ok   argocd/repo-credentials.sh: no forbidden pattern
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9273920Z ok   argocd/repo-credentials.sh: set -euo pipefail
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9274419Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9275133Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9276124Z ok   argocd/lib/common.sh: no forbidden pattern
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9276560Z ok   argocd/lib/common.sh: set -euo pipefail
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9277120Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9277611Z ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9278118Z ok   argocd/root.sh: no forbidden pattern
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9278643Z ok   argocd/root.sh: set -euo pipefail
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9279073Z ok   argocd/root.sh: every kubectl call names its kubeconfig file
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9280125Z ok   legacy infrastructure/argocd/base is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9280797Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9281573Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9282396Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9283001Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9283751Z ok   argocd-bootstrap.yaml: permissions contents: read
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9284668Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9285562Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9286508Z ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9287184Z ok   helm is available
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9287595Z ok   kustomize is available
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9288234Z ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9289014Z ok   waves: projects -20, platform -10, monitoring 0, apps 10
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9289824Z ok   the schema requires environment, targetRevision and repoURL
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9290403Z ok   the chart refuses environment outside dev, qa, prod
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9290953Z ok   the chart refuses environment missing
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9291429Z ok   the chart refuses targetRevision HEAD
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9291828Z ok   the chart refuses targetRevision with a wildcard
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9292325Z ok   the chart refuses targetRevision missing
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9292855Z ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'php-web-app-dev']
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9293526Z ok   dev: every child name ends with -dev (no other environment)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9294140Z ok   dev: AppProjects platform, monitoring, apps are rendered
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9294917Z ok   dev: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9295638Z ok   dev: the projects are created first (wave -20)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9296373Z ok   dev: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9297288Z ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9298039Z ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'php-web-app-qa']
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9298616Z ok   qa: every child name ends with -qa (no other environment)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9299159Z ok   qa: AppProjects platform, monitoring, apps are rendered
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9300080Z ok   qa: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9300823Z ok   qa: the projects are created first (wave -20)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9301579Z ok   qa: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9302785Z ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9303878Z ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'php-web-app-prod']
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9304600Z ok   prod: every child name ends with -prod (no other environment)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9305371Z ok   prod: AppProjects platform, monitoring, apps are rendered
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9306170Z ok   prod: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9306881Z ok   prod: the projects are created first (wave -20)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9307568Z ok   prod: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9308531Z ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9309227Z ok   the three environments render identically apart from the environment name
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9309968Z ok   ci/default-values.yaml renders
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9310348Z ok   ci/order-values.yaml renders
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9310836Z ok   the order fixture adds a platform and a monitoring child with existing paths
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9311536Z ok   fixture images are the immutable app1 image of the dev overlay
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9312028Z ok   argocd/root.sh exists
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9312428Z ok   argocd/root/project.yaml exists
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9312883Z ok   argocd/root/application.yaml exists
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9313306Z ok   argocd/root/default-project.yaml exists
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9314064Z ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9314913Z ok   the default project is locked down (no sources, no destinations, no wildcard)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9315752Z ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9316536Z ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9317870Z ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9319258Z ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9320373Z ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9321308Z ok   argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9322171Z ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9322901Z ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9323440Z ok   argocd-root.yaml: permissions contents: read
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9323950Z ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9324688Z ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9325390Z ok   argocd-root.yaml: actions pinned by commit SHA
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9325846Z ok   php-web-app dev: the page shows ENVIRONMENT=dev
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9326464Z ok   php-web-app dev: no deprecated patchesStrategicMerge
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9327025Z ok   php-web-app qa: the page shows ENVIRONMENT=qa
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9327575Z ok   php-web-app qa: no deprecated patchesStrategicMerge
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9328210Z ok   php-web-app prod: the page shows ENVIRONMENT=prod
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9328822Z ok   php-web-app prod: no deprecated patchesStrategicMerge
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9329313Z ok   legacy app-of-apps is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9330014Z ok   legacy root-app/templates/app-of-apps.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9330706Z ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9331295Z ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9331912Z ok   legacy infrastructure/argocd/applications/root.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9332553Z ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9333212Z ok   legacy infrastructure/argocd/projects/default.yaml is removed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:18.9334302Z argocd static checks: all passed
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0445523Z ok   self-test: the unmodified copy passes
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0446227Z ok   self-test: 'commit not in the manifest URL' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0446568Z ok   self-test: 'manifest by tag' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0446953Z ok   self-test: 'kustomization digest differs' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0447563Z ok   self-test: 'versions.env digest malformed' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0447884Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0448249Z ok   self-test: 'reconciliation differs' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0448567Z ok   self-test: 'insecure removed' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0448889Z ok   self-test: 'validate=false in bootstrap' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0449263Z ok   self-test: 'masked failure in bootstrap' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0449808Z ok   self-test: 'kubectl without kubeconfig' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0450171Z ok   self-test: 'use-context in common.sh' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0450499Z ok   self-test: 'legacy base back' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0450820Z ok   self-test: 'script hidden by .gitignore' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0451157Z ok   self-test: 'docs without the version' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0451517Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0451883Z ok   self-test: 'workflow action unpinned' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0452234Z ok   self-test: 'environment gets a default' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0452581Z ok   self-test: 'targetRevision gets the default HEAD' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0452941Z ok   self-test: 'schema accepts staging' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0453268Z ok   self-test: 'schema accepts HEAD' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0453607Z ok   self-test: 'a child path does not exist' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0453960Z ok   self-test: 'wave of the platform layer wrong' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0454281Z ok   self-test: 'child in the default project' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0454611Z ok   self-test: 'selfHeal off' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0454941Z ok   self-test: 'retry removed' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0455247Z ok   self-test: 'resources finalizer removed' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0455553Z ok   self-test: 'directory recursion' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0455871Z ok   self-test: 'wildcard kind in the apps project' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0456239Z ok   self-test: 'wildcard source in the projects' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0456621Z ok   self-test: 'environment-specific content in a template' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0456991Z ok   self-test: 'an overlay renders a ClusterRole' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0457382Z ok   self-test: 'an overlay sets the namespace of another environment' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0457811Z ok   self-test: 'order fixture path missing' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0458166Z ok   self-test: 'root project with a wildcard' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0458516Z ok   self-test: 'default project not locked down' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0458847Z ok   self-test: 'root application on HEAD' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0459203Z ok   self-test: 'root application in the default project' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0459710Z ok   self-test: 'root.sh accepts HEAD' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0460116Z ok   self-test: 'root.sh accepts a wildcard revision' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0460526Z ok   self-test: 'legacy app-of-apps chart back' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0460954Z ok   self-test: 'legacy root application back' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0461368Z ok   self-test: 'Application health removed from argocd-cm' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0461807Z ok   self-test: 'Ingress health removed from argocd-cm' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0462219Z ok   self-test: 'fixture image is mutable' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0462610Z ok   self-test: 'root workflow action unpinned' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0463158Z ok   self-test: 'root workflow with a kubeconfig secret' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0463627Z ok   self-test: 'root workflow puts the branch name in a script' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0464024Z ok   self-test: 'php page shows another environment' is detected
+argocd-root	Static checks of the root application and proof that each check fails on a deliberate drift	2026-12-10T15:12:41.0464449Z ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	﻿2026-12-10T15:12:41.0584912Z ##[group]Run argocd/tests/root.sh --revision "${REVISION}"
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.0585343Z [36;1margocd/tests/root.sh --revision "${REVISION}"[0m
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.0601028Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.0601363Z env:
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.0601650Z   REVISION: 005-app-of-apps-redesign
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.0601921Z ##[endgroup]
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.9838264Z == root application test (dev), revision 005-app-of-apps-redesign @ 5c26c9a, ArgoCD v3.4.16 (2026-12-10T15:12Z)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:12:41.9839162Z -- 0. clusters (spec 002) and ArgoCD (spec 004)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:32.2292349Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.5959110Z ok   dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6308653Z ok   dev: argocd-cm assesses the health of child Applications
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6309183Z -- 1. negative tests on dev-cluster: refused before any change
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6420951Z ok   revision HEAD: exit 2 and the message says why
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6511439Z ok   revision with a wildcard: exit 2
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6613703Z ok   environment outside dev, qa, prod: exit 2 and the message names it
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.6701676Z ok   values file outside root-app/: exit 2
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.7140840Z ok   non-loopback API server: exit 2 (not loopback)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.7925677Z ok   the kubeconfig of dev-cluster given as qa-cluster: exit 2 (does not belong)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.8330550Z ok   nothing was applied by any refused run (no root Application)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:13:58.9167167Z -- 3. dev-cluster: the root converges and only dev runs
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.1416560Z ok   dev: root.sh exits 0 and reports the children
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.2312255Z ok   dev: the live children are exactly the ones the chart renders for dev
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.2536663Z ok   dev: every Application is Synced and Healthy
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.2764609Z ok   dev: no Application uses the default project
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.2985016Z ok   dev: no Application follows HEAD or an empty revision
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.3197536Z ok   dev: no AppProject contains a wildcard
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.3428669Z ok   dev: no namespace of another environment exists (found: none)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.3780664Z ok   dev: namespace app1-dev exists
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.4148596Z ok   dev: namespace app2-dev exists
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.4509282Z ok   dev: namespace php-web-app-dev exists
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.4784261Z ok   dev: order of the layers: every child was created after the previous layer was Healthy
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.5405261Z ok   dev: the page of php-web-app shows ENVIRONMENT=dev
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:14:53.5406042Z -- 4. dev-cluster: healing
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:00.9459675Z ok   dev: a deleted Deployment is created again (1.1s) and Available (7.4s)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:02.1014712Z ok   dev: a drifted replica count is reverted to 1 (2.0s)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:18.3581168Z ok   dev: a deleted child Application is created again by the root and Synced/Healthy (16.3s)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:18.5443234Z ok   dev: after healing every Application is Synced and Healthy
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:18.5444947Z -- 5. dev-cluster: idempotence, the locked default project, a revision that does not exist
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:20.1855268Z ok   re-run exits 0 and reports the same result
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:20.2359939Z ok   re-run changes no Application (the specs are byte-identical)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:15:20.3549940Z ok   an Application in the locked default project is refused by ArgoCD (InvalidSpecError)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:05.9634563Z ok   a revision that does not exist: exit 1 and the message says it did not converge
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:06.0038826Z ok   a revision that does not exist: ArgoCD reports why (ComparisonError)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:06.0757319Z ok   a revision that does not exist: the running children are not removed
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:07.6738544Z ok   recovery: root.sh with the right revision exits 0
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:07.8648963Z ok   recovery: every Application is Synced and Healthy again
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:07.8650432Z -- 6. teardown and the user's kubeconfig
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:24.5608417Z ok   dev: argocd/teardown.sh exits 0 (the root and its children are deleted first)
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:24.5644470Z ok   the sandbox kubeconfig is byte-identical
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:24.6089777Z ok   the user's real ~/.kube/config is byte-identical
+argocd-root	Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)	2026-12-10T15:16:24.6090311Z == root application test: 37 checks, 0 failed
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	﻿2026-12-10T15:16:25.6975801Z Post job cleanup.
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7671859Z [command]/usr/bin/git version
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7704633Z git version 2.56.1
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7730078Z Temporarily overriding HOME='/home/runner/work/_temp/99c45114-c012-4f8e-8d83-60d3aa785690' before making global git config changes
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7730973Z Adding repository directory to the temporary git global config as a safe directory
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7734259Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7762228Z Removing SSH command configuration
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7766392Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.7794441Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8011859Z Removing HTTP extra header
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8012756Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8035412Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8224461Z Removing includeIf entries pointing to credentials config files
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8235940Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8270230Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8275564Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8276295Z includeif.gitdir:/github/workspace/.git.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8276862Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8278002Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8295816Z /home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8305284Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8a0ea506\-8d36\-4adf\-9815\-38e6509031f1\.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8344497Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8362729Z /home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8370274Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8a0ea506\-8d36\-4adf\-9815\-38e6509031f1\.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8394238Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8418870Z /github/runner_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8431600Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8a0ea506\-8d36\-4adf\-9815\-38e6509031f1\.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8445428Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8462544Z /github/runner_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8466232Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8a0ea506\-8d36\-4adf\-9815\-38e6509031f1\.config
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8492564Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-root	Post Checkout (the head commit of the branch, not the merge commit)	2026-12-10T15:16:25.8678768Z Removing credentials config '/home/runner/work/_temp/git-credentials-8a0ea506-8d36-4adf-9815-38e6509031f1.config'
+argocd-root	Complete job	﻿2026-12-10T15:16:25.8819308Z Cleaning up orphan processes

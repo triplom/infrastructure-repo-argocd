@@ -1,0 +1,60 @@
+name: ArgoCD root application
+
+# Spec 005 (pull scenario only). Proves the root-app chart and argocd/root.sh on ONE throw-away KIND cluster of a GitHub-hosted runner:
+# static checks (the chart rendered for dev, qa and prod) and their self-test, then the acceptance test (negative tests, the root converges,
+# only the own environment runs, projects without wildcard, healing, idempotence, a revision that does not exist, recovery).
+# ArgoCD reads this repository from GitHub, so the test follows the branch of the run, checked out at exactly the commit the branch has.
+# Needs no secret and no kubeconfig: CI never reaches a real cluster.
+on:
+  pull_request:
+    paths:
+      - 'root-app/**'
+      - 'argocd/**'
+      - 'apps/**'
+      - 'infrastructure/argocd/**'
+      - 'kind/**'
+      - 'versions.env'
+      - '.github/workflows/argocd-root.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'root-app/**'
+      - 'argocd/**'
+      - 'apps/**'
+      - 'infrastructure/argocd/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: argocd-root-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  argocd-root:
+    name: argocd-root
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      REVISION: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - name: Checkout (the head commit of the branch, not the merge commit)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Static checks of the root application and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test
+
+      - name: Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD, starts the root, removes both)
+        run: argocd/tests/root.sh --revision "${REVISION}"

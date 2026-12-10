@@ -1,0 +1,16 @@
+# Fixture of the acceptance test (argocd/tests/root.sh, root.sh --values ci/order-values.yaml): one child per layer in front of the apps, to prove
+# the order of the layers. The platform child is a Deployment that needs about 20 seconds to become Ready, the monitoring child a stub of the ServiceMonitor CRD that app1 and app2 need.
+# environment and targetRevision are overridden by the parameters of the root Application; they are here so that the gates can render this file alone.
+environment: dev
+# qg-allow: I-floating-revision CI value only: the real revision is the parameter of the root Application (never a default)
+targetRevision: main
+platform:
+  - name: order-platform
+    path: root-app/ci/fixtures/platform
+    overlays: false
+    namespace: order-platform
+monitoring:
+  - name: order-monitoring
+    path: root-app/ci/fixtures/monitoring
+    overlays: false
+    namespace: order-monitoring

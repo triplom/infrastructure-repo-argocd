@@ -1,0 +1,10 @@
+environment,case,seconds_to_restored,seconds_to_ready
+dev,deleted Deployment app1,0.9,13.1
+dev,replicas drifted to 5 (desired 1),2.0,
+dev,deleted child Application app2-dev (its resources go with it),1.8,16.6
+qa,deleted Deployment app1,1.9,9.5
+qa,replicas drifted to 5 (desired 1),1.9,
+qa,deleted child Application app2-qa (its resources go with it),2.6,19.3
+prod,deleted Deployment app1,0.6,8.8
+prod,replicas drifted to 5 (desired 2),2.0,
+prod,deleted child Application app2-prod (its resources go with it),1.9,16.1

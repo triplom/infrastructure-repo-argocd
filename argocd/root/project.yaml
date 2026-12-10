@@ -1,0 +1,20 @@
+# The project of the root application (spec 005). Applied by argocd/root.sh: a root cannot create the project it lives in.
+# It may create Applications and AppProjects in the argocd namespace, from this repository only, and nothing else.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  description: Root application (creates the layer projects and the children)
+  sourceRepos:
+    - https://github.com/triplom/infrastructure-repo-argocd.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: AppProject

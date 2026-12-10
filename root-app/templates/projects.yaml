@@ -1,0 +1,39 @@
+{{- range $layer := list "platform" "monitoring" "apps" }}
+{{- $conf := get $.Values.projects $layer }}
+{{- $namespaces := list }}
+{{- range (get $.Values $layer) }}
+{{- $namespaces = append $namespaces (include "root.namespace" (dict "entry" . "env" $.Values.environment)) }}
+{{- end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ $layer }}
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: root-app
+    gitops.thesis/environment: {{ $.Values.environment }}
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $.Values.waves.projects | quote }}
+spec:
+  description: {{ $conf.description }} ({{ $.Values.environment }})
+  sourceRepos:
+    - {{ $.Values.repoURL }}
+  destinations:
+{{- range ($namespaces | uniq | sortAlpha) }}
+    - server: {{ $.Values.server }}
+      namespace: {{ . }}
+{{- end }}
+{{- if not $namespaces }} []
+{{- end }}
+  clusterResourceWhitelist:
+{{- range $conf.clusterResources }}
+    - group: {{ .group | quote }}
+      kind: {{ .kind }}
+{{- end }}
+  namespaceResourceWhitelist:
+{{- range $conf.namespacedResources }}
+    - group: {{ .group | quote }}
+      kind: {{ .kind }}
+{{- end }}
+{{- end }}

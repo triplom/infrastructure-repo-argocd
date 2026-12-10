@@ -1,0 +1,36 @@
+# Fixture of the order test (spec 005): a platform component that needs about 20 seconds to become Ready (an ingress controller, in real life).
+# The test measures that the monitoring layer starts only after this one is Healthy. The image is the one of app1, pinned by the immutable tag of
+# apps/app1/overlays/dev (argocd/tests/static-checks.sh compares them).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: platform-ready
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: platform-ready
+  template:
+    metadata:
+      labels:
+        app: platform-ready
+    spec:
+      containers:
+        - name: platform-ready
+          image: ghcr.io/triplom/app1:sha-9d2ac38
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 5

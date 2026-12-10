@@ -1,0 +1,6 @@
+{{- range $layer := list "platform" "monitoring" "apps" }}
+{{- range (get $.Values $layer) }}
+---
+{{ include "root.application" (dict "root" $ "layer" $layer "entry" .) }}
+{{- end }}
+{{- end }}

@@ -29,7 +29,9 @@ help:
 	@echo "  argocd-test         Static checks and bootstrap test on dev (ALL=1 for all three clusters)"
 	@echo "  argocd-evidence     Bootstrap test of all three clusters that writes the thesis evidence (docs/evidence.md)"
 	@echo "  argocd-port-forward Port forward the ArgoCD UI of ENV (default dev) to http://127.0.0.1:8080"
-	@echo "  bootstrap-argocd    Legacy root application (spec 005 replaces it; needs KUBECONFIG)"
+	@echo "  argocd-root         Start the root application of each cluster (ENVS=...; REVISION=<pushed branch or tag>, default main)"
+	@echo "  argocd-root-test    Static checks, self-test and acceptance test of the root application on a throw-away dev-cluster"
+	@echo "  argocd-root-evidence  Acceptance test of all three clusters with the control, writing the thesis evidence"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -90,13 +92,24 @@ argocd-port-forward:
 	@echo "ArgoCD of $(ENV)-cluster on http://127.0.0.1:8080 (login: docs/argocd.md)"
 	kubectl --kubeconfig .kube/$(ENV)-cluster.kubeconfig -n argocd port-forward --address 127.0.0.1 svc/argocd-server 8080:80
 
-# Legacy root application: replaced by spec 005. It applies to whatever KUBECONFIG names, so it refuses to run without one.
-.PHONY: bootstrap-argocd
-bootstrap-argocd:
-	@test -n "$$KUBECONFIG" || { echo "ERROR: set KUBECONFIG to a KIND kubeconfig (.kube/<env>-cluster.kubeconfig); the current context is never used"; exit 2; }
-	@echo "Bootstrapping ArgoCD with root application..."
-	kubectl apply -f infrastructure/argocd/applications/root.yaml
-	@echo "Bootstrapping complete! Check ArgoCD UI for progress."
+# Root application (spec 005): the chart root-app/ for the environment of each cluster. ArgoCD reads GitHub, so REVISION must be pushed. See docs/argocd.md.
+REVISION ?= main
+.PHONY: argocd-root argocd-root-test argocd-root-evidence
+argocd-root:
+	./scripts/ci/install-tools.sh smoke
+	./argocd/root.sh --revision $(REVISION) $(ENVS)
+
+argocd-root-test:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/static-checks.sh
+	./argocd/tests/static-checks.sh --self-test
+	./argocd/tests/root.sh --revision $(REVISION) $(if $(ALL),--all,) $(if $(CONTROL),--control,)
+
+# Thesis evidence of spec 005 (docs/evidence.md): clean committed and pushed tree, no existing cluster. OTHER=<other scenario repository>.
+ROOT_EVIDENCE_DIR ?= specs/005-app-of-apps-redesign/evidence
+argocd-root-evidence:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/root.sh --all --control --revision $(REVISION) --evidence $(ROOT_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Setup GitHub Container Registry
 .PHONY: github-setup

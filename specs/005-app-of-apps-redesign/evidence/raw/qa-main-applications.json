@@ -1,0 +1,1473 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app1-qa",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app1-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app1-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app1-qa\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app1/overlays/qa\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"005-app-of-apps-redesign\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:39Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 12,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "qa",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "app1-qa",
+                "namespace": "argocd",
+                "resourceVersion": "1941",
+                "uid": "1c25c954-c06e-4d98-8665-573acd5bd58d"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "app1-qa",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/app1/overlays/qa",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:03:09Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:02:41Z",
+                        "deployedAt": "2026-12-10T15:02:43Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/app1/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:44Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "path": "apps/app1/overlays/qa",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:02:41Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/app1-qa created",
+                                "name": "app1-qa",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/app1-config created",
+                                "name": "app1-config",
+                                "namespace": "app1-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app1:sha-9d2ac38"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "networking.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "Ingress",
+                                "message": "ingress.networking.k8s.io/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "monitoring.coreos.com",
+                                "hookPhase": "Running",
+                                "kind": "ServiceMonitor",
+                                "message": "servicemonitor.monitoring.coreos.com/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/app1/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:44Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "app1-config",
+                        "namespace": "app1-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "app1",
+                        "namespace": "app1-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "app1",
+                        "namespace": "app1-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor",
+                        "name": "app1",
+                        "namespace": "app1-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "networking.k8s.io",
+                        "kind": "Ingress",
+                        "name": "app1",
+                        "namespace": "app1-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {
+                    "externalURLs": [
+                        "https://app1-qa.gitops.local/"
+                    ]
+                },
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "app1-qa",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/app1/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app2-qa",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app2-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app2-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app2-qa\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app2/overlays/qa\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"005-app-of-apps-redesign\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:39Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 13,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "qa",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "app2-qa",
+                "namespace": "argocd",
+                "resourceVersion": "1956",
+                "uid": "79982b61-10ab-4d4d-8244-3cf2d378cf69"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "app2-qa",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/app2/overlays/qa",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:03:12Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:02:41Z",
+                        "deployedAt": "2026-12-10T15:02:43Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/app2/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:44Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "path": "apps/app2/overlays/qa",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:02:41Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/app2-qa created",
+                                "name": "app2-qa",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/app2-config created",
+                                "name": "app2-config",
+                                "namespace": "app2-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app2:sha-2b010fa"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "networking.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "Ingress",
+                                "message": "ingress.networking.k8s.io/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "monitoring.coreos.com",
+                                "hookPhase": "Running",
+                                "kind": "ServiceMonitor",
+                                "message": "servicemonitor.monitoring.coreos.com/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/app2/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:44Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "app2-config",
+                        "namespace": "app2-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "app2",
+                        "namespace": "app2-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "app2",
+                        "namespace": "app2-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor",
+                        "name": "app2",
+                        "namespace": "app2-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "networking.k8s.io",
+                        "kind": "Ingress",
+                        "name": "app2",
+                        "namespace": "app2-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {
+                    "externalURLs": [
+                        "https://app2-qa.example.com/"
+                    ]
+                },
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "app2-qa",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/app2/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "0",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/order-monitoring-qa",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"0\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/order-monitoring-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"monitoring\"},\"name\":\"order-monitoring-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"order-monitoring\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"monitoring\",\"source\":{\"path\":\"root-app/ci/fixtures/monitoring\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"005-app-of-apps-redesign\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:35Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 11,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "qa",
+                    "gitops.thesis/layer": "monitoring"
+                },
+                "name": "order-monitoring-qa",
+                "namespace": "argocd",
+                "resourceVersion": "1679",
+                "uid": "3d63ec46-5e32-40ae-a88e-1595e9671400"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "order-monitoring",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "monitoring",
+                "source": {
+                    "path": "root-app/ci/fixtures/monitoring",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:02:39Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:02:36Z",
+                        "deployedAt": "2026-12-10T15:02:37Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:37Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "path": "root-app/ci/fixtures/monitoring",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:02:36Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/order-monitoring created",
+                                "name": "order-monitoring",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/monitoring-ready created",
+                                "name": "monitoring-ready",
+                                "namespace": "order-monitoring",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apiextensions.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "CustomResourceDefinition",
+                                "message": "customresourcedefinition.apiextensions.k8s.io/servicemonitors.monitoring.coreos.com created",
+                                "name": "servicemonitors.monitoring.coreos.com",
+                                "namespace": "order-monitoring",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:38Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "monitoring-ready",
+                        "namespace": "order-monitoring",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition",
+                        "name": "servicemonitors.monitoring.coreos.com",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Directory",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "order-monitoring",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/order-platform-qa",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/order-platform-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"platform\"},\"name\":\"order-platform-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"order-platform\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"platform\",\"source\":{\"path\":\"root-app/ci/fixtures/platform\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"005-app-of-apps-redesign\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:00Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 10,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "qa",
+                    "gitops.thesis/layer": "platform"
+                },
+                "name": "order-platform-qa",
+                "namespace": "argocd",
+                "resourceVersion": "1635",
+                "uid": "0e7be30d-21ca-4680-a4bd-639cf5b9d8aa"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "order-platform",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "platform",
+                "source": {
+                    "path": "root-app/ci/fixtures/platform",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:02:35Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:02:01Z",
+                        "deployedAt": "2026-12-10T15:02:01Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:01Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "path": "root-app/ci/fixtures/platform",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:02:01Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/order-platform created",
+                                "name": "order-platform",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app1:sha-9d2ac38"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/platform-ready created",
+                                "name": "platform-ready",
+                                "namespace": "order-platform",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:01Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "platform-ready",
+                        "namespace": "order-platform",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Directory",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "order-platform",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/php-web-app-qa",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/php-web-app-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"php-web-app-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"php-web-app-qa\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/php-web-app/overlays/qa\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"005-app-of-apps-redesign\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-10T15:02:39Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 12,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "qa",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "php-web-app-qa",
+                "namespace": "argocd",
+                "resourceVersion": "1892",
+                "uid": "9fcc73be-ade8-4a9f-8d10-b8ec3ddc2eee"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "php-web-app-qa",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/php-web-app/overlays/qa",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:02:54Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:02:41Z",
+                        "deployedAt": "2026-12-10T15:02:43Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/php-web-app/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:43Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "path": "apps/php-web-app/overlays/qa",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:02:41Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/php-web-app-qa created",
+                                "name": "php-web-app-qa",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/php-fpm-service created",
+                                "name": "php-fpm-service",
+                                "namespace": "php-web-app-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/nginx-service created",
+                                "name": "nginx-service",
+                                "namespace": "php-web-app-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/php-web-app-fpm:sha-74e7a95"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/php-fpm-deployment created",
+                                "name": "php-fpm-deployment",
+                                "namespace": "php-web-app-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/nginx-deployment created",
+                                "name": "nginx-deployment",
+                                "namespace": "php-web-app-qa",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "path": "apps/php-web-app/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:43Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "Service",
+                        "name": "nginx-service",
+                        "namespace": "php-web-app-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "php-fpm-service",
+                        "namespace": "php-web-app-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "nginx-deployment",
+                        "namespace": "php-web-app-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "php-fpm-deployment",
+                        "namespace": "php-web-app-qa",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "php-web-app-qa",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/php-web-app/overlays/qa",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T15:01:52Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 25,
+                "labels": {
+                    "gitops.thesis/environment": "qa"
+                },
+                "name": "root",
+                "namespace": "argocd",
+                "resourceVersion": "1958",
+                "uid": "9c314a94-82cb-4039-8596-34e823ce3006"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "argocd",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "root",
+                "source": {
+                    "helm": {
+                        "parameters": [
+                            {
+                                "forceString": true,
+                                "name": "environment",
+                                "value": "qa"
+                            },
+                            {
+                                "forceString": true,
+                                "name": "targetRevision",
+                                "value": "005-app-of-apps-redesign"
+                            }
+                        ],
+                        "valueFiles": [
+                            "ci/order-values.yaml"
+                        ]
+                    },
+                    "path": "root-app",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "005-app-of-apps-redesign"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    }
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-10T15:03:12Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-10T15:01:57Z",
+                        "deployedAt": "2026-12-10T15:02:39Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "qa"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "005-app-of-apps-redesign"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-10T15:02:39Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                            "source": {
+                                "helm": {
+                                    "parameters": [
+                                        {
+                                            "forceString": true,
+                                            "name": "environment",
+                                            "value": "qa"
+                                        },
+                                        {
+                                            "forceString": true,
+                                            "name": "targetRevision",
+                                            "value": "005-app-of-apps-redesign"
+                                        }
+                                    ],
+                                    "valueFiles": [
+                                        "ci/order-values.yaml"
+                                    ]
+                                },
+                                "path": "root-app",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "005-app-of-apps-redesign"
+                            }
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-10T15:01:57Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Succeeded",
+                                "kind": "AppProject",
+                                "message": "appproject.argoproj.io/apps created",
+                                "name": "apps",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Succeeded",
+                                "kind": "AppProject",
+                                "message": "appproject.argoproj.io/platform created",
+                                "name": "platform",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Succeeded",
+                                "kind": "AppProject",
+                                "message": "appproject.argoproj.io/monitoring created",
+                                "name": "monitoring",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Succeeded",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/order-platform-qa created",
+                                "name": "order-platform-qa",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Succeeded",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/order-monitoring-qa created",
+                                "name": "order-monitoring-qa",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Running",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/app1-qa created",
+                                "name": "app1-qa",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Running",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/php-web-app-qa created",
+                                "name": "php-web-app-qa",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            },
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Running",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/app2-qa created",
+                                "name": "app2-qa",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            }
+                        ],
+                        "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "qa"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "005-app-of-apps-redesign"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-10T15:02:39Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "apps",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "monitoring",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "platform",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "app1-qa",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "app2-qa",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "order-monitoring-qa",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "order-platform-qa",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "php-web-app-qa",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Helm",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "argocd",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "qa"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "005-app-of-apps-redesign"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "005-app-of-apps-redesign"
+                        }
+                    },
+                    "revision": "72f4cd237563e02ce3e3f30e6ab797a4f284f42d",
+                    "status": "Synced"
+                }
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

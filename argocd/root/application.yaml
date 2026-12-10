@@ -1,0 +1,38 @@
+# The root application of one cluster (spec 005). argocd/root.sh replaces @ENVIRONMENT@ (dev, qa or prod) and @REVISION@ (a branch or tag,
+# never HEAD) after validating them, and adds the line of a values file when --values is given.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  labels:
+    gitops.thesis/environment: "@ENVIRONMENT@"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: root
+  source:
+    repoURL: https://github.com/triplom/infrastructure-repo-argocd.git
+    targetRevision: "@REVISION@"
+    path: root-app
+    helm:
+      parameters:
+        - name: environment
+          value: "@ENVIRONMENT@"
+          forceString: true
+        - name: targetRevision
+          value: "@REVISION@"
+          forceString: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
