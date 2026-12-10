@@ -1,0 +1,14 @@
+# Python regular expressions (not POSIX classes: write \s, not \s) that must not appear (outside comments) in the scripts of argocd/
+# (spec 004). One per line; read by argocd/tests/static_checks.py. Kept in a data file so the patterns themselves are not mistaken for violations by the constitution-lint gate.
+\bsudo\b
+\bapt(-get)?\s
+\|\|\s*true
+use-context
+set-context
+--validate=false
+releases/latest
+/stable/
+:latest\b
+(curl|wget)[^|]*\|\s*(ba)?sh
+\bargocd\s+admin\s+initial-password
+initial-admin-secret.*(jsonpath|base64|-o\s)

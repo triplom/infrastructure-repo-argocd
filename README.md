@@ -234,12 +234,8 @@ scripts/ci/install-tools.sh smoke   # once: pinned kind and kubectl in .tools/bi
 ```bash
 export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
 
-# Install ArgoCD
-kubectl create namespace argocd
-kubectl apply -n argocd -k infrastructure/argocd/base
-
-# Wait for ArgoCD to be ready
-kubectl wait --for=condition=available --timeout=300s deployment/argocd-server -n argocd
+# Install the pinned ArgoCD (v3.4.16, spec 004; see docs/argocd.md): checksum-verified, idempotent, one kubeconfig per cluster
+make argocd-up ENVS=dev      # or: ./argocd/bootstrap.sh dev   (no ENVS = all three clusters)
 
 # Register the root application — ArgoCD will do the rest
 kubectl apply -f infrastructure/argocd/applications/root.yaml

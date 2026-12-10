@@ -1,0 +1,51 @@
+name: ArgoCD bootstrap
+
+# Spec 004 (pull scenario only; the push scenario has no controller). Proves argocd/bootstrap.sh on ONE throw-away
+# KIND cluster of a GitHub-hosted runner: static checks and self-test, then the acceptance test (negative tests,
+# install from zero, pinned digests, live settings, version, metrics, repository access, idempotence, teardown).
+# Needs no secret and no kubeconfig: CI never reaches a real cluster.
+on:
+  pull_request:
+    paths:
+      - 'argocd/**'
+      - 'infrastructure/argocd/**'
+      - 'kind/**'
+      - 'versions.env'
+      - '.github/workflows/argocd-bootstrap.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'argocd/**'
+      - 'infrastructure/argocd/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: argocd-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  argocd-bootstrap:
+    name: argocd-bootstrap
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Static checks of the bootstrap and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test
+
+      - name: Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)
+        run: argocd/tests/bootstrap.sh

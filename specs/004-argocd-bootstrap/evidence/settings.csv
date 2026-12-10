@@ -1,0 +1,16 @@
+environment,setting,expected,actual,ok
+dev,timeout.reconciliation (argocd-cm),180s,180s,yes
+dev,server.insecure (argocd-cmd-params-cm),true,true,yes
+dev,argocd-dex-server replicas,0,0,yes
+dev,containers without memory requests and limits,0,0,yes
+dev,argocd-server /api/version,v3.4.16,v3.4.16,yes
+qa,timeout.reconciliation (argocd-cm),180s,180s,yes
+qa,server.insecure (argocd-cmd-params-cm),true,true,yes
+qa,argocd-dex-server replicas,0,0,yes
+qa,containers without memory requests and limits,0,0,yes
+qa,argocd-server /api/version,v3.4.16,v3.4.16,yes
+prod,timeout.reconciliation (argocd-cm),180s,180s,yes
+prod,server.insecure (argocd-cmd-params-cm),true,true,yes
+prod,argocd-dex-server replicas,0,0,yes
+prod,containers without memory requests and limits,0,0,yes
+prod,argocd-server /api/version,v3.4.16,v3.4.16,yes

@@ -1,0 +1,25 @@
+# ArgoCD install for the KIND clusters (spec 004). Every pin is recorded in argocd/versions.env and checked by
+# argocd/tests/static-checks.sh. The manifest is referenced by the COMMIT of the release tag (never a branch, tag or
+# "stable"); argocd/bootstrap.sh also verifies its SHA-256 before applying. Images are pinned by digest below (tags
+# in the comments).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/49548d939f9b29e28c1be433c2e9505e42c56364/manifests/install.yaml
+images:
+  - name: quay.io/argoproj/argocd # v3.4.16
+    digest: sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91
+  - name: ghcr.io/dexidp/dex # v2.45.0
+    digest: sha256:b8469881d3cb3a73001506f0d3aaefecb9c45d2311c1e0f405d8ac538316c59d
+  - name: public.ecr.aws/docker/library/redis # 8.2.3-alpine
+    digest: sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba
+# Dex (SSO) is not used in this experiment: no pod, less to start and to measure.
+replicas:
+  - name: argocd-dex-server
+    count: 0
+patches:
+  - path: patches/argocd-cm.yaml
+  - path: patches/argocd-cmd-params-cm.yaml
+  - path: patches/resources.yaml

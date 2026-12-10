@@ -1,0 +1,9 @@
+phase,mem_available_mib,load1
+start,12167,0.56
+before-dev,10289,4.54
+before-qa,10299,4.54
+before-prod,10312,4.18
+after-dev,9726,1.66
+after-qa,9190,1.38
+after-prod,8784,2.63
+end,8207,2.12

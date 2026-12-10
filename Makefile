@@ -24,10 +24,12 @@ help:
 	@echo "  images-test         Static checks, self-test and build-flow test of the image pipeline"
 	@echo "  images-evidence     Thesis evidence of the image pipeline (docs/evidence.md)"
 	@echo "  deps-evidence       Thesis evidence of the automated dependency updates (spec 003b)"
-	@echo "  setup-argocd        Install ArgoCD on current cluster"
-	@echo "  bootstrap-argocd    Bootstrap ArgoCD with root application"
-	@echo "  get-argocd-password Get the ArgoCD admin password"
-	@echo "  port-forward-argocd Port forward ArgoCD UI to localhost:8080"
+	@echo "  argocd-up           Install the pinned ArgoCD in the KIND clusters (ENVS="dev" for one; default all three)"
+	@echo "  argocd-down         Remove ArgoCD from the KIND clusters (ENVS=...)"
+	@echo "  argocd-test         Static checks and bootstrap test on dev (ALL=1 for all three clusters)"
+	@echo "  argocd-evidence     Bootstrap test of all three clusters that writes the thesis evidence (docs/evidence.md)"
+	@echo "  argocd-port-forward Port forward the ArgoCD UI of ENV (default dev) to http://127.0.0.1:8080"
+	@echo "  bootstrap-argocd    Legacy root application (spec 005 replaces it; needs KUBECONFIG)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -60,33 +62,41 @@ kind-evidence:
 .PHONY: setup-clusters
 setup-clusters: kind-up
 
-# ArgoCD setup
-.PHONY: setup-argocd
-setup-argocd:
-	@echo "Installing ArgoCD..."
-	kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-	kubectl apply -n argocd -k infrastructure/argocd/base
-	@echo "ArgoCD installed successfully!"
+# ArgoCD (spec 004): pinned install per KIND cluster, by kubeconfig file only (never the current context). See docs/argocd.md.
+ENVS ?=
+ENV ?= dev
+.PHONY: argocd-up argocd-down argocd-test argocd-evidence argocd-port-forward
+argocd-up:
+	./scripts/ci/install-tools.sh all
+	./argocd/bootstrap.sh $(ENVS)
 
-# Bootstrap ArgoCD with root application
+argocd-down:
+	./scripts/ci/install-tools.sh smoke
+	./argocd/teardown.sh $(ENVS)
+
+argocd-test:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/static-checks.sh
+	./argocd/tests/static-checks.sh --self-test
+	./argocd/tests/bootstrap.sh $(if $(ALL),--all,)
+
+# Thesis evidence of spec 004 (docs/evidence.md): needs a clean committed tree and no existing cluster. OTHER=<other scenario repository>.
+ARGOCD_EVIDENCE_DIR ?= specs/004-argocd-bootstrap/evidence
+argocd-evidence:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/bootstrap.sh --all --evidence $(ARGOCD_EVIDENCE_DIR) --settle 60 $(if $(OTHER),--other $(OTHER),)
+
+argocd-port-forward:
+	@echo "ArgoCD of $(ENV)-cluster on http://127.0.0.1:8080 (login: docs/argocd.md)"
+	kubectl --kubeconfig .kube/$(ENV)-cluster.kubeconfig -n argocd port-forward --address 127.0.0.1 svc/argocd-server 8080:80
+
+# Legacy root application: replaced by spec 005. It applies to whatever KUBECONFIG names, so it refuses to run without one.
 .PHONY: bootstrap-argocd
 bootstrap-argocd:
+	@test -n "$$KUBECONFIG" || { echo "ERROR: set KUBECONFIG to a KIND kubeconfig (.kube/<env>-cluster.kubeconfig); the current context is never used"; exit 2; }
 	@echo "Bootstrapping ArgoCD with root application..."
 	kubectl apply -f infrastructure/argocd/applications/root.yaml
 	@echo "Bootstrapping complete! Check ArgoCD UI for progress."
-
-# Get ArgoCD admin password
-.PHONY: get-argocd-password
-get-argocd-password:
-	@echo "ArgoCD initial admin password:"
-	@kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-	@echo ""
-
-# Port forward ArgoCD UI
-.PHONY: port-forward-argocd
-port-forward-argocd:
-	@echo "Port forwarding ArgoCD server to http://localhost:8080"
-	kubectl port-forward svc/argocd-server -n argocd 8080:443
 
 # Setup GitHub Container Registry
 .PHONY: github-setup

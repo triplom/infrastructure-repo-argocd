@@ -1,0 +1,8 @@
+# The UI and API are reached through kubectl port-forward on loopback, so TLS is not terminated in the server (spec
+# 004).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+data:
+  server.insecure: "true"

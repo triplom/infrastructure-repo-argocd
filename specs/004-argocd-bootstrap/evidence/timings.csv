@@ -1,0 +1,22 @@
+environment,workload,seconds
+dev,statefulset/argocd-application-controller,19
+dev,deployment/argocd-repo-server,19
+dev,deployment/argocd-redis,19
+dev,deployment/argocd-server,39
+dev,deployment/argocd-applicationset-controller,39
+dev,deployment/argocd-notifications-controller,39
+dev,total (RESULT line),39
+qa,statefulset/argocd-application-controller,38
+qa,deployment/argocd-repo-server,42
+qa,deployment/argocd-redis,42
+qa,deployment/argocd-server,62
+qa,deployment/argocd-applicationset-controller,62
+qa,deployment/argocd-notifications-controller,63
+qa,total (RESULT line),63
+prod,statefulset/argocd-application-controller,42
+prod,deployment/argocd-repo-server,43
+prod,deployment/argocd-redis,44
+prod,deployment/argocd-server,60
+prod,deployment/argocd-applicationset-controller,61
+prod,deployment/argocd-notifications-controller,61
+prod,total (RESULT line),61

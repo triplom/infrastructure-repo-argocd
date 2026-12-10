@@ -1,0 +1,7 @@
+# How often ArgoCD polls Git for changes (spec 004; variant A/B of spec 006 change this one value, see docs/argocd.md).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+data:
+  timeout.reconciliation: 180s
