@@ -1,0 +1,55 @@
+name: ArgoCD change detection
+
+# Spec 006 (pull scenario only). On ONE throw-away KIND cluster of a GitHub-hosted runner: static checks and their self-test, the stub test of the secret
+# handling, then the acceptance test WITHOUT GitHub: variant A proved from the pods, variant B with the relay (a Cloudflare quick tunnel behind a path-gating
+# nginx), the exposure tests through the PUBLIC URL, and a signed push sent to that URL refreshing an Application although the fallback interval is an hour.
+# The real GitHub webhooks and the latency distributions are measured on the host (they need a token that may manage webhooks: CI never gets one).
+on:
+  pull_request:
+    paths:
+      - 'argocd/**'
+      - 'infrastructure/argocd/**'
+      - 'kind/**'
+      - 'versions.env'
+      - 'docs/detection.md'
+      - '.github/workflows/argocd-detection.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'argocd/**'
+      - 'infrastructure/argocd/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: argocd-detection-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  argocd-detection:
+    name: argocd-detection
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Static checks and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test
+
+      - name: Stub test of the secret handling (fake tools log every argument and all input)
+        run: argocd/tests/detection_stub_test.sh
+
+      - name: Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)
+        run: argocd/tests/detection.sh

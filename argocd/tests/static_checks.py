@@ -17,6 +17,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import detection_checks  # noqa: E402  (spec 006: change-detection variants)
 import root_checks  # noqa: E402  (spec 005: the root application)
 
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -180,6 +181,7 @@ def run_checks(root):
     check_legacy(root, res)
     check_docs_and_workflow(root, res, v)
     root_checks.check_root(root, res)
+    detection_checks.check_detection(root, res)
     return res
 
 
@@ -285,6 +287,7 @@ def self_test():
             ("php page shows another environment", sub("apps/php-web-app/overlays/qa/php-patch.yaml", r"value: qa", "value: dev")),
             ("deprecated patchesStrategicMerge back", sub("apps/php-web-app/overlays/dev/kustomization.yaml", r"patches:\n- path: nginx-patch\.yaml\n- path: php-patch\.yaml", "patchesStrategicMerge:\n- nginx-patch.yaml\n- php-patch.yaml")),
         ]
+        muts += detection_checks.mutations(sub, append, create)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)

@@ -1,0 +1,19 @@
+# Webhook relay of variant B (spec 006): a path-gating nginx and a Cloudflare quick tunnel to it, in one pod of the argocd namespace.
+# Applied and removed by argocd/set-detection.sh, never by the root application (the variant is an experimental factor, not part of the cluster's desired state).
+# Images are pinned by digest and equal to argocd/versions.env (argocd/tests/static-checks.sh compares them); tags in the comments.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: webhook-relay-gate
+    files:
+      - gate.conf
+generatorOptions:
+  disableNameSuffixHash: true
+images:
+  - name: cloudflare/cloudflared # 2026.12.0
+    digest: sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+  - name: nginxinc/nginx-unprivileged # stable-alpine-slim
+    digest: sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
