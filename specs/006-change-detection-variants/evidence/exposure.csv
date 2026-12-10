@@ -1,0 +1,9 @@
+method,path,signature,expected,actual
+GET,/,none,404,404
+GET,/api/version,none,404,404
+GET,/api/v1/applications,none,404,404
+POST,/api/v1/session,good,404,404
+GET,/api/webhook,none,403,403
+POST,/api/webhook,none,400,400
+POST,/api/webhook,bad,400,400
+POST,/api/webhook,good,200,200

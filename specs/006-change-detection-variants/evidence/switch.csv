@@ -1,0 +1,16 @@
+sequence,variant,environment,seconds
+1,poll,dev,18
+1,poll,qa,17
+1,poll,prod,18
+2,webhook,dev,238
+2,webhook,qa,239
+2,webhook,prod,260
+3,poll,dev,20
+3,poll,qa,20
+3,poll,prod,25
+4,webhook,dev,204
+4,webhook,qa,229
+4,webhook,prod,226
+5,poll,dev,19
+5,poll,qa,18
+5,poll,prod,20

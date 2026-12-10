@@ -1,0 +1,160 @@
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:06:55Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:06:55Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:06:55Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:06:55Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:06:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:06:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:06:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:06:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:06:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:07:12Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:07:13Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:07:24Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:07:25Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:07:26Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:07:26Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:07:33Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:07:33Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:07:44Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:07:44Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:07:44Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:07:44Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:07:45Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:07:46Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:07:46Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:07:56Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:07:57Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:08:08Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:08:08Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:08:08Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:08:08Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:08:09Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:08:10Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:08:10Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:08:10Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:08:10Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:08:21Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:08:22Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:08:23Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:08:23Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-02, touchedHead: false","time":"2026-12-10T20:08:33Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-02' from webhook","time":"2026-12-10T20:08:33Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-08, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-08' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-06, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-06' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-09, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-09' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-03, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-03' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-10, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-10' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-07, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-07' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-04, touchedHead: false","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-04' from webhook","time":"2026-12-10T20:08:34Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-05, touchedHead: false","time":"2026-12-10T20:08:35Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-05' from webhook","time":"2026-12-10T20:08:35Z"}
+{"level":"info","msg":"Received push event repo: https://github.com/triplom/infrastructure-repo-argocd, revision: detect/probe-01, touchedHead: false","time":"2026-12-10T20:08:35Z"}
+{"level":"info","msg":"refreshing app 'detect-probe-01' from webhook","time":"2026-12-10T20:08:35Z"}

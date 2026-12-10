@@ -62,7 +62,7 @@ def samples(path):
 
 
 def ecdf_figure(out, series):
-    """series: list of (label, values, rgb). Log x axis from 0.1 s to 300 s."""
+    """series: list of (label, values, rgb). Log x axis from 0.1 s to 1000 s."""
     from PIL import Image, ImageDraw, ImageFont
     W, H, L, R, T, B = 1100, 650, 90, 40, 80, 90
     img = Image.new("RGB", (W, H), "white")
@@ -72,7 +72,7 @@ def ecdf_figure(out, series):
         big = ImageFont.truetype("DejaVuSans.ttf", 19)
     except OSError:
         font = big = ImageFont.load_default()
-    x0, x1 = math.log10(0.1), math.log10(300)
+    x0, x1 = math.log10(0.1), math.log10(1000)
 
     def X(v):
         return L + (math.log10(max(v, 0.1)) - x0) / (x1 - x0) * (W - L - R)
@@ -83,13 +83,13 @@ def ecdf_figure(out, series):
     for p in (0, .25, .5, .75, 1):
         d.line([(L, Y(p)), (W - R, Y(p))], fill=(225, 225, 225))
         d.text((L - 48, Y(p) - 8), f"{p:.2f}", fill="black", font=font)
-    for v in (0.1, 0.3, 1, 3, 10, 30, 100, 300):
+    for v in (0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000):
         d.line([(X(v), T), (X(v), H - B)], fill=(225, 225, 225))
         d.text((X(v) - 12, H - B + 8), f"{v:g}", fill="black", font=font)
     d.rectangle([L, T, W - R, H - B], outline="black")
     d.text((W // 2 - 90, H - B + 40), "seconds (logarithmic scale)", fill="black", font=font)
     d.text((L, T - 26), "share of samples detected by this time", fill="black", font=font)
-    ly = T + 14
+    ly = int(Y(0.66))
     for label, xs, col in series:
         xs = sorted(xs)
         if not xs:
@@ -97,10 +97,10 @@ def ecdf_figure(out, series):
         pts = [(X(xs[0]), Y(0))]
         for i, v in enumerate(xs, 1):
             pts += [(X(v), Y((i - 1) / len(xs))), (X(v), Y(i / len(xs)))]
-        pts.append((X(300), Y(1)))
+        pts.append((X(1000), Y(1)))
         d.line(pts, fill=col, width=3)
         d.rectangle([L + 18, ly + 2, L + 38, ly + 14], fill=col)
-        d.text((L + 46, ly - 1), f"{label} (n = {len(xs)}, median {quantile(xs, .5):.1f} s)", fill="black", font=font)
+        d.text((L + 46, ly - 1), f"{label}: n = {len(xs)}, median {quantile(xs, .5):.1f} s", fill="black", font=font)
         ly += 24
     img.save(out)
 
@@ -196,7 +196,7 @@ def main(d):
     if poll and hook:
         add("Both variants side by side.", table(STAT_HEAD, [stats_row("A: polling", poll), stats_row("B: webhook", hook)]), "`detect-poll.csv`, `detect-webhook.csv`")
         try:
-            ecdf_figure(d / "detection-ecdf.png", [("A: polling (120 s + 60 s jitter)", poll, (200, 60, 40)), ("B: webhook through the relay", hook, (30, 110, 190))])
+            ecdf_figure(d / "detection-ecdf.png", [("A polling", poll, (200, 60, 40)), ("B webhook", hook, (30, 110, 190))])
             parts.extend(["![Distributions of T_detect](detection-ecdf.png)", "", "_Figure: empirical distribution of the time to detection under variants A and B, from the two CSV files above._", ""])
         except ImportError:
             parts.extend(["_Figure not drawn: Pillow is not installed._", ""])

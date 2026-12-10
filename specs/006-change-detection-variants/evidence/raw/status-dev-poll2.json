@@ -1,0 +1,1 @@
+{"consistent": true, "environment": "dev", "github_hook": null, "github_hook_state": "none", "interval": "default", "live_controller_interval": "-", "live_controller_jitter": "-", "live_repo_server_interval": "-", "problems": [], "recorded_variant": "poll", "relay_present": false, "relay_ready": false, "tunnel_url": null, "webhook_secret_present": false}
