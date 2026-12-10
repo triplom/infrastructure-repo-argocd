@@ -53,7 +53,7 @@ case "${tool}" in
     esac ;;
   gh)
     case "${args}" in
-      *" auth status "*) ;;
+      *" api user "*) [ "${STUB_GH_FAIL:-0}" = 0 ] || exit 1 ;;
       *" -X POST "*"/hooks "* | *" -X PATCH "*) echo 4242 ;;
       *"/deliveries"*) echo "ping 200" ;;
     esac ;;
@@ -100,7 +100,7 @@ run_script() { # NAME INTERVAL SECRET_PRESENT HOOK_ID ARGS...
   local relay=1
   if [ "${interval}" = 120s ]; then relay=0; fi
   env PATH="${BIN}:/usr/bin:/bin" STUB_LOG="${LOGDIR}" STUB_INTERVAL="${interval}" STUB_SECRET_PRESENT="${present}" STUB_HOOK_ID="${hook}" STUB_RELAY="${relay}" \
-    HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
+    STUB_GH_FAIL="${STUB_GH_FAIL:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
     bash "${SCRIPT}" "$@" >"${TMP}/${name}.out" 2>&1 </dev/null || RC=$?
   cp "${LOGDIR}/argv.log" "${TMP}/${name}.argv" 2>/dev/null || : >"${TMP}/${name}.argv"
   if [ "${RC}" != 0 ] && [ "${name}" != bad ]; then echo "     (${name}: exit ${RC}) $(tail -3 "${TMP}/${name}.out" | tr '\n' '|' | cut -c1-300)" | tee -a "${LOG}"; fi
@@ -129,6 +129,8 @@ done
 run_script nohook 3600s 0 "" --no-github-hook webhook dev
 check "webhook --no-github-hook: exits 0 and never calls gh" bash -c "[ ${RC} = 0 ] && ! grep -q \$'^gh\t' '${TMP}/nohook.argv'"
 run_script bad 3600s 0 "" --fallback 12x webhook dev
+STUB_GH_FAIL=1 run_script badlogin 3600s 0 "" webhook dev
+check "a GitHub login that does not work is refused with exit 2 before any cluster call (gh api user fails)" bash -c "[ ${RC} = 2 ] && ! grep -q \$'^kubectl\t' '${TMP}/badlogin.argv'"
 check "an invalid fallback is refused with exit 2 and no tool is called" bash -c "[ ${RC} = 2 ] && [ ! -s '${TMP}/bad.argv' ]"
 check "the secret was never written below the repository's .tools directory outside the stub's own stdin captures" bash -c "! grep -rlF -- '${SECRET}' '${TMP}' | grep -v -E '/stublog/stdin-|/\\.{0}stub-test\\.log' | grep -q ."
 

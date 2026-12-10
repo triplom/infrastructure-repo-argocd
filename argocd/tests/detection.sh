@@ -89,6 +89,7 @@ if [ "${GITHUB}" = 1 ]; then
   command -v gh >/dev/null || { echo "ERROR: gh not found" >&2; exit 2; }
   GH_TOKEN="$(gh auth token 2>/dev/null)" || { echo "ERROR: gh is not logged in (gh auth login)" >&2; exit 2; }
   export GH_TOKEN
+  gh api user --jq .login >/dev/null 2>&1 || { echo "ERROR: the GitHub token of gh does not work (gh auth login)" >&2; exit 2; }
   [ "$(git ls-remote "https://github.com/${GITHUB_REPO}.git" 'refs/heads/detect/*' | wc -l)" = 0 ] || { echo "ERROR: branches detect/* exist on GitHub already; remove them first" >&2; exit 2; }
   [ "$(gh api "repos/${GITHUB_REPO}/hooks" --jq '[.[] | select(.config.url | test("trycloudflare.com"))] | length')" = 0 ] || { echo "ERROR: webhooks to a quick tunnel exist already; argocd/set-detection.sh --cleanup-hooks --yes" >&2; exit 2; }
 fi

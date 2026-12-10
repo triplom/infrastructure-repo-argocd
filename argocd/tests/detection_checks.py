@@ -12,7 +12,7 @@ RELAY = "infrastructure/argocd/detection/relay"
 SCRIPT = "argocd/set-detection.sh"
 FILES = (SCRIPT, f"{RELAY}/kustomization.yaml", f"{RELAY}/deployment.yaml", f"{RELAY}/gate.conf", "docs/detection.md",
          "docs/decisions/006-webhook-relay-cloudflared.md", "docs/decisions/006-fallback-interval.md", "argocd/tests/detection_probe.py",
-         "argocd/tests/detection.sh", "argocd/tests/detection_stub_test.sh", ".github/workflows/argocd-detection.yaml")
+         "argocd/tests/detection.sh", "argocd/tests/detection_stub_test.sh", "argocd/tests/detection_evidence_tables.py", ".github/workflows/argocd-detection.yaml")
 KEYS = ("WEBHOOK_FALLBACK", "RELAY_TUNNEL_IMAGE", "RELAY_TUNNEL_IMAGE_DIGEST", "RELAY_GATE_IMAGE", "RELAY_GATE_IMAGE_DIGEST")
 WEBHOOK_PATH = "/api/webhook"
 
@@ -131,6 +131,8 @@ def check_script(root, res):
     res.check(re.search(r"^set -euo pipefail", code, re.M) is not None, "set-detection.sh: set -euo pipefail", "set-detection.sh must start with set -euo pipefail")
     res.check(not re.search(r"set\s+-[a-z]*x|xtrace", code), "set-detection.sh: no xtrace (it would print the secret)", "set-detection.sh must never enable xtrace")
     res.check(not re.search(r"curl\b[^\n]*(\s-k\b|--insecure)|insecure_ssl[\"']?\s*[:=]\s*[\"']?1", code), "set-detection.sh: TLS is always verified", "set-detection.sh must not disable TLS verification")
+    res.check("gh auth status" not in code and "gh api user" in code, "set-detection.sh: the GitHub login is checked with a real API call (gh api user)",
+              "set-detection.sh must check the login with `gh api user`: `gh auth status` exits 0 for an invalid token (gh 2.45) and lets a run start and fail half way")
     lines = [l for l in code.splitlines() if re.search(r"\$\{?WEBHOOK_SECRET\}?", l)]
     leaks = [l.strip() for l in lines if not re.search(r"<<<|\|\s*(kctl|kubectl|gh|python3|sed|openssl)\b|\|\s*$|^\s*WEBHOOK_SECRET=|\[\[?\s|\[ -", l) or re.search(r"(echo|log|fail|die|printf)\b[^|]*\$\{?WEBHOOK_SECRET", l) and "|" not in l]
     res.check(not leaks, "set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message", f"set-detection.sh: the secret appears outside standard input: {leaks[:2]}")
@@ -173,6 +175,7 @@ def mutations(sub, append, create):
         ("script prints the secret", append(SCRIPT, '\nlog "secret is ${WEBHOOK_SECRET}"\n')),
         ("script puts the secret in an argument", append(SCRIPT, '\nkubectl --kubeconfig x create secret generic a --from-literal=k=${WEBHOOK_SECRET}\n')),
         ("script disables TLS verification", append(SCRIPT, "\ncurl -k https://example.invalid\n")),
+        ("script checks the login with gh auth status", append(SCRIPT, "\ngh auth status\n")),
         ("script turns xtrace on", append(SCRIPT, "\nset -x\n")),
         ("script accepts any variant", sub(SCRIPT, r"\*\) die 2 \"unknown variant[^\n]*;;", "*) ;;")),
         ("docs repeat the 180 s mistake", append("docs/detection.md", "\nThe default is 180s.\n")),

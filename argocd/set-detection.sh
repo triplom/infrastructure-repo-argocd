@@ -28,6 +28,9 @@ MODE=switch
 YES=0
 VARIANT=""
 
+# gh_logged_in: a real API call. `gh auth status` exits 0 even for an invalid token (gh 2.45), which would let a run start and fail half way.
+gh_logged_in() { gh api user --jq .login >/dev/null 2>&1; }
+
 usage() {
   sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
@@ -57,7 +60,7 @@ if [ "${MODE}" = switch ]; then
 fi
 if [ "${MODE}" = cleanup ]; then
   command -v gh >/dev/null || die 2 "gh not found"
-  gh auth status >/dev/null 2>&1 || die 2 "gh is not logged in (gh auth login)"
+  gh_logged_in || die 2 "gh is not logged in (gh auth login)"
   hooks="$(gh api "repos/${GITHUB_REPO}/hooks" --jq '.[] | "\(.id) \(.config.url)"')" || die 1 "cannot list the webhooks of ${GITHUB_REPO}"
   found=0
   while read -r id url; do
@@ -78,7 +81,7 @@ if [ "${MODE}" = switch ] && [ "${VARIANT}" = webhook ]; then
   command -v openssl >/dev/null || die 2 "openssl not found"
   if [ "${NO_HOOK}" = 0 ]; then
     command -v gh >/dev/null || die 2 "gh not found (needed to create the GitHub webhook; --no-github-hook skips it)"
-    gh auth status >/dev/null 2>&1 || die 2 "gh is not logged in (gh auth login with the repo scope); --no-github-hook skips the GitHub side"
+    gh_logged_in || die 2 "gh is not logged in (gh auth login with the repo scope); --no-github-hook skips the GitHub side"
   fi
   if [ -n "${DETECTION_WEBHOOK_SECRET:-}" ]; then [[ "${DETECTION_WEBHOOK_SECRET}" =~ ^[A-Za-z0-9._~-]{32,}$ ]] || die 2 "DETECTION_WEBHOOK_SECRET must be 32 or more characters of A-Za-z0-9._~-"; fi
 fi
@@ -216,7 +219,7 @@ status_one() { # ENV: JSON on standard output, returns 1 when inconsistent
   url="$(state_get "${e}" tunnel_url)" || url=""
   hook="$(state_get "${e}" hook_id)" || hook=""
   if relay_present "${e}"; then ready="$(kctl "${e}" -n argocd get deployment webhook-relay -o jsonpath='{.status.readyReplicas}' 2>/dev/null)"; [ "${ready:-0}" = 1 ] && ready=true || ready=false; fi
-  if [ -n "${hook}" ] && command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  if [ -n "${hook}" ] && command -v gh >/dev/null && gh_logged_in; then
     hook_state="$(gh api "repos/${GITHUB_REPO}/hooks/${hook}" --jq '"active=\(.active) url_matches=\(.config.url == "'"${url}"'/api/webhook")"' 2>/dev/null)" || hook_state="missing"
   fi
   c_int="$(live_env "${e}" statefulset/argocd-application-controller ARGOCD_RECONCILIATION_TIMEOUT)"
