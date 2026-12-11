@@ -1,5 +1,9 @@
 96782516dea8c16e2acdc600acad06cda41581962f39794039b413924c5a7b96  ./checks.tsv
+6ca88ba210159d9f0235f5844ee5be597e59dc0fc42d416150cf109fcca6fcaa  ./ci/promotion-checks/job.log
+fe29d5cf74b0a4760668f6e61e99708522499f18f5dc059b27a88d25e34372c3  ./ci/promotion-checks/run.json
+3ede61f857cd217d524a3de2fddd94039625f9b35b4dbdb262a873f5ac620c20  ./ci/quality-gates/run.json
 0eca40d497c1fe83edf2cfd965cf8a1fe4529dad9522c8ac5d9c79ef48061421  ./env-manifest.json
+ebf4d23dcd7376ded35cfc456a73fcc88d34e56919ba3367197717e5bd9dd7d5  ./figure-map.md
 139ca39216c7a10f4523c2c1046d160b99b7da816f14fb9bbf7724ddd69a0a67  ./promotion.log
 fd51a9bf2f24b4ee204737275bbaebebbeadc9c085b31d8aaec817e5661514df  ./prs/pr-dev-to-qa.diff
 fdf8392fdec0d5c7eaea23c25775daa03ec849767f2ad8a6fa89f74b27f30794  ./prs/pr-dev-to-qa.json
@@ -14,6 +18,8 @@ becf0821942bd5f0b2661c27f50c4ef16618ae5add459cd60bfce6b0c523c770  ./raw/unit-rep
 0d020be9889bca5741150777dbf55f721aaa05e88e8a14699e2301f40c2a11f5  ./raw/unit-selftest.log
 afd66a2c8377a60e322a4af9b4d37e8bad0f08da5bf9fa8962b324ff831fe26a  ./raw/unit-tests.log
 5c1eea486abdfd47dd4ea01aa04c5b3375f3db78dff0fda9d6d4760c567471d0  ./running.csv
+d8abd9678498c6eb526b244268244f531a9509d871b62e3f9de41e56149ac6c6  ./screenshots/README.md
+c445232a48780292f5535cedb439f4054c2060730be2a145b248efbc27cb713a  ./screenshots/ci-promotion-checks-01.png
 e687cb77593cda877fcd622bcab02024567ae71a895f9fcbcc6ecfae20b47a4d  ./screenshots/promotion-01.png
 56f294001359a330c86044dcb1b98bdc5760a7b30921eee9b50188959b1738c3  ./screenshots/promotion-02.png
 6f521ca42525ffada015d2268dfbc4f21b7368175b1768d755c5ed44069b54d3  ./sequence.csv
