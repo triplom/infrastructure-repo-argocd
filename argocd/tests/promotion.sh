@@ -202,6 +202,12 @@ fresh_clone() { # DIR: a clean checkout of the base branch
   git clone -q --branch "${BASE}" "${URL}" "$1"
 }
 branches_left() { git ls-remote "${URL}" 'refs/heads/promote/*' | wc -l; }
+PROMO_LABELS=(promotion env:qa env:prod)
+labels_now() { gh label list --repo "${GITHUB_REPO}" --limit 200 --json name --jq '.[].name'; }
+LABELS_BEFORE="$(labels_now)"
+label_created_by_test() { local l="$1"; ! grep -qxF -- "${l}" <<<"${LABELS_BEFORE}"; }
+remove_test_labels() { local l; for l in "${PROMO_LABELS[@]}"; do if label_created_by_test "${l}" && grep -qxF -- "${l}" <<<"$(labels_now)"; then gh label delete "${l}" --repo "${GITHUB_REPO}" --yes >/dev/null || echo "WARNING: could not delete the label ${l}" >&2; fi; done; }
+no_test_label_left() { local l; for l in "${PROMO_LABELS[@]}"; do if label_created_by_test "${l}" && grep -qxF -- "${l}" <<<"$(labels_now)"; then return 1; fi; done; }
 
 printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
 echo 'promotion,from,to,pull_request,files_changed,lines_added,lines_removed,merge_to_detected_seconds,merge_to_converged_seconds' >"${DATA}/sequence.csv"
@@ -211,6 +217,7 @@ cleanup() {
   local rc=$? e
   if git ls-remote --exit-code "${URL}" "refs/heads/${BASE}" >/dev/null 2>&1; then git -C "${TMP}/view" push -q origin --delete "${BASE}" 2>/dev/null || echo "WARNING: could not delete the branch ${BASE}" >&2; fi
   for b in $(git ls-remote --heads "${URL}" 'refs/heads/promote/*' | sed 's#.*refs/heads/##'); do git -C "${TMP}/view" push -q origin --delete "${b}" 2>/dev/null || echo "WARNING: could not delete ${b}" >&2; done
+  remove_test_labels
   if [ "${KEEP}" = 0 ] && [ "${#OWNED[@]}" -gt 0 ]; then
     for e in "${OWNED[@]}"; do bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2; done
   fi
@@ -327,6 +334,8 @@ done
 git -C "${TMP}/view" push -q origin --delete "${BASE}"
 check "the throw-away base branch is deleted" same "$(git ls-remote "${URL}" "refs/heads/${BASE}" | wc -l)" 0
 check "no promote/* branch is left" same "$(branches_left)" 0
+remove_test_labels
+check "the labels that the test caused to be created (promotion, env:qa, env:prod) are removed again" no_test_label_left
 check "main is still untouched" bash -c "[ \"\$(git ls-remote '${URL}' refs/heads/main | cut -f1)\" = \"\$(git -C '${TMP}/view' rev-parse origin/main)\" ]"
 check "the sandbox kubeconfig is byte-identical" same "$(sha256sum "${HOME}/.kube/config" | cut -d' ' -f1)" "${SANDBOX_SHA_BEFORE}"
 check "the user's real ~/.kube/config is byte-identical" same "$(real_sha_now)" "${REAL_SHA_BEFORE}"
