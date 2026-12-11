@@ -3,7 +3,6 @@
 # Finding IDs refer to specs/000-sdd-bootstrap/baseline.md. 'UNTRIAGED' is not accepted.
 actionlint	.github/workflows/deploy-infrastructure.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 actionlint	.github/workflows/deploy-monitoring.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
-actionlint	.github/workflows/promote-apps.yaml	-	L-21	shellcheck finding in workflow run step (SC2086/SC2337)
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	IV-masked-failure	L-05	failure masked with || true
@@ -12,9 +11,6 @@ constitution-lint	.github/workflows/deploy-infrastructure.yaml	IX-use-context	L-
 constitution-lint	.github/workflows/deploy-monitoring.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
 constitution-lint	.github/workflows/deploy-monitoring.yaml	IV-masked-failure	L-05	failure masked with || true
 constitution-lint	.github/workflows/deploy-monitoring.yaml	IX-use-context	L-16	changes the current kubectl context
-constitution-lint	.github/workflows/promote-apps.yaml	I-mutable-reference	L-06	mutable reference (:latest, releases/latest, stable)
-constitution-lint	.github/workflows/promote-apps.yaml	IV-masked-failure	L-05	failure masked with || true
-constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	L-16	changes the current kubectl context
 constitution-lint	app-of-apps-infra/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	app-of-apps-monitoring/values.yaml	I-floating-revision	L-11	floating Git revision (targetRevision: HEAD)
 constitution-lint	cleanup.sh	IV-masked-failure	L-05	failure masked with || true

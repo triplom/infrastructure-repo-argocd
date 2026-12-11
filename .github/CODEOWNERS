@@ -1,0 +1,4 @@
+# Production overlays need the owner's review (spec 007, docs/promotion.md). With branch protection that requires code-owner review
+# (scripts/promote/protect.sh), a pull request that touches them cannot be merged without this owner's approval; a promotion to qa needs none.
+# Pull requests opened by the promotion workflow are authored by github-actions[bot]: a bot is not a code owner, so its approval would not count either.
+/apps/*/overlays/prod/ @triplom
