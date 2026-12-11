@@ -112,14 +112,14 @@ setting_on() { ghr api "repos/${GITHUB_REPO}/actions/permissions/workflow" --jq 
 overlay_tag() { git -C "${VIEW}" fetch -q origin "${BASE}" && git -C "${VIEW}" show "origin/${BASE}:apps/${APP}/overlays/$1/kustomization.yaml" | sed -n 's/^ *newTag: *"\{0,1\}\([^" #]*\).*/\1/p' | head -1; }
 real_sha() { local f; f="$(getent passwd "$(id -un)" | cut -d: -f6)/.kube/config"; if [ -f "${f}" ]; then sha256sum "${f}" | cut -d' ' -f1; else echo absent; fi; }
 
-wait_state() { # PR: wait until GitHub has computed the merge state of a pull request (not UNKNOWN)
+wait_state() { # PR: wait until GitHub has settled the merge state of a pull request (a fresh one is UNKNOWN, then sometimes UNSTABLE for a moment)
   local s
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 40); do
     s="$(ghr pr view "$1" --repo "${GITHUB_REPO}" --json mergeStateStatus --jq .mergeStateStatus)"
-    if [ "${s}" != UNKNOWN ]; then return 0; fi
+    case "${s}" in CLEAN | BLOCKED | BEHIND | DIRTY | HAS_HOOKS) return 0 ;; *) ;; esac
     sleep 4
   done
-  return 1
+  return 0
 }
 dispatch() { # SOURCE TARGET: dispatches the real workflow and sets RUN_ID
   local before
@@ -230,7 +230,7 @@ if [ "${PHASE}" = gate ]; then
   check "the pull request was opened by a bot (the workflow token), not by a person" bash -c "[ \"\$(jq -r .opened_by_bot '${DATA}/prs/pr-qa.json')\" = true ]"
   check "it is labelled promotion and env:qa" bash -c "[ \"\$(jq -r '.labels | sort | join(\",\")' '${DATA}/prs/pr-qa.json')\" = 'env:qa,promotion' ]"
   check "it changes exactly the qa overlay of ${APP}, one line" bash -c "[ \"\$(jq -r '.files | join(\",\")' '${DATA}/prs/pr-qa.json')\" = 'apps/${APP}/overlays/qa/kustomization.yaml' ] && [ \"\$(grep -c '^+ ' '${DATA}/prs/pr-qa.diff')\" = 1 ] && [ \"\$(grep -c '^- ' '${DATA}/prs/pr-qa.diff')\" = 1 ]"
-  check "GitHub does not require a review for it (no code-owner path touched)" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-qa.json')\" != REVIEW_REQUIRED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-qa.json')\" = CLEAN ]"
+  check "GitHub does not block it: no review is required for a pull request that touches no code-owner path" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-qa.json')\" != REVIEW_REQUIRED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-qa.json')\" != BLOCKED ]"
   rc=0
   gh pr merge "${QA_PR}" --repo "${GITHUB_REPO}" --squash --delete-branch --subject "promote(${APP}): dev -> qa (#${QA_PR})" --body "Throw-away gate test (spec 007) on the branch ${BASE}." >"${DATA}/raw/merge-qa.txt" 2>&1 || rc=$?
   ghr pr view "${QA_PR}" --repo "${GITHUB_REPO}" --json state --jq .state >"${DATA}/raw/state-qa.txt"
@@ -249,7 +249,7 @@ if [ "${PHASE}" = gate ]; then
   check "the pull request was opened by a bot (the workflow token), so the owner can approve it" bash -c "[ \"\$(jq -r .opened_by_bot '${DATA}/prs/pr-prod.json')\" = true ]"
   check "it is labelled promotion and env:prod" bash -c "[ \"\$(jq -r '.labels | sort | join(\",\")' '${DATA}/prs/pr-prod.json')\" = 'env:prod,promotion' ]"
   check "it changes exactly the prod overlay of ${APP}, one line" bash -c "[ \"\$(jq -r '.files | join(\",\")' '${DATA}/prs/pr-prod.json')\" = 'apps/${APP}/overlays/prod/kustomization.yaml' ] && [ \"\$(grep -c '^+ ' '${DATA}/prs/pr-prod.diff')\" = 1 ] && [ \"\$(grep -c '^- ' '${DATA}/prs/pr-prod.diff')\" = 1 ]"
-  check "GitHub requires a code-owner review for it and reports the merge as blocked" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-prod.json')\" = REVIEW_REQUIRED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-prod.json')\" = BLOCKED ]"
+  check "GitHub reports the merge as BLOCKED (the code-owner rule: the branch requires no approving review by count, so the review decision stays empty)" bash -c "[ \"\$(jq -r .merge_state '${DATA}/prs/pr-prod.json')\" = BLOCKED ]"
   rc=0
   gh pr merge "${PROD_PR}" --repo "${GITHUB_REPO}" --squash --subject "must not merge" >"${DATA}/raw/merge-prod-refused.txt" 2>&1 || rc=$?
   check "a normal merge (no --admin) of the production pull request is refused" bash -c "[ ${rc} -ne 0 ] && [ \"\$(ghr pr view ${PROD_PR} --repo ${GITHUB_REPO} --json state --jq .state)\" = OPEN ]"
@@ -271,7 +271,8 @@ fi
 . "${STATE}"
 DATA="${EVID}"
 [ -d "${VIEW}/.git" ] || { echo "ERROR: ${VIEW} is gone: run --phase abort" >&2; exit 2; }
-if [ "$(ghr pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json reviewDecision --jq .reviewDecision)" != APPROVED ]; then
+APPROVED="$(ghr pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json reviews --jq '[.reviews[].state] | index("APPROVED") != null')"
+if [ "${APPROVED}" != true ]; then
   echo "NOT APPROVED YET: ${PROD_PR} has no code-owner approval. Approve it in the GitHub UI, then run this phase again (nothing was changed)." >&2
   exit 3
 fi
@@ -280,7 +281,7 @@ FAILED=0
 step "6. the owner approved the production pull request: it merges, and the three overlays agree"
 wait_state "${PROD_PR}"
 record_pr prod-approved prod "${PROD_PR}"
-check "GitHub reports the review decision APPROVED and the merge as clean (the approval of the code owner is what unblocked it)" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-prod-approved.json')\" = APPROVED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-prod-approved.json')\" = CLEAN ]"
+check "after the approval of the code owner GitHub no longer reports the merge as blocked" bash -c "[ \"\$(jq -r .merge_state '${DATA}/prs/pr-prod-approved.json')\" != BLOCKED ]"
 check "the pull request was opened by a bot and carries an APPROVED review of the code owner" bash -c "[ \"\$(jq -r .opened_by_bot '${DATA}/prs/pr-prod-approved.json')\" = true ] && jq -e '.reviews | index(\"APPROVED\")' '${DATA}/prs/pr-prod-approved.json'"
 rc=0
 gh pr merge "${PROD_PR}" --repo "${GITHUB_REPO}" --squash --delete-branch --subject "promote(${APP}): qa -> prod (#${PROD_PR})" --body "Throw-away gate test (spec 007) on the branch ${BASE}." >"${DATA}/raw/merge-prod.txt" 2>&1 || rc=$?

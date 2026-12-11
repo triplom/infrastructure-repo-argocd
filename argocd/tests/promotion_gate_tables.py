@@ -124,7 +124,8 @@ def main(d):
                     first_message(refused.read_text()) if refused.exists() else "merged without review (not required)", (after or {}).get("review_decision", "-") if after else "-", (after or {}).get("merge_state", "-") if after else "-",
                     merged_state(label)])
     if prs:
-        add("The review gate on the pull requests opened by the real workflow against the protected throw-away branch: a production promotion is blocked until the code owner approves, a promotion to qa is not.",
+        add("The review gate on the pull requests opened by the real workflow against the protected throw-away branch: a production promotion is blocked until the code owner approves, a promotion to qa is not. "
+            "The branch requires no approving review by count, so GitHub's review decision stays empty; the block is the code-owner rule, visible as the merge state BLOCKED and as the refusal of a normal merge.",
             table(["Pull request", "Opened by a bot", "Labels", "Files", "Review decision", "Merge state", "A normal merge (no `--admin`) before approval", "Review decision after approval", "Merge state after approval", "Merged"], prs),
             "`prs/pr-*.json`, `raw/merge-*.txt`")
     (d / "tables.md").write_text("\n".join(parts))
