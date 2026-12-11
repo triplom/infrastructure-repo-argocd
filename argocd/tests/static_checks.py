@@ -17,12 +17,13 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import detection_checks  # noqa: E402  (spec 006: change-detection variants)
 import root_checks  # noqa: E402  (spec 005: the root application)
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 SCRIPTS = ("argocd/bootstrap.sh", "argocd/teardown.sh", "argocd/repo-credentials.sh", "argocd/lib/common.sh", "argocd/root.sh")
 KEYS = ("ARGOCD_VERSION", "ARGOCD_COMMIT", "ARGOCD_INSTALL_SHA256", "ARGOCD_IMAGE", "ARGOCD_IMAGE_DIGEST", "DEX_IMAGE", "DEX_IMAGE_DIGEST",
-        "REDIS_IMAGE", "REDIS_IMAGE_DIGEST", "ARGOCD_RECONCILIATION")
+        "REDIS_IMAGE", "REDIS_IMAGE_DIGEST", "ARGOCD_DEFAULT_RECONCILIATION", "ARGOCD_DEFAULT_RECONCILIATION_JITTER", "ARGOCD_DEFAULT_REVISION_CACHE")
 LEGACY = ("infrastructure/argocd/base", ".github/workflows/deploy-argocd.yaml", "infrastructure/argocd/repositories/setup-repo-access.sh")
 KUSTOMIZATION = "infrastructure/argocd/install/kustomization.yaml"
 
@@ -89,7 +90,9 @@ def check_versions(root, res, v):
     res.check(re.fullmatch(r"[0-9a-f]{64}", v.get("ARGOCD_INSTALL_SHA256", "")) is not None, "ARGOCD_INSTALL_SHA256 is a SHA-256", "ARGOCD_INSTALL_SHA256 must be 64 hex characters")
     for k in ("ARGOCD_IMAGE_DIGEST", "DEX_IMAGE_DIGEST", "REDIS_IMAGE_DIGEST"):
         res.check(re.fullmatch(r"sha256:[0-9a-f]{64}", v.get(k, "")) is not None, f"{k} is a sha256 digest", f"{k} must be sha256:<64 hex>")
-    res.check(re.fullmatch(r"[0-9]+s", v.get("ARGOCD_RECONCILIATION", "")) is not None, "ARGOCD_RECONCILIATION is a duration in seconds", "ARGOCD_RECONCILIATION must look like 180s")
+    res.check((v.get("ARGOCD_DEFAULT_RECONCILIATION"), v.get("ARGOCD_DEFAULT_RECONCILIATION_JITTER"), v.get("ARGOCD_DEFAULT_REVISION_CACHE")) == ("120s", "60s", "180s"),
+              "the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache",
+              "argocd/versions.env must record the defaults of the pinned release: ARGOCD_DEFAULT_RECONCILIATION=120s, _JITTER=60s, ARGOCD_DEFAULT_REVISION_CACHE=180s (spec 004 had 180s as the interval by mistake)")
 
 
 def check_kustomization(root, res, v):
@@ -112,8 +115,9 @@ def check_kustomization(root, res, v):
 
 def check_patches(root, res, v):
     cm = load_yaml(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") if exists(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") else None
-    got = ((cm or {}).get("data") or {}).get("timeout.reconciliation")
-    res.check(got == v.get("ARGOCD_RECONCILIATION") and got is not None, f"argocd-cm patch sets timeout.reconciliation {got}", f"argocd-cm patch must set timeout.reconciliation to {v.get('ARGOCD_RECONCILIATION')} (got {got})")
+    polled = [k for k in ((cm or {}).get("data") or {}) if k.startswith("timeout.reconciliation")]
+    res.check(not polled, "argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)",
+              f"argocd-cm patch must not set {polled}: one key feeds the controller AND the repo-server's revision cache, so setting it changes the default (spec 006)")
     cp = load_yaml(root, "infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml") if exists(root, "infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml") else None
     res.check(((cp or {}).get("data") or {}).get("server.insecure") == "true", "cmd-params patch sets server.insecure (UI behind loopback port-forward)", "argocd-cmd-params-cm patch must set server.insecure: \"true\"")
     text = read(root, KUSTOMIZATION) if exists(root, KUSTOMIZATION) else ""
@@ -176,6 +180,7 @@ def run_checks(root):
     check_legacy(root, res)
     check_docs_and_workflow(root, res, v)
     root_checks.check_root(root, res)
+    detection_checks.check_detection(root, res)
     return res
 
 
@@ -232,7 +237,8 @@ def self_test():
             ("kustomization digest differs", sub(KUSTOMIZATION, r"digest: sha256:[0-9a-f]{4}", "digest: sha256:0000")),
             ("versions.env digest malformed", sub("argocd/versions.env", r"^REDIS_IMAGE_DIGEST=sha256:[0-9a-f]+", "REDIS_IMAGE_DIGEST=sha256:abc")),
             ("ArgoCD 3.6 pinned", sub("argocd/versions.env", r"^ARGOCD_VERSION=3\.4\.\d+", "ARGOCD_VERSION=3.6.4")),
-            ("reconciliation differs", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"timeout\.reconciliation: \S+", "timeout.reconciliation: 30s")),
+            ("polling set in the patch", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"^data:\n", "data:\n  timeout.reconciliation: 120s\n")),
+            ("default revision cache recorded wrong", sub("argocd/versions.env", r"^ARGOCD_DEFAULT_REVISION_CACHE=\S+", "ARGOCD_DEFAULT_REVISION_CACHE=120s")),
             ("insecure removed", sub("infrastructure/argocd/install/patches/argocd-cmd-params-cm.yaml", r"server\.insecure: \S+", "server.insecure: \"false\"")),
             ("validate=false in bootstrap", append("argocd/bootstrap.sh", "\nkubectl --kubeconfig x apply --validate=false -f y\n")),
             ("masked failure in bootstrap", append("argocd/bootstrap.sh", "\nfalse || true\n")),
@@ -279,6 +285,7 @@ def self_test():
             ("php page shows another environment", sub("apps/php-web-app/overlays/qa/php-patch.yaml", r"value: qa", "value: dev")),
             ("deprecated patchesStrategicMerge back", sub("apps/php-web-app/overlays/dev/kustomization.yaml", r"patches:\n- path: nginx-patch\.yaml\n- path: php-patch\.yaml", "patchesStrategicMerge:\n- nginx-patch.yaml\n- php-patch.yaml")),
         ]
+        muts += detection_checks.mutations(sub, append, create)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)

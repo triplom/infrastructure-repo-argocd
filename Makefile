@@ -32,6 +32,10 @@ help:
 	@echo "  argocd-root         Start the root application of each cluster (ENVS=...; REVISION=<pushed branch or tag>, default main)"
 	@echo "  argocd-root-test    Static checks, self-test and acceptance test of the root application on a throw-away dev-cluster"
 	@echo "  argocd-root-evidence  Acceptance test of all three clusters with the control, writing the thesis evidence"
+	@echo "  detection-set       Variant A or B of the change detection (DETECTION=poll|webhook, ENVS=...)"
+	@echo "  detection-status    JSON per cluster: recorded variant against the live settings"
+	@echo "  detection-test      Static checks, stub test and acceptance test without GitHub (ALL=1 for three clusters)"
+	@echo "  detection-evidence  The real GitHub run with the latency distributions (needs gh and the owner's go-ahead)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -104,6 +108,29 @@ argocd-root-test:
 	./argocd/tests/static-checks.sh
 	./argocd/tests/static-checks.sh --self-test
 	./argocd/tests/root.sh --revision $(REVISION) $(if $(ALL),--all,) $(if $(CONTROL),--control,)
+
+# Change detection (spec 006): variant A (poll) or B (webhook through a relay). See docs/detection.md.
+DETECTION ?= poll
+.PHONY: detection-set detection-status detection-test detection-evidence
+detection-set:
+	./scripts/ci/install-tools.sh smoke
+	./argocd/set-detection.sh $(DETECTION) $(ENVS)
+
+detection-status:
+	./argocd/set-detection.sh --status $(ENVS)
+
+# Without GitHub (what CI runs). ALL=1 for three clusters. The real GitHub run: make detection-evidence (needs gh, the owner's go-ahead).
+detection-test:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/static-checks.sh
+	./argocd/tests/static-checks.sh --self-test
+	./argocd/tests/detection_stub_test.sh
+	./argocd/tests/detection.sh $(if $(ALL),--all,)
+
+DETECTION_EVIDENCE_DIR ?= specs/006-change-detection-variants/evidence
+detection-evidence:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/detection.sh --github --evidence $(DETECTION_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Thesis evidence of spec 005 (docs/evidence.md): clean committed and pushed tree, no existing cluster. OTHER=<other scenario repository>.
 ROOT_EVIDENCE_DIR ?= specs/005-app-of-apps-redesign/evidence

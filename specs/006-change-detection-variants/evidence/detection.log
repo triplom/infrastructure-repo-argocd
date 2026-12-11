@@ -1,0 +1,110 @@
+== change-detection test (dev qa prod), mode github, ArgoCD v3.4.16, beb6ae1 (2026-12-10T19:27Z)
+-- 0. clusters (spec 002) and ArgoCD (spec 004)
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+ok   dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+ok   qa: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+ok   prod: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+-- 1. refusals on dev-cluster: nothing is changed
+ok   non-loopback API server: exit 2 (not loopback)
+ok   the kubeconfig of dev-cluster given as qa-cluster: exit 2 (does not belong)
+ok   variant webhook without a working GitHub login: exit 2
+ok   --status before any switch: exit 1 and says there is no record
+ok   dev: no refused run left a record or a relay
+ok   dev: the polling is still at ArgoCD's defaults (not set) after the refusals
+-- 2. variant A (poll): ArgoCD as installed, proved from the running pods
+ok   set-detection.sh poll exits 0 in every cluster
+ok   dev: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay
+ok   dev: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults 120s + 60s, cache 180s apply)
+ok   qa: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay
+ok   qa: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults 120s + 60s, cache 180s apply)
+ok   prod: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay
+ok   prod: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults 120s + 60s, cache 180s apply)
+ok   re-running poll is idempotent (exit 0, still consistent)
+ok   no webhook of the repository points at a quick tunnel under variant A
+ok   probe: 10 branches and 10 Applications per cluster, every Application at its branch tip
+round 1 (poll): 30 of 30 detected; push took 2.6s; first 188.32s, last 387.46s
+ok   variant A round 1: every probe Application in every cluster saw the new commit
+round 2 (poll): 30 of 30 detected; push took 2.1s; first 16.64s, last 199.54s
+ok   variant A round 2: every probe Application in every cluster saw the new commit
+round 3 (poll): 30 of 30 detected; push took 2.3s; first 5.07s, last 408.95s
+ok   variant A round 3: every probe Application in every cluster saw the new commit
+-- 3. variant B (webhook): relay, secret, GitHub webhook, exposure
+ok   set-detection.sh webhook exits 0 in every cluster
+ok   dev: --status is consistent: webhook, fallback 3600s, secret present, relay Ready
+ok   dev: the live interval is the fallback 3600s (controller and repo-server)
+ok   dev: the relay is Ready and has a quick-tunnel URL
+ok   qa: --status is consistent: webhook, fallback 3600s, secret present, relay Ready
+ok   qa: the live interval is the fallback 3600s (controller and repo-server)
+ok   qa: the relay is Ready and has a quick-tunnel URL
+ok   prod: --status is consistent: webhook, fallback 3600s, secret present, relay Ready
+ok   prod: the live interval is the fallback 3600s (controller and repo-server)
+ok   prod: the relay is Ready and has a quick-tunnel URL
+ok   through the public URL: GET / is answered 404 by the gate
+ok   through the public URL: GET /api/version (ArgoCD) is answered 404 by the gate
+ok   through the public URL: GET /api/v1/applications is answered 404 by the gate
+ok   through the public URL: POST /api/v1/session (login) is answered 404 by the gate
+ok   through the public URL: GET /api/webhook is refused (403) by the gate
+ok   through the public URL: POST /api/webhook without a signature is rejected by ArgoCD (400)
+ok   through the public URL: POST /api/webhook with a wrong signature is rejected by ArgoCD (400)
+ok   through the public URL: POST /api/webhook with a valid signature is accepted by ArgoCD (200)
+ok   dev: GitHub's ping of the webhook was answered with 200
+ok   qa: GitHub's ping of the webhook was answered with 200
+ok   prod: GitHub's ping of the webhook was answered with 200
+ok   one GitHub webhook per cluster exists
+round 1 (webhook): 30 of 30 detected; push took 2.0s; first 5.44s, last 6.53s
+ok   variant B round 1: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 2 (webhook): 30 of 30 detected; push took 2.0s; first 1.85s, last 2.79s
+ok   variant B round 2: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 3 (webhook): 30 of 30 detected; push took 1.8s; first 1.98s, last 10.47s
+ok   variant B round 3: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 4 (webhook): 30 of 30 detected; push took 2.0s; first 1.83s, last 2.40s
+ok   variant B round 4: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 5 (webhook): 30 of 30 detected; push took 1.9s; first 1.91s, last 2.57s
+ok   variant B round 5: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 6 (webhook): 30 of 30 detected; push took 1.8s; first 2.57s, last 4.22s
+ok   variant B round 6: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 7 (webhook): 30 of 30 detected; push took 1.9s; first 1.80s, last 3.28s
+ok   variant B round 7: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+round 8 (webhook): 30 of 30 detected; push took 1.9s; first 2.01s, last 2.65s
+ok   variant B round 8: every probe Application in every cluster saw the new commit within 120 s (the fallback is 3600s)
+Defaulted container "argocd-repo-server" out of: argocd-repo-server, copyutil (init)
+ok   dev: ArgoCD's log shows the webhook as the cause of the refreshes
+Defaulted container "argocd-repo-server" out of: argocd-repo-server, copyutil (init)
+ok   qa: ArgoCD's log shows the webhook as the cause of the refreshes
+Defaulted container "argocd-repo-server" out of: argocd-repo-server, copyutil (init)
+ok   prod: ArgoCD's log shows the webhook as the cause of the refreshes
+ok   no detection in variant B was by the fallback: every sample is far below the fallback interval
+-- 4. back to variant A: the relay, the secret and the webhook are gone
+ok   set-detection.sh poll exits 0 again
+ok   dev: --status is consistent again (poll, no secret, no relay)
+ok   dev: the relay Deployment is gone
+ok   qa: --status is consistent again (poll, no secret, no relay)
+ok   qa: the relay Deployment is gone
+ok   prod: --status is consistent again (poll, no secret, no relay)
+ok   prod: the relay Deployment is gone
+ok   no webhook of the repository points at a quick tunnel any more
+ok   the old tunnel URL no longer reaches the gate (not 404 within 60 s)
+-- 5. the sequence again, and idempotence of webhook
+ok   second switch to webhook exits 0
+ok   re-running webhook is idempotent (exit 0)
+ok   dev: still consistent as webhook after the re-run
+ok   qa: still consistent as webhook after the re-run
+ok   prod: still consistent as webhook after the re-run
+ok   dev: the re-run reused the GitHub webhook (same id) and created no second one
+ok   the final switch to poll exits 0
+ok   dev: ends as poll, consistent
+ok   qa: ends as poll, consistent
+ok   prod: ends as poll, consistent
+-- 6. nothing is left behind, no secret in the evidence
+ok   no detect/* branch is left on GitHub
+ok   no webhook of the repository is left
+ok   the webhook secret of this test appears nowhere in the evidence
+-- 7. teardown and the user's kubeconfig
+ok   dev: argocd/teardown.sh exits 0
+ok   qa: argocd/teardown.sh exits 0
+ok   prod: argocd/teardown.sh exits 0
+ok   the sandbox kubeconfig is byte-identical
+ok   the user's real ~/.kube/config is byte-identical
+== change-detection test: 86 checks, 0 failed

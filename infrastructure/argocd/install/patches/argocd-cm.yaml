@@ -1,4 +1,5 @@
-# How often ArgoCD polls Git for changes (spec 004; variant A/B of spec 006 change this one value, see docs/argocd.md).
+# Polling of Git is deliberately NOT set here (spec 006): variant A is ArgoCD as installed (argocd/versions.env says what that means), variant B
+# (argocd/set-detection.sh webhook) sets the interval and the jitter itself.
 # Health of child Applications (spec 005): upstream removed the health assessment of argoproj.io/Application in 1.8, so without the
 # Lua check below a sync wave of the root application does not wait for the previous layer to be Healthy. The script is the one
 # recommended by https://argo-cd.readthedocs.io/en/stable/operator-manual/health/ (Argo CD App health, "Application CRD").
@@ -10,7 +11,6 @@ kind: ConfigMap
 metadata:
   name: argocd-cm
 data:
-  timeout.reconciliation: 180s
   resource.customizations.health.argoproj.io_Application: |
     hs = {}
     hs.status = "Progressing"

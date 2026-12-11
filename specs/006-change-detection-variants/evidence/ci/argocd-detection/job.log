@@ -1,0 +1,508 @@
+argocd-detection	Set up job	﻿2026-12-10T20:28:47.5774403Z Current runner version: '2.338.2'
+argocd-detection	Set up job	2026-12-10T20:28:47.5803465Z ##[group]Runner Image Provisioner
+argocd-detection	Set up job	2026-12-10T20:28:47.5804433Z Hosted Compute Agent
+argocd-detection	Set up job	2026-12-10T20:28:47.5805272Z Version: 20261111.635
+argocd-detection	Set up job	2026-12-10T20:28:47.5806037Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+argocd-detection	Set up job	2026-12-10T20:28:47.5807058Z Build Date: 2026-11-11T01:49:01Z
+argocd-detection	Set up job	2026-12-10T20:28:47.5807903Z Worker ID: {f94856bf-7c8d-40ec-99ac-7e51285cd406}
+argocd-detection	Set up job	2026-12-10T20:28:47.5809026Z Region: eastus2
+argocd-detection	Set up job	2026-12-10T20:28:47.5809710Z Cloud: Azure
+argocd-detection	Set up job	2026-12-10T20:28:47.5810333Z ##[endgroup]
+argocd-detection	Set up job	2026-12-10T20:28:47.5812096Z ##[group]Operating System
+argocd-detection	Set up job	2026-12-10T20:28:47.5812839Z Ubuntu
+argocd-detection	Set up job	2026-12-10T20:28:47.5813575Z 26.04.1
+argocd-detection	Set up job	2026-12-10T20:28:47.5814232Z LTS
+argocd-detection	Set up job	2026-12-10T20:28:47.5814956Z ##[endgroup]
+argocd-detection	Set up job	2026-12-10T20:28:47.5815653Z ##[group]Runner Image
+argocd-detection	Set up job	2026-12-10T20:28:47.5816470Z Image: ubuntu-26.04
+argocd-detection	Set up job	2026-12-10T20:28:47.5817165Z Version: 20261129.15.1
+argocd-detection	Set up job	2026-12-10T20:28:47.5818759Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+argocd-detection	Set up job	2026-12-10T20:28:47.5821133Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+argocd-detection	Set up job	2026-12-10T20:28:47.5822390Z ##[endgroup]
+argocd-detection	Set up job	2026-12-10T20:28:47.5823788Z ##[group]GITHUB_TOKEN Permissions
+argocd-detection	Set up job	2026-12-10T20:28:47.5825877Z Contents: read
+argocd-detection	Set up job	2026-12-10T20:28:47.5826722Z Metadata: read
+argocd-detection	Set up job	2026-12-10T20:28:47.5827405Z ##[endgroup]
+argocd-detection	Set up job	2026-12-10T20:28:47.5829928Z Secret source: Actions
+argocd-detection	Set up job	2026-12-10T20:28:47.5831023Z Cache mode: write
+argocd-detection	Set up job	2026-12-10T20:28:47.5831970Z Prepare workflow directory
+argocd-detection	Set up job	2026-12-10T20:28:47.6262570Z Prepare all required actions
+argocd-detection	Set up job	2026-12-10T20:28:47.6317183Z Getting action download info
+argocd-detection	Set up job	2026-12-10T20:28:47.8860049Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+argocd-detection	Set up job	2026-12-10T20:28:48.2363264Z Complete job name: argocd-detection
+argocd-detection	Checkout	﻿2026-12-10T20:28:48.3024959Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+argocd-detection	Checkout	2026-12-10T20:28:48.3025818Z with:
+argocd-detection	Checkout	2026-12-10T20:28:48.3026252Z   repository: triplom/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:48.3029726Z   token: ***
+argocd-detection	Checkout	2026-12-10T20:28:48.3030094Z   ssh-strict: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3030457Z   ssh-user: git
+argocd-detection	Checkout	2026-12-10T20:28:48.3030825Z   persist-credentials: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3031220Z   clean: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3031586Z   sparse-checkout-cone-mode: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3032009Z   fetch-depth: 1
+argocd-detection	Checkout	2026-12-10T20:28:48.3032365Z   fetch-tags: false
+argocd-detection	Checkout	2026-12-10T20:28:48.3032728Z   show-progress: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3033091Z   lfs: false
+argocd-detection	Checkout	2026-12-10T20:28:48.3033428Z   submodules: false
+argocd-detection	Checkout	2026-12-10T20:28:48.3033795Z   set-safe-directory: true
+argocd-detection	Checkout	2026-12-10T20:28:48.3034202Z   allow-unsafe-pr-checkout: false
+argocd-detection	Checkout	2026-12-10T20:28:48.3034798Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.4918371Z Syncing repository: triplom/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:48.4920353Z ##[group]Getting Git version info
+argocd-detection	Checkout	2026-12-10T20:28:48.4921214Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-detection	Checkout	2026-12-10T20:28:48.4922487Z [command]/usr/bin/git version
+argocd-detection	Checkout	2026-12-10T20:28:48.4931880Z git version 2.56.1
+argocd-detection	Checkout	2026-12-10T20:28:48.4946896Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.4956093Z Temporarily overriding HOME='/home/runner/work/_temp/3353016e-38be-4823-8962-c808c3ec7487' before making global git config changes
+argocd-detection	Checkout	2026-12-10T20:28:48.4959618Z Adding repository directory to the temporary git global config as a safe directory
+argocd-detection	Checkout	2026-12-10T20:28:48.4961375Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:48.5009952Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+argocd-detection	Checkout	2026-12-10T20:28:48.5021253Z ##[group]Determining repository object format
+argocd-detection	Checkout	2026-12-10T20:28:48.5022436Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.5023394Z ##[group]Initializing the repository
+argocd-detection	Checkout	2026-12-10T20:28:48.5025694Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:48.5190546Z hint: Using 'master' as the name for the initial branch. This default branch name
+argocd-detection	Checkout	2026-12-10T20:28:48.5191997Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+argocd-detection	Checkout	2026-12-10T20:28:48.5193522Z hint: to use in all of your new repositories, which will suppress this warning,
+argocd-detection	Checkout	2026-12-10T20:28:48.5194569Z hint: call:
+argocd-detection	Checkout	2026-12-10T20:28:48.5195223Z hint:
+argocd-detection	Checkout	2026-12-10T20:28:48.5195971Z hint: 	git config --global init.defaultBranch <name>
+argocd-detection	Checkout	2026-12-10T20:28:48.5196859Z hint:
+argocd-detection	Checkout	2026-12-10T20:28:48.5197714Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+argocd-detection	Checkout	2026-12-10T20:28:48.5199225Z hint: 'development'. The just-created branch can be renamed via this command:
+argocd-detection	Checkout	2026-12-10T20:28:48.5200308Z hint:
+argocd-detection	Checkout	2026-12-10T20:28:48.5201008Z hint: 	git branch -m <name>
+argocd-detection	Checkout	2026-12-10T20:28:48.5201797Z hint:
+argocd-detection	Checkout	2026-12-10T20:28:48.5202525Z hint: Disable this message with "git config set advice.defaultBranchName false"
+argocd-detection	Checkout	2026-12-10T20:28:48.5204099Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+argocd-detection	Checkout	2026-12-10T20:28:48.5210999Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:48.5321765Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.5322456Z ##[group]Disabling automatic garbage collection
+argocd-detection	Checkout	2026-12-10T20:28:48.5330115Z [command]/usr/bin/git config --local gc.auto 0
+argocd-detection	Checkout	2026-12-10T20:28:48.5362722Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.5363875Z ##[group]Setting up auth
+argocd-detection	Checkout	2026-12-10T20:28:48.5364734Z Removing SSH command configuration
+argocd-detection	Checkout	2026-12-10T20:28:48.5367808Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-detection	Checkout	2026-12-10T20:28:48.5402644Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-detection	Checkout	2026-12-10T20:28:48.5782353Z Removing HTTP extra header
+argocd-detection	Checkout	2026-12-10T20:28:48.5787809Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-detection	Checkout	2026-12-10T20:28:48.5817226Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-detection	Checkout	2026-12-10T20:28:48.6061799Z Removing includeIf entries pointing to credentials config files
+argocd-detection	Checkout	2026-12-10T20:28:48.6064097Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-detection	Checkout	2026-12-10T20:28:48.6093318Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-detection	Checkout	2026-12-10T20:28:48.6342818Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+argocd-detection	Checkout	2026-12-10T20:28:48.6383135Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Checkout	2026-12-10T20:28:48.6410979Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Checkout	2026-12-10T20:28:48.6958623Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Checkout	2026-12-10T20:28:48.6990280Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Checkout	2026-12-10T20:28:48.7016419Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:48.7017046Z ##[group]Fetching the repository
+argocd-detection	Checkout	2026-12-10T20:28:48.7023315Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +976f01fd895aa54cd079170e11e0f0bbd3d2e67a:refs/remotes/pull/51/merge
+argocd-detection	Checkout	2026-12-10T20:28:49.3466129Z From https://github.com/triplom/infrastructure-repo-argocd
+argocd-detection	Checkout	2026-12-10T20:28:49.3467723Z  * [new ref]         976f01fd895aa54cd079170e11e0f0bbd3d2e67a -> pull/51/merge
+argocd-detection	Checkout	2026-12-10T20:28:49.3470894Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:49.3471847Z ##[group]Determining the checkout info
+argocd-detection	Checkout	2026-12-10T20:28:49.3489474Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:49.3490196Z [command]/usr/bin/git sparse-checkout disable
+argocd-detection	Checkout	2026-12-10T20:28:49.3523338Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+argocd-detection	Checkout	2026-12-10T20:28:49.3552504Z ##[group]Checking out the ref
+argocd-detection	Checkout	2026-12-10T20:28:49.3556236Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/51/merge
+argocd-detection	Checkout	2026-12-10T20:28:49.4211105Z Note: switching to 'refs/remotes/pull/51/merge'.
+argocd-detection	Checkout	2026-12-10T20:28:49.4216577Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4217297Z You are in 'detached HEAD' state. You can look around, make experimental
+argocd-detection	Checkout	2026-12-10T20:28:49.4219005Z changes and commit them, and you can discard any commits you make in this
+argocd-detection	Checkout	2026-12-10T20:28:49.4220367Z state without impacting any branches by switching back to a branch.
+argocd-detection	Checkout	2026-12-10T20:28:49.4221184Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4221886Z If you want to create a new branch to retain commits you create, you may
+argocd-detection	Checkout	2026-12-10T20:28:49.4223276Z do so (now or later) by using -c with the switch command. Example:
+argocd-detection	Checkout	2026-12-10T20:28:49.4224108Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4224518Z   git switch -c <new-branch-name>
+argocd-detection	Checkout	2026-12-10T20:28:49.4225162Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4225616Z Or undo this operation with:
+argocd-detection	Checkout	2026-12-10T20:28:49.4226255Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4226716Z   git switch -
+argocd-detection	Checkout	2026-12-10T20:28:49.4227319Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4228206Z Turn off this advice by setting config variable advice.detachedHead to false
+argocd-detection	Checkout	2026-12-10T20:28:49.4229233Z 
+argocd-detection	Checkout	2026-12-10T20:28:49.4230342Z HEAD is now at 976f01f Merge 6a5bb7a053cd32d67c6de9f2f041b8bbdc7024ed into cd0432b755bdab08614d226bb4e09a98cff67dbf
+argocd-detection	Checkout	2026-12-10T20:28:49.4234324Z ##[endgroup]
+argocd-detection	Checkout	2026-12-10T20:28:49.4269574Z [command]/usr/bin/git log -1 --format=%H
+argocd-detection	Checkout	2026-12-10T20:28:49.4291515Z 976f01fd895aa54cd079170e11e0f0bbd3d2e67a
+argocd-detection	Install pinned tools (SHA-256 verified)	﻿2026-12-10T20:28:49.4561059Z ##[group]Run scripts/ci/install-tools.sh all
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.4562298Z [36;1mscripts/ci/install-tools.sh all[0m
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.4596876Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.4598238Z ##[endgroup]
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.6817928Z installed shellcheck 0.12.0 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.8012244Z installed actionlint 1.7.12 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:49.9954271Z installed kustomize 5.8.3 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:50.1535262Z installed kubeconform 0.8.0 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:50.3514367Z installed gitleaks 8.30.1 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:50.7677297Z installed helm 3.22.2 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:53.1793789Z installed yamllint 1.38.0 (pip, version pinned)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:53.5913615Z installed kubectl 1.32.13 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:53.8299007Z installed kind 0.27.0 (sha256 verified)
+argocd-detection	Install pinned tools (SHA-256 verified)	2026-12-10T20:28:53.8300260Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	﻿2026-12-10T20:28:53.8856962Z ##[group]Run argocd/tests/static-checks.sh
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:53.8857483Z [36;1margocd/tests/static-checks.sh[0m
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:53.8857935Z [36;1margocd/tests/static-checks.sh --self-test[0m
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:53.8891439Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:53.8891781Z ##[endgroup]
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5585022Z ok   argocd/versions.env exists
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5585488Z ok   versions.env defines ARGOCD_VERSION
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5585920Z ok   versions.env defines ARGOCD_COMMIT
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5586299Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5586726Z ok   versions.env defines ARGOCD_IMAGE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5587070Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5587435Z ok   versions.env defines DEX_IMAGE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5587769Z ok   versions.env defines DEX_IMAGE_DIGEST
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5588648Z ok   versions.env defines REDIS_IMAGE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5588970Z ok   versions.env defines REDIS_IMAGE_DIGEST
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5589397Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5589808Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5590239Z ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5590790Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5591478Z ok   ARGOCD_COMMIT is a full commit SHA
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5591799Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5592163Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5592505Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5592825Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5593441Z ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5594057Z ok   install kustomization: namespace argocd
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5594593Z ok   install kustomization references manifests/install.yaml by the recorded commit
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5595155Z ok   no branch, tag or 'stable' reference to the manifest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5595634Z ok   image argocd: digest in the kustomization equals versions.env
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5596148Z ok   image dex: digest in the kustomization equals versions.env
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5596625Z ok   image redis: digest in the kustomization equals versions.env
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5597356Z ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5598350Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5598886Z ok   install kustomization runs Dex at zero replicas
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5599370Z ok   resources patch sets requests and limits for at least five workloads
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5599953Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5600447Z ok   forbidden-patterns.txt is present
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5600805Z ok   forbidden patterns use Python syntax
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5601246Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5601697Z ok   argocd/bootstrap.sh: no forbidden pattern
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5602080Z ok   argocd/bootstrap.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5602525Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5603039Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5603491Z ok   argocd/teardown.sh: no forbidden pattern
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5603860Z ok   argocd/teardown.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5604279Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5604828Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5605348Z ok   argocd/repo-credentials.sh: no forbidden pattern
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5605817Z ok   argocd/repo-credentials.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5606625Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5607240Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5607739Z ok   argocd/lib/common.sh: no forbidden pattern
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5614323Z ok   argocd/lib/common.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5614814Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5615292Z ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5615698Z ok   argocd/root.sh: no forbidden pattern
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5616055Z ok   argocd/root.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5616462Z ok   argocd/root.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5616947Z ok   legacy infrastructure/argocd/base is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5617619Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5618408Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5619125Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5619798Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5620370Z ok   argocd-bootstrap.yaml: permissions contents: read
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5620875Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5621391Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5621952Z ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5622423Z ok   helm is available
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5622723Z ok   kustomize is available
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5623398Z ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5624216Z ok   waves: projects -20, platform -10, monitoring 0, apps 10
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5624769Z ok   the schema requires environment, targetRevision and repoURL
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5625301Z ok   the chart refuses environment outside dev, qa, prod
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5625737Z ok   the chart refuses environment missing
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5626122Z ok   the chart refuses targetRevision HEAD
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5626545Z ok   the chart refuses targetRevision with a wildcard
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5626981Z ok   the chart refuses targetRevision missing
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5627501Z ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'php-web-app-dev']
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5628032Z ok   dev: every child name ends with -dev (no other environment)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5628638Z ok   dev: AppProjects platform, monitoring, apps are rendered
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5629394Z ok   dev: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5630184Z ok   dev: the projects are created first (wave -20)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5630806Z ok   dev: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5631646Z ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5632344Z ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'php-web-app-qa']
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5632858Z ok   qa: every child name ends with -qa (no other environment)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5633334Z ok   qa: AppProjects platform, monitoring, apps are rendered
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5634052Z ok   qa: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5634742Z ok   qa: the projects are created first (wave -20)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5635328Z ok   qa: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5636185Z ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5637104Z ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'php-web-app-prod']
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5637705Z ok   prod: every child name ends with -prod (no other environment)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5638414Z ok   prod: AppProjects platform, monitoring, apps are rendered
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5639195Z ok   prod: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5639959Z ok   prod: the projects are created first (wave -20)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5640561Z ok   prod: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5641347Z ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5642098Z ok   the three environments render identically apart from the environment name
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5642831Z ok   ci/default-values.yaml renders
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5643206Z ok   ci/order-values.yaml renders
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5643712Z ok   the order fixture adds a platform and a monitoring child with existing paths
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5644497Z ok   fixture images are the immutable app1 image of the dev overlay
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5644978Z ok   argocd/root.sh exists
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5645306Z ok   argocd/root/project.yaml exists
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5645676Z ok   argocd/root/application.yaml exists
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5646086Z ok   argocd/root/default-project.yaml exists
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5646864Z ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5647779Z ok   the default project is locked down (no sources, no destinations, no wildcard)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5648678Z ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5649565Z ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5650238Z ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5650980Z ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5651724Z ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5652504Z ok   argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5653265Z ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5653842Z ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5654343Z ok   argocd-root.yaml: permissions contents: read
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5654862Z ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5655605Z ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5656295Z ok   argocd-root.yaml: actions pinned by commit SHA
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5656718Z ok   php-web-app dev: the page shows ENVIRONMENT=dev
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5657168Z ok   php-web-app dev: no deprecated patchesStrategicMerge
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5657592Z ok   php-web-app qa: the page shows ENVIRONMENT=qa
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5658020Z ok   php-web-app qa: no deprecated patchesStrategicMerge
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5658590Z ok   php-web-app prod: the page shows ENVIRONMENT=prod
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5659030Z ok   php-web-app prod: no deprecated patchesStrategicMerge
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5659446Z ok   legacy app-of-apps is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5659826Z ok   legacy root-app/templates/app-of-apps.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5660371Z ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5660915Z ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5661465Z ok   legacy infrastructure/argocd/applications/root.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5662199Z ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5662785Z ok   legacy infrastructure/argocd/projects/default.yaml is removed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5663232Z ok   versions.env defines WEBHOOK_FALLBACK
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5663604Z ok   versions.env defines RELAY_TUNNEL_IMAGE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5664015Z ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5664417Z ok   versions.env defines RELAY_GATE_IMAGE
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5664782Z ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5665618Z ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5666403Z ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5666833Z ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5667424Z ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5667834Z ok   RELAY_GATE_IMAGE has a version tag, not latest
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5668567Z ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5669328Z ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5670087Z ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5670710Z ok   relay kustomization: namespace argocd, deployment.yaml
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5671241Z ok   relay kustomization generates the gate ConfigMap from gate.conf
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5671714Z ok   relay pod: containers gate and tunnel only
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5672092Z ok   relay: one replica (one tunnel, one URL)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5672477Z ok   relay pod: no service account token mounted
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5673198Z ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5674072Z ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5674598Z ok   gate: listens on 8080 only
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5675094Z ok   gate: exactly one proxied location, the exact path /api/webhook
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5675631Z ok   gate: only POST is allowed on the webhook path
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5676061Z ok   gate: every other path answers 404
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5676501Z ok   gate: forwards to argocd-server in the argocd namespace
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5676976Z ok   gate: no version banner, bounded body size
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5677353Z ok   set-detection.sh: set -euo pipefail
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5677787Z ok   set-detection.sh: no xtrace (it would print the secret)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5678364Z ok   set-detection.sh: TLS is always verified
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5678884Z ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5679683Z ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5680361Z ok   set-detection.sh: the secret is never part of an argument list
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5680885Z ok   set-detection.sh: every kubectl call names its kubeconfig file
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5681442Z ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5682057Z ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5682666Z ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5683321Z ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5684002Z ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5684749Z ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5685483Z ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:28:54.5685978Z argocd static checks: all passed
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0956538Z ok   self-test: the unmodified copy passes
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0957062Z ok   self-test: 'commit not in the manifest URL' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0957444Z ok   self-test: 'manifest by tag' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0957804Z ok   self-test: 'kustomization digest differs' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0958389Z ok   self-test: 'versions.env digest malformed' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0958773Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0959170Z ok   self-test: 'polling set in the patch' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0959627Z ok   self-test: 'default revision cache recorded wrong' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0960074Z ok   self-test: 'insecure removed' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0960504Z ok   self-test: 'validate=false in bootstrap' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0961449Z ok   self-test: 'masked failure in bootstrap' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0961879Z ok   self-test: 'kubectl without kubeconfig' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0962315Z ok   self-test: 'use-context in common.sh' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0962711Z ok   self-test: 'legacy base back' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0963107Z ok   self-test: 'script hidden by .gitignore' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0963542Z ok   self-test: 'docs without the version' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0964002Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0964486Z ok   self-test: 'workflow action unpinned' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0964920Z ok   self-test: 'environment gets a default' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0965400Z ok   self-test: 'targetRevision gets the default HEAD' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0965850Z ok   self-test: 'schema accepts staging' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0966267Z ok   self-test: 'schema accepts HEAD' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0966703Z ok   self-test: 'a child path does not exist' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0967157Z ok   self-test: 'wave of the platform layer wrong' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0967649Z ok   self-test: 'child in the default project' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0968229Z ok   self-test: 'selfHeal off' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0968602Z ok   self-test: 'retry removed' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0969031Z ok   self-test: 'resources finalizer removed' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0969415Z ok   self-test: 'directory recursion' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0969856Z ok   self-test: 'wildcard kind in the apps project' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0970355Z ok   self-test: 'wildcard source in the projects' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0970843Z ok   self-test: 'environment-specific content in a template' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0971355Z ok   self-test: 'an overlay renders a ClusterRole' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0971902Z ok   self-test: 'an overlay sets the namespace of another environment' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0972445Z ok   self-test: 'order fixture path missing' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0972895Z ok   self-test: 'root project with a wildcard' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0973369Z ok   self-test: 'default project not locked down' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0973785Z ok   self-test: 'root application on HEAD' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0974097Z ok   self-test: 'root application in the default project' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0974393Z ok   self-test: 'root.sh accepts HEAD' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0974675Z ok   self-test: 'root.sh accepts a wildcard revision' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0975000Z ok   self-test: 'legacy app-of-apps chart back' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0975308Z ok   self-test: 'legacy root application back' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0975629Z ok   self-test: 'Application health removed from argocd-cm' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0975973Z ok   self-test: 'Ingress health removed from argocd-cm' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0976274Z ok   self-test: 'fixture image is mutable' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0976563Z ok   self-test: 'root workflow action unpinned' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0977110Z ok   self-test: 'root workflow with a kubeconfig secret' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0977457Z ok   self-test: 'root workflow puts the branch name in a script' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0977800Z ok   self-test: 'php page shows another environment' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0978331Z ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0978642Z ok   self-test: 'fallback 0' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0978949Z ok   self-test: 'relay tunnel digest differs in the kustomization' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0979273Z ok   self-test: 'relay image latest' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0979542Z ok   self-test: 'relay container runs as root' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0979834Z ok   self-test: 'relay root file system writable' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0980246Z ok   self-test: 'relay container without limits' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0980538Z ok   self-test: 'tunnel points at argocd-server' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0980819Z ok   self-test: 'tunnel autoupdate allowed' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0981088Z ok   self-test: 'gate proxies every path' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0981350Z ok   self-test: 'gate allows every method' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0981635Z ok   self-test: 'gate has a second proxied location' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0981942Z ok   self-test: 'gate answers 200 for other paths' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0982219Z ok   self-test: 'script prints the secret' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0982510Z ok   self-test: 'script puts the secret in an argument' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0982822Z ok   self-test: 'script disables TLS verification' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0983144Z ok   self-test: 'script checks the login with gh auth status' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0983455Z ok   self-test: 'script turns xtrace on' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0983730Z ok   self-test: 'script accepts any variant' is detected
+argocd-detection	Static checks and proof that each check fails on a deliberate drift	2026-12-10T20:29:35.0984007Z ok   self-test: 'docs forget the revision cache' is detected
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	﻿2026-12-10T20:29:35.1083500Z ##[group]Run argocd/tests/detection_stub_test.sh
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.1083824Z [36;1margocd/tests/detection_stub_test.sh[0m
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.1112188Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.1112475Z ##[endgroup]
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.1580518Z == set-detection stub test (2026-12-10T20:29Z)
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4092949Z ok   poll: exits 0
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4140701Z ok   poll: the secret is not in any argument of any tool
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4188559Z ok   poll: the secret is not in the output of the script
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4237118Z ok   poll: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4292195Z ok   poll: every kubectl call names the kubeconfig file
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4346103Z ok   poll: the polling settings are removed from argocd-cm (ArgoCD's defaults apply again)
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4395344Z ok   poll: the webhook secret key is removed from argocd-secret
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.4444751Z ok   poll: the GitHub hook of the record is deleted
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7415110Z ok   webhook: exits 0
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7463462Z ok   webhook: the secret is not in any argument of any tool
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7511777Z ok   webhook: the secret is not in the output of the script
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7560558Z ok   webhook: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7615962Z ok   webhook: every kubectl call names the kubeconfig file
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7663594Z ok   webhook: the secret reached kubectl through standard input
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7710645Z ok   webhook: the secret reached gh through standard input
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7769559Z ok   webhook: the polling interval is set to the fallback and the jitter kept at the default (applied through standard input)
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7828700Z ok   webhook: the hook is created with TLS verification on and the push event only
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:35.7877404Z ok   webhook: the tunnel URL found in the log is the one given to GitHub
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.0326327Z ok   webhook --no-github-hook: exits 0 and never calls gh
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.0833776Z      (badlogin: exit 2) ERROR: gh is not logged in (gh auth login with the repo scope); --no-github-hook skips the GitHub side|
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.0884735Z ok   a GitHub login that does not work is refused with exit 2 before any cluster call (gh api user fails)
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.0923323Z ok   an invalid fallback is refused with exit 2 and no tool is called
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.0982860Z ok   the secret was never written below the repository's .tools directory outside the stub's own stdin captures
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.4192829Z ok   self-test: a secret in an argument is detected
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:36.7280672Z ok   self-test: a secret in the output is detected
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:37.0367387Z ok   self-test: a secret in a file is detected
+argocd-detection	Stub test of the secret handling (fake tools log every argument and all input)	2026-12-10T20:29:37.0394011Z == set-detection stub test: 25 checks, 0 failed
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	﻿2026-12-10T20:29:37.0455954Z ##[group]Run argocd/tests/detection.sh
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:29:37.0456224Z [36;1margocd/tests/detection.sh[0m
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:29:37.0485123Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:29:37.0485419Z ##[endgroup]
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:29:37.7374529Z == change-detection test (dev), mode ci-without-github, ArgoCD v3.4.16, 976f01f (2026-12-10T20:29Z)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:29:37.7375363Z -- 0. clusters (spec 002) and ArgoCD (spec 004)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:30:28.0918989Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:30:59.9434738Z ok   dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:30:59.9957586Z -- 1. refusals on dev-cluster: nothing is changed
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:30:59.9958336Z ok   non-loopback API server: exit 2 (not loopback)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:00.0855961Z ok   the kubeconfig of dev-cluster given as qa-cluster: exit 2 (does not belong)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:00.2452789Z ok   variant webhook without a working GitHub login: exit 2
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:00.9645570Z ok   --status before any switch: exit 1 and says there is no record
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:01.0457431Z ok   dev: no refused run left a record or a relay
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:01.1351403Z ok   dev: the polling is still at ArgoCD's defaults (not set) after the refusals
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:01.1353708Z -- 2. variant A (poll): ArgoCD as installed, proved from the running pods
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:16.2617119Z ok   set-detection.sh poll exits 0 in every cluster
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:17.3767617Z ok   dev: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:17.4280781Z ok   dev: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults 120s + 60s, cache 180s apply)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:32.3706359Z ok   re-running poll is idempotent (exit 0, still consistent)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:32.3708880Z -- 3. variant B (webhook): relay, secret, GitHub webhook, exposure
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:56.2401579Z ok   set-detection.sh webhook exits 0 in every cluster
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:57.3898651Z ok   dev: --status is consistent: webhook, fallback 3600s, secret present, relay Ready
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:57.4071043Z ok   dev: the live interval is the fallback 3600s (controller and repo-server)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:57.4420872Z ok   dev: the relay is Ready and has a quick-tunnel URL
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:57.5976968Z ok   through the public URL: GET / is answered 404 by the gate
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:57.8104503Z ok   through the public URL: GET /api/version (ArgoCD) is answered 404 by the gate
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.0843991Z ok   through the public URL: GET /api/v1/applications is answered 404 by the gate
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.2217951Z ok   through the public URL: POST /api/v1/session (login) is answered 404 by the gate
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.4341700Z ok   through the public URL: GET /api/webhook is refused (403) by the gate
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.5789709Z ok   through the public URL: POST /api/webhook without a signature is rejected by ArgoCD (400)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.7174404Z ok   through the public URL: POST /api/webhook with a wrong signature is rejected by ArgoCD (400)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:31:58.9014542Z ok   through the public URL: POST /api/webhook with a valid signature is accepted by ArgoCD (200)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:04.3269485Z ok   a signed push for main sent to the public URL is accepted (200)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:05.4556049Z ok   the Application that follows main was refreshed by the webhook within 60 s (the fallback interval is 3600s)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:05.5120110Z ok   dev: ArgoCD's log names the webhook as the cause
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:05.5988967Z -- 4. back to variant A: the relay, the secret and the webhook are gone
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:20.4523595Z ok   set-detection.sh poll exits 0 again
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:21.5632769Z ok   dev: --status is consistent again (poll, no secret, no relay)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:21.6058928Z ok   dev: the relay Deployment is gone
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:21.6712750Z ok   the old tunnel URL no longer reaches the gate (not 404 within 60 s)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:32:21.6714964Z -- 5. the sequence again, and idempotence of webhook
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:11.3673353Z ok   second switch to webhook exits 0
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:27.5622010Z ok   re-running webhook is idempotent (exit 0)
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:28.7119513Z ok   dev: still consistent as webhook after the re-run
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:43.5282831Z ok   the final switch to poll exits 0
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:44.6441209Z ok   dev: ends as poll, consistent
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:44.6441754Z -- 6. nothing is left behind, no secret in the evidence
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:44.6471362Z ok   the webhook secret of this test appears nowhere in the evidence
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:44.6471895Z -- 7. teardown and the user's kubeconfig
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:57.3685708Z ok   dev: argocd/teardown.sh exits 0
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:57.3720114Z ok   the sandbox kubeconfig is byte-identical
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:57.3862655Z ok   the user's real ~/.kube/config is byte-identical
+argocd-detection	Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)	2026-12-10T20:33:57.3863267Z == change-detection test: 40 checks, 0 failed
+argocd-detection	Post Checkout	﻿2026-12-10T20:34:02.4800735Z Post job cleanup.
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5523217Z [command]/usr/bin/git version
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5560082Z git version 2.56.1
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5588396Z Temporarily overriding HOME='/home/runner/work/_temp/9ae1eb54-0881-4bb5-90ad-564ee910721e' before making global git config changes
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5589551Z Adding repository directory to the temporary git global config as a safe directory
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5592177Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5622152Z Removing SSH command configuration
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5627076Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5659107Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5926508Z Removing HTTP extra header
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5931902Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+argocd-detection	Post Checkout	2026-12-10T20:34:02.5990881Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6253988Z Removing includeIf entries pointing to credentials config files
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6258892Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6282614Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6283442Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6284128Z includeif.gitdir:/github/workspace/.git.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6284543Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6291160Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6342471Z /home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6351647Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-df1ba9e6\-887b\-4d5f\-ae8d\-4aa3d50832e5\.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6383092Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6403709Z /home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6411544Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-df1ba9e6\-887b\-4d5f\-ae8d\-4aa3d50832e5\.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6440063Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6459700Z /github/runner_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6465872Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-df1ba9e6\-887b\-4d5f\-ae8d\-4aa3d50832e5\.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6494249Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6513217Z /github/runner_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6519130Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-df1ba9e6\-887b\-4d5f\-ae8d\-4aa3d50832e5\.config
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6547569Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+argocd-detection	Post Checkout	2026-12-10T20:34:02.6776432Z Removing credentials config '/home/runner/work/_temp/git-credentials-df1ba9e6-887b-4d5f-ae8d-4aa3d50832e5.config'
+argocd-detection	Complete job	﻿2026-12-10T20:34:02.6913098Z Cleaning up orphan processes

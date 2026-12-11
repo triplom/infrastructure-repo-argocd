@@ -1,0 +1,28 @@
+== set-detection stub test (2026-12-10T19:27Z)
+ok   poll: exits 0
+ok   poll: the secret is not in any argument of any tool
+ok   poll: the secret is not in the output of the script
+ok   poll: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+ok   poll: every kubectl call names the kubeconfig file
+ok   poll: the polling settings are removed from argocd-cm (ArgoCD's defaults apply again)
+ok   poll: the webhook secret key is removed from argocd-secret
+ok   poll: the GitHub hook of the record is deleted
+ok   webhook: exits 0
+ok   webhook: the secret is not in any argument of any tool
+ok   webhook: the secret is not in the output of the script
+ok   webhook: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+ok   webhook: every kubectl call names the kubeconfig file
+ok   webhook: the secret reached kubectl through standard input
+ok   webhook: the secret reached gh through standard input
+ok   webhook: the polling interval is set to the fallback and the jitter kept at the default (applied through standard input)
+ok   webhook: the hook is created with TLS verification on and the push event only
+ok   webhook: the tunnel URL found in the log is the one given to GitHub
+ok   webhook --no-github-hook: exits 0 and never calls gh
+     (badlogin: exit 2) ERROR: gh is not logged in (gh auth login with the repo scope); --no-github-hook skips the GitHub side|
+ok   a GitHub login that does not work is refused with exit 2 before any cluster call (gh api user fails)
+ok   an invalid fallback is refused with exit 2 and no tool is called
+ok   the secret was never written below the repository's .tools directory outside the stub's own stdin captures
+ok   self-test: a secret in an argument is detected
+ok   self-test: a secret in the output is detected
+ok   self-test: a secret in a file is detected
+== set-detection stub test: 25 checks, 0 failed
