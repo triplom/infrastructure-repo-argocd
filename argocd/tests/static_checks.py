@@ -18,6 +18,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import detection_checks  # noqa: E402  (spec 006: change-detection variants)
+import promotion_checks  # noqa: E402  (spec 007: promotion by pull request)
 import root_checks  # noqa: E402  (spec 005: the root application)
 
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -181,6 +182,7 @@ def run_checks(root):
     check_docs_and_workflow(root, res, v)
     root_checks.check_root(root, res)
     detection_checks.check_detection(root, res)
+    promotion_checks.check_promotion(root, res)
     return res
 
 
@@ -190,11 +192,11 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure/argocd", "docs", ".github/workflows", "root-app", "apps", "kind"):
+        for p in ("argocd", "infrastructure/argocd", "docs", ".github", "root-app", "apps", "kind", "scripts/promote"):
             s = os.path.join(REPO, p)
             if os.path.exists(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
-        for f in (".gitignore", "versions.env"):
+        for f in (".gitignore", "versions.env", "scripts/parity-files.txt"):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
         subprocess.run(["git", "init", "-q", base], check=True)
         res = run_checks(base)
@@ -286,6 +288,7 @@ def self_test():
             ("deprecated patchesStrategicMerge back", sub("apps/php-web-app/overlays/dev/kustomization.yaml", r"patches:\n- path: nginx-patch\.yaml\n- path: php-patch\.yaml", "patchesStrategicMerge:\n- nginx-patch.yaml\n- php-patch.yaml")),
         ]
         muts += detection_checks.mutations(sub, append, create)
+        muts += promotion_checks.mutations(sub, append, create)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)

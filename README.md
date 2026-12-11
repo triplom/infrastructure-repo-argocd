@@ -64,13 +64,15 @@ infrastructure-repo-argocd/
 │   ├── deploy-argocd.yaml           # One-shot: install ArgoCD + bootstrap root app
 │   ├── deploy-infrastructure.yaml   # Validate manifests + bootstrap ArgoCD (KIND)
 │   ├── deploy-monitoring.yaml       # Validate + GitOps-commit monitoring changes
-│   └── promote-apps.yaml            # Promote image tag dev → qa → prod via Git commit
+│   ├── promote.yaml                 # Promotion by pull request: dev → qa → prod, prod needs the owner's review (spec 007)
+│   └── promotion-checks.yaml        # Static checks and unit tests of the promotion
 ├── root-app/                        # Helm chart: the root of one cluster (spec 005)
 │   ├── Chart.yaml  values.yaml  values.schema.json
 │   ├── templates/                   # projects.yaml, applications.yaml, _helpers.tpl
 │   └── ci/                          # values for the gates and the order-test fixture
 ├── argocd/                          # bootstrap.sh, root.sh, set-detection.sh (poll or webhook, spec 006), root/, tests/
 │   (infrastructure/argocd/detection/relay: the webhook relay of variant B; docs/detection.md)
+├── scripts/promote/                 # promote.py (shared with the push repo), open-pr.sh, protect.sh, tests/ (spec 007; docs/promotion.md)
 ├── app-of-apps-infra/               # Helm chart — leaf Application objects for infra (replaced by spec 008)
 │   ├── Chart.yaml
 │   ├── values.yaml
@@ -176,97 +178,19 @@ images (build-images.yaml: plan → build missing → smoke test → publish)
   └── update-dev-overlay (set dev tags → only dev files changed? → one commit → ArgoCD auto-syncs)
 ```
 
-### 5. Promote Apps (`promote-apps.yaml`)
+### 5. Promote (`promote.yaml`, spec 007)
 
-Copies the image tag from the source environment's `kustomization.yaml` to the target environment and commits. ArgoCD on the target cluster detects and applies the change — no cluster credentials needed in CI for promotion.
+Copies the image tags of the source environment's overlays to the target environment's overlays on a branch and **opens a pull request**; it never commits to the base branch. ArgoCD on the target cluster applies the change after the merge. The workflow runs on a GitHub-hosted runner with its own token (`contents: write`, `pull-requests: write`) and holds no cluster credential, no kubeconfig and no ArgoCD CLI. A pull request that touches `apps/*/overlays/prod/` needs the owner's review (`.github/CODEOWNERS` plus branch protection, `scripts/promote/protect.sh`). Details, limits and the security trade-off: [docs/promotion.md](docs/promotion.md).
 
-**Triggers:** manual dispatch (choose source env, target env, application, and optional tag); the former automatic trigger after the old `Deploy Apps` workflow no longer exists (promotion is redesigned in spec 007).
+**Triggers:** manual dispatch only (source `dev` or `qa`, target `qa` or `prod`, applications, base branch). Nothing promotes automatically.
 
 ```
-resolve tag (from source env kustomization or git SHA)
-  └── update target env kustomizations → git commit
-        └── [optional] argocd-sync (force sync on target cluster)
+promote.yaml (workflow_dispatch)
+  └── scripts/promote/open-pr.sh → promote.py (only dev→qa, qa→prod; only immutable sha-<7 hex> tags; tags checked in GHCR)
+        └── branch promote/<to>-<apps>-<run> → pull request to the base branch (prod: code-owner review required)
+              └── merge → ArgoCD of the target cluster notices (polling or webhook) and applies
 ```
 
----
-
-## Local Setup
-
-### Prerequisites
-
-```bash
-# Install required tools
-brew install kind kubectl kustomize helm   # macOS
-# or apt-get / dnf equivalents on Linux
-
-# Install ArgoCD CLI
-curl -sSL -o /usr/local/bin/argocd \
-  https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
-chmod +x /usr/local/bin/argocd
-```
-
-### 1. Provision KIND clusters
-
-```bash
-scripts/ci/install-tools.sh smoke   # once: pinned kind and kubectl in .tools/bin (Docker must be installed)
-./kind/setup-kind.sh                # idempotent; --verify checks, --force <env> re-creates, kind/teardown-kind.sh deletes
-# Creates dev-cluster, qa-cluster, prod-cluster (contexts kind-<env>-cluster) with one kubeconfig each in .kube/;
-# ~/.kube/config is never touched. See docs/kind-clusters.md and docs/versions.md.
-```
-
-### 2. Bootstrap ArgoCD (one-time)
-
-```bash
-export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
-
-# Install the pinned ArgoCD (v3.4.16, spec 004; see docs/argocd.md): checksum-verified, idempotent, one kubeconfig per cluster
-make argocd-up ENVS=dev      # or: ./argocd/bootstrap.sh dev   (no ENVS = all three clusters)
-
-# Register the root application — ArgoCD will do the rest
-kubectl apply -f infrastructure/argocd/applications/root.yaml
-```
-
-Or use the bootstrap script:
-
-```bash
-./bootstrap.sh
-```
-
-### 3. Access ArgoCD UI
-
-```bash
-kubectl port-forward svc/argocd-server -n argocd 8080:443
-# open https://localhost:8080   user: admin
-
-kubectl -n argocd get secret argocd-initial-admin-secret \
-  -o jsonpath="{.data.password}" | base64 -d
-```
-
-### 4. Access applications and monitoring
-
-```bash
-./access.sh   # port-forward helper for all services
-# or individually:
-kubectl port-forward svc/app1 -n app1-dev 8081:80
-kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80
-```
-
-### Makefile reference
-
-| Command | Description |
-|---|---|
-| `make setup-clusters` | Create all KIND clusters |
-| `make setup-argocd` | Install ArgoCD on current cluster |
-| `make argocd-root` | Start the root application of each cluster (`REVISION=<pushed branch>`) |
-| `make get-argocd-password` | Print ArgoCD admin password |
-| `make port-forward-argocd` | Forward ArgoCD UI to localhost:8080 |
-| `make setup-infra` | Install ingress-nginx + cert-manager + monitoring + ArgoCD |
-| `make setup-monitoring` | Install monitoring stack on dev |
-| `make port-forward-grafana` | Forward Grafana to localhost:3000 |
-| `make port-forward-app` | Forward app1 to localhost:8081 |
-| `make clean-clusters` | Delete all KIND clusters |
-
----
 
 ## Multi-Environment Strategy
 
@@ -278,17 +202,17 @@ Three environments are supported: **dev**, **qa**, **prod**. Each has:
 **Promotion flow (pull-based):**
 
 ```
-dev cluster ──(promote-apps: git commit)──▶ qa cluster ──(promote-apps: git commit)──▶ prod cluster
-                                                ↑                                           ↑
-                                         ArgoCD on qa                               ArgoCD on prod
-                                         detects commit                             detects commit
-                                         and syncs                                  and syncs
+dev cluster ──(promote.yaml: pull request, merge)──▶ qa cluster ──(promote.yaml: pull request, review by the owner, merge)──▶ prod cluster
+                                                         ↑                                                                       ↑
+                                                  ArgoCD on qa                                                            ArgoCD on prod
+                                                  notices the merge                                                       notices the merge
+                                                  and syncs                                                               and syncs
 ```
 
 Each promotion step:
-1. Reads the current `newTag` from the source environment's `kustomization.yaml`
-2. Writes that tag into the target environment's `kustomization.yaml`
-3. Commits and pushes to Git
+1. `scripts/promote/promote.py` reads the `newTag` of every image in the source environment's `kustomization.yaml` and refuses anything but an immutable `sha-<7 hex>` tag
+2. It writes those tags into the target environment's `kustomization.yaml` (nothing else changes) on a branch, and a pull request is opened
+3. The pull request is merged (production: only with the owner's approval)
 4. ArgoCD on the target cluster detects the diff and applies — no CI-to-cluster connection needed
 
 ---
@@ -297,11 +221,11 @@ Each promotion step:
 
 | Secret | Value | Used by |
 |---|---|---|
-| `PAT` | GitHub PAT (for manifest commits) | `promote-apps.yaml`, `deploy-monitoring.yaml` |
+| `PAT` | GitHub PAT (for manifest commits) | `deploy-monitoring.yaml` |
 | `KUBECONFIG` | base64-encoded kubeconfig (bootstrap only) | `deploy-infrastructure.yaml`, `deploy-argocd.yaml` |
 | `SSH_PRIVATE_KEY` | SSH key for ArgoCD repo access | `deploy-argocd.yaml` |
 
-Image publishing and the dev overlay commit (`build-images.yaml`, `ci-pipeline.yaml`) use only the built-in `GITHUB_TOKEN`: no Docker Hub, no PAT, no cluster credential.
+Image publishing, the dev overlay commit (`build-images.yaml`, `ci-pipeline.yaml`) and the promotion pull requests (`promote.yaml`) use only the built-in `GITHUB_TOKEN`: no Docker Hub, no PAT, no cluster credential.
 
 Generate the kubeconfig secret:
 ```bash

@@ -1,0 +1,127 @@
+{
+ "tests": 24,
+ "failures": 0,
+ "errors": 0,
+ "cases": [
+  {
+   "case": "Interface.test_an_unknown_option_exits_2",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Interface.test_help_exits_0",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_failure_in_the_second_application_changes_nothing",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_an_application_without_a_target_overlay_when_named",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_digest_pinned_source",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_going_back",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_image_missing_in_the_target",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_mutable_source_tags",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_no_application_selected",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_skipping_an_environment",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_the_same_environment",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_unknown_application",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_unknown_environment",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Registry.test_a_missing_tag_stops_everything_with_exit_1",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Registry.test_an_unreachable_registry_is_an_error_not_a_pass",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Registry.test_existing_tags_are_accepted",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_a_second_run_changes_nothing",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_all_skips_applications_without_a_target_overlay",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_dev_to_qa_copies_the_tags_of_every_image_and_changes_nothing_else",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_dry_run_prints_the_changes_and_writes_nothing",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_one_application_only",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_only_the_newTag_lines_differ",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_qa_to_prod",
+   "doc": "",
+   "result": "ok"
+  },
+  {
+   "case": "Semantics.test_quotes_and_comments_are_preserved",
+   "doc": "",
+   "result": "ok"
+  }
+ ]
+}

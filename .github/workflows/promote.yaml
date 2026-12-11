@@ -1,0 +1,61 @@
+name: Promote
+
+# Spec 007 (pull scenario). A promotion is a pull request: this workflow copies the image tags of the source environment's overlays to the target
+# environment's overlays on a branch and opens a pull request to the base branch. It holds no cluster credential, calls no cluster and never pushes
+# the base branch; ArgoCD applies the change after the merge. A pull request that touches apps/*/overlays/prod/ needs the owner's review (CODEOWNERS).
+# The base branch is an input (default main) so that tests can run against a throw-away branch. Docs: docs/promotion.md.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Promote FROM'
+        required: true
+        default: dev
+        type: choice
+        options: [dev, qa]
+      target:
+        description: 'Promote TO (prod needs the owner review)'
+        required: true
+        default: qa
+        type: choice
+        options: [qa, prod]
+      applications:
+        description: 'all, or application names separated by commas (app1,app2,php-web-app)'
+        required: true
+        default: all
+        type: string
+      base_branch:
+        description: 'Branch the pull request targets'
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.applications }} ${{ inputs.source }} to ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      SOURCE: ${{ inputs.source }}
+      TARGET: ${{ inputs.target }}
+      APPLICATIONS: ${{ inputs.applications }}
+      BASE_BRANCH: ${{ inputs.base_branch }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base_branch }}
+
+      - name: Open the promotion pull request
+        run: scripts/promote/open-pr.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --base "${BASE_BRANCH}"

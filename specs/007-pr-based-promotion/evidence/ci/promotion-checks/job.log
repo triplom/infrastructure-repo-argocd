@@ -1,0 +1,543 @@
+promotion-checks	Set up job	﻿2026-12-11T11:29:59.9945850Z Current runner version: '2.338.2'
+promotion-checks	Set up job	2026-12-11T11:29:59.9974145Z ##[group]Runner Image Provisioner
+promotion-checks	Set up job	2026-12-11T11:29:59.9975062Z Hosted Compute Agent
+promotion-checks	Set up job	2026-12-11T11:29:59.9975730Z Version: 20261111.635
+promotion-checks	Set up job	2026-12-11T11:29:59.9976456Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+promotion-checks	Set up job	2026-12-11T11:29:59.9977220Z Build Date: 2026-11-11T01:49:01Z
+promotion-checks	Set up job	2026-12-11T11:29:59.9977928Z Worker ID: {988ed68d-5268-47c1-8278-454b08b75341}
+promotion-checks	Set up job	2026-12-11T11:29:59.9978803Z Region: northcentralus
+promotion-checks	Set up job	2026-12-11T11:29:59.9979478Z Cloud: Azure
+promotion-checks	Set up job	2026-12-11T11:29:59.9980117Z ##[endgroup]
+promotion-checks	Set up job	2026-12-11T11:29:59.9981554Z ##[group]Operating System
+promotion-checks	Set up job	2026-12-11T11:29:59.9982193Z Ubuntu
+promotion-checks	Set up job	2026-12-11T11:29:59.9982829Z 26.04.1
+promotion-checks	Set up job	2026-12-11T11:29:59.9983416Z LTS
+promotion-checks	Set up job	2026-12-11T11:29:59.9984224Z ##[endgroup]
+promotion-checks	Set up job	2026-12-11T11:29:59.9984824Z ##[group]Runner Image
+promotion-checks	Set up job	2026-12-11T11:29:59.9985453Z Image: ubuntu-26.04
+promotion-checks	Set up job	2026-12-11T11:29:59.9986129Z Version: 20261129.15.1
+promotion-checks	Set up job	2026-12-11T11:29:59.9987257Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+promotion-checks	Set up job	2026-12-11T11:29:59.9989027Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+promotion-checks	Set up job	2026-12-11T11:29:59.9990018Z ##[endgroup]
+promotion-checks	Set up job	2026-12-11T11:29:59.9991249Z ##[group]GITHUB_TOKEN Permissions
+promotion-checks	Set up job	2026-12-11T11:29:59.9993109Z Contents: read
+promotion-checks	Set up job	2026-12-11T11:29:59.9994095Z Metadata: read
+promotion-checks	Set up job	2026-12-11T11:29:59.9994683Z ##[endgroup]
+promotion-checks	Set up job	2026-12-11T11:29:59.9996818Z Secret source: Actions
+promotion-checks	Set up job	2026-12-11T11:29:59.9997838Z Cache mode: write
+promotion-checks	Set up job	2026-12-11T11:29:59.9998635Z Prepare workflow directory
+promotion-checks	Set up job	2026-12-11T11:30:00.0515910Z Prepare all required actions
+promotion-checks	Set up job	2026-12-11T11:30:00.0614956Z Getting action download info
+promotion-checks	Set up job	2026-12-11T11:30:00.3489063Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+promotion-checks	Set up job	2026-12-11T11:30:00.5344706Z Complete job name: promotion-checks
+promotion-checks	Checkout	﻿2026-12-11T11:30:00.6198342Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+promotion-checks	Checkout	2026-12-11T11:30:00.6199448Z with:
+promotion-checks	Checkout	2026-12-11T11:30:00.6200002Z   repository: triplom/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:00.6204349Z   token: ***
+promotion-checks	Checkout	2026-12-11T11:30:00.6204827Z   ssh-strict: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6205308Z   ssh-user: git
+promotion-checks	Checkout	2026-12-11T11:30:00.6205785Z   persist-credentials: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6206306Z   clean: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6206779Z   sparse-checkout-cone-mode: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6207330Z   fetch-depth: 1
+promotion-checks	Checkout	2026-12-11T11:30:00.6207783Z   fetch-tags: false
+promotion-checks	Checkout	2026-12-11T11:30:00.6208251Z   show-progress: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6208725Z   lfs: false
+promotion-checks	Checkout	2026-12-11T11:30:00.6209157Z   submodules: false
+promotion-checks	Checkout	2026-12-11T11:30:00.6209622Z   set-safe-directory: true
+promotion-checks	Checkout	2026-12-11T11:30:00.6210145Z   allow-unsafe-pr-checkout: false
+promotion-checks	Checkout	2026-12-11T11:30:00.6210878Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:00.8834209Z Syncing repository: triplom/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:00.8837021Z ##[group]Getting Git version info
+promotion-checks	Checkout	2026-12-11T11:30:00.8838961Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+promotion-checks	Checkout	2026-12-11T11:30:00.8841492Z [command]/usr/bin/git version
+promotion-checks	Checkout	2026-12-11T11:30:00.8842493Z git version 2.56.1
+promotion-checks	Checkout	2026-12-11T11:30:00.8845777Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:00.8852065Z Temporarily overriding HOME='/home/runner/work/_temp/f131fc7f-2eb5-4592-85c8-413e1034ff8f' before making global git config changes
+promotion-checks	Checkout	2026-12-11T11:30:00.8854650Z Adding repository directory to the temporary git global config as a safe directory
+promotion-checks	Checkout	2026-12-11T11:30:00.8857138Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:00.8915331Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+promotion-checks	Checkout	2026-12-11T11:30:00.8918558Z ##[group]Determining repository object format
+promotion-checks	Checkout	2026-12-11T11:30:00.8920800Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:00.8922457Z ##[group]Initializing the repository
+promotion-checks	Checkout	2026-12-11T11:30:00.8924667Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:00.9015767Z hint: Using 'master' as the name for the initial branch. This default branch name
+promotion-checks	Checkout	2026-12-11T11:30:00.9018715Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+promotion-checks	Checkout	2026-12-11T11:30:00.9020776Z hint: to use in all of your new repositories, which will suppress this warning,
+promotion-checks	Checkout	2026-12-11T11:30:00.9022428Z hint: call:
+promotion-checks	Checkout	2026-12-11T11:30:00.9023481Z hint:
+promotion-checks	Checkout	2026-12-11T11:30:00.9024606Z hint: 	git config --global init.defaultBranch <name>
+promotion-checks	Checkout	2026-12-11T11:30:00.9025768Z hint:
+promotion-checks	Checkout	2026-12-11T11:30:00.9026840Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+promotion-checks	Checkout	2026-12-11T11:30:00.9028540Z hint: 'development'. The just-created branch can be renamed via this command:
+promotion-checks	Checkout	2026-12-11T11:30:00.9029734Z hint:
+promotion-checks	Checkout	2026-12-11T11:30:00.9030471Z hint: 	git branch -m <name>
+promotion-checks	Checkout	2026-12-11T11:30:00.9031312Z hint:
+promotion-checks	Checkout	2026-12-11T11:30:00.9032305Z hint: Disable this message with "git config set advice.defaultBranchName false"
+promotion-checks	Checkout	2026-12-11T11:30:00.9033927Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+promotion-checks	Checkout	2026-12-11T11:30:00.9040605Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:00.9092853Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:00.9094610Z ##[group]Disabling automatic garbage collection
+promotion-checks	Checkout	2026-12-11T11:30:00.9096799Z [command]/usr/bin/git config --local gc.auto 0
+promotion-checks	Checkout	2026-12-11T11:30:00.9134214Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:00.9136088Z ##[group]Setting up auth
+promotion-checks	Checkout	2026-12-11T11:30:00.9137231Z Removing SSH command configuration
+promotion-checks	Checkout	2026-12-11T11:30:00.9139031Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+promotion-checks	Checkout	2026-12-11T11:30:00.9176240Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+promotion-checks	Checkout	2026-12-11T11:30:00.9671348Z Removing HTTP extra header
+promotion-checks	Checkout	2026-12-11T11:30:00.9679240Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+promotion-checks	Checkout	2026-12-11T11:30:00.9758430Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+promotion-checks	Checkout	2026-12-11T11:30:01.0079223Z Removing includeIf entries pointing to credentials config files
+promotion-checks	Checkout	2026-12-11T11:30:01.0086205Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+promotion-checks	Checkout	2026-12-11T11:30:01.0124127Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+promotion-checks	Checkout	2026-12-11T11:30:01.0433029Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+promotion-checks	Checkout	2026-12-11T11:30:01.0475926Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Checkout	2026-12-11T11:30:01.0510560Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Checkout	2026-12-11T11:30:01.0549436Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Checkout	2026-12-11T11:30:01.0585416Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Checkout	2026-12-11T11:30:01.0621943Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:01.0624181Z ##[group]Fetching the repository
+promotion-checks	Checkout	2026-12-11T11:30:01.0628855Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f292d5f4934862893368fc664f4a6502b53db519:refs/remotes/pull/56/merge
+promotion-checks	Checkout	2026-12-11T11:30:01.8406883Z From https://github.com/triplom/infrastructure-repo-argocd
+promotion-checks	Checkout	2026-12-11T11:30:01.8409204Z  * [new ref]         f292d5f4934862893368fc664f4a6502b53db519 -> pull/56/merge
+promotion-checks	Checkout	2026-12-11T11:30:01.8413837Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:01.8415521Z ##[group]Determining the checkout info
+promotion-checks	Checkout	2026-12-11T11:30:01.8417323Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:01.8418552Z [command]/usr/bin/git sparse-checkout disable
+promotion-checks	Checkout	2026-12-11T11:30:01.8478967Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+promotion-checks	Checkout	2026-12-11T11:30:01.8519665Z ##[group]Checking out the ref
+promotion-checks	Checkout	2026-12-11T11:30:01.8521802Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/56/merge
+promotion-checks	Checkout	2026-12-11T11:30:01.9402655Z Note: switching to 'refs/remotes/pull/56/merge'.
+promotion-checks	Checkout	2026-12-11T11:30:01.9403937Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9404918Z You are in 'detached HEAD' state. You can look around, make experimental
+promotion-checks	Checkout	2026-12-11T11:30:01.9407106Z changes and commit them, and you can discard any commits you make in this
+promotion-checks	Checkout	2026-12-11T11:30:01.9408832Z state without impacting any branches by switching back to a branch.
+promotion-checks	Checkout	2026-12-11T11:30:01.9409836Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9410789Z If you want to create a new branch to retain commits you create, you may
+promotion-checks	Checkout	2026-12-11T11:30:01.9413089Z do so (now or later) by using -c with the switch command. Example:
+promotion-checks	Checkout	2026-12-11T11:30:01.9414576Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9415116Z   git switch -c <new-branch-name>
+promotion-checks	Checkout	2026-12-11T11:30:01.9415945Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9416526Z Or undo this operation with:
+promotion-checks	Checkout	2026-12-11T11:30:01.9417652Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9418363Z   git switch -
+promotion-checks	Checkout	2026-12-11T11:30:01.9419285Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9420601Z Turn off this advice by setting config variable advice.detachedHead to false
+promotion-checks	Checkout	2026-12-11T11:30:01.9422558Z 
+promotion-checks	Checkout	2026-12-11T11:30:01.9424991Z HEAD is now at f292d5f Merge 0256a60826cb112e70f85437f4e1a77d17974065 into ec43ccb31071387435797915622fbc1ed8462789
+promotion-checks	Checkout	2026-12-11T11:30:01.9432002Z ##[endgroup]
+promotion-checks	Checkout	2026-12-11T11:30:01.9477185Z [command]/usr/bin/git log -1 --format=%H
+promotion-checks	Checkout	2026-12-11T11:30:01.9507124Z f292d5f4934862893368fc664f4a6502b53db519
+promotion-checks	Install pinned tools (SHA-256 verified)	﻿2026-12-11T11:30:01.9856167Z ##[group]Run scripts/ci/install-tools.sh all
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:01.9857810Z [36;1mscripts/ci/install-tools.sh all[0m
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:01.9901548Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:01.9903197Z ##[endgroup]
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:02.2439867Z installed shellcheck 0.12.0 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:02.3928742Z installed actionlint 1.7.12 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:02.5896503Z installed kustomize 5.8.3 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:02.7959312Z installed kubeconform 0.8.0 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:03.0382665Z installed gitleaks 8.30.1 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:03.4285992Z installed helm 3.22.2 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:06.3954720Z installed yamllint 1.38.0 (pip, version pinned)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:06.6757156Z installed kubectl 1.32.13 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:06.9629725Z installed kind 0.27.0 (sha256 verified)
+promotion-checks	Install pinned tools (SHA-256 verified)	2026-12-11T11:30:06.9630772Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	﻿2026-12-11T11:30:07.0223929Z ##[group]Run argocd/tests/static-checks.sh
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.0224383Z [36;1margocd/tests/static-checks.sh[0m
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.0224775Z [36;1margocd/tests/static-checks.sh --self-test[0m
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.0262089Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.0262455Z ##[endgroup]
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9277909Z ok   argocd/versions.env exists
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9278492Z ok   versions.env defines ARGOCD_VERSION
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9278991Z ok   versions.env defines ARGOCD_COMMIT
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9279458Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9280106Z ok   versions.env defines ARGOCD_IMAGE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9280535Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9280957Z ok   versions.env defines DEX_IMAGE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9281355Z ok   versions.env defines DEX_IMAGE_DIGEST
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9282259Z ok   versions.env defines REDIS_IMAGE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9282656Z ok   versions.env defines REDIS_IMAGE_DIGEST
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9283238Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9284057Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9284621Z ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9285268Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9285943Z ok   ARGOCD_COMMIT is a full commit SHA
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9286409Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9286817Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9287256Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9287685Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9288446Z ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9289306Z ok   install kustomization: namespace argocd
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9289956Z ok   install kustomization references manifests/install.yaml by the recorded commit
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9290701Z ok   no branch, tag or 'stable' reference to the manifest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9291277Z ok   image argocd: digest in the kustomization equals versions.env
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9291947Z ok   image dex: digest in the kustomization equals versions.env
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9292582Z ok   image redis: digest in the kustomization equals versions.env
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9293674Z ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9294765Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9295438Z ok   install kustomization runs Dex at zero replicas
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9296059Z ok   resources patch sets requests and limits for at least five workloads
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9296875Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9297568Z ok   forbidden-patterns.txt is present
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9298012Z ok   forbidden patterns use Python syntax
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9298556Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9299130Z ok   argocd/bootstrap.sh: no forbidden pattern
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9299645Z ok   argocd/bootstrap.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9300261Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9300985Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9301589Z ok   argocd/teardown.sh: no forbidden pattern
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9302078Z ok   argocd/teardown.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9302675Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9303415Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9304343Z ok   argocd/repo-credentials.sh: no forbidden pattern
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9304922Z ok   argocd/repo-credentials.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9305942Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9306750Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9307401Z ok   argocd/lib/common.sh: no forbidden pattern
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9307917Z ok   argocd/lib/common.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9308485Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9309110Z ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9309654Z ok   argocd/root.sh: no forbidden pattern
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9310081Z ok   argocd/root.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9310633Z ok   argocd/root.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9311215Z ok   legacy infrastructure/argocd/base is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9311963Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9312615Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9313318Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9314209Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9314860Z ok   argocd-bootstrap.yaml: permissions contents: read
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9315422Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9316056Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9316757Z ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9317373Z ok   helm is available
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9317744Z ok   kustomize is available
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9318596Z ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9319773Z ok   waves: projects -20, platform -10, monitoring 0, apps 10
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9320579Z ok   the schema requires environment, targetRevision and repoURL
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9321268Z ok   the chart refuses environment outside dev, qa, prod
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9321830Z ok   the chart refuses environment missing
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9322303Z ok   the chart refuses targetRevision HEAD
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9322815Z ok   the chart refuses targetRevision with a wildcard
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9323390Z ok   the chart refuses targetRevision missing
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9324219Z ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'php-web-app-dev']
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9324960Z ok   dev: every child name ends with -dev (no other environment)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9325626Z ok   dev: AppProjects platform, monitoring, apps are rendered
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9326669Z ok   dev: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9327685Z ok   dev: the projects are created first (wave -20)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9328569Z ok   dev: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9329732Z ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9330607Z ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'php-web-app-qa']
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9331279Z ok   qa: every child name ends with -qa (no other environment)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9331923Z ok   qa: AppProjects platform, monitoring, apps are rendered
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9332926Z ok   qa: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9333964Z ok   qa: the projects are created first (wave -20)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9334755Z ok   qa: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9335847Z ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9337061Z ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'php-web-app-prod']
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9337827Z ok   prod: every child name ends with -prod (no other environment)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9338475Z ok   prod: AppProjects platform, monitoring, apps are rendered
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9339404Z ok   prod: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9340366Z ok   prod: the projects are created first (wave -20)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9341179Z ok   prod: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9342278Z ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9343249Z ok   the three environments render identically apart from the environment name
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9344285Z ok   ci/default-values.yaml renders
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9344730Z ok   ci/order-values.yaml renders
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9345354Z ok   the order fixture adds a platform and a monitoring child with existing paths
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9346072Z ok   fixture images are the immutable app1 image of the dev overlay
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9346563Z ok   argocd/root.sh exists
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9346900Z ok   argocd/root/project.yaml exists
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9347282Z ok   argocd/root/application.yaml exists
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9347750Z ok   argocd/root/default-project.yaml exists
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9348775Z ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9350027Z ok   the default project is locked down (no sources, no destinations, no wildcard)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9351142Z ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9352257Z ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9353197Z ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9354314Z ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9355228Z ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9356185Z ok   argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9357111Z ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9358000Z ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9358662Z ok   argocd-root.yaml: permissions contents: read
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9359252Z ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9360345Z ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9361327Z ok   argocd-root.yaml: actions pinned by commit SHA
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9361895Z ok   php-web-app dev: the page shows ENVIRONMENT=dev
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9362479Z ok   php-web-app dev: no deprecated patchesStrategicMerge
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9363065Z ok   php-web-app qa: the page shows ENVIRONMENT=qa
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9363707Z ok   php-web-app qa: no deprecated patchesStrategicMerge
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9364262Z ok   php-web-app prod: the page shows ENVIRONMENT=prod
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9364848Z ok   php-web-app prod: no deprecated patchesStrategicMerge
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9365385Z ok   legacy app-of-apps is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9365870Z ok   legacy root-app/templates/app-of-apps.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9366497Z ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9367199Z ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9367930Z ok   legacy infrastructure/argocd/applications/root.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9368850Z ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9369592Z ok   legacy infrastructure/argocd/projects/default.yaml is removed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9370186Z ok   versions.env defines WEBHOOK_FALLBACK
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9370657Z ok   versions.env defines RELAY_TUNNEL_IMAGE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9371167Z ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9371677Z ok   versions.env defines RELAY_GATE_IMAGE
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9372150Z ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9372755Z ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9373369Z ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9374033Z ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9374732Z ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9375264Z ok   RELAY_GATE_IMAGE has a version tag, not latest
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9375957Z ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9376858Z ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9377784Z ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9378708Z ok   relay kustomization: namespace argocd, deployment.yaml
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9379412Z ok   relay kustomization generates the gate ConfigMap from gate.conf
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9380105Z ok   relay pod: containers gate and tunnel only
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9380606Z ok   relay: one replica (one tunnel, one URL)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9381113Z ok   relay pod: no service account token mounted
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9382071Z ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9383192Z ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9384029Z ok   gate: listens on 8080 only
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9384552Z ok   gate: exactly one proxied location, the exact path /api/webhook
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9385171Z ok   gate: only POST is allowed on the webhook path
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9385675Z ok   gate: every other path answers 404
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9386191Z ok   gate: forwards to argocd-server in the argocd namespace
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9386744Z ok   gate: no version banner, bounded body size
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9387241Z ok   set-detection.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9387764Z ok   set-detection.sh: no xtrace (it would print the secret)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9388327Z ok   set-detection.sh: TLS is always verified
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9388986Z ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9390255Z ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9391288Z ok   set-detection.sh: the secret is never part of an argument list
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9392009Z ok   set-detection.sh: every kubectl call names its kubeconfig file
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9392827Z ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9393880Z ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9394746Z ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9395651Z ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9396468Z ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9397447Z ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9398368Z ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9399210Z ok   the promotion scripts, the workflow, CODEOWNERS, the documents and the tests exist
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9400620Z ok   legacy .github/workflows/promote-apps.yaml is removed (direct commit, latest argocd CLI, kubeconfig secret, use-context, masked failures)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9401919Z ok   .github/workflows/promote.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9402999Z ok   .github/workflows/promote.yaml: inputs source (dev, qa), target (qa, prod), applications, base_branch
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9404086Z ok   .github/workflows/promote.yaml: a GitHub-hosted runner
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9405065Z ok   .github/workflows/promote.yaml: permissions contents: read, and for the job contents: write and pull-requests: write only
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9406289Z ok   .github/workflows/promote.yaml: no expression inside a run script (inputs reach the script through the environment)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9407611Z ok   .github/workflows/promote.yaml: it only calls scripts/promote/open-pr.sh
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9408498Z ok   .github/workflows/promote.yaml: the only credential is the workflow's own token
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9409225Z ok   .github/workflows/promote.yaml: no kubeconfig
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9409750Z ok   .github/workflows/promote.yaml: no kubectl
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9410269Z ok   .github/workflows/promote.yaml: no ArgoCD CLI
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9410809Z ok   .github/workflows/promote.yaml: no context switch
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9411354Z ok   .github/workflows/promote.yaml: no masked failure
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9411891Z ok   .github/workflows/promote.yaml: no [skip ci]
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9412559Z ok   .github/workflows/promote.yaml: no secret other than the workflow token
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9413476Z ok   .github/workflows/promote.yaml: no git push of its own (the script pushes the promotion branch, never the base)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9414292Z ok   .github/workflows/promote.yaml: actions pinned by commit SHA
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9414696Z ok   scripts/promote/open-pr.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9415047Z ok   scripts/promote/open-pr.sh: no kubeconfig
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9415364Z ok   scripts/promote/open-pr.sh: no kubectl
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9415669Z ok   scripts/promote/open-pr.sh: no ArgoCD CLI
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9415998Z ok   scripts/promote/open-pr.sh: no context switch
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9416320Z ok   scripts/promote/open-pr.sh: no masked failure
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9416666Z ok   scripts/promote/open-pr.sh: no [skip ci]
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9416998Z ok   scripts/promote/protect.sh: set -euo pipefail
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9417320Z ok   scripts/promote/protect.sh: no kubeconfig
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9417623Z ok   scripts/promote/protect.sh: no kubectl
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9417924Z ok   scripts/promote/protect.sh: no ArgoCD CLI
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9418242Z ok   scripts/promote/protect.sh: no context switch
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9418570Z ok   scripts/promote/protect.sh: no masked failure
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9418881Z ok   scripts/promote/protect.sh: no [skip ci]
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9419408Z ok   scripts/promote/open-pr.sh: pushes the promotion branch only (one explicit refspec, no force, never the base)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9419996Z ok   scripts/promote/open-pr.sh: opens a pull request against the base
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9420594Z ok   scripts/promote/open-pr.sh: creates the missing labels before it creates a branch, and labels the pull request
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9421214Z ok   scripts/promote/open-pr.sh: stages explicit paths, never git add -A
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9421813Z ok   scripts/promote/open-pr.sh refuses promoting dev straight to prod with exit 2 before any change
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9422458Z ok   scripts/promote/open-pr.sh refuses a base branch with a space with exit 2 before any change
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9423106Z ok   scripts/promote/open-pr.sh refuses a base branch with shell metacharacters with exit 2 before any change
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9423989Z ok   scripts/promote/open-pr.sh refuses an invalid application list with exit 2 before any change
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9424562Z ok   scripts/promote/open-pr.sh refuses no target with exit 2 before any change
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9425301Z ok   scripts/promote/protect.sh: sets code-owner review and the workflow pull-request permission
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9425851Z ok   scripts/promote/protect.sh refuses to apply without --yes (exit 2)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9426558Z ok   promotion-checks.yaml runs the static checks, the unit tests, the stub test of open-pr.sh and their self-tests (no cluster, no GitHub side effect)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9427224Z ok   CODEOWNERS names an owner for the production overlays
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9427626Z ok   every newTag of every overlay is an immutable sha-<7 hex> tag
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9428128Z ok   promote.py and its tests are listed as shared files (the push scenario promotes the same way)
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9428723Z ok   docs/promotion.md covers the scripts, the review gate and the trade-off of the workflow token
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:30:07.9429315Z argocd static checks: all passed
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8192768Z ok   self-test: the unmodified copy passes
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8193325Z ok   self-test: 'commit not in the manifest URL' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8193977Z ok   self-test: 'manifest by tag' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8194331Z ok   self-test: 'kustomization digest differs' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8194711Z ok   self-test: 'versions.env digest malformed' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8195059Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8195405Z ok   self-test: 'polling set in the patch' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8195784Z ok   self-test: 'default revision cache recorded wrong' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8196151Z ok   self-test: 'insecure removed' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8196480Z ok   self-test: 'validate=false in bootstrap' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8196825Z ok   self-test: 'masked failure in bootstrap' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8197190Z ok   self-test: 'kubectl without kubeconfig' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8197523Z ok   self-test: 'use-context in common.sh' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8197835Z ok   self-test: 'legacy base back' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8198181Z ok   self-test: 'script hidden by .gitignore' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8198535Z ok   self-test: 'docs without the version' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8198901Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8199269Z ok   self-test: 'workflow action unpinned' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8199604Z ok   self-test: 'environment gets a default' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8199993Z ok   self-test: 'targetRevision gets the default HEAD' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8200409Z ok   self-test: 'schema accepts staging' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8200738Z ok   self-test: 'schema accepts HEAD' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8201076Z ok   self-test: 'a child path does not exist' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8201455Z ok   self-test: 'wave of the platform layer wrong' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8201829Z ok   self-test: 'child in the default project' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8202162Z ok   self-test: 'selfHeal off' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8202454Z ok   self-test: 'retry removed' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8202767Z ok   self-test: 'resources finalizer removed' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8203096Z ok   self-test: 'directory recursion' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8203449Z ok   self-test: 'wildcard kind in the apps project' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8204103Z ok   self-test: 'wildcard source in the projects' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8204524Z ok   self-test: 'environment-specific content in a template' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8204946Z ok   self-test: 'an overlay renders a ClusterRole' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8205377Z ok   self-test: 'an overlay sets the namespace of another environment' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8205832Z ok   self-test: 'order fixture path missing' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8206209Z ok   self-test: 'root project with a wildcard' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8206879Z ok   self-test: 'default project not locked down' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8207240Z ok   self-test: 'root application on HEAD' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8207623Z ok   self-test: 'root application in the default project' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8208002Z ok   self-test: 'root.sh accepts HEAD' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8208373Z ok   self-test: 'root.sh accepts a wildcard revision' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8208759Z ok   self-test: 'legacy app-of-apps chart back' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8209128Z ok   self-test: 'legacy root application back' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8209532Z ok   self-test: 'Application health removed from argocd-cm' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8209960Z ok   self-test: 'Ingress health removed from argocd-cm' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8210336Z ok   self-test: 'fixture image is mutable' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8210847Z ok   self-test: 'root workflow action unpinned' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8211238Z ok   self-test: 'root workflow with a kubeconfig secret' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8211682Z ok   self-test: 'root workflow puts the branch name in a script' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8212128Z ok   self-test: 'php page shows another environment' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8212539Z ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8212892Z ok   self-test: 'fallback 0' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8213270Z ok   self-test: 'relay tunnel digest differs in the kustomization' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8213900Z ok   self-test: 'relay image latest' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8214239Z ok   self-test: 'relay container runs as root' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8214605Z ok   self-test: 'relay root file system writable' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8214982Z ok   self-test: 'relay container without limits' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8215367Z ok   self-test: 'tunnel points at argocd-server' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8215735Z ok   self-test: 'tunnel autoupdate allowed' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8216090Z ok   self-test: 'gate proxies every path' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8216429Z ok   self-test: 'gate allows every method' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8216795Z ok   self-test: 'gate has a second proxied location' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8217183Z ok   self-test: 'gate answers 200 for other paths' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8217540Z ok   self-test: 'script prints the secret' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8217906Z ok   self-test: 'script puts the secret in an argument' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8218307Z ok   self-test: 'script disables TLS verification' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8218732Z ok   self-test: 'script checks the login with gh auth status' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8219139Z ok   self-test: 'script turns xtrace on' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8219502Z ok   self-test: 'script accepts any variant' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8219908Z ok   self-test: 'docs forget the revision cache' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8220291Z ok   self-test: 'legacy promote-apps.yaml back' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8220662Z ok   self-test: 'workflow triggered by a push' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8221012Z ok   self-test: 'workflow with a kubeconfig' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8221350Z ok   self-test: 'workflow masks a failure' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8221685Z ok   self-test: 'workflow with [skip ci]' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8222034Z ok   self-test: 'workflow with a personal token' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8222404Z ok   self-test: 'workflow with a wider permission' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8222790Z ok   self-test: 'workflow puts an input in a script' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8223155Z ok   self-test: 'workflow action unpinned' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8223484Z ok   self-test: 'workflow pushes by itself' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8224035Z ok   self-test: 'CI does not run the unit tests' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8224413Z ok   self-test: 'open-pr.sh pushes the base branch' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8224947Z ok   self-test: 'CI does not run the stub test' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8225338Z ok   self-test: 'open-pr.sh does not create the labels' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8225743Z ok   self-test: 'open-pr.sh stages everything' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8226100Z ok   self-test: 'open-pr.sh calls kubectl' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8226483Z ok   self-test: 'protect.sh applies without --yes' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8226903Z ok   self-test: 'CODEOWNERS without the production overlays' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8227316Z ok   self-test: 'an overlay with a mutable tag' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8227663Z ok   self-test: 'promote.py not shared' is detected
+promotion-checks	Static checks and proof that each check fails on a deliberate drift	2026-12-11T11:31:18.8228012Z ok   self-test: 'docs without the trade-off' is detected
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	﻿2026-12-11T11:31:18.8340716Z ##[group]Run python3 scripts/promote/tests/test_promote.py
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:18.8341397Z [36;1mpython3 scripts/promote/tests/test_promote.py[0m
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:18.8341822Z [36;1mpython3 scripts/promote/tests/test_promote.py --self-test[0m
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:18.8376892Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:18.8377252Z ##[endgroup]
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:22.5381505Z ........................
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:22.5382126Z ----------------------------------------------------------------------
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:22.5382671Z Ran 24 tests in 3.622s
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:22.5382893Z 
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:22.5383005Z OK
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2448556Z ok   self-test: 'a promotion may skip qa' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2449208Z ok   self-test: 'mutable tags are promoted' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2449663Z ok   self-test: '--dry-run writes' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2450171Z ok   self-test: 'quotes and indentation are lost' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2450802Z ok   self-test: 'an image missing in the target is ignored' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2451479Z ok   self-test: 'the registry is not asked' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2451896Z ok   self-test: 'an unreachable registry counts as a pass' is caught
+promotion-checks	Unit tests of promote.py and proof that they fail when the script is defective	2026-12-11T11:31:52.2452339Z ok   self-test: 'an unchanged tag is reported as a change' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	﻿2026-12-11T11:31:52.2612261Z ##[group]Run python3 argocd/tests/promotion_stub_test.py
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.2612721Z [36;1mpython3 argocd/tests/promotion_stub_test.py[0m
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.2613136Z [36;1mpython3 argocd/tests/promotion_stub_test.py --self-test[0m
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.2649384Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.2649747Z ##[endgroup]
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.5561453Z test_a_label_that_cannot_be_created_stops_before_any_branch (__main__.Failures.test_a_label_that_cannot_be_created_stops_before_any_branch) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:52.8717258Z test_a_refused_pull_request_removes_the_pushed_branch (__main__.Failures.test_a_refused_pull_request_removes_the_pushed_branch) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:53.3532204Z test_a_base_branch_that_does_not_exist (__main__.Refusals.test_a_base_branch_that_does_not_exist) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:53.4543445Z test_a_checkout_that_is_not_the_tip_of_the_base (__main__.Refusals.test_a_checkout_that_is_not_the_tip_of_the_base) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:53.5090258Z test_a_dirty_checkout (__main__.Refusals.test_a_dirty_checkout) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:53.7648958Z test_a_failure_after_the_branch_was_created_leaves_no_local_branch (__main__.Refusals.test_a_failure_after_the_branch_was_created_leaves_no_local_branch) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:53.9204229Z test_a_mutable_source_tag (__main__.Refusals.test_a_mutable_source_tag) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:54.0812292Z test_a_promotion_branch_that_exists_already (__main__.Refusals.test_a_promotion_branch_that_exists_already) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:54.2223041Z test_a_tag_that_is_not_in_the_registry_creates_nothing (__main__.Refusals.test_a_tag_that_is_not_in_the_registry_creates_nothing) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:54.2702560Z test_no_token (__main__.Refusals.test_no_token) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:55.0306811Z test_a_branch_with_only_the_target_overlay_and_a_labelled_pull_request (__main__.Success.test_a_branch_with_only_the_target_overlay_and_a_labelled_pull_request) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:55.3388949Z test_existing_labels_are_not_created_again (__main__.Success.test_existing_labels_are_not_created_again) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:55.4980049Z test_nothing_to_promote_creates_nothing (__main__.Success.test_nothing_to_promote_creates_nothing) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:55.6293446Z test_qa_and_prod_with_the_same_tag_have_nothing_to_promote (__main__.Success.test_qa_and_prod_with_the_same_tag_have_nothing_to_promote) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:55.9652407Z test_the_body_of_a_production_pull_request_states_the_review_rule (__main__.Success.test_the_body_of_a_production_pull_request_states_the_review_rule) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.2757146Z test_the_labels_are_created_before_the_pull_request_and_attached_to_it (__main__.Success.test_the_labels_are_created_before_the_pull_request_and_attached_to_it) ... ok
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.6958742Z 
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.6959388Z ----------------------------------------------------------------------
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.6959821Z Ran 16 tests in 4.359s
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.6959977Z 
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:31:56.6960059Z OK
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5491065Z ok   self-test: 'the pushed branch stays when the pull request is refused' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5491881Z ok   self-test: 'the pull request is created without its labels' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5492348Z ok   self-test: 'a dirty checkout is accepted' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5492759Z ok   self-test: 'a checkout behind the base is accepted' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5493184Z ok   self-test: 'an existing promotion branch is accepted' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5493812Z ok   self-test: 'the labels are not created' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5494360Z ok   self-test: 'the tags are not checked before anything is created' is caught
+promotion-checks	Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective	2026-12-11T11:32:32.5495074Z ok   self-test: 'a local branch is left behind when the promotion fails' is caught
+promotion-checks	Post Checkout	﻿2026-12-11T11:32:32.5748315Z Post job cleanup.
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6658264Z [command]/usr/bin/git version
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6705595Z git version 2.56.1
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6745219Z Temporarily overriding HOME='/home/runner/work/_temp/8fb8f887-c3bb-4a0d-a746-4b250b2452ac' before making global git config changes
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6746224Z Adding repository directory to the temporary git global config as a safe directory
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6750616Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6788894Z Removing SSH command configuration
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6795823Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+promotion-checks	Post Checkout	2026-12-11T11:32:32.6837337Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7164780Z Removing HTTP extra header
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7170447Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7231824Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7565257Z Removing includeIf entries pointing to credentials config files
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7575076Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7614582Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7616169Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7617315Z includeif.gitdir:/github/workspace/.git.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7618187Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7620347Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7652937Z /home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7665416Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3fd7aba6\-5ecb\-40db\-9caa\-fce374b08d28\.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7735855Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7753371Z /home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7763830Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3fd7aba6\-5ecb\-40db\-9caa\-fce374b08d28\.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7801198Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7828142Z /github/runner_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7869390Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3fd7aba6\-5ecb\-40db\-9caa\-fce374b08d28\.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7907709Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7934233Z /github/runner_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7942855Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3fd7aba6\-5ecb\-40db\-9caa\-fce374b08d28\.config
+promotion-checks	Post Checkout	2026-12-11T11:32:32.7980728Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+promotion-checks	Post Checkout	2026-12-11T11:32:32.8286698Z Removing credentials config '/home/runner/work/_temp/git-credentials-3fd7aba6-5ecb-40db-9caa-fce374b08d28.config'
+promotion-checks	Complete job	﻿2026-12-11T11:32:32.8444180Z Cleaning up orphan processes

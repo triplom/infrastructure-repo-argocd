@@ -1,0 +1,61 @@
+name: Promotion checks
+
+# Spec 007 (pull scenario). No cluster, no GitHub side effect: the static checks of the promotion (the workflow has no credential but its own token, the review
+# gate is in CODEOWNERS, every overlay tag is promotable) and their self-test, then the unit tests of scripts/promote/promote.py and the stub test of
+# scripts/promote/open-pr.sh (a local bare repository as origin, a fake gh and a fake registry), each with its self-test.
+# The live run (real pull requests against a throw-away branch, three clusters) needs the owner's token and runs on the host: make promote-evidence.
+on:
+  pull_request:
+    paths:
+      - 'scripts/promote/**'
+      - 'apps/**'
+      - 'argocd/tests/**'
+      - 'docs/promotion.md'
+      - '.github/CODEOWNERS'
+      - '.github/workflows/promote.yaml'
+      - '.github/workflows/promotion-checks.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/promote/**'
+      - 'apps/**'
+      - '.github/workflows/promote.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promotion-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  promotion-checks:
+    name: promotion-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Static checks and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test
+
+      - name: Unit tests of promote.py and proof that they fail when the script is defective
+        run: |
+          python3 scripts/promote/tests/test_promote.py
+          python3 scripts/promote/tests/test_promote.py --self-test
+
+      - name: Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective
+        run: |
+          python3 argocd/tests/promotion_stub_test.py
+          python3 argocd/tests/promotion_stub_test.py --self-test

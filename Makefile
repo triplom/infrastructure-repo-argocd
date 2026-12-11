@@ -36,6 +36,9 @@ help:
 	@echo "  detection-status    JSON per cluster: recorded variant against the live settings"
 	@echo "  detection-test      Static checks, stub test and acceptance test without GitHub (ALL=1 for three clusters)"
 	@echo "  detection-evidence  The real GitHub run with the latency distributions (needs gh and the owner's go-ahead)"
+	@echo "  promote-test        Static checks, unit tests, stub test of open-pr.sh and their self-tests (no GitHub, no cluster)"
+	@echo "  promote-live        Live promotion dev>qa>prod through real pull requests on a throw-away branch (needs gh and the owner's go-ahead)"
+	@echo "  promote-evidence    The same, writing the thesis evidence (docs/evidence.md)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -131,6 +134,27 @@ DETECTION_EVIDENCE_DIR ?= specs/006-change-detection-variants/evidence
 detection-evidence:
 	./scripts/ci/install-tools.sh all
 	./argocd/tests/detection.sh --github --evidence $(DETECTION_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
+
+# Promotion by pull request (spec 007). See docs/promotion.md.
+.PHONY: promote-test promote-live promote-evidence
+promote-test:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/static-checks.sh
+	./argocd/tests/static-checks.sh --self-test
+	python3 scripts/promote/tests/test_promote.py
+	python3 scripts/promote/tests/test_promote.py --self-test
+	python3 argocd/tests/promotion_stub_test.py
+	python3 argocd/tests/promotion_stub_test.py --self-test
+
+# Opens real pull requests against a throw-away branch of the repository (main is never touched); needs the owner's go-ahead.
+promote-live:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/promotion.sh --github
+
+PROMOTION_EVIDENCE_DIR ?= specs/007-pr-based-promotion/evidence
+promote-evidence:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/promotion.sh --github --evidence $(PROMOTION_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Thesis evidence of spec 005 (docs/evidence.md): clean committed and pushed tree, no existing cluster. OTHER=<other scenario repository>.
 ROOT_EVIDENCE_DIR ?= specs/005-app-of-apps-redesign/evidence

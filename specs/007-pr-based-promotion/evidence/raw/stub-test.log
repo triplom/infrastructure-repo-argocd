@@ -1,0 +1,21 @@
+test_a_label_that_cannot_be_created_stops_before_any_branch (__main__.Failures.test_a_label_that_cannot_be_created_stops_before_any_branch) ... ok
+test_a_refused_pull_request_removes_the_pushed_branch (__main__.Failures.test_a_refused_pull_request_removes_the_pushed_branch) ... ok
+test_a_base_branch_that_does_not_exist (__main__.Refusals.test_a_base_branch_that_does_not_exist) ... ok
+test_a_checkout_that_is_not_the_tip_of_the_base (__main__.Refusals.test_a_checkout_that_is_not_the_tip_of_the_base) ... ok
+test_a_dirty_checkout (__main__.Refusals.test_a_dirty_checkout) ... ok
+test_a_failure_after_the_branch_was_created_leaves_no_local_branch (__main__.Refusals.test_a_failure_after_the_branch_was_created_leaves_no_local_branch) ... ok
+test_a_mutable_source_tag (__main__.Refusals.test_a_mutable_source_tag) ... ok
+test_a_promotion_branch_that_exists_already (__main__.Refusals.test_a_promotion_branch_that_exists_already) ... ok
+test_a_tag_that_is_not_in_the_registry_creates_nothing (__main__.Refusals.test_a_tag_that_is_not_in_the_registry_creates_nothing) ... ok
+test_no_token (__main__.Refusals.test_no_token) ... ok
+test_a_branch_with_only_the_target_overlay_and_a_labelled_pull_request (__main__.Success.test_a_branch_with_only_the_target_overlay_and_a_labelled_pull_request) ... ok
+test_existing_labels_are_not_created_again (__main__.Success.test_existing_labels_are_not_created_again) ... ok
+test_nothing_to_promote_creates_nothing (__main__.Success.test_nothing_to_promote_creates_nothing) ... ok
+test_qa_and_prod_with_the_same_tag_have_nothing_to_promote (__main__.Success.test_qa_and_prod_with_the_same_tag_have_nothing_to_promote) ... ok
+test_the_body_of_a_production_pull_request_states_the_review_rule (__main__.Success.test_the_body_of_a_production_pull_request_states_the_review_rule) ... ok
+test_the_labels_are_created_before_the_pull_request_and_attached_to_it (__main__.Success.test_the_labels_are_created_before_the_pull_request_and_attached_to_it) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.981s
+
+OK
