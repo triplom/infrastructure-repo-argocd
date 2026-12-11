@@ -39,6 +39,7 @@ help:
 	@echo "  promote-test        Static checks, unit tests, stub test of open-pr.sh and their self-tests (no GitHub, no cluster)"
 	@echo "  promote-live        Live promotion dev>qa>prod through real pull requests on a throw-away branch (needs gh and the owner's go-ahead)"
 	@echo "  promote-evidence    The same, writing the thesis evidence (docs/evidence.md)"
+	@echo "  promote-gate        The REAL promote.yaml and the review gate on a protected throw-away branch (PHASE=gate|finish|abort; needs gh and the owner's go-ahead)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
@@ -136,7 +137,7 @@ detection-evidence:
 	./argocd/tests/detection.sh --github --evidence $(DETECTION_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Promotion by pull request (spec 007). See docs/promotion.md.
-.PHONY: promote-test promote-live promote-evidence
+.PHONY: promote-test promote-live promote-evidence promote-gate
 promote-test:
 	./scripts/ci/install-tools.sh all
 	./argocd/tests/static-checks.sh
@@ -150,6 +151,14 @@ promote-test:
 promote-live:
 	./scripts/ci/install-tools.sh all
 	./argocd/tests/promotion.sh --github
+
+# The real workflow and the review gate (spec 007): changes repository settings for the duration of the run and reverts them; the owner approves the
+# production pull request in the GitHub UI between PHASE=gate and PHASE=finish. main is never protected.
+PROMOTION_GATE_EVIDENCE_DIR ?= specs/007-pr-based-promotion/evidence/gate
+PHASE ?= gate
+promote-gate:
+	./scripts/ci/install-tools.sh gates
+	./argocd/tests/promotion_gate.sh --github --evidence $(PROMOTION_GATE_EVIDENCE_DIR) --phase $(PHASE) $(if $(OTHER),--other $(OTHER),)
 
 PROMOTION_EVIDENCE_DIR ?= specs/007-pr-based-promotion/evidence
 promote-evidence:

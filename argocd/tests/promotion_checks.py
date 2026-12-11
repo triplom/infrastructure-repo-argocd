@@ -15,7 +15,8 @@ OPEN_PR = "scripts/promote/open-pr.sh"
 PROTECT = "scripts/promote/protect.sh"
 PROMOTE = "scripts/promote/promote.py"
 FILES = (PROMOTE, "scripts/promote/tests/test_promote.py", OPEN_PR, PROTECT, WF, ".github/CODEOWNERS", "docs/promotion.md", "docs/decisions/007-promotion-pull-request.md",
-         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py")
+         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py", "argocd/tests/promotion_gate.sh", "argocd/tests/promotion_gate_tables.py")
+GATE = "argocd/tests/promotion_gate.sh"
 FORBIDDEN = {
     "kubeconfig": r"KUBECONFIG|kubeconfig",
     "kubectl": r"\bkubectl\b",
@@ -108,6 +109,19 @@ def check_promotion(root, res):
         p = subprocess.run(["bash", os.path.join(root, PROTECT), "--repo", "o/r", "--branch", "main", "--apply"], cwd=root, capture_output=True, text=True, timeout=60)
         res.check(p.returncode == 2 and "--yes" in p.stderr, f"{PROTECT} refuses to apply without --yes (exit 2)", f"{PROTECT} must refuse --apply without --yes with exit 2 (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
 
+    # the live test of the real workflow and the gate: it must be safe to run by mistake and must never use administrator privileges
+    if exists(root, GATE):
+        g = code(read(root, GATE))
+        res.check(re.search(r"^set -euo pipefail", g, re.M) is not None, f"{GATE}: set -euo pipefail", f"{GATE}: must start with set -euo pipefail")
+        res.check(not re.search(r"gh\s+pr\s+merge[^\n]*--admin\b", g), f"{GATE}: never merges with administrator privileges (--admin): the gate is shown by what a normal merge is refused", f"{GATE}: must not use --admin")
+        res.check(not re.search(r"\bgh\s+pr\s+review\b|\bpulls/\S+/reviews\b|--approve", g), f"{GATE}: never approves anything (the owner approves in the UI)", f"{GATE}: must not approve a pull request")
+        for what in ("kubeconfig", "kubectl", "context switch", "masked failure", "[skip ci]"):
+            res.check(not re.search(FORBIDDEN[what], g), f"{GATE}: no {what}", f"{GATE}: contains {what}")
+        p = subprocess.run(["bash", os.path.join(root, GATE), "--phase", "gate", "--evidence", "/nonexistent-evidence-dir"], cwd=root, capture_output=True, text=True, timeout=60, env=dict(os.environ, GH_TOKEN="x"))
+        res.check(p.returncode == 2 and "REFUSING" in p.stderr and not os.path.exists("/nonexistent-evidence-dir"), f"{GATE} refuses to run without --github, before it creates anything (exit 2)", f"{GATE} must refuse without --github with exit 2 and REFUSING (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
+        p = subprocess.run(["bash", os.path.join(root, GATE), "--github", "--phase", "gate"], cwd=root, capture_output=True, text=True, timeout=60, env=dict(os.environ, GH_TOKEN="x"))
+        res.check(p.returncode == 2 and "--evidence" in p.stderr, f"{GATE} refuses to run without --evidence (exit 2)", f"{GATE} must refuse without --evidence with exit 2 (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
+
     # the CI job of the checks
     ci = code(read(root, ".github/workflows/promotion-checks.yaml")) if exists(root, ".github/workflows/promotion-checks.yaml") else ""
     res.check(all(w in ci for w in ("argocd/tests/static-checks.sh --self-test", "scripts/promote/tests/test_promote.py --self-test", "argocd/tests/promotion_stub_test.py --self-test")) and not re.search(r"\bkind\b.*create|promotion\.sh", ci),
@@ -155,6 +169,9 @@ def mutations(sub, append, create):
         ("CI does not run the unit tests", sub(".github/workflows/promotion-checks.yaml", r"python3 scripts/promote/tests/test_promote\.py --self-test", "echo skipped")),
         ("open-pr.sh pushes the base branch", sub(OPEN_PR, r'git push -q origin "\$\{BRANCH\}:refs/heads/\$\{BRANCH\}"', 'git push -q origin "${BRANCH}:refs/heads/${BASE}"')),
         ("CI does not run the stub test", sub(".github/workflows/promotion-checks.yaml", r"python3 argocd/tests/promotion_stub_test\.py --self-test", "echo skipped")),
+        ("gate test uses --admin", append(GATE, "\ngh pr merge --admin 1\n")),
+        ("gate test approves a pull request", append(GATE, "\ngh pr review 1 --approve\n")),
+        ("gate test runs without --github", sub(GATE, r'\[ \"\$\{GITHUB\}\" = 1 \] \|\| \{ echo \"REFUSING to run without --github', '[ \"${GITHUB}\" = 1 ] || [ 1 = 1 ] || { echo \"REFUSING to run without --github')),
         ("open-pr.sh does not create the labels", sub(OPEN_PR, r"gh label create", "gh label list")),
         ("open-pr.sh stages everything", sub(OPEN_PR, r"git (-c \S+ )*add [^\n]*", "git add -A")),
         ("open-pr.sh calls kubectl", append(OPEN_PR, "\nkubectl get nodes\n")),
