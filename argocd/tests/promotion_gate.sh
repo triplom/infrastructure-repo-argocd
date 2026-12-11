@@ -98,16 +98,24 @@ check() {
   printf '%s\t%s\t%s\n' "${STEP}" "${desc}" "${result}" >>"${DATA}/checks.tsv"
 }
 same() { [ "$1" = "$2" ]; }
-labels_now() { gh label list --repo "${GITHUB_REPO}" --limit 200 --json name --jq '.[].name'; }
+ghr() { # a READ-ONLY gh call, retried: a transient network error must not abort a run that has changed settings (mutating calls are never retried)
+  for _ in 1 2 3 4; do
+    if gh "$@"; then return 0; fi
+    sleep 5
+  done
+  return 1
+}
+export -f ghr
+labels_now() { ghr label list --repo "${GITHUB_REPO}" --limit 200 --json name --jq '.[].name'; }
 branches_left() { git ls-remote "${URL}" 'refs/heads/promote/*' | wc -l; }
-setting_on() { gh api "repos/${GITHUB_REPO}/actions/permissions/workflow" --jq .can_approve_pull_request_reviews; }
+setting_on() { ghr api "repos/${GITHUB_REPO}/actions/permissions/workflow" --jq .can_approve_pull_request_reviews; }
 overlay_tag() { git -C "${VIEW}" fetch -q origin "${BASE}" && git -C "${VIEW}" show "origin/${BASE}:apps/${APP}/overlays/$1/kustomization.yaml" | sed -n 's/^ *newTag: *"\{0,1\}\([^" #]*\).*/\1/p' | head -1; }
 real_sha() { local f; f="$(getent passwd "$(id -un)" | cut -d: -f6)/.kube/config"; if [ -f "${f}" ]; then sha256sum "${f}" | cut -d' ' -f1; else echo absent; fi; }
 
 wait_state() { # PR: wait until GitHub has computed the merge state of a pull request (not UNKNOWN)
   local s
   for _ in $(seq 1 30); do
-    s="$(gh pr view "$1" --repo "${GITHUB_REPO}" --json mergeStateStatus --jq .mergeStateStatus)"
+    s="$(ghr pr view "$1" --repo "${GITHUB_REPO}" --json mergeStateStatus --jq .mergeStateStatus)"
     if [ "${s}" != UNKNOWN ]; then return 0; fi
     sleep 4
   done
@@ -115,23 +123,23 @@ wait_state() { # PR: wait until GitHub has computed the merge state of a pull re
 }
 dispatch() { # SOURCE TARGET: dispatches the real workflow and sets RUN_ID
   local before
-  before="$(gh run list --repo "${GITHUB_REPO}" --workflow "${WORKFLOW}" --event workflow_dispatch --limit 20 --json databaseId --jq '[.[].databaseId] | max // 0')"
+  before="$(ghr run list --repo "${GITHUB_REPO}" --workflow "${WORKFLOW}" --event workflow_dispatch --limit 20 --json databaseId --jq '[.[].databaseId] | max // 0')"
   gh workflow run "${WORKFLOW}" --repo "${GITHUB_REPO}" --ref main -f source="$1" -f target="$2" -f applications="${APP}" -f base_branch="${BASE}" >/dev/null
   RUN_ID=""
   for _ in $(seq 1 30); do
-    RUN_ID="$(gh run list --repo "${GITHUB_REPO}" --workflow "${WORKFLOW}" --event workflow_dispatch --limit 20 --json databaseId --jq "[.[].databaseId | select(. > ${before})] | min // empty")"
+    RUN_ID="$(ghr run list --repo "${GITHUB_REPO}" --workflow "${WORKFLOW}" --event workflow_dispatch --limit 20 --json databaseId --jq "[.[].databaseId | select(. > ${before})] | min // empty")"
     if [ -n "${RUN_ID}" ]; then break; fi
     sleep 4
   done
   [ -n "${RUN_ID}" ] || return 1
   if ! timeout 900 gh run watch "${RUN_ID}" --repo "${GITHUB_REPO}" --interval 10 >/dev/null 2>&1; then echo "note: gh run watch ended with an error; the conclusion is read below"; fi
-  CONCLUSION="$(gh run view "${RUN_ID}" --repo "${GITHUB_REPO}" --json conclusion --jq .conclusion)"
+  CONCLUSION="$(ghr run view "${RUN_ID}" --repo "${GITHUB_REPO}" --json conclusion --jq .conclusion)"
 }
 collect() { # LABEL: the run RUN_ID as CI evidence, with the job log
   "${COLLECT}" "${GITHUB_REPO}" "${RUN_ID}" "$1" "${DATA}/ci" --log "Promote ${APP} $2 to $3" >/dev/null
 }
 record_pr() { # LABEL TARGET PR: what GitHub says about the pull request (no person's name)
-  gh pr view "$3" --repo "${GITHUB_REPO}" --json number,state,baseRefName,headRefName,reviewDecision,mergeStateStatus,labels,author,files,reviews |
+  ghr pr view "$3" --repo "${GITHUB_REPO}" --json number,state,baseRefName,headRefName,reviewDecision,mergeStateStatus,labels,author,files,reviews |
     jq --arg target "$2" '{number, target: $target, state, base: .baseRefName, head: .headRefName, review_decision: .reviewDecision, merge_state: .mergeStateStatus, labels: [.labels[].name], opened_by_bot: (.author.is_bot // false), files: [.files[].path], reviews: [.reviews[].state]}' >"${DATA}/prs/pr-$1.json"
 }
 
@@ -166,7 +174,7 @@ if [ "${PHASE}" = gate ]; then
   printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
   [ "$(git ls-remote "${URL}" 'refs/heads/promo-gate-*' 'refs/heads/promote/*' | wc -l)" = 0 ] || { echo "ERROR: promo-gate-* or promote/* branches exist already; remove them first" >&2; exit 2; }
   [ "$(setting_on)" = false ] || { echo "ERROR: the setting 'workflows may create pull requests' is already on; the first step needs it off" >&2; exit 2; }
-  [ "$(gh api "repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}" --jq .state)" = active ] || { echo "ERROR: ${WORKFLOW} is not an active workflow of the default branch (merge spec 007 first)" >&2; exit 2; }
+  [ "$(ghr api "repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}" --jq .state)" = active ] || { echo "ERROR: ${WORKFLOW} is not an active workflow of the default branch (merge spec 007 first)" >&2; exit 2; }
   if ! SAFETY="$(bash "${HERE}/static-checks.sh" 2>&1)"; then echo "REFUSING to run: argocd/tests/static-checks.sh fails" >&2; grep '^FAIL' <<<"${SAFETY}" | head -10 >&2; exit 2; fi
   mkdir -p "${REPO}/.tools"
   VIEW="$(mktemp -d "${REPO}/.tools/promotion-gate.XXXXXX")"
@@ -199,7 +207,7 @@ if [ "${PHASE}" = gate ]; then
   collect run-setting-off dev qa
   check "the run was found and ended with the conclusion failure" same "${CONCLUSION}" failure
   check "its log says that the pull request could not be created and that the branch was removed again" bash -c "grep -q 'could not be created' '${DATA}/ci/run-setting-off/job.log' && grep -q 'removed again' '${DATA}/ci/run-setting-off/job.log'"
-  check "no promotion branch and no pull request is left" bash -c "[ \"\$(git ls-remote '${URL}' 'refs/heads/promote/*' | wc -l)\" = 0 ] && [ \"\$(gh pr list --repo ${GITHUB_REPO} --base ${BASE} --state all --json number --jq length)\" = 0 ]"
+  check "no promotion branch and no pull request is left" bash -c "[ \"\$(git ls-remote '${URL}' 'refs/heads/promote/*' | wc -l)\" = 0 ] && [ \"\$(ghr pr list --repo ${GITHUB_REPO} --base ${BASE} --state all --json number --jq length)\" = 0 ]"
   check "the base branch did not move" same "$(git ls-remote "${URL}" "refs/heads/${BASE}" | cut -f1)" "$(git -C "${VIEW}" rev-parse HEAD)"
 
   step "3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)"
@@ -214,18 +222,18 @@ if [ "${PHASE}" = gate ]; then
   dispatch dev qa
   collect run-qa dev qa
   check "the run ended with the conclusion success" same "${CONCLUSION}" success
-  QA_PR="$(gh pr list --repo "${GITHUB_REPO}" --base "${BASE}" --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("promote/qa-"))] | .[0].number')"
-  check "exactly one pull request was opened against ${BASE}" bash -c "[ -n '${QA_PR}' ] && [ \"\$(gh pr list --repo ${GITHUB_REPO} --base ${BASE} --state open --json number --jq length)\" = 1 ]"
+  QA_PR="$(ghr pr list --repo "${GITHUB_REPO}" --base "${BASE}" --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("promote/qa-"))] | .[0].number')"
+  check "exactly one pull request was opened against ${BASE}" bash -c "[ -n '${QA_PR}' ] && [ \"\$(ghr pr list --repo ${GITHUB_REPO} --base ${BASE} --state open --json number --jq length)\" = 1 ]"
   wait_state "${QA_PR}"
   record_pr qa qa "${QA_PR}"
-  gh pr diff "${QA_PR}" --repo "${GITHUB_REPO}" >"${DATA}/prs/pr-qa.diff"
+  ghr pr diff "${QA_PR}" --repo "${GITHUB_REPO}" >"${DATA}/prs/pr-qa.diff"
   check "the pull request was opened by a bot (the workflow token), not by a person" bash -c "[ \"\$(jq -r .opened_by_bot '${DATA}/prs/pr-qa.json')\" = true ]"
   check "it is labelled promotion and env:qa" bash -c "[ \"\$(jq -r '.labels | sort | join(\",\")' '${DATA}/prs/pr-qa.json')\" = 'env:qa,promotion' ]"
   check "it changes exactly the qa overlay of ${APP}, one line" bash -c "[ \"\$(jq -r '.files | join(\",\")' '${DATA}/prs/pr-qa.json')\" = 'apps/${APP}/overlays/qa/kustomization.yaml' ] && [ \"\$(grep -c '^+ ' '${DATA}/prs/pr-qa.diff')\" = 1 ] && [ \"\$(grep -c '^- ' '${DATA}/prs/pr-qa.diff')\" = 1 ]"
   check "GitHub does not require a review for it (no code-owner path touched)" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-qa.json')\" != REVIEW_REQUIRED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-qa.json')\" = CLEAN ]"
   rc=0
   gh pr merge "${QA_PR}" --repo "${GITHUB_REPO}" --squash --delete-branch --subject "promote(${APP}): dev -> qa (#${QA_PR})" --body "Throw-away gate test (spec 007) on the branch ${BASE}." >"${DATA}/raw/merge-qa.txt" 2>&1 || rc=$?
-  gh pr view "${QA_PR}" --repo "${GITHUB_REPO}" --json state --jq .state >"${DATA}/raw/state-qa.txt"
+  ghr pr view "${QA_PR}" --repo "${GITHUB_REPO}" --json state --jq .state >"${DATA}/raw/state-qa.txt"
   check "a normal merge (no --admin) of the qa pull request succeeds" bash -c "[ ${rc} = 0 ] && [ \"\$(cat '${DATA}/raw/state-qa.txt')\" = MERGED ]"
   check "the qa overlay on ${BASE} now has the tag of dev" same "$(overlay_tag qa)" "${NEW_TAG}"
 
@@ -233,18 +241,18 @@ if [ "${PHASE}" = gate ]; then
   dispatch qa prod
   collect run-prod qa prod
   check "the run ended with the conclusion success" same "${CONCLUSION}" success
-  PROD_PR="$(gh pr list --repo "${GITHUB_REPO}" --base "${BASE}" --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("promote/prod-"))] | .[0].number')"
-  check "exactly one pull request was opened against ${BASE}" bash -c "[ -n '${PROD_PR}' ] && [ \"\$(gh pr list --repo ${GITHUB_REPO} --base ${BASE} --state open --json number --jq length)\" = 1 ]"
+  PROD_PR="$(ghr pr list --repo "${GITHUB_REPO}" --base "${BASE}" --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("promote/prod-"))] | .[0].number')"
+  check "exactly one pull request was opened against ${BASE}" bash -c "[ -n '${PROD_PR}' ] && [ \"\$(ghr pr list --repo ${GITHUB_REPO} --base ${BASE} --state open --json number --jq length)\" = 1 ]"
   wait_state "${PROD_PR}"
   record_pr prod prod "${PROD_PR}"
-  gh pr diff "${PROD_PR}" --repo "${GITHUB_REPO}" >"${DATA}/prs/pr-prod.diff"
+  ghr pr diff "${PROD_PR}" --repo "${GITHUB_REPO}" >"${DATA}/prs/pr-prod.diff"
   check "the pull request was opened by a bot (the workflow token), so the owner can approve it" bash -c "[ \"\$(jq -r .opened_by_bot '${DATA}/prs/pr-prod.json')\" = true ]"
   check "it is labelled promotion and env:prod" bash -c "[ \"\$(jq -r '.labels | sort | join(\",\")' '${DATA}/prs/pr-prod.json')\" = 'env:prod,promotion' ]"
   check "it changes exactly the prod overlay of ${APP}, one line" bash -c "[ \"\$(jq -r '.files | join(\",\")' '${DATA}/prs/pr-prod.json')\" = 'apps/${APP}/overlays/prod/kustomization.yaml' ] && [ \"\$(grep -c '^+ ' '${DATA}/prs/pr-prod.diff')\" = 1 ] && [ \"\$(grep -c '^- ' '${DATA}/prs/pr-prod.diff')\" = 1 ]"
   check "GitHub requires a code-owner review for it and reports the merge as blocked" bash -c "[ \"\$(jq -r .review_decision '${DATA}/prs/pr-prod.json')\" = REVIEW_REQUIRED ] && [ \"\$(jq -r .merge_state '${DATA}/prs/pr-prod.json')\" = BLOCKED ]"
   rc=0
   gh pr merge "${PROD_PR}" --repo "${GITHUB_REPO}" --squash --subject "must not merge" >"${DATA}/raw/merge-prod-refused.txt" 2>&1 || rc=$?
-  check "a normal merge (no --admin) of the production pull request is refused" bash -c "[ ${rc} -ne 0 ] && [ \"\$(gh pr view ${PROD_PR} --repo ${GITHUB_REPO} --json state --jq .state)\" = OPEN ]"
+  check "a normal merge (no --admin) of the production pull request is refused" bash -c "[ ${rc} -ne 0 ] && [ \"\$(ghr pr view ${PROD_PR} --repo ${GITHUB_REPO} --json state --jq .state)\" = OPEN ]"
   check "the prod overlay on ${BASE} is unchanged" same "$(overlay_tag prod)" "${OLD_TAG}"
   printf 'QA_PR=%q\nPROD_PR=%q\n' "${QA_PR}" "${PROD_PR}" >>"${STATE}"
 
@@ -263,7 +271,7 @@ fi
 . "${STATE}"
 DATA="${EVID}"
 [ -d "${VIEW}/.git" ] || { echo "ERROR: ${VIEW} is gone: run --phase abort" >&2; exit 2; }
-if [ "$(gh pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json reviewDecision --jq .reviewDecision)" != APPROVED ]; then
+if [ "$(ghr pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json reviewDecision --jq .reviewDecision)" != APPROVED ]; then
   echo "NOT APPROVED YET: ${PROD_PR} has no code-owner approval. Approve it in the GitHub UI, then run this phase again (nothing was changed)." >&2
   exit 3
 fi
@@ -278,7 +286,7 @@ rc=0
 gh pr merge "${PROD_PR}" --repo "${GITHUB_REPO}" --squash --delete-branch --subject "promote(${APP}): qa -> prod (#${PROD_PR})" --body "Throw-away gate test (spec 007) on the branch ${BASE}." >"${DATA}/raw/merge-prod.txt" 2>&1 || rc=$?
 check "a normal merge (no --admin) of the production pull request now succeeds" same "${rc}" 0
 check "after both promotions dev, qa and prod carry the same tag (${NEW_TAG}) on ${BASE}" bash -c "[ '$(overlay_tag dev)' = '${NEW_TAG}' ] && [ '$(overlay_tag qa)' = '${NEW_TAG}' ] && [ '$(overlay_tag prod)' = '${NEW_TAG}' ]"
-gh pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json state,mergedAt --jq '{state, merged: (.mergedAt != null)}' >"${DATA}/raw/prod-final.json"
+ghr pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json state,mergedAt --jq '{state, merged: (.mergedAt != null)}' >"${DATA}/raw/prod-final.json"
 check "the production pull request is merged" bash -c "[ \"\$(jq -r .state '${DATA}/raw/prod-final.json')\" = MERGED ]"
 
 step "7. everything the test changed is reverted and removed"
@@ -286,7 +294,7 @@ cleanup_all
 check "the setting 'workflows may create pull requests' is off again" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/actions/permissions/workflow --jq .can_approve_pull_request_reviews)\" = false ]"
 check "the throw-away base branch is deleted (with its protection)" bash -c "[ \"\$(git ls-remote '${URL}' 'refs/heads/${BASE}' | wc -l)\" = 0 ]"
 check "no promote/* branch is left" same "$(branches_left)" 0
-check "the labels that the workflow caused to be created are removed again" bash -c "for l in promotion env:qa env:prod; do if ! grep -qxF -- \"\$l\" <<<'${LABELS_BEFORE}' && gh label list --repo ${GITHUB_REPO} --limit 200 --json name --jq '.[].name' | grep -qxF -- \"\$l\"; then exit 1; fi; done"
+check "the labels that the workflow caused to be created are removed again" bash -c "for l in promotion env:qa env:prod; do if ! grep -qxF -- \"\$l\" <<<'${LABELS_BEFORE}' && ghr label list --repo ${GITHUB_REPO} --limit 200 --json name --jq '.[].name' | grep -qxF -- \"\$l\"; then exit 1; fi; done"
 check "main is untouched by the test" same "$(git ls-remote "${URL}" refs/heads/main | cut -f1)" "${MAIN_SHA}"
 check "main is still unprotected" bash -c "! gh api repos/${GITHUB_REPO}/branches/main/protection >/dev/null 2>&1"
 check "the user's real ~/.kube/config is byte-identical (no cluster was used)" same "$(real_sha)" "${KUBE_BEFORE}"
