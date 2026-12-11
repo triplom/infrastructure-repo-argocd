@@ -1,0 +1,218 @@
+ok   argocd/versions.env exists
+ok   versions.env defines ARGOCD_VERSION
+ok   versions.env defines ARGOCD_COMMIT
+ok   versions.env defines ARGOCD_INSTALL_SHA256
+ok   versions.env defines ARGOCD_IMAGE
+ok   versions.env defines ARGOCD_IMAGE_DIGEST
+ok   versions.env defines DEX_IMAGE
+ok   versions.env defines DEX_IMAGE_DIGEST
+ok   versions.env defines REDIS_IMAGE
+ok   versions.env defines REDIS_IMAGE_DIGEST
+ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+ok   ARGOCD_COMMIT is a full commit SHA
+ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+ok   DEX_IMAGE_DIGEST is a sha256 digest
+ok   REDIS_IMAGE_DIGEST is a sha256 digest
+ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+ok   install kustomization: namespace argocd
+ok   install kustomization references manifests/install.yaml by the recorded commit
+ok   no branch, tag or 'stable' reference to the manifest
+ok   image argocd: digest in the kustomization equals versions.env
+ok   image dex: digest in the kustomization equals versions.env
+ok   image redis: digest in the kustomization equals versions.env
+ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+ok   install kustomization runs Dex at zero replicas
+ok   resources patch sets requests and limits for at least five workloads
+ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+ok   forbidden-patterns.txt is present
+ok   forbidden patterns use Python syntax
+ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+ok   argocd/bootstrap.sh: no forbidden pattern
+ok   argocd/bootstrap.sh: set -euo pipefail
+ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+ok   argocd/teardown.sh: no forbidden pattern
+ok   argocd/teardown.sh: set -euo pipefail
+ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+ok   argocd/repo-credentials.sh: no forbidden pattern
+ok   argocd/repo-credentials.sh: set -euo pipefail
+ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+ok   argocd/lib/common.sh: no forbidden pattern
+ok   argocd/lib/common.sh: set -euo pipefail
+ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+ok   argocd/root.sh: no forbidden pattern
+ok   argocd/root.sh: set -euo pipefail
+ok   argocd/root.sh: every kubectl call names its kubeconfig file
+ok   legacy infrastructure/argocd/base is removed
+ok   legacy .github/workflows/deploy-argocd.yaml is removed
+ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+ok   docs/argocd.md names the pinned version and timeout.reconciliation
+ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+ok   argocd-bootstrap.yaml: permissions contents: read
+ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+ok   helm is available
+ok   kustomize is available
+ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+ok   waves: projects -20, platform -10, monitoring 0, apps 10
+ok   the schema requires environment, targetRevision and repoURL
+ok   the chart refuses environment outside dev, qa, prod
+ok   the chart refuses environment missing
+ok   the chart refuses targetRevision HEAD
+ok   the chart refuses targetRevision with a wildcard
+ok   the chart refuses targetRevision missing
+ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'php-web-app-dev']
+ok   dev: every child name ends with -dev (no other environment)
+ok   dev: AppProjects platform, monitoring, apps are rendered
+ok   dev: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+ok   dev: the projects are created first (wave -20)
+ok   dev: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'php-web-app-qa']
+ok   qa: every child name ends with -qa (no other environment)
+ok   qa: AppProjects platform, monitoring, apps are rendered
+ok   qa: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+ok   qa: the projects are created first (wave -20)
+ok   qa: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'php-web-app-prod']
+ok   prod: every child name ends with -prod (no other environment)
+ok   prod: AppProjects platform, monitoring, apps are rendered
+ok   prod: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal
+ok   prod: the projects are created first (wave -20)
+ok   prod: projects have one source, destinations derived from their children, explicit kinds and no wildcard
+ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   the three environments render identically apart from the environment name
+ok   ci/default-values.yaml renders
+ok   ci/order-values.yaml renders
+ok   the order fixture adds a platform and a monitoring child with existing paths
+ok   fixture images are the immutable app1 image of the dev overlay
+ok   argocd/root.sh exists
+ok   argocd/root/project.yaml exists
+ok   argocd/root/application.yaml exists
+ok   argocd/root/default-project.yaml exists
+ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+ok   the default project is locked down (no sources, no destinations, no wildcard)
+ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+ok   argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)
+ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+ok   argocd-root.yaml: permissions contents: read
+ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+ok   argocd-root.yaml: actions pinned by commit SHA
+ok   php-web-app dev: the page shows ENVIRONMENT=dev
+ok   php-web-app dev: no deprecated patchesStrategicMerge
+ok   php-web-app qa: the page shows ENVIRONMENT=qa
+ok   php-web-app qa: no deprecated patchesStrategicMerge
+ok   php-web-app prod: the page shows ENVIRONMENT=prod
+ok   php-web-app prod: no deprecated patchesStrategicMerge
+ok   legacy app-of-apps is removed
+ok   legacy root-app/templates/app-of-apps.yaml is removed
+ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+ok   legacy infrastructure/argocd/applications/root.yaml is removed
+ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+ok   legacy infrastructure/argocd/projects/default.yaml is removed
+ok   versions.env defines WEBHOOK_FALLBACK
+ok   versions.env defines RELAY_TUNNEL_IMAGE
+ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+ok   versions.env defines RELAY_GATE_IMAGE
+ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+ok   RELAY_GATE_IMAGE has a version tag, not latest
+ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+ok   relay kustomization: namespace argocd, deployment.yaml
+ok   relay kustomization generates the gate ConfigMap from gate.conf
+ok   relay pod: containers gate and tunnel only
+ok   relay: one replica (one tunnel, one URL)
+ok   relay pod: no service account token mounted
+ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate
+ok   gate: listens on 8080 only
+ok   gate: exactly one proxied location, the exact path /api/webhook
+ok   gate: only POST is allowed on the webhook path
+ok   gate: every other path answers 404
+ok   gate: forwards to argocd-server in the argocd namespace
+ok   gate: no version banner, bounded body size
+ok   set-detection.sh: set -euo pipefail
+ok   set-detection.sh: no xtrace (it would print the secret)
+ok   set-detection.sh: TLS is always verified
+ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+ok   set-detection.sh: the secret is never part of an argument list
+ok   set-detection.sh: every kubectl call names its kubeconfig file
+ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+ok   the promotion scripts, the workflow, CODEOWNERS, the documents and the tests exist
+ok   legacy .github/workflows/promote-apps.yaml is removed (direct commit, latest argocd CLI, kubeconfig secret, use-context, masked failures)
+ok   .github/workflows/promote.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+ok   .github/workflows/promote.yaml: inputs source (dev, qa), target (qa, prod), applications, base_branch
+ok   .github/workflows/promote.yaml: a GitHub-hosted runner
+ok   .github/workflows/promote.yaml: permissions contents: read, and for the job contents: write and pull-requests: write only
+ok   .github/workflows/promote.yaml: no expression inside a run script (inputs reach the script through the environment)
+ok   .github/workflows/promote.yaml: it only calls scripts/promote/open-pr.sh
+ok   .github/workflows/promote.yaml: the only credential is the workflow's own token
+ok   .github/workflows/promote.yaml: no kubeconfig
+ok   .github/workflows/promote.yaml: no kubectl
+ok   .github/workflows/promote.yaml: no ArgoCD CLI
+ok   .github/workflows/promote.yaml: no context switch
+ok   .github/workflows/promote.yaml: no masked failure
+ok   .github/workflows/promote.yaml: no [skip ci]
+ok   .github/workflows/promote.yaml: no secret other than the workflow token
+ok   .github/workflows/promote.yaml: no git push of its own (the script pushes the promotion branch, never the base)
+ok   .github/workflows/promote.yaml: actions pinned by commit SHA
+ok   scripts/promote/open-pr.sh: set -euo pipefail
+ok   scripts/promote/open-pr.sh: no kubeconfig
+ok   scripts/promote/open-pr.sh: no kubectl
+ok   scripts/promote/open-pr.sh: no ArgoCD CLI
+ok   scripts/promote/open-pr.sh: no context switch
+ok   scripts/promote/open-pr.sh: no masked failure
+ok   scripts/promote/open-pr.sh: no [skip ci]
+ok   scripts/promote/protect.sh: set -euo pipefail
+ok   scripts/promote/protect.sh: no kubeconfig
+ok   scripts/promote/protect.sh: no kubectl
+ok   scripts/promote/protect.sh: no ArgoCD CLI
+ok   scripts/promote/protect.sh: no context switch
+ok   scripts/promote/protect.sh: no masked failure
+ok   scripts/promote/protect.sh: no [skip ci]
+ok   scripts/promote/open-pr.sh: pushes the promotion branch only (one explicit refspec, no force, never the base)
+ok   scripts/promote/open-pr.sh: opens a pull request against the base
+ok   scripts/promote/open-pr.sh: creates the missing labels before it creates a branch, and labels the pull request
+ok   scripts/promote/open-pr.sh: stages explicit paths, never git add -A
+ok   scripts/promote/open-pr.sh refuses promoting dev straight to prod with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses a base branch with a space with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses a base branch with shell metacharacters with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses an invalid application list with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses no target with exit 2 before any change
+ok   scripts/promote/protect.sh: sets code-owner review and the workflow pull-request permission
+ok   scripts/promote/protect.sh refuses to apply without --yes (exit 2)
+ok   promotion-checks.yaml runs the static checks, the unit tests, the stub test of open-pr.sh and their self-tests (no cluster, no GitHub side effect)
+ok   CODEOWNERS names an owner for the production overlays
+ok   every newTag of every overlay is an immutable sha-<7 hex> tag
+ok   promote.py and its tests are listed as shared files (the push scenario promotes the same way)
+ok   docs/promotion.md covers the scripts, the review gate and the trade-off of the workflow token
+argocd static checks: all passed

@@ -1,0 +1,8 @@
+ok   self-test: 'the pushed branch stays when the pull request is refused' is caught
+ok   self-test: 'the pull request is created without its labels' is caught
+ok   self-test: 'a dirty checkout is accepted' is caught
+ok   self-test: 'a checkout behind the base is accepted' is caught
+ok   self-test: 'an existing promotion branch is accepted' is caught
+ok   self-test: 'the labels are not created' is caught
+ok   self-test: 'the tags are not checked before anything is created' is caught
+ok   self-test: 'a local branch is left behind when the promotion fails' is caught

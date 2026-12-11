@@ -1,0 +1,70 @@
+== promotion test (dev qa prod), application app2, base branch promo-test-110821, ArgoCD v3.4.16, ec7b39e (2026-12-11T11:08Z)
+-- 0. a throw-away base branch with a baseline: dev runs the current app2, qa and prod an older real release (sha-9422a87)
+ok   the current tag of app2 in dev (sha-2b010fa) is an immutable tag
+ok   the baseline tag sha-9422a87 differs from the current tag
+remote: 
+remote: Create a pull request for 'promo-test-110821' on GitHub by visiting:        
+remote:      https://github.com/triplom/infrastructure-repo-argocd/pull/new/promo-test-110821        
+remote: 
+ok   the throw-away base branch promo-test-110821 exists on GitHub with qa and prod at sha-9422a87 and dev at sha-2b010fa
+ok   main is untouched (the base branch is a copy)
+-- 1. three clusters (spec 002), ArgoCD (spec 004) and the roots (spec 005) following promo-test-110821
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+ok   dev: argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   dev: argocd/root.sh converges on promo-test-110821 (exit 0)
+ok   qa: argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   qa: argocd/root.sh converges on promo-test-110821 (exit 0)
+ok   prod: argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   prod: argocd/root.sh converges on promo-test-110821 (exit 0)
+ok   baseline: dev runs sha-2b010fa
+ok   baseline: qa and prod run sha-9422a87
+ok   baseline: the image of dev is not the image of qa (different digests)
+-- 2. refusals: nothing is created
+ok   dev straight to prod: exit 2 and the message says why
+ok   an unknown application: exit 2 and the message names it
+ok   a base branch that does not exist: exit 2
+ok   no refused run created a branch
+-- 3. promote dev to qa: a pull request, a merge, ArgoCD converges in qa only
+ok   dev-to-qa: open-pr.sh exits 0 and opens a pull request
+ok   dev-to-qa: the pull request targets promo-test-110821, not main
+ok   dev-to-qa: the pull request changes exactly the qa overlay of app2
+ok   dev-to-qa: the diff is one line removed and one added: the newTag of app2
+ok   dev-to-qa: the pull request is labelled promotion and env:qa
+ok   dev-to-qa: before the merge the target cluster still runs the old release
+ok   dev-to-qa: the merge commit is the tip of promo-test-110821 on GitHub
+merged #54 into promo-test-110821; waiting for ArgoCD in qa-cluster to notice (its own polling, nothing is nudged; up to 900s)
+ok   dev-to-qa: the Application of qa-cluster compared the merge commit (it noticed the merge, 263s after it)
+ok   dev-to-qa: ArgoCD converged in qa-cluster: app2 runs sha-2b010fa, Synced and Healthy (293s after the merge)
+ok   dev-to-qa: the image running in qa-cluster is the image of dev (same digest)
+ok   dev is unchanged and prod still runs sha-9422a87
+ok   the other applications of qa did not change (their overlays equal those of dev)
+-- 4. promote qa to prod: the same, in prod
+ok   qa-to-prod: open-pr.sh exits 0 and opens a pull request
+ok   qa-to-prod: the pull request targets promo-test-110821, not main
+ok   qa-to-prod: the pull request changes exactly the prod overlay of app2
+ok   qa-to-prod: the diff is one line removed and one added: the newTag of app2
+ok   qa-to-prod: the pull request is labelled promotion and env:prod
+ok   qa-to-prod: before the merge the target cluster still runs the old release
+ok   qa-to-prod: the merge commit is the tip of promo-test-110821 on GitHub
+merged #55 into promo-test-110821; waiting for ArgoCD in prod-cluster to notice (its own polling, nothing is nudged; up to 900s)
+ok   qa-to-prod: the Application of prod-cluster compared the merge commit (it noticed the merge, 171s after it)
+ok   qa-to-prod: ArgoCD converged in prod-cluster: app2 runs sha-2b010fa, Synced and Healthy (218s after the merge)
+ok   qa-to-prod: the image running in prod-cluster is the image of dev (same digest)
+ok   after both promotions the three overlays carry the same tag
+ok   after both promotions the three clusters run the same image (same digest)
+-- 5. a repeat finds nothing to promote
+ok   a second dev to qa: exit 0 and nothing to promote
+ok   no branch and no pull request was created
+-- 6. nothing left behind
+ok   dev: argocd/teardown.sh exits 0
+ok   qa: argocd/teardown.sh exits 0
+ok   prod: argocd/teardown.sh exits 0
+ok   the throw-away base branch is deleted
+ok   no promote/* branch is left
+ok   the labels that the test caused to be created (promotion, env:qa, env:prod) are removed again
+ok   main is still untouched
+ok   the sandbox kubeconfig is byte-identical
+ok   the user's real ~/.kube/config is byte-identical
+== promotion test: 55 checks, 0 failed

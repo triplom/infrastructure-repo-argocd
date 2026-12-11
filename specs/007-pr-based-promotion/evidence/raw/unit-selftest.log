@@ -1,0 +1,8 @@
+ok   self-test: 'a promotion may skip qa' is caught
+ok   self-test: 'mutable tags are promoted' is caught
+ok   self-test: '--dry-run writes' is caught
+ok   self-test: 'quotes and indentation are lost' is caught
+ok   self-test: 'an image missing in the target is ignored' is caught
+ok   self-test: 'the registry is not asked' is caught
+ok   self-test: 'an unreachable registry counts as a pass' is caught
+ok   self-test: 'an unchanged tag is reported as a change' is caught
