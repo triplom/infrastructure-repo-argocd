@@ -15,7 +15,7 @@ OPEN_PR = "scripts/promote/open-pr.sh"
 PROTECT = "scripts/promote/protect.sh"
 PROMOTE = "scripts/promote/promote.py"
 FILES = (PROMOTE, "scripts/promote/tests/test_promote.py", OPEN_PR, PROTECT, WF, ".github/CODEOWNERS", "docs/promotion.md", "docs/decisions/007-promotion-pull-request.md",
-         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml")
+         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py")
 FORBIDDEN = {
     "kubeconfig": r"KUBECONFIG|kubeconfig",
     "kubectl": r"\bkubectl\b",
@@ -94,6 +94,8 @@ def check_promotion(root, res):
         res.check(len(pushes) == 1 and "refs/heads/${BRANCH}" in pushes[0] and not re.search(r"--force|-f\b|\$\{BASE\}|HEAD:|:main", pushes[0]),
                   f"{OPEN_PR}: pushes the promotion branch only (one explicit refspec, no force, never the base)", f"{OPEN_PR}: must contain exactly one git push of refs/heads/${{BRANCH}}, never forced, never the base (got {pushes})")
         res.check("gh pr create" in c and "--base" in c, f"{OPEN_PR}: opens a pull request against the base", f"{OPEN_PR}: must open the pull request with gh pr create --base")
+        res.check("gh label create" in c and "git checkout -q -b" in c and c.index("gh label create") < c.index("git checkout -q -b") and c.count("--label ") >= 2,
+                  f"{OPEN_PR}: creates the missing labels before it creates a branch, and labels the pull request", f"{OPEN_PR}: must create the missing labels (gh label create) before the branch and pass --label promotion and --label env:<to> to gh pr create")
         res.check(re.search(r"git\s+(?:-c\s+\S+\s+)*add\s+(?!-A|\.|--all)", c) is not None and not re.search(r"git\s+add\s+(-A|\.|--all)", c), f"{OPEN_PR}: stages explicit paths, never git add -A", f"{OPEN_PR}: must stage explicit paths only")
         for desc, args, word in (("promoting dev straight to prod", ["--from", "dev", "--to", "prod", "--applications", "all"], "prod"), ("a base branch with a space", ["--from", "dev", "--to", "qa", "--applications", "all", "--base", "a b"], "base"),
                                  ("a base branch with shell metacharacters", ["--from", "dev", "--to", "qa", "--applications", "all", "--base", "main;id"], "base"), ("an invalid application list", ["--from", "dev", "--to", "qa", "--applications", "a;b"], "applications"),
@@ -108,8 +110,8 @@ def check_promotion(root, res):
 
     # the CI job of the checks
     ci = code(read(root, ".github/workflows/promotion-checks.yaml")) if exists(root, ".github/workflows/promotion-checks.yaml") else ""
-    res.check(all(w in ci for w in ("argocd/tests/static-checks.sh --self-test", "scripts/promote/tests/test_promote.py --self-test")) and not re.search(r"\bkind\b.*create|promotion\.sh", ci),
-              "promotion-checks.yaml runs the static checks, the unit tests and both self-tests (no cluster, no GitHub side effect)", "promotion-checks.yaml must run the static checks and the unit tests with their self-tests, and not the live test")
+    res.check(all(w in ci for w in ("argocd/tests/static-checks.sh --self-test", "scripts/promote/tests/test_promote.py --self-test", "argocd/tests/promotion_stub_test.py --self-test")) and not re.search(r"\bkind\b.*create|promotion\.sh", ci),
+              "promotion-checks.yaml runs the static checks, the unit tests, the stub test of open-pr.sh and their self-tests (no cluster, no GitHub side effect)", "promotion-checks.yaml must run the static checks, the unit tests and the stub test with their self-tests, and not the live test")
 
     # CODEOWNERS
     co = read(root, ".github/CODEOWNERS") if exists(root, ".github/CODEOWNERS") else ""
@@ -152,6 +154,8 @@ def mutations(sub, append, create):
         ("workflow pushes by itself", append(WF, "\n      - run: git push origin HEAD\n")),
         ("CI does not run the unit tests", sub(".github/workflows/promotion-checks.yaml", r"python3 scripts/promote/tests/test_promote\.py --self-test", "echo skipped")),
         ("open-pr.sh pushes the base branch", sub(OPEN_PR, r'git push -q origin "\$\{BRANCH\}:refs/heads/\$\{BRANCH\}"', 'git push -q origin "${BRANCH}:refs/heads/${BASE}"')),
+        ("CI does not run the stub test", sub(".github/workflows/promotion-checks.yaml", r"python3 argocd/tests/promotion_stub_test\.py --self-test", "echo skipped")),
+        ("open-pr.sh does not create the labels", sub(OPEN_PR, r"gh label create", "gh label list")),
         ("open-pr.sh stages everything", sub(OPEN_PR, r"git (-c \S+ )*add [^\n]*", "git add -A")),
         ("open-pr.sh calls kubectl", append(OPEN_PR, "\nkubectl get nodes\n")),
         ("protect.sh applies without --yes", sub(PROTECT, r"--yes", "--no-such-flag", 0)),

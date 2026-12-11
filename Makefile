@@ -36,7 +36,7 @@ help:
 	@echo "  detection-status    JSON per cluster: recorded variant against the live settings"
 	@echo "  detection-test      Static checks, stub test and acceptance test without GitHub (ALL=1 for three clusters)"
 	@echo "  detection-evidence  The real GitHub run with the latency distributions (needs gh and the owner's go-ahead)"
-	@echo "  promote-test        Static checks, unit tests and their self-test of the promotion (no GitHub, no cluster)"
+	@echo "  promote-test        Static checks, unit tests, stub test of open-pr.sh and their self-tests (no GitHub, no cluster)"
 	@echo "  promote-live        Live promotion dev>qa>prod through real pull requests on a throw-away branch (needs gh and the owner's go-ahead)"
 	@echo "  promote-evidence    The same, writing the thesis evidence (docs/evidence.md)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
@@ -143,6 +143,8 @@ promote-test:
 	./argocd/tests/static-checks.sh --self-test
 	python3 scripts/promote/tests/test_promote.py
 	python3 scripts/promote/tests/test_promote.py --self-test
+	python3 argocd/tests/promotion_stub_test.py
+	python3 argocd/tests/promotion_stub_test.py --self-test
 
 # Opens real pull requests against a throw-away branch of the repository (main is never touched); needs the owner's go-ahead.
 promote-live:

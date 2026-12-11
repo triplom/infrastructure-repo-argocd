@@ -60,6 +60,8 @@ if [ -n "${EVID}" ] && [ -z "${PROMOTION_TEST_CHILD:-}" ]; then
   mkdir -p "${EVID}/raw" "${EVID}/prs"
   python3 "${REPO}/scripts/promote/tests/test_promote.py" --report "${EVID}/raw/unit-report.json" >"${EVID}/raw/unit-tests.log" 2>&1 || { echo "REFUSING to continue: the unit tests of promote.py failed (raw/unit-tests.log)" >&2; exit 2; }
   python3 "${REPO}/scripts/promote/tests/test_promote.py" --self-test >"${EVID}/raw/unit-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the unit tests failed (raw/unit-selftest.log)" >&2; exit 2; }
+  python3 "${HERE}/promotion_stub_test.py" >"${EVID}/raw/stub-test.log" 2>&1 || { echo "REFUSING to continue: the stub test of open-pr.sh failed (raw/stub-test.log)" >&2; exit 2; }
+  python3 "${HERE}/promotion_stub_test.py" --self-test >"${EVID}/raw/stub-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the stub test failed (raw/stub-selftest.log)" >&2; exit 2; }
   args=(--github --app "${APP}" --old-tag "${OLD_TAG}" --timeout "${TIMEOUT}" --evidence "${EVID}")
   if [ "${KEEP}" = 1 ]; then args+=(--keep); fi
   if [ "${USE_EXISTING}" = 1 ]; then args+=(--use-existing); fi
@@ -164,10 +166,11 @@ overlay_tag() { # ENV: the tag of APP's image in the overlay of ENV on the base 
   git -C "${TMP}/view" fetch -q origin "${BASE}"
   git -C "${TMP}/view" show "origin/${BASE}:apps/${APP}/overlays/$1/kustomization.yaml" | sed -n 's/^ *newTag: *"\{0,1\}\([^" #]*\).*/\1/p' | head -1
 }
-running() { # ENV FIELD: tag | digest | sync | health of APP in the cluster of ENV
+running() { # ENV FIELD: tag | digest | revision | sync | health of APP in the cluster of ENV
   case "$2" in
     tag) kc "$1" -n "${APP}-$1" get deployment "${APP}" -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/.*://' ;;
     digest) kc "$1" -n "${APP}-$1" get pods -l "app=${APP}" -o jsonpath='{.items[0].status.containerStatuses[0].imageID}' | sed 's/.*@//' ;;
+    revision) kc "$1" -n argocd get application "${APP}-$1" -o jsonpath='{.status.sync.revision}' ;;
     sync) kc "$1" -n argocd get application "${APP}-$1" -o jsonpath='{.status.sync.status}' ;;
     health) kc "$1" -n argocd get application "${APP}-$1" -o jsonpath='{.status.health.status}' ;;
   esac
@@ -182,15 +185,17 @@ tags_equal() { [ "$(overlay_tag dev)" = "$(overlay_tag qa)" ] && [ "$(overlay_ta
 converged_to() { # ENV TAG: the application of ENV runs TAG, Synced and Healthy
   [ "$(running "$1" tag)" = "$2" ] && [ "$(running "$1" sync)" = Synced ] && [ "$(running "$1" health)" = Healthy ] && [ "$(kc "$1" -n "${APP}-$1" get deployment "${APP}" -o jsonpath='{.status.readyReplicas}')" = "$(kc "$1" -n "${APP}-$1" get deployment "${APP}" -o jsonpath='{.spec.replicas}')" ]
 }
-wait_converged() { # ENV TAG: seconds until converged, printed; return 1 on timeout
-  local t0 spent
-  t0="$(date +%s)"
+DETECT_AT=""
+wait_converged() { # ENV TAG SHA T0: until ENV runs TAG, Synced and Healthy; sets DETECT_AT (when the Application first compared the merge commit SHA, seconds after T0, 5 s resolution); return 1 on timeout
+  local spent
+  DETECT_AT=""
   while ! converged_to "$1" "$2" >/dev/null 2>&1; do
-    spent=$(($(date +%s) - t0))
+    spent=$(($(date +%s) - $4))
+    if [ -z "${DETECT_AT}" ] && [ "$(running "$1" revision 2>/dev/null)" = "$3" ]; then DETECT_AT="${spent}"; fi
     if [ "${spent}" -ge "${TIMEOUT}" ]; then return 1; fi
     sleep 5
   done
-  echo "$(($(date +%s) - t0))"
+  if [ -z "${DETECT_AT}" ] && [ "$(running "$1" revision 2>/dev/null)" = "$3" ]; then DETECT_AT="$(($(date +%s) - $4))"; fi
 }
 fresh_clone() { # DIR: a clean checkout of the base branch
   rm -rf "$1"
@@ -199,7 +204,7 @@ fresh_clone() { # DIR: a clean checkout of the base branch
 branches_left() { git ls-remote "${URL}" 'refs/heads/promote/*' | wc -l; }
 
 printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
-echo 'promotion,from,to,pull_request,files_changed,lines_added,lines_removed,merge_to_converged_seconds' >"${DATA}/sequence.csv"
+echo 'promotion,from,to,pull_request,files_changed,lines_added,lines_removed,merge_to_detected_seconds,merge_to_converged_seconds' >"${DATA}/sequence.csv"
 echo 'phase,environment,overlay_tag,deployment_tag,pod_image_digest,sync,health' >"${DATA}/running.csv"
 
 cleanup() {
@@ -264,7 +269,7 @@ check "a base branch that does not exist: exit 2" rc_and_out 2 "does not exist"
 check "no refused run created a branch" same "$(branches_left)" "${before}"
 
 promote() { # FROM TO LABEL: open the PR, check its diff, merge it, wait for ArgoCD in the target cluster only
-  local from="$1" to="$2" label="$3" url num files added removed t_merge secs
+  local from="$1" to="$2" label="$3" url num files added removed t_merge secs merge_sha labels
   fresh_clone "${TMP}/clone"
   run env -C "${TMP}/clone" PROMOTE_GIT_NAME=promotion-test PROMOTE_GIT_EMAIL=promotion-test@users.noreply.github.com bash "${OPENPR}" --from "${from}" --to "${to}" --applications all --base "${BASE}"
   cp "${OUT}" "${DATA}/raw/open-pr-${label}.log"
@@ -279,13 +284,18 @@ promote() { # FROM TO LABEL: open the PR, check its diff, merge it, wait for Arg
   removed="$(grep -c '^- ' "${DATA}/prs/pr-${label}.diff")"
   check "${label}: the diff is one line removed and one added: the newTag of ${APP}" bash -c "[ ${added} = 1 ] && [ ${removed} = 1 ] && grep -q '^-  newTag: ${OLD_TAG}\$' '${DATA}/prs/pr-${label}.diff' && grep -q '^+  newTag: ${NEW_TAG}\$' '${DATA}/prs/pr-${label}.diff'"
   gh pr view "${num}" --repo "${GITHUB_REPO}" --json number,title,baseRefName,headRefName,state,isDraft,labels --jq '{number,title,base:.baseRefName,head:.headRefName,state,draft:.isDraft,labels:[.labels[].name]}' >"${DATA}/prs/pr-${label}.json"
+  labels="$(gh pr view "${num}" --repo "${GITHUB_REPO}" --json labels --jq '[.labels[].name] | sort | join(",")')"
+  check "${label}: the pull request is labelled promotion and env:${to}" same "${labels}" "env:${to},promotion"
   check "${label}: before the merge the target cluster still runs the old release" same "$(running "${to}" tag)" "${OLD_TAG}"
   gh pr merge "${num}" --repo "${GITHUB_REPO}" --squash --delete-branch --subject "promote(${APP}): ${from} -> ${to} (#${num})" --body "Throw-away promotion test (spec 007) on the branch ${BASE}." >/dev/null
   t_merge="$(date +%s)"
+  merge_sha="$(gh pr view "${num}" --repo "${GITHUB_REPO}" --json mergeCommit --jq .mergeCommit.oid)"
+  check "${label}: the merge commit is the tip of ${BASE} on GitHub" same "${merge_sha}" "$(git ls-remote "${URL}" "refs/heads/${BASE}" | cut -f1)"
   echo "merged #${num} into ${BASE}; waiting for ArgoCD in ${to}-cluster to notice (its own polling, nothing is nudged; up to ${TIMEOUT}s)"
   secs="timeout"
-  if wait_converged "${to}" "${NEW_TAG}" >/dev/null; then secs="$(($(date +%s) - t_merge))"; fi
-  printf '%s,%s,%s,%s,%s,%s,%s,%s\n' "${label}" "${from}" "${to}" "${num}" "$(tr ',' '\n' <<<"${files}" | wc -l)" "${added}" "${removed}" "${secs}" >>"${DATA}/sequence.csv"
+  if wait_converged "${to}" "${NEW_TAG}" "${merge_sha}" "${t_merge}"; then secs="$(($(date +%s) - t_merge))"; fi
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${label}" "${from}" "${to}" "${num}" "$(tr ',' '\n' <<<"${files}" | wc -l)" "${added}" "${removed}" "${DETECT_AT:-n/a}" "${secs}" >>"${DATA}/sequence.csv"
+  check "${label}: the Application of ${to}-cluster compared the merge commit (it noticed the merge, ${DETECT_AT:-n/a}s after it)" bash -c "[ '${DETECT_AT}' != '' ]"
   check "${label}: ArgoCD converged in ${to}-cluster: ${APP} runs ${NEW_TAG}, Synced and Healthy (${secs}s after the merge)" bash -c "[ '${secs}' != timeout ]"
   record "after-${label}"
   check "${label}: the image running in ${to}-cluster is the image of dev (same digest)" same "$(running "${to}" digest)" "$(running dev digest)"

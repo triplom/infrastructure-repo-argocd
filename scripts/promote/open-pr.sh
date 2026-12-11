@@ -6,7 +6,8 @@
 #
 # Run in a CLEAN checkout of the base branch (the workflow does: actions/checkout of the base); the repository is the one of the current directory. It runs scripts/promote/promote.py with --verify-registry, commits
 # only apps/<app>/overlays/<to>/kustomization.yaml, pushes the promotion branch `promote/<to>-<apps>-<run>` (never the base) and opens the pull request with
-# `gh` (GH_TOKEN: the workflow token, or a person's token on the host). Nothing to promote: no branch, no pull request, exit 0.
+# `gh` (GH_TOKEN: the workflow token, or a person's token on the host), labelled `promotion` and `env:<to>` (the labels are created when missing). Nothing to promote:
+# no branch, no pull request, no label, exit 0.
 # Environment: GH_TOKEN (required), PROMOTE_GIT_NAME / PROMOTE_GIT_EMAIL (default: github-actions[bot]), GITHUB_RUN_ID (branch suffix; default: the time).
 # Exit codes: 0 pull request opened or nothing to promote | 1 a step failed | 2 usage or pre-flight failure (nothing was changed).
 set -euo pipefail
@@ -22,7 +23,7 @@ while [ $# -gt 0 ]; do
     --to) DST="${2:-}"; shift 2 ;;
     --applications) APPS="${2:-}"; shift 2 ;;
     --base) BASE="${2:-}"; shift 2 ;;
-    -h | --help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die 2 "unknown option $1" ;;
   esac
 done
@@ -41,6 +42,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die 2 "run inside a 
 cd "${REPO_ROOT}"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die 2 "the checkout is not clean: run in a clean checkout of ${BASE}"
 LOCAL="$(git rev-parse HEAD)"
+START="$(git symbolic-ref -q --short HEAD || git rev-parse HEAD)" # the branch (or commit) to return to
 REMOTE="$(git ls-remote origin "refs/heads/${BASE}" | cut -f1)"
 [ -n "${REMOTE}" ] || die 2 "the base branch ${BASE} does not exist on origin"
 [ "${LOCAL}" = "${REMOTE}" ] || die 2 "HEAD (${LOCAL:0:7}) is not the tip of ${BASE} on origin (${REMOTE:0:7}): run in an up-to-date checkout of ${BASE}"
@@ -64,12 +66,21 @@ SLUG="all"
 if [ "${APPS}" != all ]; then SLUG="${APPS//,/-}"; fi
 BRANCH="promote/${DST}-${SLUG}-${GITHUB_RUN_ID:-$(date -u +%Y%m%d%H%M%S)}"
 [ -z "$(git ls-remote --heads origin "refs/heads/${BRANCH}")" ] || die 2 "the branch ${BRANCH} exists already"
+
+# the labels exist (created when missing) before anything is created, so that a failure here leaves nothing behind
+EXISTING="$(gh label list --limit 200 --json name --jq '.[].name')" || die 1 "the labels of the repository could not be listed"
+for label in promotion "env:${DST}"; do
+  if ! grep -qxF -- "${label}" <<<"${EXISTING}"; then
+    gh label create "${label}" --color 0e8a16 --description "Promotion pull request (spec 007)" >/dev/null || die 1 "the label '${label}' could not be created"
+  fi
+done
+
 NAME="${PROMOTE_GIT_NAME:-github-actions[bot]}"
 EMAIL="${PROMOTE_GIT_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}"
 
 # 2. the promotion on its own branch
 git checkout -q -b "${BRANCH}"
-CHANGES="$(python3 "${HERE}/promote.py" --from "${SRC}" --to "${DST}" "${SEL[@]}" --verify-registry)" || { git checkout -q -; exit 1; }
+CHANGES="$(python3 "${HERE}/promote.py" --from "${SRC}" --to "${DST}" "${SEL[@]}" --verify-registry)" || { git checkout -q "${START}"; git branch -q -D "${BRANCH}"; exit 1; }
 mapfile -t FILES < <(sed -n 's/^CHANGE \([^ ]*\) .*/apps\/\1\/overlays\/'"${DST}"'\/kustomization.yaml/p' <<<"${CHANGES}" | sort -u)
 [ "${#FILES[@]}" -gt 0 ] || die 1 "the promotion reported changes but no file"
 git add -- "${FILES[@]}"
@@ -102,11 +113,12 @@ ${LIST}
 ## Review
 ${REVIEW}
 BODYEOF
-URL="$(gh pr create --base "${BASE}" --head "${BRANCH}" --title "${TITLE}" --body-file "${BODY}")" || die 1 "the pull request could not be created"
-for label in promotion "env:${DST}"; do
-  if ! gh pr edit "${URL}" --add-label "${label}" >/dev/null 2>&1; then echo "note: the label '${label}' could not be added (it does not exist yet: scripts/promote/protect.sh creates it)" >&2; fi
-done
-git checkout -q "${LOCAL}"
+if ! URL="$(gh pr create --base "${BASE}" --head "${BRANCH}" --title "${TITLE}" --body-file "${BODY}" --label promotion --label "env:${DST}")"; then
+  # nothing is left behind: the pushed branch is removed again (the usual cause: the repository does not allow workflows to create pull requests)
+  if ! gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/${BRANCH}" >/dev/null 2>&1; then echo "WARNING: the branch ${BRANCH} could not be removed; delete it by hand" >&2; fi
+  die 1 "the pull request could not be created (the branch ${BRANCH} was removed again)"
+fi
+git checkout -q "${START}"
 printf '%s\n' "${CHANGES}"
 echo "PR ${URL}"
 echo "RESULT opened ${URL} branch=${BRANCH} base=${BASE} from=${SRC} to=${DST} apps=${APPS}"

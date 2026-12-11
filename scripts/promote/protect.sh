@@ -8,8 +8,9 @@
 # apply   branch protection on BRANCH: pull requests only, code-owner review required (.github/CODEOWNERS names the owner of apps/*/overlays/prod/), stale
 #         approvals dismissed, no force push, no deletion, administrators NOT enforced (the owner can still administer); the repository setting "workflows may
 #         create pull requests" (can_approve_pull_request_reviews) switched ON, because a workflow can only open a pull request with it, and the same setting
-#         lets a workflow approve one: the gate is the CODEOWNERS review, which a bot's approval does not satisfy; the labels `promotion`, `env:qa`, `env:prod`.
-# revert  the protection removed, the setting switched OFF again (the labels stay).
+#         lets a workflow approve one: the gate is the CODEOWNERS review, which a bot's approval does not satisfy.
+#         (The labels are created by open-pr.sh when missing; the settings capture lists them.)
+# revert  the protection removed, the setting switched OFF again.
 # Needs `gh` logged in with administration rights on the repository. Applying and reverting need --yes: they change the settings of a public repository.
 # --out DIR receives settings-<phase>.json (before and after). Exit codes: 0 ok | 1 a call failed | 2 usage or pre-flight failure (nothing was changed).
 set -euo pipefail
@@ -71,7 +72,6 @@ case "${MODE}" in
     printf '%s' '{"required_status_checks":null,"enforce_admins":false,"required_pull_request_reviews":{"dismiss_stale_reviews":true,"require_code_owner_reviews":true,"required_approving_review_count":0},"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}' |
       gh api -X PUT "repos/${REPO}/branches/${ENC}/protection" --input - >/dev/null || die 1 "the branch protection could not be applied"
     printf '%s' '{"default_workflow_permissions":"read","can_approve_pull_request_reviews":true}' | gh api -X PUT "repos/${REPO}/actions/permissions/workflow" --input - >/dev/null || die 1 "the workflow permission could not be set"
-    for l in promotion env:qa env:prod; do gh label create "${l}" --repo "${REPO}" --color 0e8a16 --description "Promotion pull request (spec 007)" --force >/dev/null || die 1 "the label ${l} could not be created"; done
     capture after
     ;;
   revert)

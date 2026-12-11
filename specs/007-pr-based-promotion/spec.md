@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft (awaiting owner review)
+**Status**: Implemented, evidence run in progress (owner decision 2026-12-11: `main` stays unprotected so that `ci-pipeline.yaml` keeps committing dev tags; the review gate is built and demonstrated on a protected throw-away branch, not enforced on `main`)
 
 **Input**: Issue triplom/infrastructure-repo-argocd#9; baseline findings L-03 and L-04; constitution III (environment promotion is a Git change, commit or pull request, in both scenarios) and the principle that CI never holds cluster credentials; owner rule: every deployment, test and metric needs evidence (`docs/evidence.md`), planned before implementing.
 
@@ -74,10 +74,10 @@ The decision, the semantics, the live sequence, the review gate and the negative
 
 ### Functional Requirements
 - **FR-001**: `scripts/promote/promote.py` (a shared file) MUST implement the promotion: `--from`/`--to` only `dev` to `qa` or `qa` to `prod`; applications by name or `--all`; each image of the target overlay gets the source's tag; only `newTag` lines of `apps/<app>/overlays/<to>/kustomization.yaml` change, formatting preserved; tags must match `sha-[0-9a-f]{7}`; an image absent in the target is an error; `--verify-registry` checks GHCR anonymously; `--dry-run`; idempotent; machine-readable `CHANGE` and `RESULT` lines; exit 0 (changed or nothing to do), 1 (a check against the outside failed), 2 (usage or refusal, nothing changed).
-- **FR-002**: `scripts/promote/open-pr.sh` MUST create the branch from the base branch, run the promotion, commit only the target overlays with a message that names source, target, applications and tags (never `[skip ci]`), push the branch (never the base), open the pull request with labels and a body that lists the changes and states the review rule, and print its URL; no change means no branch and no pull request.
+- **FR-002**: `scripts/promote/open-pr.sh` MUST create the branch from the base branch, run the promotion, commit only the target overlays with a message that names source, target, applications and tags (never `[skip ci]`), push the branch (never the base), open the pull request with labels (`promotion`, `env:<to>`, created when missing, before anything else is created) and a body that lists the changes and states the review rule, and print its URL; no change means no branch, no pull request and no label; when the pull request cannot be created the pushed branch is removed again and the exit code is 1.
 - **FR-003**: `.github/workflows/promote.yaml` MUST replace `promote-apps.yaml` (removed) and satisfy User Story 2.
 - **FR-004**: `.github/CODEOWNERS` MUST name the owner for `apps/*/overlays/prod/`; `scripts/promote/protect.sh` MUST read, apply and revert the repository settings the gate needs (branch protection with code-owner review on a named branch; "workflows may create pull requests"), capturing the settings before and after, and MUST refuse to apply without `--yes`.
-- **FR-005**: Static checks (with self-test) MUST cover the workflow, the scripts' safety, CODEOWNERS, the overlays' tags and the documents; unit tests (fixtures) MUST cover FR-001 including every refusal; `argocd/tests/promotion.sh` MUST prove User Story 4 on real clusters; a CI job MUST run the static checks and the unit tests.
+- **FR-005**: Static checks (with self-test) MUST cover the workflow, the scripts' safety, CODEOWNERS, the overlays' tags and the documents; unit tests (fixtures) MUST cover FR-001 including every refusal; a stub test (a local bare repository as origin, a fake `gh` and a fake registry) MUST cover FR-002 including every failure and refusal; `argocd/tests/promotion.sh` MUST prove User Story 4 on real clusters; a CI job MUST run the static checks and the unit tests.
 - **FR-006**: `docs/promotion.md` and the decision records `docs/decisions/007-*.md` (pull request by workflow token with a code-owner gate, rather than a stored token or a direct commit) MUST state the limits and the security trade-off of letting a workflow create pull requests.
 - **FR-007**: Evidence per `docs/evidence.md` in `specs/007-pr-based-promotion/evidence/`.
 
@@ -85,7 +85,7 @@ The decision, the semantics, the live sequence, the review gate and the negative
 - **SC-001**: A promotion changes exactly the target overlay's tags to the source's; a repeat changes nothing; every refusal exits 2 with nothing changed (unit tests, tables).
 - **SC-002**: The live sequence dev to qa to prod: each target cluster runs the promoted image after the merge, the others did not move, the three overlays and the three running images end equal; seconds from merge to Healthy recorded.
 - **SC-003**: The workflow file has none of the forbidden elements (static checks); the real workflow run (after the merge) produces the pull request and nothing else.
-- **SC-004**: A production promotion by the workflow is blocked until the owner approves; a `qa` promotion is not (real run, after the merge).
+- **SC-004**: On a protected throw-away base branch, a production promotion by the workflow is blocked until the owner approves; a `qa` promotion is not (real run, after the merge). On `main` no review is enforced (owner's decision): stated as a limit.
 - **SC-005**: Nothing is merged by the tests into `main`; the throw-away base branch and the promotion branches are gone at the end; `~/.kube/config` unchanged.
 
 ## Assumptions

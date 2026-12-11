@@ -59,6 +59,17 @@ def main(d):
         if rows:
             add("Self-test of the unit tests: each deliberate defect of `promote.py` is caught by at least one test.", table(["Defect introduced in a copy of the script", "Result"], rows), "`raw/unit-selftest.log`")
 
+    stub = raw / "stub-test.log"
+    if stub.exists():
+        rows = [[m.group(2), m.group(3).replace("test_", "", 1).replace("_", " "), m.group(4)] for m in (re.match(r"^(test_\w+) \(__main__\.(\w+)\.(\w+)\) \.\.\. (ok|FAIL|ERROR)", l) for l in stub.read_text().splitlines()) if m]
+        if rows:
+            add(f"Stub test of `scripts/promote/open-pr.sh` (a local bare repository as origin, a fake `gh` and a fake registry): {len(rows)} cases.", table(["Group", "Case", "Result"], rows), "`raw/stub-test.log`")
+    sst = raw / "stub-selftest.log"
+    if sst.exists():
+        rows = [[m.group(2), "caught" if m.group(1) == "ok" else "NOT caught"] for m in (re.match(r"^(ok|FAIL)\s+self-test: '?(.*?)'? (?:is caught|did not catch)", l) for l in sst.read_text().splitlines()) if m]
+        if rows:
+            add("Self-test of the stub test: each deliberate defect of `open-pr.sh` is caught by at least one case.", table(["Defect introduced in a copy of the script", "Result"], rows), "`raw/stub-selftest.log`")
+
     sc = raw / "static-checks.log"
     if sc.exists():
         rows = []
@@ -83,9 +94,12 @@ def main(d):
 
     seq = read_csv(d / "sequence.csv")
     if seq:
-        rows = [[r["promotion"], f"{r['from']} to {r['to']}", f"#{r['pull_request']}", r["files_changed"], r["lines_added"], r["lines_removed"], r["merge_to_converged_seconds"]] for r in seq]
-        add("The promotion sequence: pull request, size of its diff and seconds from the merge to the target application Synced and Healthy (ArgoCD's own polling, nothing nudged).",
-            table(["Promotion", "Path", "Pull request", "Files", "Lines added", "Lines removed", "Merge to Healthy (s)"], rows), "`sequence.csv`")
+        def apply_secs(r):
+            return str(int(r["merge_to_converged_seconds"]) - int(r["merge_to_detected_seconds"])) if r["merge_to_detected_seconds"].isdigit() and r["merge_to_converged_seconds"].isdigit() else "n/a"
+        rows = [[r["promotion"], f"{r['from']} to {r['to']}", f"#{r['pull_request']}", r["files_changed"], r["lines_added"], r["lines_removed"], r["merge_to_detected_seconds"], apply_secs(r), r["merge_to_converged_seconds"]] for r in seq]
+        add("The promotion sequence: pull request, size of its diff, seconds from the merge until ArgoCD compared the merge commit (its own polling, nothing nudged; 5 s resolution), "
+            "seconds from then until the target application was Synced and Healthy, and the total.",
+            table(["Promotion", "Path", "Pull request", "Files", "Lines added", "Lines removed", "Merge to detected (s)", "Detected to Healthy (s)", "Merge to Healthy (s)"], rows), "`sequence.csv`")
     run = read_csv(d / "running.csv")
     if run:
         add("What each cluster runs at each phase: the tag in the overlay on the base branch, the tag of the Deployment, the digest of the running image and the state of the Application.",
