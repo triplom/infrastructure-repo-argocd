@@ -1,0 +1,1415 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app1-prod",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app1-prod\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app1-prod\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app1-prod\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app1/overlays/prod\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"006a-gateway-api-routes\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-14T17:04:36Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 13,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "app1-prod",
+                "namespace": "argocd",
+                "resourceVersion": "1917",
+                "uid": "e049e845-8e14-4ef7-8277-0cb61bd1ead5"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "app1-prod",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/app1/overlays/prod",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:05:15Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:04:37Z",
+                        "deployedAt": "2026-12-14T17:04:39Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/app1/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:39Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "path": "apps/app1/overlays/prod",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:37Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/app1-prod created",
+                                "name": "app1-prod",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/app1-config created",
+                                "name": "app1-config",
+                                "namespace": "app1-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app1:sha-9d2ac38"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "gateway.networking.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "HTTPRoute",
+                                "message": "httproute.gateway.networking.k8s.io/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "monitoring.coreos.com",
+                                "hookPhase": "Running",
+                                "kind": "ServiceMonitor",
+                                "message": "servicemonitor.monitoring.coreos.com/app1 created",
+                                "name": "app1",
+                                "namespace": "app1-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/app1/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:40Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "app1-config",
+                        "namespace": "app1-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "app1",
+                        "namespace": "app1-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "app1",
+                        "namespace": "app1-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute",
+                        "name": "app1",
+                        "namespace": "app1-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor",
+                        "name": "app1",
+                        "namespace": "app1-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "app1-prod",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/app1/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app2-prod",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app2-prod\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app2-prod\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app2-prod\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app2/overlays/prod\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"006a-gateway-api-routes\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-14T17:04:36Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 12,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "app2-prod",
+                "namespace": "argocd",
+                "resourceVersion": "1932",
+                "uid": "30db3754-dc46-4630-9204-95a62012f1fa"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "app2-prod",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/app2/overlays/prod",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:05:20Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:04:37Z",
+                        "deployedAt": "2026-12-14T17:04:39Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/app2/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:39Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "path": "apps/app2/overlays/prod",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:37Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/app2-prod created",
+                                "name": "app2-prod",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/app2-config created",
+                                "name": "app2-config",
+                                "namespace": "app2-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app2:sha-2b010fa"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "gateway.networking.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "HTTPRoute",
+                                "message": "httproute.gateway.networking.k8s.io/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "monitoring.coreos.com",
+                                "hookPhase": "Running",
+                                "kind": "ServiceMonitor",
+                                "message": "servicemonitor.monitoring.coreos.com/app2 created",
+                                "name": "app2",
+                                "namespace": "app2-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/app2/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:39Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "app2-config",
+                        "namespace": "app2-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "app2",
+                        "namespace": "app2-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "app2",
+                        "namespace": "app2-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute",
+                        "name": "app2",
+                        "namespace": "app2-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor",
+                        "name": "app2",
+                        "namespace": "app2-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "app2-prod",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/app2/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "0",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/order-monitoring-prod",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"0\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/order-monitoring-prod\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\",\"gitops.thesis/layer\":\"monitoring\"},\"name\":\"order-monitoring-prod\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"order-monitoring\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"monitoring\",\"source\":{\"path\":\"root-app/ci/fixtures/monitoring\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"006a-gateway-api-routes\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-14T17:04:33Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 9,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod",
+                    "gitops.thesis/layer": "monitoring"
+                },
+                "name": "order-monitoring-prod",
+                "namespace": "argocd",
+                "resourceVersion": "1561",
+                "uid": "8a1eeea7-f5b7-414f-91ea-3942a24b4439"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "order-monitoring",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "monitoring",
+                "source": {
+                    "path": "root-app/ci/fixtures/monitoring",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:04:35Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:04:34Z",
+                        "deployedAt": "2026-12-14T17:04:34Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:34Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "path": "root-app/ci/fixtures/monitoring",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:34Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/order-monitoring created",
+                                "name": "order-monitoring",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "ConfigMap",
+                                "message": "configmap/monitoring-ready created",
+                                "name": "monitoring-ready",
+                                "namespace": "order-monitoring",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apiextensions.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "CustomResourceDefinition",
+                                "message": "customresourcedefinition.apiextensions.k8s.io/servicemonitors.monitoring.coreos.com created",
+                                "name": "servicemonitors.monitoring.coreos.com",
+                                "namespace": "order-monitoring",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:34Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "ConfigMap",
+                        "name": "monitoring-ready",
+                        "namespace": "order-monitoring",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition",
+                        "name": "servicemonitors.monitoring.coreos.com",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Directory",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "order-monitoring",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "root-app/ci/fixtures/monitoring",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/order-platform-prod",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/order-platform-prod\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\",\"gitops.thesis/layer\":\"platform\"},\"name\":\"order-platform-prod\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"order-platform\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"platform\",\"source\":{\"path\":\"root-app/ci/fixtures/platform\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"006a-gateway-api-routes\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-14T17:04:02Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 10,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod",
+                    "gitops.thesis/layer": "platform"
+                },
+                "name": "order-platform-prod",
+                "namespace": "argocd",
+                "resourceVersion": "1529",
+                "uid": "40965d1b-f2ed-429e-8dfa-a62f3f7f7719"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "order-platform",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "platform",
+                "source": {
+                    "path": "root-app/ci/fixtures/platform",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:04:33Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:04:03Z",
+                        "deployedAt": "2026-12-14T17:04:03Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:03Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "path": "root-app/ci/fixtures/platform",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:03Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/order-platform created",
+                                "name": "order-platform",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/app1:sha-9d2ac38"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/platform-ready created",
+                                "name": "platform-ready",
+                                "namespace": "order-platform",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:03Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "platform-ready",
+                        "namespace": "order-platform",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Directory",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "order-platform",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "root-app/ci/fixtures/platform",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "10",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/php-web-app-prod",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/php-web-app-prod\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"php-web-app-prod\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"php-web-app-prod\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/php-web-app/overlays/prod\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"006a-gateway-api-routes\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+                },
+                "creationTimestamp": "2026-12-14T17:04:36Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 11,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod",
+                    "gitops.thesis/layer": "apps"
+                },
+                "name": "php-web-app-prod",
+                "namespace": "argocd",
+                "resourceVersion": "1831",
+                "uid": "25c9fe2a-730f-4407-968e-52c6ee6c7c09"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "php-web-app-prod",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "apps",
+                "source": {
+                    "path": "apps/php-web-app/overlays/prod",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    },
+                    "syncOptions": [
+                        "CreateNamespace=true"
+                    ]
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:04:56Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:04:37Z",
+                        "deployedAt": "2026-12-14T17:04:39Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/php-web-app/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:39Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "prune": true,
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "path": "apps/php-web-app/overlays/prod",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            },
+                            "syncOptions": [
+                                "CreateNamespace=true"
+                            ]
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:37Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Namespace",
+                                "message": "namespace/php-web-app-prod created",
+                                "name": "php-web-app-prod",
+                                "namespace": "",
+                                "status": "Synced",
+                                "syncPhase": "PreSync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/nginx-service created",
+                                "name": "nginx-service",
+                                "namespace": "php-web-app-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "",
+                                "hookPhase": "Running",
+                                "kind": "Service",
+                                "message": "service/php-fpm-service created",
+                                "name": "php-fpm-service",
+                                "namespace": "php-web-app-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/php-web-app-fpm:sha-74e7a95"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/php-fpm-deployment created",
+                                "name": "php-fpm-deployment",
+                                "namespace": "php-web-app-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "apps",
+                                "hookPhase": "Running",
+                                "images": [
+                                    "ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d"
+                                ],
+                                "kind": "Deployment",
+                                "message": "deployment.apps/nginx-deployment created",
+                                "name": "nginx-deployment",
+                                "namespace": "php-web-app-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            },
+                            {
+                                "group": "gateway.networking.k8s.io",
+                                "hookPhase": "Running",
+                                "kind": "HTTPRoute",
+                                "message": "httproute.gateway.networking.k8s.io/php-web-app created",
+                                "name": "php-web-app",
+                                "namespace": "php-web-app-prod",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "path": "apps/php-web-app/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:39Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "kind": "Service",
+                        "name": "nginx-service",
+                        "namespace": "php-web-app-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "kind": "Service",
+                        "name": "php-fpm-service",
+                        "namespace": "php-web-app-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "nginx-deployment",
+                        "namespace": "php-web-app-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment",
+                        "name": "php-fpm-deployment",
+                        "namespace": "php-web-app-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute",
+                        "name": "php-web-app",
+                        "namespace": "php-web-app-prod",
+                        "status": "Synced",
+                        "version": "v1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Kustomize",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "php-web-app-prod",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "path": "apps/php-web-app/overlays/prod",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "Application",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:03:55Z",
+                "finalizers": [
+                    "resources-finalizer.argocd.argoproj.io"
+                ],
+                "generation": 26,
+                "labels": {
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "root",
+                "namespace": "argocd",
+                "resourceVersion": "1934",
+                "uid": "1f4297e4-b9c9-42a1-8e11-85247cdf0364"
+            },
+            "spec": {
+                "destination": {
+                    "namespace": "argocd",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "project": "root",
+                "source": {
+                    "helm": {
+                        "parameters": [
+                            {
+                                "forceString": true,
+                                "name": "environment",
+                                "value": "prod"
+                            },
+                            {
+                                "forceString": true,
+                                "name": "targetRevision",
+                                "value": "006a-gateway-api-routes"
+                            }
+                        ],
+                        "valueFiles": [
+                            "ci/order-values.yaml"
+                        ]
+                    },
+                    "path": "root-app",
+                    "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "targetRevision": "006a-gateway-api-routes"
+                },
+                "syncPolicy": {
+                    "automated": {
+                        "prune": true,
+                        "selfHeal": true
+                    },
+                    "retry": {
+                        "backoff": {
+                            "duration": "5s",
+                            "factor": 2,
+                            "maxDuration": "3m"
+                        },
+                        "limit": 5
+                    }
+                }
+            },
+            "status": {
+                "controllerNamespace": "argocd",
+                "health": {
+                    "lastTransitionTime": "2026-12-14T17:05:20Z",
+                    "status": "Healthy"
+                },
+                "history": [
+                    {
+                        "deployStartedAt": "2026-12-14T17:03:59Z",
+                        "deployedAt": "2026-12-14T17:04:36Z",
+                        "id": 0,
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "prod"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "006a-gateway-api-routes"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                ],
+                "operationState": {
+                    "finishedAt": "2026-12-14T17:04:36Z",
+                    "message": "successfully synced (all tasks run)",
+                    "operation": {
+                        "initiatedBy": {
+                            "automated": true
+                        },
+                        "retry": {
+                            "backoff": {
+                                "duration": "5s",
+                                "factor": 2,
+                                "maxDuration": "3m"
+                            },
+                            "limit": 5
+                        },
+                        "sync": {
+                            "autoHealAttemptsCount": 1,
+                            "prune": true,
+                            "resources": [
+                                {
+                                    "group": "argoproj.io",
+                                    "kind": "Application",
+                                    "name": "php-web-app-prod"
+                                }
+                            ],
+                            "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                            "source": {
+                                "helm": {
+                                    "parameters": [
+                                        {
+                                            "forceString": true,
+                                            "name": "environment",
+                                            "value": "prod"
+                                        },
+                                        {
+                                            "forceString": true,
+                                            "name": "targetRevision",
+                                            "value": "006a-gateway-api-routes"
+                                        }
+                                    ],
+                                    "valueFiles": [
+                                        "ci/order-values.yaml"
+                                    ]
+                                },
+                                "path": "root-app",
+                                "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                                "targetRevision": "006a-gateway-api-routes"
+                            }
+                        }
+                    },
+                    "phase": "Succeeded",
+                    "startedAt": "2026-12-14T17:04:36Z",
+                    "syncResult": {
+                        "resources": [
+                            {
+                                "group": "argoproj.io",
+                                "hookPhase": "Running",
+                                "kind": "Application",
+                                "message": "application.argoproj.io/php-web-app-prod unchanged",
+                                "name": "php-web-app-prod",
+                                "namespace": "argocd",
+                                "status": "Synced",
+                                "syncPhase": "Sync",
+                                "version": "v1alpha1"
+                            }
+                        ],
+                        "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "prod"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "006a-gateway-api-routes"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    }
+                },
+                "reconciledAt": "2026-12-14T17:04:36Z",
+                "resourceHealthSource": "appTree",
+                "resources": [
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "apps",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "monitoring",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject",
+                        "name": "platform",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -20,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "app1-prod",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "app2-prod",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "order-monitoring-prod",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "order-platform-prod",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": -10,
+                        "version": "v1alpha1"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application",
+                        "name": "php-web-app-prod",
+                        "namespace": "argocd",
+                        "status": "Synced",
+                        "syncWave": 10,
+                        "version": "v1alpha1"
+                    }
+                ],
+                "sourceHydrator": {},
+                "sourceType": "Helm",
+                "summary": {},
+                "sync": {
+                    "comparedTo": {
+                        "destination": {
+                            "namespace": "argocd",
+                            "server": "https://kubernetes.default.svc"
+                        },
+                        "source": {
+                            "helm": {
+                                "parameters": [
+                                    {
+                                        "forceString": true,
+                                        "name": "environment",
+                                        "value": "prod"
+                                    },
+                                    {
+                                        "forceString": true,
+                                        "name": "targetRevision",
+                                        "value": "006a-gateway-api-routes"
+                                    }
+                                ],
+                                "valueFiles": [
+                                    "ci/order-values.yaml"
+                                ]
+                            },
+                            "path": "root-app",
+                            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+                            "targetRevision": "006a-gateway-api-routes"
+                        }
+                    },
+                    "revision": "a457f3c5d1ec4795f7746f71308e4d7ebbed35c2",
+                    "status": "Synced"
+                }
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

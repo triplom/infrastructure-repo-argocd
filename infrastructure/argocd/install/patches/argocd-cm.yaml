@@ -3,9 +3,11 @@
 # Health of child Applications (spec 005): upstream removed the health assessment of argoproj.io/Application in 1.8, so without the
 # Lua check below a sync wave of the root application does not wait for the previous layer to be Healthy. The script is the one
 # recommended by https://argo-cd.readthedocs.io/en/stable/operator-manual/health/ (Argo CD App health, "Application CRD").
-# Health of Ingress objects (spec 005): ArgoCD calls an Ingress Healthy only when it has a load balancer address. KIND has no load balancer,
-# so the Ingress of app1 and app2 would keep their Applications Progressing for ever (found by the first run of argocd/tests/root.sh).
-# On KIND an Ingress counts as Healthy once it exists; whether it routes is not measured by ArgoCD (state this in the threats to validity).
+# Health of HTTPRoute objects (specs 005 and 006a): the applications attach an HTTPRoute to the platform Gateway (the community ingress-nginx was retired,
+# finding P-26). ArgoCD calls an HTTPRoute Healthy only when a Gateway controller has accepted it and reported a status for it; until the platform
+# provides the Gateway (spec 008) nothing does, so the Applications of app1, app2 and php-web-app would stay Progressing (the same trap the Ingress of
+# spec 005 fell into on a cluster without a load balancer). An HTTPRoute counts as Healthy once it exists; whether it routes is not measured by ArgoCD
+# (state this in the threats to validity). Spec 008 revisits this setting when the real Gateway is part of the platform.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -24,8 +26,8 @@ data:
       end
     end
     return hs
-  resource.customizations.health.networking.k8s.io_Ingress: |
+  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |
     hs = {}
     hs.status = "Healthy"
-    hs.message = "KIND has no load balancer: an Ingress never gets an address"
+    hs.message = "no Gateway controller reports a status for the route yet: an HTTPRoute counts as Healthy once it exists"
     return hs

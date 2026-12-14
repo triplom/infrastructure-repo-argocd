@@ -1,0 +1,1 @@
+application destination server 'https://kubernetes.default.svc' and namespace 'argocd' do not match any of the allowed destinations in project 'default' application repo https://github.com/triplom/infrastructure-repo-argocd.git is not permitted in project 'default'

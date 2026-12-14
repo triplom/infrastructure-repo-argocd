@@ -134,10 +134,10 @@ def main(d):
             if f.exists():
                 cm = json.loads(f.read_text())
                 rows.append([f"{e}-cluster", label, cm.get("timeout.reconciliation", "unset (default)"), "yes" if "resource.customizations.health.argoproj.io_Application" in cm else "NO",
-                             "yes" if "resource.customizations.health.networking.k8s.io_Ingress" in cm else "NO"])
+                             "yes" if "resource.customizations.health.gateway.networking.k8s.io_HTTPRoute" in cm else "NO"])
     if rows:
-        add("Settings of `argocd-cm` in effect for each run: the polling interval and whether the health of child Applications and of Ingress objects is assessed (the control run has the Application health removed on purpose).",
-            table(["Cluster", "Run", "timeout.reconciliation", "Application health defined", "Ingress health defined"], rows), "`raw/<env>-<run>-argocd-cm.json`")
+        add("Settings of `argocd-cm` in effect for each run: the polling interval and whether the health of child Applications and of HTTPRoute objects is assessed (the control run has the Application health removed on purpose).",
+            table(["Cluster", "Run", "timeout.reconciliation", "Application health defined", "HTTPRoute health defined"], rows), "`raw/<env>-<run>-argocd-cm.json`")
 
     rows = [[r["environment"] + "-cluster", r["case"], r["seconds_to_restored"], r["seconds_to_ready"] or "-"] for r in read_csv(d / "heal.csv")]
     if rows:

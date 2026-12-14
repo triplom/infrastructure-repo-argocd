@@ -260,9 +260,12 @@ def check_bootstrap_objects(root, res, values):
         res.check(p.returncode == 2 and word in p.stderr, f"argocd/root.sh refuses {desc} with exit 2 before any cluster call", f"argocd/root.sh must refuse {desc} with exit 2 and a message naming it (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
     cm = load(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") or {}
     lua = (cm.get("data") or {}).get("resource.customizations.health.argoproj.io_Application", "")
-    ing = (cm.get("data") or {}).get("resource.customizations.health.networking.k8s.io_Ingress", "")
-    res.check("hs.status" in ing and "Healthy" in ing, "argocd-cm counts an Ingress as Healthy (KIND has no load balancer, so it never gets an address)",
-              "the argocd-cm patch must define resource.customizations.health.networking.k8s.io_Ingress: without it app1 and app2 stay Progressing on KIND")
+    route = (cm.get("data") or {}).get("resource.customizations.health.gateway.networking.k8s.io_HTTPRoute", "")
+    res.check("hs.status" in route and "Healthy" in route, "argocd-cm counts an HTTPRoute as Healthy (no Gateway controller reports a status for it yet)",
+              "the argocd-cm patch must define resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: without it app1, app2 and php-web-app stay Progressing until the platform has a Gateway")
+    rt = read(root, "argocd/tests/root.sh") if exists(root, "argocd/tests/root.sh") else ""
+    res.check(re.search(r'scripts/platform/gateway-api-crds\.sh"\s+--apply', rt) is not None, "argocd/tests/root.sh installs the pinned Gateway API CRDs on every cluster (the applications render HTTPRoutes)",
+              "argocd/tests/root.sh must run scripts/platform/gateway-api-crds.sh --apply on every cluster before the root Application: without the CRDs the HTTPRoutes of the applications cannot be applied")
     res.check("obj.status.health" in lua and "hs.status" in lua, "argocd-cm assesses the health of child Applications (needed for sync waves between layers)",
               "the argocd-cm patch must define resource.customizations.health.argoproj.io_Application (upstream removed it in 1.8; without it a wave does not wait for the previous one)")
 
