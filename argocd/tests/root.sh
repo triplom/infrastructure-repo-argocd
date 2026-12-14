@@ -221,7 +221,7 @@ trap cleanup EXIT
 
 echo "== root application test (${ENVS[*]}), revision ${REVISION} @ ${LOCAL_SHA:0:7}, ArgoCD v${ARGOCD_VERSION} ($(date -u +%Y-%m-%dT%H:%MZ))"
 
-step "0. clusters (spec 002) and ArgoCD (spec 004)"
+step "0. clusters (spec 002), ArgoCD (spec 004) and the pinned Gateway API CRDs (spec 006a: the applications render HTTPRoutes)"
 for e in "${ENVS[@]}"; do
   if cluster_exists "${e}-cluster"; then
     if [ "${USE_EXISTING}" = 0 ]; then
@@ -244,6 +244,8 @@ for e in "${ENVS[@]}"; do
   run bash "${BOOTSTRAP}" "${e}"
   check "${e}: argocd/bootstrap.sh installs ArgoCD v${ARGOCD_VERSION} (exit 0)" same "${RC}" 0
   check "${e}: argocd-cm assesses the health of child Applications" health_on "${e}"
+  run bash "${REPO}/scripts/platform/gateway-api-crds.sh" --apply "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
+  check "${e}: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)" same "${RC}" 0
 done
 
 step "1. negative tests on ${E1}-cluster: refused before any change"

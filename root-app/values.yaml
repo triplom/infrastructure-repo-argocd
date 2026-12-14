@@ -53,5 +53,5 @@ projects:
       - {group: apps, kind: Deployment}
       - {group: "", kind: Service}
       - {group: "", kind: ConfigMap}
-      - {group: networking.k8s.io, kind: Ingress}
+      - {group: gateway.networking.k8s.io, kind: HTTPRoute}
       - {group: monitoring.coreos.com, kind: ServiceMonitor}
