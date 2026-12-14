@@ -1,0 +1,54 @@
+== promotion gate test, application app2, base branch promo-gate-120425, workflow promote.yaml (d6fbf8d, 2026-12-11T12:04Z)
+-- 1. a throw-away base branch (a copy of main) with a baseline: qa and prod run an older real release of app2 (sha-9422a87)
+remote: 
+remote: Create a pull request for 'promo-gate-120425' on GitHub by visiting:        
+remote:      https://github.com/triplom/infrastructure-repo-argocd/pull/new/promo-gate-120425        
+remote: 
+ok   the base branch promo-gate-120425 exists on GitHub: dev sha-2b010fa, qa and prod sha-9422a87
+ok   promote.yaml is an active workflow of main and the setting 'workflows may create pull requests' is off
+-- 2. the real workflow while the setting is OFF: it fails loudly and leaves nothing behind
+ok   the run was found and ended with the conclusion failure
+ok   its log says that the pull request could not be created and that the branch was removed again
+ok   no promotion branch and no pull request is left
+ok   the base branch did not move
+-- 3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)
+ok   protect.sh --apply exits 0
+ok   the branch promo-gate-120425 now requires a code-owner review
+ok   the setting 'workflows may create pull requests' is on
+ok   main is still unprotected (the owner's decision)
+-- 4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked
+ok   the run ended with the conclusion success
+ok   exactly one pull request was opened against promo-gate-120425
+ok   the pull request was opened by a bot (the workflow token), not by a person
+ok   it is labelled promotion and env:qa
+ok   it changes exactly the qa overlay of app2, one line
+ok   GitHub does not block it: no review is required for a pull request that touches no code-owner path
+ok   a normal merge (no --admin) of the qa pull request succeeds
+ok   the qa overlay on promo-gate-120425 now has the tag of dev
+-- 5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves
+ok   the run ended with the conclusion success
+ok   exactly one pull request was opened against promo-gate-120425
+ok   the pull request was opened by a bot (the workflow token), so the owner can approve it
+ok   it is labelled promotion and env:prod
+ok   it changes exactly the prod overlay of app2, one line
+ok   GitHub reports the merge as BLOCKED (the code-owner rule: the branch requires no approving review by count, so the review decision stays empty)
+ok   a normal merge (no --admin) of the production pull request is refused
+ok   the prod overlay on promo-gate-120425 is unchanged
+== gate phase: 26 checks, 0 failed
+AWAITING THE OWNER: approve the production pull request in the GitHub UI: https://github.com/triplom/infrastructure-repo-argocd/pull/61
+then run: argocd/tests/promotion_gate.sh --github --evidence specs/007-pr-based-promotion/evidence/gate --phase finish
+-- 6. the owner approved the production pull request: it merges, and the three overlays agree
+ok   after the approval of the code owner GitHub no longer reports the merge as blocked
+ok   the pull request was opened by a bot and carries an APPROVED review of the code owner
+ok   a normal merge (no --admin) of the production pull request now succeeds
+ok   after both promotions dev, qa and prod carry the same tag (sha-2b010fa) on promo-gate-120425
+ok   the production pull request is merged
+-- 7. everything the test changed is reverted and removed
+ok   the setting 'workflows may create pull requests' is off again
+ok   the throw-away base branch is deleted (with its protection)
+ok   no promote/* branch is left
+ok   the labels that the workflow caused to be created are removed again
+ok   main is untouched by the test
+ok   main is still unprotected
+ok   the user's real ~/.kube/config is byte-identical (no cluster was used)
+== gate finish: 12 checks, 0 failed

@@ -86,7 +86,7 @@ gh api user --jq .login >/dev/null 2>&1 || { echo "ERROR: the GitHub token of gh
 export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='!gh auth git-credential'
 
 DATA="${EVID}"
-STATE="${DATA}/raw/gate-state.env"
+STATE="${REPO}/.tools/promotion-gate-state.env" # outside the evidence: it holds a local path
 CHECKS=0
 FAILED=0
 STEP=""
@@ -170,7 +170,8 @@ fi
 
 KUBE_BEFORE="$(real_sha)"
 if [ "${PHASE}" = gate ]; then
-  [ -f "${DATA}/checks.tsv" ] && rm -f "${DATA}/checks.tsv"
+  mkdir -p "${REPO}/.tools"
+  rm -f "${DATA}/checks.tsv"
   printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
   [ "$(git ls-remote "${URL}" 'refs/heads/promo-gate-*' 'refs/heads/promote/*' | wc -l)" = 0 ] || { echo "ERROR: promo-gate-* or promote/* branches exist already; remove them first" >&2; exit 2; }
   [ "$(setting_on)" = false ] || { echo "ERROR: the setting 'workflows may create pull requests' is already on; the first step needs it off" >&2; exit 2; }
@@ -289,6 +290,8 @@ check "a normal merge (no --admin) of the production pull request now succeeds" 
 check "after both promotions dev, qa and prod carry the same tag (${NEW_TAG}) on ${BASE}" bash -c "[ '$(overlay_tag dev)' = '${NEW_TAG}' ] && [ '$(overlay_tag qa)' = '${NEW_TAG}' ] && [ '$(overlay_tag prod)' = '${NEW_TAG}' ]"
 ghr pr view "${PROD_PR}" --repo "${GITHUB_REPO}" --json state,mergedAt --jq '{state, merged: (.mergedAt != null)}' >"${DATA}/raw/prod-final.json"
 check "the production pull request is merged" bash -c "[ \"\$(jq -r .state '${DATA}/raw/prod-final.json')\" = MERGED ]"
+
+python3 "${HERE}/promotion_pr_runs.py" "${DATA}" "${GITHUB_REPO}" >/dev/null
 
 step "7. everything the test changed is reverted and removed"
 cleanup_all

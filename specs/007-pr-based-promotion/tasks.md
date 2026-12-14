@@ -13,5 +13,5 @@
 - [x] T007 [P] `docs/promotion.md`, decision record, README, Makefile, `promotion_evidence_tables.py`, workflow `promotion-checks` in CI
 ## Phase 3: Verification and delivery
 - [x] T008 Local: static checks and self-test, unit tests, all CI steps, parity (shared files go to the push repository as a small pull request)
-- [ ] T009 Live test on throw-away clusters from a clean committed tree; evidence run
-- [ ] T010 PR (not merged); **after the merge and the owner's go-ahead for the settings**: the real workflow run on a throw-away base branch (review gate), collected as an evidence PR
+- [x] T009 Live test on throw-away clusters from a clean committed tree; evidence run
+- [x] T010 PR (merged as #56); **after the merge and the owner's go-ahead for the settings**: the real workflow run on a throw-away base branch (review gate), collected as an evidence PR

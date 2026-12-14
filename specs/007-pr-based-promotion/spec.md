@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Implemented, evidence run in progress (owner decision 2026-12-11: `main` stays unprotected so that `ci-pipeline.yaml` keeps committing dev tags; the review gate is built and demonstrated on a protected throw-away branch, not enforced on `main`)
+**Status**: Implemented and merged (PR #56); the real-workflow and review-gate evidence is in `evidence/gate/` (branch `007-gate-evidence`) (owner decision 2026-12-11: `main` stays unprotected so that `ci-pipeline.yaml` keeps committing dev tags; the review gate is built and demonstrated on a protected throw-away branch, not enforced on `main`)
 
 **Input**: Issue triplom/infrastructure-repo-argocd#9; baseline findings L-03 and L-04; constitution III (environment promotion is a Git change, commit or pull request, in both scenarios) and the principle that CI never holds cluster credentials; owner rule: every deployment, test and metric needs evidence (`docs/evidence.md`), planned before implementing.
 
@@ -45,7 +45,7 @@ As the owner, I want a promotion that touches a production overlay to be unmerge
 
 **Acceptance Scenarios**:
 1. **Given** a CODEOWNERS entry for `apps/*/overlays/prod/` and branch protection that requires code-owner review, **When** the workflow's pull request for `prod` is opened, **Then** GitHub reports the review as required and the merge as blocked; after the owner approves it can be merged; a pull request to `qa` is mergeable at once.
-2. **Given** the setting that lets workflows create pull requests also lets them approve, **Then** an approval by `github-actions[bot]` does not satisfy the code-owner requirement.
+2. **Given** the setting that lets workflows create pull requests also lets them approve, **Then** an approval by `github-actions[bot]` does not satisfy the code-owner requirement. *(Not tested: it would need a second workflow that approves; it follows from CODEOWNERS naming a user. Stated as a design property.)*
 
 ### User Story 4 - ArgoCD converges after each merge, and the tags stay consistent (Priority: P1)
 

@@ -111,7 +111,7 @@ def main(d):
                    ("Stale approvals dismissed", lambda s: bp(s, "dismiss_stale_reviews")), ("Force push allowed", lambda s: bp(s, "allow_force_pushes")), ("Administrators enforced", lambda s: bp(s, "enforce_admins")),
                    ("Workflows may create pull requests", lambda s: s["workflows_may_create_pull_requests"]), ("Default workflow token permission", lambda s: s["default_workflow_permissions"]),
                    ("Promotion labels present", lambda s: ", ".join(s["labels_present"]) or "none"))
-        add("The repository settings the review gate needs, read by `scripts/promote/protect.sh` before the test, after `--apply` and after `--revert`.",
+        add("The repository settings the review gate needs, read by `scripts/promote/protect.sh` before the test, after `--apply` and after `--revert`. The labels are removed after the revert (step 7 of the test checks it).",
             table(["Setting"] + [l for l, _ in sets], [[name] + [f(s) for _, s in sets] for name, f in rowspec]), "`raw/settings-*/settings-*.json`")
 
     prs = []
@@ -121,13 +121,20 @@ def main(d):
             continue
         refused = raw / f"merge-{label}-refused.txt"
         prs.append([f"#{before['number']} ({title})", "yes" if before["opened_by_bot"] else "no", ", ".join(before["labels"]), ", ".join(before["files"]), before["review_decision"] or "none", before["merge_state"],
-                    first_message(refused.read_text()) if refused.exists() else "merged without review (not required)", (after or {}).get("review_decision", "-") if after else "-", (after or {}).get("merge_state", "-") if after else "-",
+                    first_message(refused.read_text()) if refused.exists() else "merged without review (not required)", ((after or {}).get("review_decision") or "none") if after else "-", (after or {}).get("merge_state", "-") if after else "-",
                     merged_state(label)])
     if prs:
         add("The review gate on the pull requests opened by the real workflow against the protected throw-away branch: a production promotion is blocked until the code owner approves, a promotion to qa is not. "
-            "The branch requires no approving review by count, so GitHub's review decision stays empty; the block is the code-owner rule, visible as the merge state BLOCKED and as the refusal of a normal merge.",
+            "The branch requires no approving review by count, so GitHub's review decision stays empty; the block is the code-owner rule, visible as the merge state BLOCKED and as the refusal of a normal merge. "
+            "The merge state of a pull request that is not blocked can be UNSTABLE: see the next table.",
             table(["Pull request", "Opened by a bot", "Labels", "Files", "Review decision", "Merge state", "A normal merge (no `--admin`) before approval", "Review decision after approval", "Merge state after approval", "Merged"], prs),
             "`prs/pr-*.json`, `raw/merge-*.txt`")
+    pr_runs = load(d / "raw" / "pr-runs.json")
+    if pr_runs:
+        add("The pull_request workflow runs that GitHub created for the pull requests the workflow token opened: runs that nobody started again end as failures without a single job; a person who starts them again gets normal runs.",
+            table(["Pull request", "Workflow", "Opened by the workflow token", "Attempts", "Started again by a person", "Jobs in the latest attempt", "Status", "Conclusion"],
+                  [[f"#{r['pull_request']} ({r['target']})", r["workflow"], "yes" if r["opened_by_bot"] else "no", r["attempts"], "yes" if r["started_again_by_a_person"] else "no", r["jobs_in_latest_attempt"], r["status"], r["conclusion"] or "-"] for r in pr_runs]),
+            "`raw/pr-runs.json`")
     (d / "tables.md").write_text("\n".join(parts))
     print(f"{n} tables written to {d / 'tables.md'}")
     return 0

@@ -15,7 +15,7 @@ OPEN_PR = "scripts/promote/open-pr.sh"
 PROTECT = "scripts/promote/protect.sh"
 PROMOTE = "scripts/promote/promote.py"
 FILES = (PROMOTE, "scripts/promote/tests/test_promote.py", OPEN_PR, PROTECT, WF, ".github/CODEOWNERS", "docs/promotion.md", "docs/decisions/007-promotion-pull-request.md",
-         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py", "argocd/tests/promotion_gate.sh", "argocd/tests/promotion_gate_tables.py")
+         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py", "argocd/tests/promotion_gate.sh", "argocd/tests/promotion_gate_tables.py", "argocd/tests/promotion_pr_runs.py")
 GATE = "argocd/tests/promotion_gate.sh"
 FORBIDDEN = {
     "kubeconfig": r"KUBECONFIG|kubeconfig",

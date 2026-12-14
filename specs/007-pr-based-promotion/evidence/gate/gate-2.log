@@ -1,0 +1,15 @@
+-- 6. the owner approved the production pull request: it merges, and the three overlays agree
+ok   after the approval of the code owner GitHub no longer reports the merge as blocked
+ok   the pull request was opened by a bot and carries an APPROVED review of the code owner
+ok   a normal merge (no --admin) of the production pull request now succeeds
+ok   after both promotions dev, qa and prod carry the same tag (sha-2b010fa) on promo-gate-120425
+ok   the production pull request is merged
+-- 7. everything the test changed is reverted and removed
+ok   the setting 'workflows may create pull requests' is off again
+ok   the throw-away base branch is deleted (with its protection)
+ok   no promote/* branch is left
+ok   the labels that the workflow caused to be created are removed again
+ok   main is untouched by the test
+ok   main is still unprotected
+ok   the user's real ~/.kube/config is byte-identical (no cluster was used)
+== gate finish: 12 checks, 0 failed

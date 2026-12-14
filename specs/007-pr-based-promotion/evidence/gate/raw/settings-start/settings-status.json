@@ -1,0 +1,9 @@
+{
+ "branch": "promo-gate-120425",
+ "branch_protection": null,
+ "default_workflow_permissions": "read",
+ "labels_present": [],
+ "phase": "status",
+ "repository": "triplom/infrastructure-repo-argocd",
+ "workflows_may_create_pull_requests": false
+}
