@@ -1,0 +1,14 @@
+FAIL dev-cluster: the root application did not converge within 45s (revision no-such-branch-xyz); state of each Application (name, sync, health):
+app1-dev	Synced	Healthy
+app2-dev	Synced	Healthy
+order-monitoring-dev	Synced	Healthy
+order-platform-dev	Synced	Healthy
+php-web-app-dev	Synced	Healthy
+root	Unknown	Healthy
+app1-dev: successfully synced (all tasks run)
+app2-dev: successfully synced (all tasks run)
+order-monitoring-dev: successfully synced (all tasks run)
+order-platform-dev: successfully synced (all tasks run)
+php-web-app-dev: successfully synced (all tasks run)
+root: ComparisonError Failed to load target state: failed to generate manifest for source 1 of 1: rpc error: code = Unknown desc = unable to resolve 'no-such-branch-xyz' to a commit SHA | successfully synced (all tasks run)
+ERROR: dev-cluster: not converged

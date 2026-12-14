@@ -1,0 +1,92 @@
+== root application test (dev qa prod), revision 006a-gateway-api-routes @ a457f3c, ArgoCD v3.4.16 (2026-12-14T16:56Z)
+-- 0. clusters (spec 002), ArgoCD (spec 004) and the pinned Gateway API CRDs (spec 006a: the applications render HTTPRoutes)
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+ok   dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+ok   dev: argocd-cm assesses the health of child Applications
+ok   dev: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+ok   qa: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+ok   qa: argocd-cm assesses the health of child Applications
+ok   qa: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+ok   prod: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+ok   prod: argocd-cm assesses the health of child Applications
+ok   prod: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+-- 1. negative tests on dev-cluster: refused before any change
+ok   revision HEAD: exit 2 and the message says why
+ok   revision with a wildcard: exit 2
+ok   environment outside dev, qa, prod: exit 2 and the message names it
+ok   values file outside root-app/: exit 2
+ok   non-loopback API server: exit 2 (not loopback)
+ok   the kubeconfig of dev-cluster given as qa-cluster: exit 2 (does not belong)
+ok   nothing was applied by any refused run (no root Application)
+-- 3. dev-cluster: the root converges and only dev runs
+ok   dev: root.sh exits 0 and reports the children
+ok   dev: the live children are exactly the ones the chart renders for dev
+ok   dev: every Application is Synced and Healthy
+ok   dev: no Application uses the default project
+ok   dev: no Application follows HEAD or an empty revision
+ok   dev: no AppProject contains a wildcard
+ok   dev: no namespace of another environment exists (found: none)
+ok   dev: namespace app1-dev exists
+ok   dev: namespace app2-dev exists
+ok   dev: namespace php-web-app-dev exists
+ok   dev: order of the layers: every child was created after the previous layer was Healthy
+ok   dev: the page of php-web-app shows ENVIRONMENT=dev
+-- 3. qa-cluster: the root converges and only qa runs
+ok   qa: root.sh exits 0 and reports the children
+ok   qa: the live children are exactly the ones the chart renders for qa
+ok   qa: every Application is Synced and Healthy
+ok   qa: no Application uses the default project
+ok   qa: no Application follows HEAD or an empty revision
+ok   qa: no AppProject contains a wildcard
+ok   qa: no namespace of another environment exists (found: none)
+ok   qa: namespace app1-qa exists
+ok   qa: namespace app2-qa exists
+ok   qa: namespace php-web-app-qa exists
+ok   qa: order of the layers: every child was created after the previous layer was Healthy
+ok   qa: the page of php-web-app shows ENVIRONMENT=qa
+-- 3. prod-cluster: the root converges and only prod runs
+ok   prod: root.sh exits 0 and reports the children
+ok   prod: the live children are exactly the ones the chart renders for prod
+ok   prod: every Application is Synced and Healthy
+ok   prod: no Application uses the default project
+ok   prod: no Application follows HEAD or an empty revision
+ok   prod: no AppProject contains a wildcard
+ok   prod: no namespace of another environment exists (found: none)
+ok   prod: namespace app1-prod exists
+ok   prod: namespace app2-prod exists
+ok   prod: namespace php-web-app-prod exists
+ok   prod: order of the layers: every child was created after the previous layer was Healthy
+ok   prod: the page of php-web-app shows ENVIRONMENT=prod
+-- 4. dev-cluster: healing
+ok   dev: a deleted Deployment is created again (0.6s) and Available (10.8s)
+ok   dev: a drifted replica count is reverted to 1 (1.9s)
+ok   dev: a deleted child Application is created again by the root and Synced/Healthy (25.9s)
+ok   dev: after healing every Application is Synced and Healthy
+-- 4. qa-cluster: healing
+ok   qa: a deleted Deployment is created again (0.7s) and Available (7.7s)
+ok   qa: a drifted replica count is reverted to 1 (2.0s)
+ok   qa: a deleted child Application is created again by the root and Synced/Healthy (17.2s)
+ok   qa: after healing every Application is Synced and Healthy
+-- 4. prod-cluster: healing
+ok   prod: a deleted Deployment is created again (1.9s) and Available (8.8s)
+ok   prod: a drifted replica count is reverted to 2 (2.0s)
+ok   prod: a deleted child Application is created again by the root and Synced/Healthy (15.9s)
+ok   prod: after healing every Application is Synced and Healthy
+-- 5. dev-cluster: idempotence, the locked default project, a revision that does not exist
+ok   re-run exits 0 and reports the same result
+ok   re-run changes no Application (the specs are byte-identical)
+ok   an Application in the locked default project is refused by ArgoCD (InvalidSpecError)
+ok   a revision that does not exist: exit 1 and the message says it did not converge
+ok   a revision that does not exist: ArgoCD reports why (ComparisonError)
+ok   a revision that does not exist: the running children are not removed
+ok   recovery: root.sh with the right revision exits 0
+ok   recovery: every Application is Synced and Healthy again
+-- 6. teardown and the user's kubeconfig
+ok   dev: argocd/teardown.sh exits 0 (the root and its children are deleted first)
+ok   qa: argocd/teardown.sh exits 0 (the root and its children are deleted first)
+ok   prod: argocd/teardown.sh exits 0 (the root and its children are deleted first)
+ok   the sandbox kubeconfig is byte-identical
+ok   the user's real ~/.kube/config is byte-identical
+== root application test: 80 checks, 0 failed
