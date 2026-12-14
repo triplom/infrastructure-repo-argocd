@@ -108,7 +108,7 @@ ${LIST}
 ## What this does and does not do
 - Copies the image tags of the \`${SRC}\` overlay to the \`${DST}\` overlay. Only the \`newTag\` lines of the \`${DST}\` overlays change; \`scripts/promote/promote.py\` refused anything else and checked that every promoted tag is immutable (\`sha-<7 hex>\`) and exists in GHCR.
 - ArgoCD in the ${DST} cluster follows \`${BASE}\`: after the merge it notices the change and applies it. This workflow holds no cluster credential and calls no cluster.
-- The pull request is opened by the workflow token, so GitHub does not start the pull-request workflows on it; the checks of the script above are its checks.
+- The pull request is opened by the workflow token: GitHub creates its pull-request workflow runs, but they end as failed runs without running a job (observed, spec 007), so no CI result is attached to it; a person can start them again from the Actions tab. The checks of the script above and the review are its checks.
 
 ## Review
 ${REVIEW}

@@ -1,0 +1,174 @@
+Promote app2 dev to qa	Set up job	﻿2026-12-11T12:04:41.7319467Z Current runner version: '2.338.2'
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7354343Z ##[group]Runner Image Provisioner
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7355648Z Hosted Compute Agent
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7356785Z Version: 20261111.635
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7357984Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7359537Z Build Date: 2026-11-11T01:49:01Z
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7360998Z Worker ID: {8ac06a7c-c149-45dd-a1c9-94463fa059c0}
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7362465Z Region: southcentralus
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7363630Z Cloud: Azure
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7364624Z ##[endgroup]
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7366855Z ##[group]Operating System
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7368101Z Ubuntu
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7369260Z 26.04.1
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7370226Z LTS
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7371118Z ##[endgroup]
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7371991Z ##[group]Runner Image
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7373050Z Image: ubuntu-26.04
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7373987Z Version: 20261129.15.1
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7375939Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7379210Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7381104Z ##[endgroup]
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7383882Z ##[group]GITHUB_TOKEN Permissions
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7386999Z Contents: write
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7388091Z Metadata: read
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7389551Z PullRequests: write
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7390675Z ##[endgroup]
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7393710Z Secret source: Actions
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7395328Z Cache mode: write
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7396619Z Prepare workflow directory
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.7954075Z Prepare all required actions
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:41.8024357Z Getting action download info
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:42.1282370Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Promote app2 dev to qa	Set up job	2026-12-11T12:04:42.2987531Z Complete job name: Promote app2 dev to qa
+Promote app2 dev to qa	Checkout the base branch	﻿2026-12-11T12:04:42.4087554Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4088804Z with:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4089489Z   ref: promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4090136Z   repository: triplom/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4094549Z   token: ***
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4095041Z   ssh-strict: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4095537Z   ssh-user: git
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4096050Z   persist-credentials: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4096594Z   clean: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4097110Z   sparse-checkout-cone-mode: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4097937Z   fetch-depth: 1
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4098441Z   fetch-tags: false
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4099064Z   show-progress: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4099589Z   lfs: false
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4100209Z   submodules: false
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4101120Z   set-safe-directory: true
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4101965Z   allow-unsafe-pr-checkout: false
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4102925Z env:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4103394Z   SOURCE: dev
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4103881Z   TARGET: qa
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4104429Z   APPLICATIONS: app2
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4104989Z   BASE_BRANCH: promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4109557Z   GH_TOKEN: ***
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.4110092Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7152833Z Syncing repository: triplom/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7156748Z ##[group]Getting Git version info
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7159068Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7162434Z [command]/usr/bin/git version
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7163431Z git version 2.56.1
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7180273Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7188429Z Temporarily overriding HOME='/home/runner/work/_temp/2e8bcca1-4155-4d26-83d0-48f3cf1a315b' before making global git config changes
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7193057Z Adding repository directory to the temporary git global config as a safe directory
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7197833Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7260123Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:42.7265530Z ##[group]Determining repository object format
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0600983Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0604416Z ##[group]Initializing the repository
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0611762Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0730619Z hint: Using 'master' as the name for the initial branch. This default branch name
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0733310Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0735755Z hint: to use in all of your new repositories, which will suppress this warning,
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0737745Z hint: call:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0738986Z hint:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0740408Z hint: 	git config --global init.defaultBranch <name>
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0742032Z hint:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0743504Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0745910Z hint: 'development'. The just-created branch can be renamed via this command:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0747782Z hint:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0748794Z hint: 	git branch -m <name>
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0750353Z hint:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0751904Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0765062Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0778445Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0843049Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0845967Z ##[group]Disabling automatic garbage collection
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0848675Z [command]/usr/bin/git config --local gc.auto 0
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0896339Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0898313Z ##[group]Setting up auth
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0900449Z Removing SSH command configuration
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0904738Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.0950102Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1381661Z Removing HTTP extra header
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1387662Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1437845Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1707302Z Removing includeIf entries pointing to credentials config files
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1710979Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.1750522Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2034848Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2085550Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2124413Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2164959Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2205201Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2238386Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2241336Z ##[group]Fetching the repository
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.2248275Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/promo-gate-120425*:refs/remotes/origin/promo-gate-120425* +refs/tags/promo-gate-120425*:refs/tags/promo-gate-120425*
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9940129Z From https://github.com/triplom/infrastructure-repo-argocd
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9942509Z  * [new branch]      promo-gate-120425 -> origin/promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9947205Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9949466Z ##[group]Determining the checkout info
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9952396Z [command]/usr/bin/git branch --list --remote origin/promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9986502Z   origin/promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9992464Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:43.9995793Z [command]/usr/bin/git sparse-checkout disable
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0056547Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0093939Z ##[group]Checking out the ref
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0097240Z [command]/usr/bin/git checkout --progress --force -B promo-gate-120425 refs/remotes/origin/promo-gate-120425
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0958283Z Switched to a new branch 'promo-gate-120425'
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0964475Z branch 'promo-gate-120425' set up to track 'origin/promo-gate-120425'.
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.0974519Z ##[endgroup]
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.1034673Z [command]/usr/bin/git log -1 --format=%H
+Promote app2 dev to qa	Checkout the base branch	2026-12-11T12:04:44.1066506Z f33a4496311f3da46af6da65e9336e371d3a1215
+Promote app2 dev to qa	Open the promotion pull request	﻿2026-12-11T12:04:44.1328223Z ##[group]Run scripts/promote/open-pr.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --base "${BASE_BRANCH}"
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1330460Z [36;1mscripts/promote/open-pr.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --base "${BASE_BRANCH}"[0m
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1371401Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1372470Z env:
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1373250Z   SOURCE: dev
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1374044Z   TARGET: qa
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1374846Z   APPLICATIONS: app2
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1375726Z   BASE_BRANCH: promo-gate-120425
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1380145Z   GH_TOKEN: ***
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:44.1381020Z ##[endgroup]
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:48.5811405Z remote: 
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:48.5812677Z remote: Create a pull request for 'promote/qa-app2-48778961850' on GitHub by visiting:        
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:48.5813852Z remote:      https://github.com/triplom/infrastructure-repo-argocd/pull/new/promote/qa-app2-48778961850        
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:48.5814736Z remote: 
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:49.8320554Z pull request create failed: GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:50.7784484Z ERROR: the pull request could not be created (the branch promote/qa-app2-48778961850 was removed again)
+Promote app2 dev to qa	Open the promotion pull request	2026-12-11T12:04:50.7817598Z ##[error]Process completed with exit code 1.
+Promote app2 dev to qa	Post Checkout the base branch	﻿2026-12-11T12:04:50.7950995Z Post job cleanup.
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8792406Z [command]/usr/bin/git version
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8860316Z git version 2.56.1
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8925028Z Temporarily overriding HOME='/home/runner/work/_temp/958d189b-5e95-4cd7-a06d-65df6f9cb896' before making global git config changes
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8926710Z Adding repository directory to the temporary git global config as a safe directory
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8932262Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8975170Z Removing SSH command configuration
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.8983727Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9026426Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9353638Z Removing HTTP extra header
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9358767Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9405957Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9747780Z Removing includeIf entries pointing to credentials config files
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9748449Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9778044Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9779973Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9781057Z includeif.gitdir:/github/workspace/.git.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9781854Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9881415Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9883147Z /home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9885839Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5896744a\-7138\-43d8\-8ff2\-203c09194f7e\.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9888782Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9908331Z /home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9917695Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5896744a\-7138\-43d8\-8ff2\-203c09194f7e\.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9953257Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9977635Z /github/runner_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:50.9986194Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5896744a\-7138\-43d8\-8ff2\-203c09194f7e\.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:51.0019955Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:51.0042964Z /github/runner_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:51.0053103Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5896744a\-7138\-43d8\-8ff2\-203c09194f7e\.config
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:51.0089534Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Promote app2 dev to qa	Post Checkout the base branch	2026-12-11T12:04:51.0359477Z Removing credentials config '/home/runner/work/_temp/git-credentials-5896744a-7138-43d8-8ff2-203c09194f7e.config'
+Promote app2 dev to qa	Complete job	﻿2026-12-11T12:04:51.0518658Z Cleaning up orphan processes

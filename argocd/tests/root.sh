@@ -181,6 +181,14 @@ health_on() { [ -n "$(cm_health "$1")" ]; }
 health_off() { [ -z "$(cm_health "$1")" ]; }
 no_root() { ! kc "$1" -n argocd get application root; }
 child_state() { kc "$1" -n argocd get application "$2" -o jsonpath='{.status.sync.status}/{.status.health.status}'; }
+settle() { # ENV LABEL: snapshot until every Application is Synced and Healthy, for at most 120 s; the last snapshot stays. A re-created child makes the root and its siblings pass through OutOfSync or Progressing for a moment: the check that follows must not race it.
+  local e="$1" l="$2"
+  for _ in $(seq 1 24); do
+    snap "${e}" "${l}"
+    if [ -z "$(probe not-ready "${DATA}/raw/${e}-${l}-applications.json")" ]; then return 0; fi
+    sleep 5
+  done
+}
 is_synced_healthy() { [ "$(child_state "$1" "$2")" = Synced/Healthy ]; }
 replicas_of() { kc "$1" -n "$2" get deployment "$3" -o jsonpath='{.spec.replicas}'; }
 has_condition() { local types; types="$(kc "$1" -n argocd get application "$2" -o jsonpath='{.status.conditions[*].type}')"; grep -q "$3" <<<"${types}"; }
@@ -331,7 +339,7 @@ for e in "${ENVS[@]}"; do
   if wait_until 300 is_synced_healthy "${e}" "app2-${e}"; then ready="$(secs_since "${t0}")"; else ready="timeout"; fi
   echo "${e},deleted child Application app2-${e} (its resources go with it),${gone},${ready}" >>"${DATA}/heal.csv"
   check "${e}: a deleted child Application is created again by the root and Synced/Healthy (${ready}s)" numeric "${ready}"
-  snap "${e}" healed
+  settle "${e}" healed
   check "${e}: after healing every Application is Synced and Healthy" same "$(probe not-ready "${DATA}/raw/${e}-healed-applications.json")" ""
 done
 

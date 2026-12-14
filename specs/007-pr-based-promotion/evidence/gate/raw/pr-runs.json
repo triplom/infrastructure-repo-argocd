@@ -1,0 +1,74 @@
+[
+ {
+  "pull_request": 61,
+  "target": "prod",
+  "workflow": "ArgoCD root application",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": true,
+  "attempts": 2,
+  "status": "completed",
+  "conclusion": "cancelled",
+  "jobs_in_latest_attempt": 1
+ },
+ {
+  "pull_request": 61,
+  "target": "prod",
+  "workflow": "Promotion checks",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": true,
+  "attempts": 2,
+  "status": "completed",
+  "conclusion": "success",
+  "jobs_in_latest_attempt": 1
+ },
+ {
+  "pull_request": 61,
+  "target": "prod",
+  "workflow": "Quality gates",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": true,
+  "attempts": 2,
+  "status": "completed",
+  "conclusion": "success",
+  "jobs_in_latest_attempt": 4
+ },
+ {
+  "pull_request": 60,
+  "target": "qa",
+  "workflow": "ArgoCD root application",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": false,
+  "attempts": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs_in_latest_attempt": 0
+ },
+ {
+  "pull_request": 60,
+  "target": "qa",
+  "workflow": "Promotion checks",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": false,
+  "attempts": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs_in_latest_attempt": 0
+ },
+ {
+  "pull_request": 60,
+  "target": "qa",
+  "workflow": "Quality gates",
+  "event": "pull_request",
+  "opened_by_bot": true,
+  "started_again_by_a_person": false,
+  "attempts": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs_in_latest_attempt": 0
+ }
+]

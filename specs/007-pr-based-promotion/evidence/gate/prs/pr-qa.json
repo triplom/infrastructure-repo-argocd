@@ -1,0 +1,18 @@
+{
+  "number": 60,
+  "target": "qa",
+  "state": "OPEN",
+  "base": "promo-gate-120425",
+  "head": "promote/qa-app2-48779050597",
+  "review_decision": "",
+  "merge_state": "UNSTABLE",
+  "labels": [
+    "promotion",
+    "env:qa"
+  ],
+  "opened_by_bot": true,
+  "files": [
+    "apps/app2/overlays/qa/kustomization.yaml"
+  ],
+  "reviews": []
+}

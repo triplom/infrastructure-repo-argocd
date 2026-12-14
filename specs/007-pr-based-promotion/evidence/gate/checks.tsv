@@ -1,0 +1,39 @@
+step	check	result
+1. a throw-away base branch (a copy of main) with a baseline: qa and prod run an older real release of app2 (sha-9422a87)	the base branch promo-gate-120425 exists on GitHub: dev sha-2b010fa, qa and prod sha-9422a87	ok
+1. a throw-away base branch (a copy of main) with a baseline: qa and prod run an older real release of app2 (sha-9422a87)	promote.yaml is an active workflow of main and the setting 'workflows may create pull requests' is off	ok
+2. the real workflow while the setting is OFF: it fails loudly and leaves nothing behind	the run was found and ended with the conclusion failure	ok
+2. the real workflow while the setting is OFF: it fails loudly and leaves nothing behind	its log says that the pull request could not be created and that the branch was removed again	ok
+2. the real workflow while the setting is OFF: it fails loudly and leaves nothing behind	no promotion branch and no pull request is left	ok
+2. the real workflow while the setting is OFF: it fails loudly and leaves nothing behind	the base branch did not move	ok
+3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)	protect.sh --apply exits 0	ok
+3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)	the branch promo-gate-120425 now requires a code-owner review	ok
+3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)	the setting 'workflows may create pull requests' is on	ok
+3. scripts/promote/protect.sh --apply on the throw-away branch (protection with code-owner review, the setting ON)	main is still unprotected (the owner's decision)	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	the run ended with the conclusion success	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	exactly one pull request was opened against promo-gate-120425	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	the pull request was opened by a bot (the workflow token), not by a person	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	it is labelled promotion and env:qa	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	it changes exactly the qa overlay of app2, one line	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	GitHub does not block it: no review is required for a pull request that touches no code-owner path	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	a normal merge (no --admin) of the qa pull request succeeds	ok
+4. the real workflow promotes dev to qa: its pull request is opened by the workflow token and is not blocked	the qa overlay on promo-gate-120425 now has the tag of dev	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	the run ended with the conclusion success	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	exactly one pull request was opened against promo-gate-120425	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	the pull request was opened by a bot (the workflow token), so the owner can approve it	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	it is labelled promotion and env:prod	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	it changes exactly the prod overlay of app2, one line	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	GitHub reports the merge as BLOCKED (the code-owner rule: the branch requires no approving review by count, so the review decision stays empty)	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	a normal merge (no --admin) of the production pull request is refused	ok
+5. the real workflow promotes qa to prod: its pull request is blocked until the owner approves	the prod overlay on promo-gate-120425 is unchanged	ok
+6. the owner approved the production pull request: it merges, and the three overlays agree	after the approval of the code owner GitHub no longer reports the merge as blocked	ok
+6. the owner approved the production pull request: it merges, and the three overlays agree	the pull request was opened by a bot and carries an APPROVED review of the code owner	ok
+6. the owner approved the production pull request: it merges, and the three overlays agree	a normal merge (no --admin) of the production pull request now succeeds	ok
+6. the owner approved the production pull request: it merges, and the three overlays agree	after both promotions dev, qa and prod carry the same tag (sha-2b010fa) on promo-gate-120425	ok
+6. the owner approved the production pull request: it merges, and the three overlays agree	the production pull request is merged	ok
+7. everything the test changed is reverted and removed	the setting 'workflows may create pull requests' is off again	ok
+7. everything the test changed is reverted and removed	the throw-away base branch is deleted (with its protection)	ok
+7. everything the test changed is reverted and removed	no promote/* branch is left	ok
+7. everything the test changed is reverted and removed	the labels that the workflow caused to be created are removed again	ok
+7. everything the test changed is reverted and removed	main is untouched by the test	ok
+7. everything the test changed is reverted and removed	main is still unprotected	ok
+7. everything the test changed is reverted and removed	the user's real ~/.kube/config is byte-identical (no cluster was used)	ok

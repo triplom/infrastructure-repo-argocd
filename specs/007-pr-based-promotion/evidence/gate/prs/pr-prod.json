@@ -1,0 +1,18 @@
+{
+  "number": 61,
+  "target": "prod",
+  "state": "OPEN",
+  "base": "promo-gate-120425",
+  "head": "promote/prod-app2-48779676434",
+  "review_decision": "",
+  "merge_state": "BLOCKED",
+  "labels": [
+    "promotion",
+    "env:prod"
+  ],
+  "opened_by_bot": true,
+  "files": [
+    "apps/app2/overlays/prod/kustomization.yaml"
+  ],
+  "reviews": []
+}
