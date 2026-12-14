@@ -1,4 +1,6 @@
 ec550c3f7aef819dafb00df41d946d2ae965a72fa02bff7e4d87e8b6e7b502a9  ./checks.tsv
+6768733ab1fb784b462cc63312cc6ed9d1e543475d9cbfce0335c36e411ccb9c  ./ci/argocd-root/run.json
+6426d4da22d020771df66714d5957460341f3ae123adcebd0391b0134a02da98  ./ci/quality-gates/run.json
 1eb8cf8e1dea9d7c727eb893ab9df8a07d51175967beeca10383d65f4cdc3d99  ./converge.csv
 5a5b9a90b1b7ae2372ebdcc17e8597488f8a32cea49dcc33a72587b190c20457  ./env-manifest.json
 3db5292af55b32c0f27c3c74c49f60e45699b456a205ce761863ba931dea6156  ./heal.csv
@@ -39,6 +41,8 @@ b91bc986d18cdec5f5b3d61f84b5b4d26e396c138fc7fc6bf99f60a9986273fe  ./raw/qa-main-
 d7b1413bd1c78ca25b0725cb83a43839109afffc0e16164a8b2de9fb1d77a0c8  ./rendered/prod.yaml
 157129972616014ae37f2bc0bcce213d65dcc5a054e43efbed4ef892fd653ad6  ./rendered/qa.yaml
 3107021d892ab1bd34cc1e69e326913265dca687710868d2da65c25f26013228  ./root.log
+fa58ed52a3a7b97ab3ccb1d6a2b70fecffb397527eca84b83f47269c1a0dfa1a  ./screenshots/README.md
+330f2d51db0605454c83c5edb7dabb71c0023de816616df2a0a79050f8d0019d  ./screenshots/ci-argocd-root-01.png
 490f4dd4211df39031737c6fb6cbcdf9992d9403bb81c095a67b797fc5f9c5e4  ./screenshots/root-01.png
 8ee26ee4d67737b3051afc20ef2865a4385e6dca1b9846951317c020574275b4  ./screenshots/root-02.png
 28e5a211cc8f04048d30c72144a94a6fbfd9b1bb885eb3b6fe5554380e66e3dc  ./screenshots/root-03.png
