@@ -47,7 +47,7 @@ case "${tool}" in
       *" get deployment webhook-relay "*) [ "${STUB_RELAY}" = 1 ] || exit 1 ;;
       *" patch "*"/data/webhook.github.secret"*) touch "${STUB_LOG}/secret-removed" ;;
       *" patch "*) if grep -q stringData "${STUB_LOG}/stdin-${n}-${tool}.txt" 2>/dev/null; then touch "${STUB_LOG}/secret-set"; fi ;;
-      *" logs "*) echo "INF |  https://stub-relay-test.trycloudflare.com  |" ;;
+      *" logs "*) echo "INF |  https://stub-relay-test.trycloudflare.com  |"; if [ "${STUB_NO_REGISTER:-0}" != 1 ]; then echo "INF Registered tunnel connection connIndex=0 location=stub protocol=quic"; fi ;;
       *" get configmap argocd-cm "*go-template*) printf 'timeout.reconciliation\ntimeout.reconciliation.jitter\n' ;;
       *go-template*) printf 'admin.password\n'; if [ -e "${STUB_LOG}/secret-set" ] || { [ "${STUB_SECRET_PRESENT}" = 1 ] && [ ! -e "${STUB_LOG}/secret-removed" ]; }; then printf 'webhook.github.secret\n'; fi ;;
       *" get configmap detection "* | *" get cm detection "*) echo "${STUB_HOOK_ID}" ;;
@@ -101,7 +101,7 @@ run_script() { # NAME INTERVAL SECRET_PRESENT HOOK_ID ARGS...
   local relay=1
   if [ "${interval}" = unset ]; then relay=0; fi
   env PATH="${BIN}:/usr/bin:/bin" STUB_LOG="${LOGDIR}" STUB_INTERVAL="${interval}" STUB_SECRET_PRESENT="${present}" STUB_HOOK_ID="${hook}" STUB_RELAY="${relay}" \
-    STUB_GH_FAIL="${STUB_GH_FAIL:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
+    STUB_GH_FAIL="${STUB_GH_FAIL:-0}" STUB_NO_REGISTER="${STUB_NO_REGISTER:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
     bash "${SCRIPT}" "$@" >"${TMP}/${name}.out" 2>&1 </dev/null || RC=$?
   cp "${LOGDIR}/argv.log" "${TMP}/${name}.argv" 2>/dev/null || : >"${TMP}/${name}.argv"
   if [ "${RC}" != 0 ] && [ "${name}" != bad ]; then echo "     (${name}: exit ${RC}) $(tail -3 "${TMP}/${name}.out" | tr '\n' '|' | cut -c1-300)" | tee -a "${LOG}"; fi
@@ -129,6 +129,8 @@ for variant in poll webhook; do
     check "poll: the GitHub hook of the record is deleted" bash -c "grep -F -- 'DELETE' '${TMP}/poll.argv' | grep -q hooks/4242"
   fi
 done
+STUB_NO_REGISTER=1 run_script noreg 3600s 0 "" --no-github-hook webhook dev
+check "webhook: a tunnel that has a URL but never registered a connection is not probed (exit 1, says so)" bash -c "[ ${RC} = 1 ] && grep -q 'never registered a connection' '${TMP}/noreg.out'"
 run_script nohook 3600s 0 "" --no-github-hook webhook dev
 check "webhook --no-github-hook: exits 0 and never calls gh" bash -c "[ ${RC} = 0 ] && ! grep -q \$'^gh\t' '${TMP}/nohook.argv'"
 run_script bad 3600s 0 "" --fallback 12x webhook dev

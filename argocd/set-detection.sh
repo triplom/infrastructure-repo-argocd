@@ -153,14 +153,16 @@ github_delete_hook() { # ENV
   fi
 }
 
-tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container
-  local url="" waited=0 logs
-  while [ -z "${url}" ] && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
+tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container, once the tunnel has REGISTERED a connection (looking the name up earlier can cache a "no such host" in the resolver)
+  local url="" registered=no waited=0 logs
+  while { [ -z "${url}" ] || [ "${registered}" != yes ]; } && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
     logs="$(kctl "$1" -n argocd logs deployment/webhook-relay -c tunnel 2>/dev/null)" || logs=""
     url="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' <<<"${logs}" | head -1)" || url=""
-    [ -n "${url}" ] || { sleep 2; waited=$((waited + 2)); }
+    if grep -q 'Registered tunnel connection' <<<"${logs}"; then registered=yes; fi
+    if [ -z "${url}" ] || [ "${registered}" != yes ]; then sleep 2; waited=$((waited + 2)); fi
   done
   [ -n "${url}" ] || die 1 "$1-cluster: no quick-tunnel URL in the log of the tunnel within ${RELAY_WAIT}s"
+  [ "${registered}" = yes ] || die 1 "$1-cluster: the tunnel ${url} never registered a connection within ${RELAY_WAIT}s"
   echo "${url}"
 }
 wait_tunnel_reachable() { # URL: the gate answers 404 for / through the public URL (DNS and edge need a few seconds)
