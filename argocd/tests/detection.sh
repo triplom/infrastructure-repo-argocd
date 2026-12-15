@@ -207,9 +207,19 @@ consistent() { [ "${STATUS_RC[$1]}" = 0 ] && [ "$(jget "${DATA}/raw/status-$1-$2
 # What a person needs to see when the hosted run fails and the cluster is gone afterwards: the log of the last run of the script under test (it holds the reason it died) and, for the relay,
 # the pods, the events and the logs of both containers (a quick tunnel that never gets its URL is the failure that is not in the test's own output).
 diagnose() {
-  local e
+  local e host
   echo "--- the log of the last run of the script under test (${OUT##*/}) ---" >&2
   if [ -n "${OUT}" ] && [ -r "${OUT}" ]; then tail -n 30 "${OUT}" >&2; fi
+  host="$(grep -oE '[a-z0-9-]+\.trycloudflare\.com' "${OUT}" 2>/dev/null | head -1)" || host=""
+  if [ -n "${host}" ]; then
+    echo "--- name resolution of ${host} from this runner (the tunnel is still up) ---" >&2
+    grep -E '^nameserver' /etc/resolv.conf >&2 || echo "(no nameserver line)" >&2
+    if getent hosts "${host}" >&2; then echo "system resolver: resolves" >&2; else echo "system resolver: does NOT resolve" >&2; fi
+    if getent hosts api.trycloudflare.com >&2; then echo "system resolver: api.trycloudflare.com resolves" >&2; else echo "system resolver: api.trycloudflare.com does NOT resolve" >&2; fi
+    for doh in https://1.1.1.1/dns-query https://8.8.8.8/dns-query; do
+      echo "DNS over HTTPS ${doh}: HTTP $(curl -sS --max-time 15 --doh-url "${doh}" -o /dev/null -w '%{http_code}' "https://${host}/" 2>&1 | tr '\n' ' ')" >&2
+    done
+  fi
   for e in "${ENVS[@]}"; do
     echo "--- ${e}-cluster: the pods of argocd, the events and the logs of the relay's two containers ---" >&2
     if ! kc "${e}" -n argocd get pods -o wide >&2; then echo "(the cluster could not be asked)" >&2; fi
