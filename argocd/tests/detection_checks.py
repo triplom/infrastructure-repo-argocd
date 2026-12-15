@@ -114,6 +114,7 @@ def check_detection(root, res):
     res.check("server_tokens off" in gate and "client_max_body_size" in gate, "gate: no version banner, bounded body size", "gate: set `server_tokens off` and `client_max_body_size`")
 
     check_script(root, res)
+    check_test_diagnostics(root, res)
     check_docs(root, res)
 
 
@@ -147,6 +148,13 @@ def check_script(root, res):
         res.check(p.returncode == 2 and word in p.stderr, f"set-detection.sh refuses {desc} with exit 2 before any cluster call", f"set-detection.sh must refuse {desc} with exit 2 naming it (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
 
 
+def check_test_diagnostics(root, res):
+    t = read(root, "argocd/tests/detection.sh") if exists(root, "argocd/tests/detection.sh") else ""
+    res.check("diagnose()" in t and "logs deployment/webhook-relay --all-containers" in t and "the log of the last run of the script under test" in t and 'then diagnose; fi' in t,
+              "detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed",
+              "argocd/tests/detection.sh must call diagnose() when the run fails: the hosted runner is gone afterwards and a quick tunnel without a URL is not in the test's own output")
+
+
 def check_docs(root, res):
     d = read(root, "docs/detection.md") if exists(root, "docs/detection.md") else ""
     need = ("set-detection.sh", "120", "60", "180", "revision cache", "relay", "trycloudflare", "webhook.github.secret", "X-Hub-Signature-256", "smee", "fallback")
@@ -172,6 +180,7 @@ def mutations(sub, append, create):
         ("gate allows every method", sub(G, r"limit_except POST \{\s*deny all;\s*\}", "")),
         ("gate has a second proxied location", append(G, "\nlocation = /api/version { proxy_pass http://argocd-server.argocd.svc:80; }\n")),
         ("gate answers 200 for other paths", sub(G, r"return 404;", "return 200;")),
+        ("a failed detection run says nothing about the relay", sub("argocd/tests/detection.sh", r'if \[ "\$\{rc\}" -ne 0 \] \|\| \[ "\$\{FAILED\}" -ne 0 \]; then diagnose; fi', "")),
         ("script prints the secret", append(SCRIPT, '\nlog "secret is ${WEBHOOK_SECRET}"\n')),
         ("script puts the secret in an argument", append(SCRIPT, '\nkubectl --kubeconfig x create secret generic a --from-literal=k=${WEBHOOK_SECRET}\n')),
         ("script disables TLS verification", append(SCRIPT, "\ncurl -k https://example.invalid\n")),

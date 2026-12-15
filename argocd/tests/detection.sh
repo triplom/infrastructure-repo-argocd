@@ -204,8 +204,23 @@ status_all() { # LABEL: --status JSON per cluster into raw/
 declare -A STATUS_RC=()
 consistent() { [ "${STATUS_RC[$1]}" = 0 ] && [ "$(jget "${DATA}/raw/status-$1-$2.json" consistent)" = true ]; }
 
+# What a person needs to see when the hosted run fails and the cluster is gone afterwards: the log of the last run of the script under test (it holds the reason it died) and, for the relay,
+# the pods, the events and the logs of both containers (a quick tunnel that never gets its URL is the failure that is not in the test's own output).
+diagnose() {
+  local e
+  echo "--- the log of the last run of the script under test (${OUT##*/}) ---" >&2
+  if [ -n "${OUT}" ] && [ -r "${OUT}" ]; then tail -n 30 "${OUT}" >&2; fi
+  for e in "${ENVS[@]}"; do
+    echo "--- ${e}-cluster: the pods of argocd, the events and the logs of the relay's two containers ---" >&2
+    if ! kc "${e}" -n argocd get pods -o wide >&2; then echo "(the cluster could not be asked)" >&2; fi
+    if ! kc "${e}" -n argocd get events --sort-by=.lastTimestamp >&2; then echo "(the events could not be read)" >&2; fi
+    if ! kc "${e}" -n argocd logs deployment/webhook-relay --all-containers --prefix --tail=40 >&2; then echo "(no relay logs: the relay is not deployed)" >&2; fi
+  done
+}
+
 cleanup() {
   local rc=$? e
+  if [ "${rc}" -ne 0 ] || [ "${FAILED}" -ne 0 ]; then diagnose; fi
   if [ "${GITHUB}" = 1 ]; then
     python3 "${PROBE}" teardown --repo-dir "${TMP}/probe-repo" --repo "${GITHUB_REPO}" --count "${COUNT}" "${CLUSTER_ARGS[@]}" >/dev/null 2>&1 || echo "WARNING: probe teardown reported a problem" >&2
     bash "${SETD}" --cleanup-hooks --yes >/dev/null 2>&1 || echo "WARNING: could not clean webhooks" >&2
