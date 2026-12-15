@@ -164,12 +164,15 @@ tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container
   echo "${url}"
 }
 wait_tunnel_reachable() { # URL: the gate answers 404 for / through the public URL (DNS and edge need a few seconds)
-  local waited=0 code=""
+  local waited=0 code="" out="" detail=""
   while [ "${code}" != 404 ] && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1/" 2>/dev/null)" || code=""
+    # with -sS a failure prints the reason (could not resolve host, TLS, timeout) on standard error and 000 last on standard output: keep both for the message
+    out="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1/" 2>&1)" || out="${out:-curl failed 000}"
+    code="${out: -3}"
+    detail="$(tr '\n' ' ' <<<"${out%???}" | sed 's/ *$//')"
     [ "${code}" = 404 ] || { sleep 3; waited=$((waited + 3)); }
   done
-  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${RELAY_WAIT}s (last status '${code}')"
+  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${RELAY_WAIT}s (last status '${code}'${detail:+, curl said: ${detail}})"
 }
 
 to_poll() { # ENV
