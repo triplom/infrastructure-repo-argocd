@@ -114,6 +114,7 @@ def check_detection(root, res):
     res.check("server_tokens off" in gate and "client_max_body_size" in gate, "gate: no version banner, bounded body size", "gate: set `server_tokens off` and `client_max_body_size`")
 
     check_script(root, res)
+    check_test_diagnostics(root, res)
     check_docs(root, res)
 
 
@@ -138,6 +139,9 @@ def check_script(root, res):
     res.check(not leaks, "set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message", f"set-detection.sh: the secret appears outside standard input: {leaks[:2]}")
     argv_leaks = re.findall(r"(?:--from-literal|-f|-F|--field|--raw-field|-p|--patch)[ =][^\n|]*\$\{?WEBHOOK_SECRET", code)
     res.check(not argv_leaks, "set-detection.sh: the secret is never part of an argument list", f"set-detection.sh: the secret is part of an argument: {argv_leaks[:1]}")
+    res.check("Registered tunnel connection" in code and "never registered a connection" in code and "curl said" in code,
+              "set-detection.sh: the public URL is probed only after the tunnel registered a connection, and a failure says what curl said",
+              "set-detection.sh must wait for `Registered tunnel connection` in the tunnel log before it looks the URL up (an earlier lookup caches `no such host` in the runner's resolver) and must put curl's own error in the message")
     naked = [l.strip() for l in code.splitlines() if re.search(r"(^|[;&|(]|\$\()\s*kubectl\s", re.sub(r"\"[^\"]*\"|'[^']*'", '""', l)) and "--kubeconfig" not in l]
     res.check(not naked, "set-detection.sh: every kubectl call names its kubeconfig file", f"set-detection.sh: kubectl without --kubeconfig: {naked[:2]}")
     for desc, args, word in (("an unknown variant", ["bogus"], "bogus"), ("no variant", [], "variant"), ("an invalid fallback", ["--fallback", "12x", "webhook"], "fallback"),
@@ -145,6 +149,13 @@ def check_script(root, res):
         env = dict(os.environ, KIND_KUBECONFIG_DIR=os.path.join(root, ".tools/no-such-dir"))
         p = subprocess.run(["bash", os.path.join(root, SCRIPT), *args], cwd=root, capture_output=True, text=True, env=env, timeout=60)
         res.check(p.returncode == 2 and word in p.stderr, f"set-detection.sh refuses {desc} with exit 2 before any cluster call", f"set-detection.sh must refuse {desc} with exit 2 naming it (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
+
+
+def check_test_diagnostics(root, res):
+    t = read(root, "argocd/tests/detection.sh") if exists(root, "argocd/tests/detection.sh") else ""
+    res.check("diagnose()" in t and "logs deployment/webhook-relay --all-containers" in t and "the log of the last run of the script under test" in t and 'then diagnose; fi' in t,
+              "detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed",
+              "argocd/tests/detection.sh must call diagnose() when the run fails: the hosted runner is gone afterwards and a quick tunnel without a URL is not in the test's own output")
 
 
 def check_docs(root, res):
@@ -172,6 +183,8 @@ def mutations(sub, append, create):
         ("gate allows every method", sub(G, r"limit_except POST \{\s*deny all;\s*\}", "")),
         ("gate has a second proxied location", append(G, "\nlocation = /api/version { proxy_pass http://argocd-server.argocd.svc:80; }\n")),
         ("gate answers 200 for other paths", sub(G, r"return 404;", "return 200;")),
+        ("a failed detection run says nothing about the relay", sub("argocd/tests/detection.sh", r'if \[ "\$\{rc\}" -ne 0 \] \|\| \[ "\$\{FAILED\}" -ne 0 \]; then diagnose; fi', "")),
+        ("the script probes the tunnel before it registered", sub(SCRIPT, r"Registered tunnel connection", "Your quick Tunnel has been created")),
         ("script prints the secret", append(SCRIPT, '\nlog "secret is ${WEBHOOK_SECRET}"\n')),
         ("script puts the secret in an argument", append(SCRIPT, '\nkubectl --kubeconfig x create secret generic a --from-literal=k=${WEBHOOK_SECRET}\n')),
         ("script disables TLS verification", append(SCRIPT, "\ncurl -k https://example.invalid\n")),

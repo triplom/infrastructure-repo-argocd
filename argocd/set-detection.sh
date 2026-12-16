@@ -153,23 +153,28 @@ github_delete_hook() { # ENV
   fi
 }
 
-tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container
-  local url="" waited=0 logs
-  while [ -z "${url}" ] && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
+tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container, once the tunnel has REGISTERED a connection (looking the name up earlier can cache a "no such host" in the resolver)
+  local url="" registered=no waited=0 logs
+  while { [ -z "${url}" ] || [ "${registered}" != yes ]; } && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
     logs="$(kctl "$1" -n argocd logs deployment/webhook-relay -c tunnel 2>/dev/null)" || logs=""
     url="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' <<<"${logs}" | head -1)" || url=""
-    [ -n "${url}" ] || { sleep 2; waited=$((waited + 2)); }
+    if grep -q 'Registered tunnel connection' <<<"${logs}"; then registered=yes; fi
+    if [ -z "${url}" ] || [ "${registered}" != yes ]; then sleep 2; waited=$((waited + 2)); fi
   done
   [ -n "${url}" ] || die 1 "$1-cluster: no quick-tunnel URL in the log of the tunnel within ${RELAY_WAIT}s"
+  [ "${registered}" = yes ] || die 1 "$1-cluster: the tunnel ${url} never registered a connection within ${RELAY_WAIT}s"
   echo "${url}"
 }
 wait_tunnel_reachable() { # URL: the gate answers 404 for / through the public URL (DNS and edge need a few seconds)
-  local waited=0 code=""
+  local waited=0 code="" out="" detail=""
   while [ "${code}" != 404 ] && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1/" 2>/dev/null)" || code=""
+    # with -sS a failure prints the reason (could not resolve host, TLS, timeout) on standard error and 000 last on standard output: keep both for the message
+    out="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1/" 2>&1)" || out="${out:-curl failed 000}"
+    code="${out: -3}"
+    detail="$(tr '\n' ' ' <<<"${out%???}" | sed 's/ *$//')"
     [ "${code}" = 404 ] || { sleep 3; waited=$((waited + 3)); }
   done
-  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${RELAY_WAIT}s (last status '${code}')"
+  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${RELAY_WAIT}s (last status '${code}'${detail:+, curl said: ${detail}})"
 }
 
 to_poll() { # ENV
