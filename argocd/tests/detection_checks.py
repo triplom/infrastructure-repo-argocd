@@ -95,8 +95,8 @@ def check_detection(root, res):
                 bad.append(f"{n}: latest")
         res.check(not bad, "relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits", f"relay containers: {bad}")
         args = " ".join(str(a) for a in (cs.get("tunnel", {}).get("args") or []))
-        res.check("--url http://127.0.0.1:8080" in args and "argocd-server" not in args and "--no-autoupdate" in args,
-                  "tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate", f"tunnel args must be '--url http://127.0.0.1:8080' and --no-autoupdate, never argocd-server (got {args!r})")
+        res.check("--url http://127.0.0.1:8080" in args and "argocd-server" not in args and "--no-autoupdate" in args and "--protocol http2" in args,
+                  "tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate, HTTP/2 to the edge (QUIC needs UDP, which not every host allows)", f"tunnel args must be '--url http://127.0.0.1:8080', --no-autoupdate and '--protocol http2', never argocd-server (got {args!r})")
         ports = [p.get("containerPort") for p in cs.get("gate", {}).get("ports", [])]
         res.check(ports == [8080], "gate: listens on 8080 only", f"gate must expose only containerPort 8080 (got {ports})")
     else:
@@ -139,7 +139,7 @@ def check_script(root, res):
     res.check(not leaks, "set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message", f"set-detection.sh: the secret appears outside standard input: {leaks[:2]}")
     argv_leaks = re.findall(r"(?:--from-literal|-f|-F|--field|--raw-field|-p|--patch)[ =][^\n|]*\$\{?WEBHOOK_SECRET", code)
     res.check(not argv_leaks, "set-detection.sh: the secret is never part of an argument list", f"set-detection.sh: the secret is part of an argument: {argv_leaks[:1]}")
-    res.check("Registered tunnel connection" in code and "never registered a connection" in code and "curl said" in code,
+    res.check("Registered tunnel connection" in code and "never registered a connection" in code and "curl said" in code and "DNS_WAIT" in code,
               "set-detection.sh: the public URL is probed only after the tunnel registered a connection, and a failure says what curl said",
               "set-detection.sh must wait for `Registered tunnel connection` in the tunnel log before it looks the URL up (an earlier lookup caches `no such host` in the runner's resolver) and must put curl's own error in the message")
     naked = [l.strip() for l in code.splitlines() if re.search(r"(^|[;&|(]|\$\()\s*kubectl\s", re.sub(r"\"[^\"]*\"|'[^']*'", '""', l)) and "--kubeconfig" not in l]
@@ -178,6 +178,7 @@ def mutations(sub, append, create):
         ("relay root file system writable", sub(D, r"readOnlyRootFilesystem: true", "readOnlyRootFilesystem: false")),
         ("relay container without limits", sub(D, r"limits:", "ignored:")),
         ("tunnel points at argocd-server", sub(D, r"http://127\.0\.0\.1:8080", "http://argocd-server.argocd.svc:80")),
+        ("tunnel uses QUIC again", sub(D, r'"--protocol", "http2", ', "")),
         ("tunnel autoupdate allowed", sub(D, r"--no-autoupdate", "--loglevel")),
         ("gate proxies every path", sub(G, r"location = /api/webhook", "location /")),
         ("gate allows every method", sub(G, r"limit_except POST \{\s*deny all;\s*\}", "")),
