@@ -101,7 +101,7 @@ run_script() { # NAME INTERVAL SECRET_PRESENT HOOK_ID ARGS...
   local relay=1
   if [ "${interval}" = unset ]; then relay=0; fi
   env PATH="${BIN}:/usr/bin:/bin" STUB_LOG="${LOGDIR}" STUB_INTERVAL="${interval}" STUB_SECRET_PRESENT="${present}" STUB_HOOK_ID="${hook}" STUB_RELAY="${relay}" \
-    STUB_GH_FAIL="${STUB_GH_FAIL:-0}" STUB_NO_REGISTER="${STUB_NO_REGISTER:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 \
+    STUB_GH_FAIL="${STUB_GH_FAIL:-0}" STUB_NO_REGISTER="${STUB_NO_REGISTER:-0}" HOME="${SCRATCH}" TMPDIR="${SCRATCH}" KIND_KUBECONFIG_DIR="${KUBEDIR}" DETECTION_WEBHOOK_SECRET="${SECRET}" DETECTION_RELAY_WAIT=5 DETECTION_DNS_WAIT=5 \
     bash "${SCRIPT}" "$@" >"${TMP}/${name}.out" 2>&1 </dev/null || RC=$?
   cp "${LOGDIR}/argv.log" "${TMP}/${name}.argv" 2>/dev/null || : >"${TMP}/${name}.argv"
   if [ "${RC}" != 0 ] && [ "${name}" != bad ]; then echo "     (${name}: exit ${RC}) $(tail -3 "${TMP}/${name}.out" | tr '\n' '|' | cut -c1-300)" | tee -a "${LOG}"; fi

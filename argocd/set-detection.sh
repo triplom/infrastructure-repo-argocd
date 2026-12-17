@@ -22,6 +22,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RELAY_DIR="${REPO_ROOT}/infrastructure/argocd/detection/relay"
 GITHUB_REPO="${DETECTION_REPO:-triplom/infrastructure-repo-argocd}"
 RELAY_WAIT="${DETECTION_RELAY_WAIT:-120}"
+# A NEW quick-tunnel name reaches the public resolvers 75 to 130 s after the tunnel is created (measured on 2026-12-16: 1.1.1.1 answered after 76 s, the authoritative server after 132 s), so the
+# public URL gets much longer than the tunnel itself needs to register.
+DNS_WAIT="${DETECTION_DNS_WAIT:-300}"
 FALLBACK="${WEBHOOK_FALLBACK}"
 FALLBACK_GIVEN=0
 NO_HOOK=0
@@ -167,14 +170,14 @@ tunnel_url() { # ENV: the quick-tunnel URL from the log of the tunnel container,
 }
 wait_tunnel_reachable() { # URL: the gate answers 404 for / through the public URL (DNS and edge need a few seconds)
   local waited=0 code="" out="" detail=""
-  while [ "${code}" != 404 ] && [ "${waited}" -lt "${RELAY_WAIT}" ]; do
+  while [ "${code}" != 404 ] && [ "${waited}" -lt "${DNS_WAIT}" ]; do
     # with -sS a failure prints the reason (could not resolve host, TLS, timeout) on standard error and 000 last on standard output: keep both for the message
     out="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "$1/" 2>&1)" || out="${out:-curl failed 000}"
     code="${out: -3}"
     detail="$(tr '\n' ' ' <<<"${out%???}" | sed 's/ *$//')"
-    [ "${code}" = 404 ] || { sleep 3; waited=$((waited + 3)); }
+    [ "${code}" = 404 ] || { sleep 5; waited=$((waited + 5)); }
   done
-  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${RELAY_WAIT}s (last status '${code}'${detail:+, curl said: ${detail}})"
+  [ "${code}" = 404 ] || die 1 "the quick tunnel $1 does not answer through the gate within ${DNS_WAIT}s (last status '${code}'${detail:+, curl said: ${detail}})"
 }
 
 to_poll() { # ENV
