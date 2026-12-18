@@ -156,6 +156,9 @@ def check_test_diagnostics(root, res):
     res.check("diagnose()" in t and "logs deployment/webhook-relay --all-containers" in t and "the log of the last run of the script under test" in t and 'then diagnose; fi' in t,
               "detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed",
               "argocd/tests/detection.sh must call diagnose() when the run fails: the hosted runner is gone afterwards and a quick tunnel without a URL is not in the test's own output")
+    res.check('if [ "${RC}" -ne 0 ]; then echo "set-detection.sh ${v}' in t and "; diagnose; fi" in t.split("switch() {", 1)[-1].split("status_all()", 1)[0],
+              "detection.sh: a failed switch is diagnosed at once (a later switch overwrites the log and the relay)",
+              "argocd/tests/detection.sh switch() must call diagnose() when set-detection.sh fails: at the end of the run only the last switch's log is left and the relay is gone")
 
 
 def check_docs(root, res):
@@ -185,6 +188,7 @@ def mutations(sub, append, create):
         ("gate has a second proxied location", append(G, "\nlocation = /api/version { proxy_pass http://argocd-server.argocd.svc:80; }\n")),
         ("gate answers 200 for other paths", sub(G, r"return 404;", "return 200;")),
         ("a failed detection run says nothing about the relay", sub("argocd/tests/detection.sh", r'if \[ "\$\{rc\}" -ne 0 \] \|\| \[ "\$\{FAILED\}" -ne 0 \]; then diagnose; fi', "")),
+        ("a failed switch is not diagnosed where it happens", sub("argocd/tests/detection.sh", r'  if \[ "\$\{RC\}" -ne 0 \]; then echo "set-detection.sh \$\{v\} \(sequence \$\{SEQ\}\) exited \$\{RC\}" >&2; diagnose; fi\n', "")),
         ("the script probes the tunnel before it registered", sub(SCRIPT, r"Registered tunnel connection", "Your quick Tunnel has been created")),
         ("script prints the secret", append(SCRIPT, '\nlog "secret is ${WEBHOOK_SECRET}"\n')),
         ("script puts the secret in an argument", append(SCRIPT, '\nkubectl --kubeconfig x create secret generic a --from-literal=k=${WEBHOOK_SECRET}\n')),

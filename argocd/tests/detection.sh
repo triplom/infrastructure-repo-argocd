@@ -188,6 +188,7 @@ switch() { # VARIANT [options...]: set-detection.sh on every cluster, one row pe
   shift
   SEQ=$((SEQ + 1))
   run bash "${SETD}" "$@" "${v}" "${ENVS[@]}"
+  if [ "${RC}" -ne 0 ]; then echo "set-detection.sh ${v} (sequence ${SEQ}) exited ${RC}" >&2; diagnose; fi
   for e in "${ENVS[@]}"; do
     printf '%s,%s,%s,%s\n' "${SEQ}" "${v}" "${e}" "$(sed -n "s/^RESULT ${e}-cluster detection ${v} .* elapsed=\([0-9]*\)s.*/\1/p" "${OUT}")" >>"${DATA}/switch.csv"
   done
@@ -206,6 +207,8 @@ consistent() { [ "${STATUS_RC[$1]}" = 0 ] && [ "$(jget "${DATA}/raw/status-$1-$2
 
 # What a person needs to see when the hosted run fails and the cluster is gone afterwards: the log of the last run of the script under test (it holds the reason it died) and, for the relay,
 # the pods, the events and the logs of both containers (a quick tunnel that never gets its URL is the failure that is not in the test's own output).
+# A failed switch is diagnosed at once, while its log is the last one and the relay is still there: the later switches overwrite both (the second switch to webhook failed in hosted CI and the end-of-run
+# diagnosis showed the final removal instead).
 diagnose() {
   local e host
   echo "--- the log of the last run of the script under test (${OUT##*/}) ---" >&2
