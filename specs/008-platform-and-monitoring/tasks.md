@@ -15,6 +15,6 @@
 - [x] T009 [US4] removal of the legacy parts, `docs/decisions/008-platform-and-monitoring.md`, README, Makefile, the ratchet baseline
 - [x] T010 [P] `.github/workflows/argocd-platform.yaml` (static checks, chart digests), `docs/platform-argocd.md`, `platform_evidence_tables.py`
 ## Phase 3: Verification and delivery
-- [ ] T011 Local: static checks and self-test, stub tests, quality gates, parity (shared files unchanged or counterpart PR)
-- [ ] T012 Live test from a clean committed tree: dev, then qa, then prod (one at a time); control for the HTTPRoute health; evidence
+- [x] T011 Local: static checks and self-test, stub tests, quality gates, parity (shared files unchanged or counterpart PR)
+- [x] T012 Live test from a clean committed tree: dev, then qa, then prod (one at a time); control for the HTTPRoute health; evidence
 - [ ] T013 PR; hosted CI; the owner's go-ahead; sync both clones and run parity
