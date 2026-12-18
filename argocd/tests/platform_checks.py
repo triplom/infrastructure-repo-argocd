@@ -47,7 +47,7 @@ REMOVED = ("app-of-apps-infra", "app-of-apps-monitoring", "apps/prometheus", "ap
            ".github/workflows/deploy-infrastructure.yaml", ".github/workflows/deploy-monitoring.yaml")
 NO_INGRESS_NGINX = ("root-app", "infrastructure", "apps", "argocd", "kind", ".github", "Makefile", "scripts")
 FILES = (CRDS_FILE, f"{CRDS_DIR}/kustomization.yaml", "argocd/verify-charts.sh", "argocd/tests/verify_charts_test.py", "argocd/tests/platform.sh", "argocd/tests/platform_checks.py",
-         WORKFLOW, "docs/platform-argocd.md", "docs/decisions/008-platform-and-monitoring.md")
+         "argocd/tests/ui_window.py", WORKFLOW, "docs/platform-argocd.md", "docs/decisions/008-platform-and-monitoring.md")
 _KINDS = {}
 
 
@@ -308,6 +308,18 @@ def check_app_health(root, res):
               f"{HEALTH_CM}: the health of argoproj.io/Application must be Progressing while status.sync.status is not Synced or an operation is Running (found by the live run: the monitoring manifests and the applications were created while kube-prometheus-stack was still installing, because its CRDs were Healthy)")
 
 
+def check_ui_window(root, res):
+    f = "argocd/tests/ui_window.py"
+    src = rc.read(root, f) if rc.exists(root, f) else ""
+    shown = [ln.strip() for ln in src.splitlines() if re.match(r"\s*(print|sys\.stderr\.write)\(", ln) and re.search(r"password|token|inject|auth", ln, re.I) and "ERROR" not in ln and "REFUSING" not in ln]
+    res.check(src != "" and "is not loopback" in src and "port must be between 1024 and 65000" in src and not shown,
+              f"{f}: the window to ArgoCD and to Grafana through the Gateway refuses a non-loopback API server and a privileged port, and prints no password or token",
+              f"{f} must refuse a kubeconfig whose API server is not loopback and a port below 1024, and must never print a password, a token or the injected header ({shown[:2]})")
+    res.check("argocd-initial-admin-secret" in src and "grafana-admin" in src and "gitops-gateway-tls" in src and "create_default_context(cadata=ca)" in src,
+              f"{f}: the passwords are read from the Secrets inside the process, and Grafana is reached through the Gateway with the CA of the cluster verified",
+              f"{f} must read argocd-initial-admin-secret and grafana-admin in-process and verify the Gateway certificate against the ca.crt of gitops-gateway-tls")
+
+
 def check_files_and_ci(root, res):
     missing = [f for f in FILES if not rc.exists(root, f)]
     res.check(not missing, "the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)", f"missing: {missing}")
@@ -326,6 +338,7 @@ def check_platform(root, res):
     check_root_sources(root, res)
     check_route_health(root, res)
     check_app_health(root, res)
+    check_ui_window(root, res)
     if not rc.exists(root, "versions.env") or not rc.exists(root, "root-app/values.yaml"):
         res.check(False, "", "versions.env and root-app/values.yaml are required")
         return
@@ -379,6 +392,8 @@ def mutations(sub, append, create, remove):
         ("root.sh does not drop the empty comparedTo.source of a chart child", sub("argocd/root.sh", r'\{ gsub\(/\\\{"repoURL":""\\\}/, "", \$5\) \} ', "")),
         ("a child Application is Healthy for the root while its sync is not finished", sub(HEALTH_CM, r'obj\.status\.sync\.status ~= "Synced"', 'false')),
         ("a child Application is Healthy for the root while an operation of it is running", sub(HEALTH_CM, r'obj\.status\.operationState\.phase == "Running"', 'false')),
+        ("the window prints the injected header", append("argocd/tests/ui_window.py", "\nprint(inject)\n")),
+        ("the window does not verify the Gateway certificate", sub("argocd/tests/ui_window.py", r"create_default_context\(cadata=ca\)", "_create_unverified_context()")),
         ("root.sh holds a password", append("argocd/root.sh", "\nadminPassword=admin\n")),
         ("the HTTPRoute health is 'Healthy once it exists' again", sub(HEALTH_CM, r"^data:\n", "data:\n  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |\n    hs = {}\n    hs.status = \"Healthy\"\n    return hs\n")),
         ("the workflow forgets the chart digests", sub(WORKFLOW, r"argocd/verify-charts\.sh", "echo skipped", count=0)),
