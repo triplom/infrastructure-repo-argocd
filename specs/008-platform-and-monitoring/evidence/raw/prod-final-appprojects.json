@@ -1,0 +1,383 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/apps",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/apps\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"apps\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"}],\"description\":\"The standard application set (prod)\",\"destinations\":[{\"namespace\":\"app1-prod\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"app2-prod\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"php-web-app-prod\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"apps\",\"kind\":\"Deployment\"},{\"group\":\"\",\"kind\":\"Service\"},{\"group\":\"\",\"kind\":\"ConfigMap\"},{\"group\":\"gateway.networking.k8s.io\",\"kind\":\"HTTPRoute\"},{\"group\":\"monitoring.coreos.com\",\"kind\":\"ServiceMonitor\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T14:08:17Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "apps",
+                "namespace": "argocd",
+                "resourceVersion": "901",
+                "uid": "d36fad4f-68bc-409f-9967-f0b110c2b696"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    }
+                ],
+                "description": "The standard application set (prod)",
+                "destinations": [
+                    {
+                        "namespace": "app1-prod",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "app2-prod",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "php-web-app-prod",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "apps",
+                        "kind": "Deployment"
+                    },
+                    {
+                        "group": "",
+                        "kind": "Service"
+                    },
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "creationTimestamp": "2026-12-18T14:07:37Z",
+                "generation": 2,
+                "name": "default",
+                "namespace": "argocd",
+                "resourceVersion": "874",
+                "uid": "f076f916-ed70-45ae-aaa6-7f2641cf9587"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [],
+                "description": "Locked down - no sources, no destinations (use root, platform, monitoring or apps)",
+                "destinations": [],
+                "namespaceResourceWhitelist": [],
+                "sourceRepos": []
+            },
+            "status": {}
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/monitoring",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/monitoring\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"monitoring\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"MutatingWebhookConfiguration\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"ValidatingWebhookConfiguration\"},{\"group\":\"apiextensions.k8s.io\",\"kind\":\"CustomResourceDefinition\"},{\"group\":\"apiregistration.k8s.io\",\"kind\":\"APIService\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"ClusterRole\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"ClusterRoleBinding\"}],\"description\":\"Monitoring stack (kube-prometheus-stack, metrics-server) (prod)\",\"destinations\":[{\"namespace\":\"argocd\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"kube-system\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"monitoring\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"\",\"kind\":\"ConfigMap\"},{\"group\":\"\",\"kind\":\"Secret\"},{\"group\":\"\",\"kind\":\"Service\"},{\"group\":\"\",\"kind\":\"ServiceAccount\"},{\"group\":\"apps\",\"kind\":\"Deployment\"},{\"group\":\"batch\",\"kind\":\"Job\"},{\"group\":\"gateway.networking.k8s.io\",\"kind\":\"HTTPRoute\"},{\"group\":\"monitoring.coreos.com\",\"kind\":\"Prometheus\"},{\"group\":\"monitoring.coreos.com\",\"kind\":\"PrometheusRule\"},{\"group\":\"monitoring.coreos.com\",\"kind\":\"ServiceMonitor\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"Role\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"RoleBinding\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"https://kubernetes-sigs.github.io/metrics-server/\",\"https://prometheus-community.github.io/helm-charts\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T14:08:17Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "monitoring",
+                "namespace": "argocd",
+                "resourceVersion": "903",
+                "uid": "8d4ec468-e1dc-43e8-a9f8-89fb90af3510"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "MutatingWebhookConfiguration"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "ValidatingWebhookConfiguration"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition"
+                    },
+                    {
+                        "group": "apiregistration.k8s.io",
+                        "kind": "APIService"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "ClusterRole"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "ClusterRoleBinding"
+                    }
+                ],
+                "description": "Monitoring stack (kube-prometheus-stack, metrics-server) (prod)",
+                "destinations": [
+                    {
+                        "namespace": "argocd",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "kube-system",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "monitoring",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    },
+                    {
+                        "group": "",
+                        "kind": "Secret"
+                    },
+                    {
+                        "group": "",
+                        "kind": "Service"
+                    },
+                    {
+                        "group": "",
+                        "kind": "ServiceAccount"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment"
+                    },
+                    {
+                        "group": "batch",
+                        "kind": "Job"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "Prometheus"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "PrometheusRule"
+                    },
+                    {
+                        "group": "monitoring.coreos.com",
+                        "kind": "ServiceMonitor"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "Role"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "RoleBinding"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "https://kubernetes-sigs.github.io/metrics-server/",
+                    "https://prometheus-community.github.io/helm-charts"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/sync-wave": "-20",
+                    "argocd.argoproj.io/tracking-id": "root:argoproj.io/AppProject:argocd/platform",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"AppProject\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"-20\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/AppProject:argocd/platform\"},\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"prod\"},\"name\":\"platform\",\"namespace\":\"argocd\"},\"spec\":{\"clusterResourceWhitelist\":[{\"group\":\"\",\"kind\":\"Namespace\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"MutatingWebhookConfiguration\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"ValidatingAdmissionPolicy\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"ValidatingAdmissionPolicyBinding\"},{\"group\":\"admissionregistration.k8s.io\",\"kind\":\"ValidatingWebhookConfiguration\"},{\"group\":\"apiextensions.k8s.io\",\"kind\":\"CustomResourceDefinition\"},{\"group\":\"cert-manager.io\",\"kind\":\"ClusterIssuer\"},{\"group\":\"gateway.networking.k8s.io\",\"kind\":\"GatewayClass\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"ClusterRole\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"ClusterRoleBinding\"}],\"description\":\"Cluster platform (Gateway API, cert-manager, Traefik) (prod)\",\"destinations\":[{\"namespace\":\"cert-manager\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"kube-system\",\"server\":\"https://kubernetes.default.svc\"},{\"namespace\":\"traefik\",\"server\":\"https://kubernetes.default.svc\"}],\"namespaceResourceWhitelist\":[{\"group\":\"\",\"kind\":\"ConfigMap\"},{\"group\":\"\",\"kind\":\"Service\"},{\"group\":\"\",\"kind\":\"ServiceAccount\"},{\"group\":\"apps\",\"kind\":\"Deployment\"},{\"group\":\"batch\",\"kind\":\"Job\"},{\"group\":\"cert-manager.io\",\"kind\":\"Certificate\"},{\"group\":\"gateway.networking.k8s.io\",\"kind\":\"Gateway\"},{\"group\":\"gateway.networking.k8s.io\",\"kind\":\"HTTPRoute\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"Role\"},{\"group\":\"rbac.authorization.k8s.io\",\"kind\":\"RoleBinding\"}],\"sourceRepos\":[\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"https://charts.jetstack.io\",\"https://traefik.github.io/charts\"]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T14:08:17Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/part-of": "root-app",
+                    "gitops.thesis/environment": "prod"
+                },
+                "name": "platform",
+                "namespace": "argocd",
+                "resourceVersion": "902",
+                "uid": "2927cb83-0ff7-459a-98ee-07c838d9167f"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "Namespace"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "MutatingWebhookConfiguration"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "ValidatingAdmissionPolicy"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "ValidatingAdmissionPolicyBinding"
+                    },
+                    {
+                        "group": "admissionregistration.k8s.io",
+                        "kind": "ValidatingWebhookConfiguration"
+                    },
+                    {
+                        "group": "apiextensions.k8s.io",
+                        "kind": "CustomResourceDefinition"
+                    },
+                    {
+                        "group": "cert-manager.io",
+                        "kind": "ClusterIssuer"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "GatewayClass"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "ClusterRole"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "ClusterRoleBinding"
+                    }
+                ],
+                "description": "Cluster platform (Gateway API, cert-manager, Traefik) (prod)",
+                "destinations": [
+                    {
+                        "namespace": "cert-manager",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "kube-system",
+                        "server": "https://kubernetes.default.svc"
+                    },
+                    {
+                        "namespace": "traefik",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "",
+                        "kind": "ConfigMap"
+                    },
+                    {
+                        "group": "",
+                        "kind": "Service"
+                    },
+                    {
+                        "group": "",
+                        "kind": "ServiceAccount"
+                    },
+                    {
+                        "group": "apps",
+                        "kind": "Deployment"
+                    },
+                    {
+                        "group": "batch",
+                        "kind": "Job"
+                    },
+                    {
+                        "group": "cert-manager.io",
+                        "kind": "Certificate"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway"
+                    },
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "HTTPRoute"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "Role"
+                    },
+                    {
+                        "group": "rbac.authorization.k8s.io",
+                        "kind": "RoleBinding"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git",
+                    "https://charts.jetstack.io",
+                    "https://traefik.github.io/charts"
+                ]
+            }
+        },
+        {
+            "apiVersion": "argoproj.io/v1alpha1",
+            "kind": "AppProject",
+            "metadata": {
+                "creationTimestamp": "2026-12-18T14:08:09Z",
+                "generation": 1,
+                "name": "root",
+                "namespace": "argocd",
+                "resourceVersion": "875",
+                "uid": "3d2f6a6b-5197-475b-b843-2f181c9afa42"
+            },
+            "spec": {
+                "clusterResourceWhitelist": [],
+                "description": "Root application (creates the layer projects and the children)",
+                "destinations": [
+                    {
+                        "namespace": "argocd",
+                        "server": "https://kubernetes.default.svc"
+                    }
+                ],
+                "namespaceResourceWhitelist": [
+                    {
+                        "group": "argoproj.io",
+                        "kind": "Application"
+                    },
+                    {
+                        "group": "argoproj.io",
+                        "kind": "AppProject"
+                    }
+                ],
+                "sourceRepos": [
+                    "https://github.com/triplom/infrastructure-repo-argocd.git"
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

@@ -1,0 +1,7 @@
+ok   self-test: 'a chart that differs from its pin is accepted' is caught
+ok   self-test: 'only the first chart is verified' is caught
+ok   self-test: 'the first failure stops the run' is caught
+ok   self-test: 'a missing pin is ignored' is caught
+ok   self-test: 'helm keeps its state in the home directory' is caught
+ok   self-test: 'a download failure is not reported' is caught
+ok   self-test: 'the result is printed although a chart failed' is caught

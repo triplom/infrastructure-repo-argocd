@@ -1,0 +1,13 @@
+environment,application,layer,wave,source,chart,version,namespace,sync,health,seconds_to_created,seconds_to_ready
+qa,gateway-api-crds-qa,platform,-10,path,-,infrastructure/gateway-api-crds,traefik,Synced,Healthy,10,23
+qa,cert-manager-qa,platform,-9,chart,cert-manager,v1.20.5,cert-manager,Synced,Healthy,33,60
+qa,issuers-qa,platform,-8,path,-,infrastructure/cert-manager/issuers,cert-manager,Synced,Healthy,81,83
+qa,traefik-qa,platform,-7,chart,traefik,42.4.3,traefik,Synced,Healthy,83,106
+qa,gateway-qa,platform,-6,path,-,infrastructure/gateway/overlays/qa,traefik,Synced,Healthy,143,145
+qa,kube-prometheus-stack-qa,monitoring,0,chart,kube-prometheus-stack,92.22.0,monitoring,Synced,Healthy,145,246
+qa,metrics-server-qa,monitoring,0,chart,metrics-server,3.14.0,kube-system,Synced,Healthy,145,185
+qa,monitoring-manifests-qa,monitoring,1,path,-,infrastructure/monitoring/manifests/overlays/qa,monitoring,Synced,Healthy,290,293
+qa,argocd-metrics-qa,monitoring,2,path,-,infrastructure/argocd/monitoring,argocd,Synced,Healthy,292,295
+qa,app1-qa,apps,10,path,-,apps/app1/overlays/qa,app1-qa,Synced,Healthy,295,322
+qa,app2-qa,apps,10,path,-,apps/app2/overlays/qa,app2-qa,Synced,Healthy,294,331
+qa,php-web-app-qa,apps,10,path,-,apps/php-web-app/overlays/qa,php-web-app-qa,Synced,Healthy,294,320

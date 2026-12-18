@@ -1,0 +1,15 @@
+secret monitoring/grafana-admin created (the password was generated here and is not shown)
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers
+READY qa-cluster gateway-api-crds-qa 24s
+READY qa-cluster cert-manager-qa 58s
+READY qa-cluster issuers-qa 81s
+READY qa-cluster traefik-qa 107s
+READY qa-cluster gateway-qa 143s
+READY qa-cluster metrics-server-qa 186s
+READY qa-cluster kube-prometheus-stack-qa 246s
+READY qa-cluster monitoring-manifests-qa 292s
+READY qa-cluster argocd-metrics-qa 297s
+READY qa-cluster app1-qa 320s
+READY qa-cluster php-web-app-qa 320s
+READY qa-cluster app2-qa 332s
+RESULT qa-cluster root synced children=12 revision=008-platform-and-monitoring elapsed=333s

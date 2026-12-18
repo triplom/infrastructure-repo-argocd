@@ -1,0 +1,1 @@
+Unknown/Unknown InvalidSpecError: application repo https://example.invalid/forbidden.git is not permitted in project 'platform'

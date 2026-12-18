@@ -1,0 +1,5 @@
+CHART cert-manager v1.20.5 sha256=1cd093ea8b069bd136acfdc8d20002096e880ce0944854e78b4448cfb7aa8a15 (matches the pin)
+CHART traefik 42.4.3 sha256=894ea5b9c52315d1515b12787c2535d035f12cffdf702899f2d95bd1efd4b9ae (matches the pin)
+CHART kube-prometheus-stack 92.22.0 sha256=5969ad38f5b3c05065374a990327ac76bfdc4283b6a76ffe9dd5c7f20f602ad7 (matches the pin)
+CHART metrics-server 3.14.0 sha256=c2ca1185c01e6e7f53dd1b7d131f0c9b3fa50e003ed068b784563a1b5a3422a1 (matches the pin)
+RESULT ok charts=4

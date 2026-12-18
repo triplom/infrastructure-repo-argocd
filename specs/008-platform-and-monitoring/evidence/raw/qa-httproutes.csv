@@ -1,0 +1,6 @@
+environment,namespace,route,accepted,resolved_refs,application,application_health
+qa,app1-qa,app1,True,True,app1-qa,Healthy
+qa,app2-qa,app2,True,True,app2-qa,Healthy
+qa,monitoring,grafana,True,True,monitoring-manifests-qa,Healthy
+qa,php-web-app-qa,php-web-app,True,True,php-web-app-qa,Healthy
+qa,traefik,https-redirect,True,True,gateway-qa,Healthy

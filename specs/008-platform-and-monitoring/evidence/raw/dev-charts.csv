@@ -1,0 +1,5 @@
+environment,application,chart,live_version,pinned_version,live_repository,pinned_repository,release,values_files,equal
+dev,cert-manager-dev,cert-manager,v1.20.5,v1.20.5,https://charts.jetstack.io,https://charts.jetstack.io,cert-manager,$values/infrastructure/cert-manager/values.yaml,yes
+dev,kube-prometheus-stack-dev,kube-prometheus-stack,92.22.0,92.22.0,https://prometheus-community.github.io/helm-charts,https://prometheus-community.github.io/helm-charts,kube-prometheus-stack,$values/infrastructure/monitoring/values.yaml,yes
+dev,metrics-server-dev,metrics-server,3.14.0,3.14.0,https://kubernetes-sigs.github.io/metrics-server/,https://kubernetes-sigs.github.io/metrics-server/,metrics-server,$values/infrastructure/monitoring/metrics-server-values.yaml,yes
+dev,traefik-dev,traefik,42.4.3,42.4.3,https://traefik.github.io/charts,https://traefik.github.io/charts,traefik,$values/infrastructure/traefik/values.yaml,yes
