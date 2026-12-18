@@ -13,7 +13,12 @@ import yaml
 COLLECTOR = "scripts/events/argocd_events.py"
 TESTS = "scripts/events/tests/argocd_events_test.py"
 DOC = "docs/events.md"
-FILES = (COLLECTOR, TESTS, "argocd/tests/events_checks.py", DOC, "docs/decisions/009-pull-events.md", "scripts/images/update-dev-overlay.sh", ".github/workflows/ci-pipeline.yaml", ".github/workflows/build-images.yaml")
+REAL = "argocd/tests/real-events-run.sh"
+TABLES = "argocd/tests/events_tables.py"
+EVIDENCE = "argocd/tests/events_evidence.sh"
+WORKFLOW_FILE = ".github/workflows/argocd-events.yaml"
+TEST_TABLES = "argocd/tests/events_test_tables.py"
+FILES = (COLLECTOR, TESTS, "argocd/tests/events_checks.py", DOC, REAL, TABLES, EVIDENCE, TEST_TABLES, WORKFLOW_FILE, "docs/decisions/009-pull-events.md", "scripts/images/update-dev-overlay.sh", ".github/workflows/ci-pipeline.yaml", ".github/workflows/build-images.yaml")
 FIELDS = ("status.operationState.startedAt", "status.operationState.finishedAt", "status.operationState.phase", "status.operationState.retryCount", "status.sync.revision", "operation.sync.revision",
           "argocd.argoproj.io/refresh")
 LEGACY = ("thesis-chapter6", "offset 1d", "deployment_duration_seconds", "pipeline_duration_seconds", "recovery_duration_seconds", "deployment_status_total", "argocd_app_synchronisation_total", "deployment_method")
@@ -109,6 +114,11 @@ def check_events(root, res):
     res.check(gen.returncode == 0 and m is not None and m.group(1).strip() == gen.stdout.strip(), "the vocabulary table of docs/events.md is the one events.py generates",
               "the table between the vocabulary markers of docs/events.md differs from `scripts/events/events.py vocabulary`: regenerate it, do not edit it by hand")
 
+    check_real_run(root, res)
+    ci = read(root, WORKFLOW_FILE) if exists(root, WORKFLOW_FILE) else ""
+    res.check(all(w in ci for w in ("scripts/events/tests/argocd_events_test.py\n", "argocd_events_test.py --self-test", "argocd/tests/static-checks.sh\n", "static-checks.sh --self-test")),
+              "argocd-events.yaml runs the tests of the collector and the static checks, each with its self-test", f"{WORKFLOW_FILE} must run argocd_events_test.py and argocd/tests/static-checks.sh, each also with --self-test")
+
     # 5. no metric that nothing produces; ArgoCD's real metric names
     bad = []
     for rel in text_files(root):
@@ -133,6 +143,25 @@ def check_events(root, res):
               "docs/events.md must name argocd_app_sync_total and say that the scrape interval is coarser than the intervals measured")
 
 
+def check_real_run(root, res):
+    t = read(root, REAL) if exists(root, REAL) else ""
+    res.check('[ "${GITHUB}" = 1 ] || { echo "REFUSING' in t, "real-events-run.sh refuses to run without --github", f"{REAL} must refuse without --github")
+    res.check(all(w in t for w in ("real_sha", "KUBE_BEFORE", "git revert", "validate", "--complete", "--expect-image", "clock-offset", "argocd_events.py", "ARGOEV")),
+              "real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence", f"{REAL} must assert ~/.kube/config unchanged, revert the change and validate the sequence (--complete, --expect-image, clock-offset)")
+    watch, push, stop, events = t.find('watch --kubeconfig'), t.find("gitc push -q origin main\nTS_PUSH"), t.find("\nstop_watch\n"), t.find('"${ARGOEV}" events')
+    res.check(0 <= watch < push, "real-events-run.sh starts the watch of the Applications before it pushes the change", f"{REAL} must start argocd_events.py watch before the change is pushed: the first record of the revision cannot be recorded afterwards")
+    res.check(0 <= stop < events, "real-events-run.sh stops the watch before it reads it", f"{REAL} must stop the watch (SIGTERM) before argocd_events.py events reads the file")
+    pre = t.find("clock_agrees")
+    gate = t.find('nothing is pushed" >&2; exit 1; }')
+    res.check(t.count("clock_agrees") >= 2 and 0 <= t.find('check "the host\'s clock agrees with GitHub') < t.find("host_row before"), "real-events-run.sh checks the host's clock against GitHub's before it creates anything",
+              f"{REAL} must check the clock in the pre-flight (clock_agrees), before the cluster exists")
+    res.check(0 <= pre and 0 <= gate < push, "real-events-run.sh pushes nothing when the watch or the clock cannot be used", f"{REAL} must exit before the change is pushed when the watch or the clock-offset check failed")
+    res.check(all(w in t for w in ("set-detection.sh\" poll dev", "set-detection.sh\" --status dev", "trycloudflare.com")), "real-events-run.sh runs the polling variant: it records it, and no webhook points at a quick tunnel", f"{REAL} must record the variant with set-detection.sh poll and check that no webhook of a quick tunnel exists")
+    bad = [name for name, rx in (("shell=True", r"shell\s*=\s*True"), ("a masked failure", r"\|\|\s*true\b"), ("a context switch", r"use-context|set-context"), ("an approval", r"pending_deployments"), ("a force push", r"push[^\n]*(--force|-f\b)"))
+           if re.search(rx, t)]
+    res.check(not bad, "real-events-run.sh has no shell=True, masked failure, context switch, approval or force push", f"unsafe constructs in {REAL}: {bad}")
+
+
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
@@ -151,6 +180,20 @@ def mutations(sub, append, create):
         ("the collector calls kubectl without a kubeconfig", append(COLLECTOR, '\nsubprocess.run(["kubectl", "get", "applications"])\n')),
         ("the collector uses a shell", append(COLLECTOR, '\nsubprocess.run("kubectl get applications", shell=True)\n')),
         ("the collector does not refuse a non-loopback cluster", sub(COLLECTOR, r"E\.check_kubeconfig\(a\.kubeconfig, a\.env\)", "pass")),
+        ("the real run approves a deployment", append(REAL, "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
+        ("the real run runs without --github", sub(REAL, r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
+        ("the real run forgets to revert", sub(REAL, r"git revert", "git log", 0)),
+        ("the real run does not validate", sub(REAL, r"--complete", "--lenient", 0)),
+        ("the real run masks a failure", append(REAL, "\nkind get clusters || true\n")),
+        ("the real run force-pushes", append(REAL, "\ngit push --force origin main\n")),
+        ("the real run does not start the watch", sub(REAL, r'"\$\{ARGOEV\}" watch --kubeconfig', '"${ARGOEV}" wach --kubeconfig')),
+        ("the real run reads the watch before it stops it", sub(REAL, r"^stop_watch$", ":", 1)),
+        ("the real run does not check the clock in the pre-flight", sub(REAL, r'^check "the host\'s clock agrees with GitHub.*\n', "")),
+        ("the real run pushes although the watch or the clock cannot be used", sub(REAL, r'^\[ "\$\{FAILED\}" -eq 0 \] \|\| \{ echo "the watch or the clock is not usable.*\n', "")),
+        ("the real run does not record the polling variant", sub(REAL, r"--status dev", "--help", 0)),
+        ("the real run uses a webhook", sub(REAL, r"trycloudflare\.com", "example.org", 0)),
+        ("the workflow does not run the self-test of the collector's tests", sub(WORKFLOW_FILE, r"python3 scripts/events/tests/argocd_events_test.py --self-test", "true")),
+        ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"^          argocd/tests/static-checks.sh$", "          true")),
         ("the vocabulary table is edited by hand", sub(DOC, r"ArgoCD's sync operation for the revision starts", "ArgoCD syncs")),
         ("the document drops the scrape interval argument", sub(DOC, r"scrape interval", "interval", 0)),
     ]
