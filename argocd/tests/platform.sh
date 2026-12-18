@@ -82,6 +82,32 @@ if [ -n "${EVID}" ] && [ -z "${PLATFORM_TEST_CHILD:-}" ]; then
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
   rm -rf "${EVID}"/{platform.log,checks.tsv,converge.csv,applications.csv,charts.csv,order.csv,https.csv,observe.csv,footprint.csv,host.csv,routes.csv,httproutes.csv,negative.csv,idempotence.csv,gateway.csv,tables.md,SHA256SUMS,raw,rendered}
   rm -f "${EVID}"/screenshots/platform-*.png
+  # the offline evidence (E2, E8, E10) on the same committed tree: kept as raw output; a failure stops the run before any cluster exists
+  mkdir -p "${EVID}/raw"
+  offline() { # NAME COMMAND...
+    local name="$1" rc=0
+    shift
+    "$@" >"${EVID}/raw/${name}.tmp" 2>&1 || rc=$?
+    sed -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" "${EVID}/raw/${name}.tmp" >"${EVID}/raw/${name}.log"
+    rm -f "${EVID}/raw/${name}.tmp"
+    if [ "${rc}" -ne 0 ]; then
+      echo "REFUSING to continue: ${name} failed (raw/${name}.log)" >&2
+      exit 2
+    fi
+  }
+  offline static-checks bash "${HERE}/static-checks.sh"
+  offline static-selftest bash "${HERE}/static-checks.sh" --self-test
+  offline verify-charts-test python3 "${HERE}/verify_charts_test.py"
+  offline verify-charts-selftest python3 "${HERE}/verify_charts_test.py" --self-test
+  offline verify-charts bash "${REPO}/argocd/verify-charts.sh"
+  offline quality-gates python3 "${REPO}/scripts/ci/quality_gates.py"
+  if [ -n "${OTHER}" ]; then offline parity bash "${REPO}/scripts/parity-check.sh" --other "${OTHER}"; fi
+  git -C "${REPO}" fetch -q origin main
+  BASE="$(git -C "${REPO}" merge-base origin/main HEAD)"
+  echo "${BASE}" >"${EVID}/raw/base-commit.txt"
+  git -C "${REPO}" diff --name-status --no-renames "${BASE}" HEAD >"${EVID}/raw/changed-files.tsv"
+  git -C "${REPO}" show "${BASE}:.quality-gates/known-failures.txt" >"${EVID}/raw/known-failures-before.txt"
+  cp "${REPO}/.quality-gates/known-failures.txt" "${EVID}/raw/known-failures-after.txt"
   args=(--revision "${REVISION}" --evidence "${EVID}")
   if [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
   if [ "${CONTROL}" = 1 ]; then args+=(--control); fi
@@ -377,14 +403,14 @@ EOF
   snap "${e}" negative
   kc "${e}" -n argocd get application neg-kind -o jsonpath='{.status.operationState.message}{"\n"}{.status.operationState.syncResult.resources[*].message}{"\n"}' | redact >"${DATA}/raw/${e}-negative-neg-kind.txt"
   st="$(probe app-state "${DATA}/raw/${e}-negative-applications.json" neg-kind)"
-  printf '%s,%s,%s,"%s"\n' "${e}" "a kind outside the whitelist of the project platform (StatefulSet)" "not permitted in project platform" "${st//\"/\'}" >>"${DATA}/negative.csv"
+  printf '%s,%s,%s,"%s"\n' "${e}" "a kind outside the whitelist of the project platform (StatefulSet)" "not permitted in project platform" "${st//\"/\'} -- $(sed -n 2p "${DATA}/raw/${e}-negative-neg-kind.txt" | tr '"' "'")" >>"${DATA}/negative.csv"
   check "${e}: a StatefulSet is refused by the project platform, visibly (${st:0:150})" grep -qiE 'is not permitted in project' "${DATA}/raw/${e}-negative-neg-kind.txt"
   check "${e}: the StatefulSet was not created" bash -c "! kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n traefik get statefulset forbidden-kind-test"
   probe app-state "${DATA}/raw/${e}-negative-applications.json" neg-repo >"${DATA}/raw/${e}-negative-neg-repo.txt"
-  printf '%s,%s,%s,"%s"\n' "${e}" "a repository outside the sourceRepos of the project platform" "InvalidSpecError, repository not permitted" "$(tr '"' "'" <"${DATA}/raw/${e}-negative-neg-repo.txt")" >>"${DATA}/negative.csv"
+  printf '%s,%s,%s,"%s"\n' "${e}" "a repository outside the sourceRepos of the project platform" "InvalidSpecError (repository not permitted)" "$(tr '"' "'" <"${DATA}/raw/${e}-negative-neg-repo.txt")" >>"${DATA}/negative.csv"
   check "${e}: a repository that is not in the sourceRepos of the project is refused ($(cut -c1-150 "${DATA}/raw/${e}-negative-neg-repo.txt"))" bash -c "grep -q 'InvalidSpecError' '${DATA}/raw/${e}-negative-neg-repo.txt' && grep -q 'not permitted in project' '${DATA}/raw/${e}-negative-neg-repo.txt'"
   probe app-state "${DATA}/raw/${e}-negative-applications.json" neg-namespace >"${DATA}/raw/${e}-negative-neg-namespace.txt"
-  printf '%s,%s,%s,"%s"\n' "${e}" "a namespace outside the destinations of the project monitoring" "InvalidSpecError, destination not permitted" "$(tr '"' "'" <"${DATA}/raw/${e}-negative-neg-namespace.txt")" >>"${DATA}/negative.csv"
+  printf '%s,%s,%s,"%s"\n' "${e}" "a namespace outside the destinations of the project monitoring" "InvalidSpecError (destination not permitted)" "$(tr '"' "'" <"${DATA}/raw/${e}-negative-neg-namespace.txt")" >>"${DATA}/negative.csv"
   check "${e}: a namespace that is not a destination of the project is refused ($(cut -c1-150 "${DATA}/raw/${e}-negative-neg-namespace.txt"))" bash -c "grep -q 'InvalidSpecError' '${DATA}/raw/${e}-negative-neg-namespace.txt' && grep -q 'do not match any of the allowed destinations' '${DATA}/raw/${e}-negative-neg-namespace.txt'"
   kc "${e}" -n argocd delete application neg-kind neg-repo neg-namespace --ignore-not-found --wait=true --timeout=120s >/dev/null
 }
@@ -511,7 +537,7 @@ do_env() { # ENV: one environment from nothing to measured, then (unless --keep 
   check "${e}: the GatewayClass traefik is Accepted, the Gateway gitops-gateway is Programmed, the certificate is Ready and both issuers are Ready" bash -c "[ \"\$(awk -F, -v e='${e}' '\$1 == e && NR > 1 && \$5 == \"True\" {n++} END {print n + 0}' '${DATA}/gateway.csv')\" = 5 ]"
   kc "${e}" get httproutes.gateway.networking.k8s.io -A -o json >"${DATA}/raw/${e}-httproutes.json"
   probe routes "${e}" "${DATA}/raw/${e}-final-applications.json" "${DATA}/raw/${e}-httproutes.json" >"${DATA}/raw/${e}-httproutes.csv"
-  { if [ "${e}" = "${E1}" ]; then cat "${DATA}/raw/${e}-httproutes.csv"; else tail -n +2 "${DATA}/raw/${e}-httproutes.csv"; fi; } >>"${DATA}/httproutes.csv"
+  tail -n +2 "${DATA}/raw/${e}-httproutes.csv" >>"${DATA}/httproutes.csv"
   check "${e}: the Gateway accepted every HTTPRoute and resolved its references, and the Application that holds it is Healthy (no override of the health): $(tail -n +2 "${DATA}/raw/${e}-httproutes.csv" | cut -d, -f3,4,5,7 | paste -sd' ' -)" \
     bash -c "[ \"\$(tail -n +2 '${DATA}/raw/${e}-httproutes.csv' | wc -l)\" -ge 5 ] && [ -z \"\$(tail -n +2 '${DATA}/raw/${e}-httproutes.csv' | awk -F, '\$4 != \"True\" || \$5 != \"True\" || \$7 != \"Healthy\"')\" ]"
   ca_of "${e}"

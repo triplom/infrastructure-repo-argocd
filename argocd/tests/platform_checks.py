@@ -320,6 +320,19 @@ def check_ui_window(root, res):
               f"{f} must read argocd-initial-admin-secret and grafana-admin in-process and verify the Gateway certificate against the ca.crt of gitops-gateway-tls")
 
 
+def check_evidence_collection(root, res):
+    sh = rc.read(root, "argocd/tests/platform.sh") if rc.exists(root, "argocd/tests/platform.sh") else ""
+    gen = rc.read(root, "argocd/tests/platform_evidence_tables.py") if rc.exists(root, "argocd/tests/platform_evidence_tables.py") else ""
+    needed = ("offline static-checks ", "offline static-selftest ", "offline verify-charts ", "offline quality-gates ", "offline parity ", "known-failures-before.txt", "changed-files.tsv")
+    missing = [n for n in needed if n not in sh]
+    res.check(not missing and "static_tables(raw, add)" in gen,
+              "platform.sh collects the offline evidence (static checks and self-test, chart digests, quality gates, parity, what was removed and the ratchet) before any cluster exists, and the tables are generated from it",
+              f"argocd/tests/platform.sh must run and keep the offline checks (missing {missing}) and platform_evidence_tables.py must build their tables (static_tables)")
+    res.check("sed -e \"s#${REPO}#<repo>#g\" -e \"s#${HOME}#~#g\"" in sh and 'tail -n +2 "${DATA}/raw/${e}-httproutes.csv" >>"${DATA}/httproutes.csv"' in sh,
+              "platform.sh removes the repository and home paths from the offline logs and writes the header of httproutes.csv once",
+              "argocd/tests/platform.sh must redact ${REPO} and ${HOME} in the offline logs and append the HTTPRoute rows without a second header (found by the first evidence run)")
+
+
 def check_files_and_ci(root, res):
     missing = [f for f in FILES if not rc.exists(root, f)]
     res.check(not missing, "the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)", f"missing: {missing}")
@@ -339,6 +352,7 @@ def check_platform(root, res):
     check_route_health(root, res)
     check_app_health(root, res)
     check_ui_window(root, res)
+    check_evidence_collection(root, res)
     if not rc.exists(root, "versions.env") or not rc.exists(root, "root-app/values.yaml"):
         res.check(False, "", "versions.env and root-app/values.yaml are required")
         return
@@ -394,6 +408,8 @@ def mutations(sub, append, create, remove):
         ("a child Application is Healthy for the root while an operation of it is running", sub(HEALTH_CM, r'obj\.status\.operationState\.phase == "Running"', 'false')),
         ("the window prints the injected header", append("argocd/tests/ui_window.py", "\nprint(inject)\n")),
         ("the window does not verify the Gateway certificate", sub("argocd/tests/ui_window.py", r"create_default_context\(cadata=ca\)", "_create_unverified_context()")),
+        ("the live test forgets the self-test of the static checks", sub("argocd/tests/platform.sh", r"offline static-selftest ", "offline static-selftest-skipped ")),
+        ("the live test keeps the home path in the offline logs", sub("argocd/tests/platform.sh", r' -e "s#\$\{HOME\}#~#g"', "")),
         ("root.sh holds a password", append("argocd/root.sh", "\nadminPassword=admin\n")),
         ("the HTTPRoute health is 'Healthy once it exists' again", sub(HEALTH_CM, r"^data:\n", "data:\n  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |\n    hs = {}\n    hs.status = \"Healthy\"\n    return hs\n")),
         ("the workflow forgets the chart digests", sub(WORKFLOW, r"argocd/verify-charts\.sh", "echo skipped", count=0)),

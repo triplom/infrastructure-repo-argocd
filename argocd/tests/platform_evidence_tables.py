@@ -2,7 +2,7 @@
 """Thesis-ready tables (tables.md) for the platform and monitoring layers (spec 008), generated from the raw files of an evidence directory.
 
 Inputs: checks.tsv, applications.csv, charts.csv, order (raw/<env>-final-applications.json + raw/<env>-samples.tsv), converge.csv, gateway.csv, https.csv, observe.csv, footprint.csv,
-host.csv, routes.csv, httproutes.csv, negative.csv, idempotence.csv, raw/<env>-final-appprojects.json, env-manifest.json. Nothing is typed by hand (constitution principle VII). Tables whose input is
+host.csv, routes.csv, httproutes.csv, negative.csv, idempotence.csv, raw/<env>-final-appprojects.json, raw/{static-checks,static-selftest,verify-charts*,quality-gates,parity}.log, raw/changed-files.tsv, raw/known-failures-*.txt, env-manifest.json. Nothing is typed by hand (constitution principle VII). Tables whose input is
 absent are skipped.
 
 usage: platform_evidence_tables.py EVIDENCE_DIR
@@ -10,6 +10,7 @@ usage: platform_evidence_tables.py EVIDENCE_DIR
 import csv
 import json
 import pathlib
+import re
 import statistics
 import sys
 
@@ -36,6 +37,64 @@ def table(headers, rows):
 
 def kinds(lst):
     return len(lst or [])
+
+
+def lines_of(path):
+    p = pathlib.Path(path)
+    return p.read_text(errors="replace").splitlines() if p.exists() else []
+
+
+def last(path):
+    ls = [x for x in lines_of(path) if x.strip()]
+    return ls[-1].strip() if ls else "-"
+
+
+def group_of(path):
+    """The part of the repository a changed file belongs to (the first path element, two for apps/ and infrastructure/)."""
+    parts = path.split("/")
+    return "/".join(parts[:2]) if parts[0] in ("apps", "infrastructure", "docs", "specs") and len(parts) > 2 else parts[0]
+
+
+def static_tables(raw, add):
+    """The offline evidence: static checks and their self-test (E10), chart digests and parity (E2), what was removed and the ratchet (E8). Inputs: raw/*.log, changed-files.tsv, known-failures-*.txt."""
+    sc, st = lines_of(raw / "static-checks.log"), lines_of(raw / "static-selftest.log")
+    if sc and st:
+        detected = sum(1 for x in st if x.startswith("ok") and x.endswith("is detected"))
+        failed_st = sum(1 for x in st if x.startswith("FAIL"))
+        vt, vs = lines_of(raw / "verify-charts-test.log"), lines_of(raw / "verify-charts-selftest.log")
+        add("The offline checks, run on the committed tree before any cluster was created (their output is in `raw/`): the static checks of the repository, the deliberate drifts (mutations) of their self-test that were detected, the tests of `argocd/verify-charts.sh` and the drifts of those tests.",
+            table(["Check", "Result"], [["static checks (`static-checks.sh`)", f"{sum(1 for x in sc if x.startswith('ok'))} ok, {sum(1 for x in sc if x.startswith('FAIL'))} failed; {last(raw / 'static-checks.log')}"],
+                                        ["self-test of the static checks", f"{detected} drifts detected, {failed_st} failed"],
+                                        ["tests of the chart verification (`verify_charts_test.py`)", (next((x for x in vt if x.startswith("Ran ")), "-") + ", " + last(raw / "verify-charts-test.log")) if vt else "-"],
+                                        ["self-test of those tests", f"{sum(1 for x in vs if x.startswith('ok') and 'is caught' in x)} drifts caught, {sum(1 for x in vs if x.startswith('FAIL'))} failed" if vs else "-"],
+                                        ["quality gates (`scripts/ci/quality_gates.py`)", re.sub(r"; report: .*$", "", last(raw / "quality-gates.log"))]]),
+            "`raw/static-checks.log`, `raw/static-selftest.log`, `raw/verify-charts-test.log`, `raw/verify-charts-selftest.log`, `raw/quality-gates.log`")
+    vc = [x for x in lines_of(raw / "verify-charts.log") if x.startswith("CHART ")]
+    if vc:
+        rows = []
+        for x in vc:
+            p = x.split()
+            rows.append([p[1], p[2], p[3].replace("sha256=", "")[:16] + "...", " ".join(p[4:]).strip("()")])
+        add("The pinned charts downloaded and compared with the SHA-256 of `versions.env` (`argocd/verify-charts.sh`; ArgoCD itself cannot verify a digest, decision D2).",
+            table(["Chart", "Version", "SHA-256 (first 16)", "Result"], rows) + f"\n\n{last(raw / 'verify-charts.log')}", "`raw/verify-charts.log`")
+    if lines_of(raw / "parity.log"):
+        add("Parity with the push repository: every file listed in `scripts/parity-files.txt` is byte-identical in both repositories.", table(["Result"], [[last(raw / "parity.log")]]), "`raw/parity.log`")
+    changed = [x.split("\t", 1) for x in lines_of(raw / "changed-files.tsv") if "\t" in x]
+    if changed:
+        base = last(raw / "base-commit.txt")[:9]
+        groups = {}
+        for status, path in changed:
+            g = groups.setdefault(group_of(path), {"A": 0, "M": 0, "D": 0})
+            g[status[0]] = g.get(status[0], 0) + 1
+        rows = [[g, c["A"], c["M"], c["D"]] for g, c in sorted(groups.items(), key=lambda kv: (-kv[1]["D"], kv[0]))]
+        total = [sum(r[i] for r in rows) for i in (1, 2, 3)]
+        before = [x for x in lines_of(raw / "known-failures-before.txt") if x.strip() and not x.startswith("#")]
+        after = [x for x in lines_of(raw / "known-failures-after.txt") if x.strip() and not x.startswith("#")]
+        add(f"What this change added, modified and removed, by part of the repository, against the merge base `{base}` (`git diff --name-status`): the legacy parts that duplicated the platform and the monitoring (decision D9) are gone.",
+            table(["Part", "Added", "Modified", "Removed"], rows + [["**total**", *total]]), "`raw/changed-files.tsv`")
+        add("The ratchet of the quality gates (`.quality-gates/known-failures.txt`): the known failures of the baseline before and after, by gate. It never grows.",
+            table(["Gate", "Before", "After"], [[g, sum(1 for x in before if x.split("\t")[0] == g), sum(1 for x in after if x.split("\t")[0] == g)] for g in sorted({x.split("\t")[0] for x in before + after})] + [["**total**", len(before), len(after)]]),
+            "`raw/known-failures-before.txt`, `raw/known-failures-after.txt`")
 
 
 def main(d):
@@ -139,6 +198,7 @@ def main(d):
     if idem:
         add("A second `argocd/root.sh` changes nothing: fingerprint of the pods of cert-manager, traefik and monitoring and of the Grafana Secret before and after (first 12 characters), and the seconds of the repeat.",
             table(["Cluster", "Before", "After", "Seconds"], [[r["environment"], r["state_before"], r["state_after"], r["seconds"]] for r in idem]), "`idempotence.csv`")
+    static_tables(raw, add)
     if checks:
         failed = [c for c in checks if c[2] != "ok"]
         add("Checks of the run.", table(["Checks", "Passed", "Failed"], [[len(checks), len(checks) - len(failed), len(failed)]]), "`checks.tsv`")

@@ -70,7 +70,10 @@ class VerifyChartsTest(unittest.TestCase):
         return subprocess.run(["bash", SCRIPT, "--versions", self.versions, "--dest", self.dest, *extra], capture_output=True, text=True, env=e)
 
     def helm_log(self):
-        return open(self.log).read() if os.path.exists(self.log) else ""
+        if not os.path.exists(self.log):
+            return ""
+        with open(self.log) as f:
+            return f.read()
 
     def test_charts_that_match_their_pins_are_kept_and_reported(self):
         r = self.run_script()

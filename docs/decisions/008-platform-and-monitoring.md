@@ -37,7 +37,7 @@ The monitoring layer also applies `infrastructure/argocd/monitoring` (the three 
 | `bootstrap.sh`, `cleanup.sh`, `setup-multi-cluster.sh`, `argocd-sync-resolver.sh`, `argocd-ops-guide.sh`, `kind/monitoring-stack.sh`, `access.sh` | Scripts that applied or inspected only the removed parts; they changed the current kubectl context (IX) or printed a password (access.sh) | `argocd/bootstrap.sh`, `argocd/root.sh`, `make port-forward-grafana` |
 | `docs/chapter-5-argocd-implementation.md` | Notes of the first draft that installed ingress-nginx and cert-manager v1.12.0 from unpinned URLs; the chapter of the thesis is rebuilt from `docs/argocd.md` and `docs/platform-argocd.md` | these documents |
 
-The ratchet baseline of the quality gates fell from 75 to 4 known failures (all in `infrastructure/github-registry`, outside this spec); it never grows.
+The ratchet baseline of the quality gates fell from 77 to 4 known failures (all in `infrastructure/github-registry`, outside this spec); it never grows.
 
 ## Consequences
 - The pull scenario installs the same four charts at the same versions with the same values files as the push scenario; the differences that remain are the ones the thesis measures (who applies, and when) and D2 (where the digest is checked).
