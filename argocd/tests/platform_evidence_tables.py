@@ -2,7 +2,7 @@
 """Thesis-ready tables (tables.md) for the platform and monitoring layers (spec 008), generated from the raw files of an evidence directory.
 
 Inputs: checks.tsv, applications.csv, charts.csv, order (raw/<env>-final-applications.json + raw/<env>-samples.tsv), converge.csv, gateway.csv, https.csv, observe.csv, footprint.csv,
-host.csv, routes.csv, negative.csv, idempotence.csv, raw/<env>-final-appprojects.json, env-manifest.json. Nothing is typed by hand (constitution principle VII). Tables whose input is
+host.csv, routes.csv, httproutes.csv, negative.csv, idempotence.csv, raw/<env>-final-appprojects.json, env-manifest.json. Nothing is typed by hand (constitution principle VII). Tables whose input is
 absent are skipped.
 
 usage: platform_evidence_tables.py EVIDENCE_DIR
@@ -57,7 +57,7 @@ def main(d):
     if apps:
         add("Platform and monitoring Applications of each cluster, installed from Git by `argocd/root.sh` and nothing else: layer, wave (order), kind of source, chart and version, namespace, final state and the seconds from the start of `root.sh` to the creation of the child and to its first Healthy sample (sampled every 2 s).",
             table(["Cluster", "Application", "Layer", "Wave", "Source", "Chart or path", "Version", "Namespace", "Sync", "Health", "Created (s)", "Healthy (s)"],
-                  [[r["environment"], r["application"], r["layer"], r["wave"], r["source"], r["chart"] if r["chart"] != "-" else "-", r["version"], r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_healthy"]] for r in apps if r["layer"] in ("platform", "monitoring")]),
+                  [[r["environment"], r["application"], r["layer"], r["wave"], r["source"], r["chart"] if r["source"] == "chart" else r["version"], r["version"] if r["source"] == "chart" else "-", r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_healthy"]] for r in apps if r["layer"] in ("platform", "monitoring")]),
             "`applications.csv` (built from `raw/<env>-final-applications.json` and `raw/<env>-samples.tsv`)")
         add("The applications that follow the platform: they become Healthy only after the layers before them (wave 10), with the route accepted by the Gateway.",
             table(["Cluster", "Application", "Wave", "Namespace", "Sync", "Health", "Created (s)", "Healthy (s)"],
@@ -112,6 +112,10 @@ def main(d):
                 sel = [r for r in mine if r["pod"].startswith(ns + "/")]
                 rows.append([e, ns, len(sel), sum(int(r["cpu_millicores"]) for r in sel), sum(int(r["memory_mib"]) for r in sel)])
         add("Footprint of each namespace at the end of the run (`kubectl top`): pods, CPU (millicores) and memory (MiB).", table(["Cluster", "Namespace", "Pods", "CPU (m)", "Memory (MiB)"], rows), "`footprint.csv`")
+    hr = read_csv(d / "httproutes.csv")
+    if hr:
+        add("Every HTTPRoute of the cluster: the answer of the Gateway (Accepted, ResolvedRefs) and the health of the Application that holds it. There is no override of the HTTPRoute health: the Application is Healthy because the health check of the pinned ArgoCD found the route accepted.",
+            table(["Cluster", "Namespace", "Route", "Accepted", "ResolvedRefs", "Application", "Application health"], [[r["environment"], r["namespace"], r["route"], r["accepted"], r["resolved_refs"], r["application"], r["application_health"]] for r in hr]), "`httproutes.csv`")
     rts = read_csv(d / "routes.csv")
     if rts:
         add("HTTPRoute health (decision D7): an HTTPRoute whose Gateway does not exist, with the health check of the pinned ArgoCD, with the old override of `argocd-cm` and with the override removed again.",

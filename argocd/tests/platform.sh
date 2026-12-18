@@ -80,7 +80,7 @@ if [ -n "${EVID}" ] && [ -z "${PLATFORM_TEST_CHILD:-}" ]; then
   manifest_args=(--out "${EVID}/env-manifest.json")
   if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
-  rm -rf "${EVID}"/{platform.log,checks.tsv,converge.csv,applications.csv,charts.csv,order.csv,https.csv,observe.csv,footprint.csv,host.csv,routes.csv,negative.csv,idempotence.csv,gateway.csv,tables.md,SHA256SUMS,raw,rendered}
+  rm -rf "${EVID}"/{platform.log,checks.tsv,converge.csv,applications.csv,charts.csv,order.csv,https.csv,observe.csv,footprint.csv,host.csv,routes.csv,httproutes.csv,negative.csv,idempotence.csv,gateway.csv,tables.md,SHA256SUMS,raw,rendered}
   rm -f "${EVID}"/screenshots/platform-*.png
   args=(--revision "${REVISION}" --evidence "${EVID}")
   if [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
@@ -203,6 +203,7 @@ echo 'environment,pod,cpu_millicores,memory_mib' >"${DATA}/footprint.csv"
 echo 'epoch,environment,mem_used_mib,mem_available_mib,swap_used_mib,load1' >"${DATA}/host.csv"
 echo 'environment,case,expected,observed' >"${DATA}/negative.csv"
 echo 'environment,case,route,application_state' >"${DATA}/routes.csv"
+echo 'environment,namespace,route,accepted,resolved_refs,application,application_health' >"${DATA}/httproutes.csv"
 echo 'environment,state_before,state_after,seconds' >"${DATA}/idempotence.csv"
 
 snap() { # ENV LABEL: raw kubectl output of the cluster; the evidence tables are built from these files
@@ -466,7 +467,7 @@ do_env() { # ENV: one environment from nothing to measured, then (unless --keep 
   SAMPLERS=("${hostpid}" "${samplepid}")
   t0="$(date +%s)"
   t0ms="$(now_ms)"
-  run bash "${ROOT}" --revision "${REVISION}" --timeout 2100 "${e}"
+  run bash "${ROOT}" --revision "${REVISION}" --timeout 1200 "${e}"
   secs="$(secs_since "${t0ms}")"
   redact <"${OUT}" >"${DATA}/raw/${e}-root.log"
   check "${e}: argocd/root.sh converges (exit 0) in ${secs} s" same "${RC}" 0
@@ -505,8 +506,11 @@ do_env() { # ENV: one environment from nothing to measured, then (unless --keep 
     printf '%s,ClusterIssuer,gitops-local-ca,Ready,%s\n' "${e}" "$(cond "${e}" clusterissuer/gitops-local-ca Ready)"
   } >>"${DATA}/gateway.csv"
   check "${e}: the GatewayClass traefik is Accepted, the Gateway gitops-gateway is Programmed, the certificate is Ready and both issuers are Ready" bash -c "[ \"\$(awk -F, -v e='${e}' '\$1 == e && NR > 1 && \$5 == \"True\" {n++} END {print n + 0}' '${DATA}/gateway.csv')\" = 5 ]"
-  probe routes "${e}" "${DATA}/raw/${e}-final-applications.json" >"${DATA}/raw/${e}-routes.csv"
-  check "${e}: ArgoCD reports every HTTPRoute it manages Healthy (the Gateway accepted them: no override): $(tail -n +2 "${DATA}/raw/${e}-routes.csv" | cut -d, -f3,4 | paste -sd' ' -)" bash -c "[ \"\$(tail -n +2 '${DATA}/raw/${e}-routes.csv' | wc -l)\" -ge 4 ] && [ -z \"\$(tail -n +2 '${DATA}/raw/${e}-routes.csv' | awk -F, '\$4 != \"Healthy\"')\" ]"
+  kc "${e}" get httproutes.gateway.networking.k8s.io -A -o json >"${DATA}/raw/${e}-httproutes.json"
+  probe routes "${e}" "${DATA}/raw/${e}-final-applications.json" "${DATA}/raw/${e}-httproutes.json" >"${DATA}/raw/${e}-httproutes.csv"
+  { if [ "${e}" = "${E1}" ]; then cat "${DATA}/raw/${e}-httproutes.csv"; else tail -n +2 "${DATA}/raw/${e}-httproutes.csv"; fi; } >>"${DATA}/httproutes.csv"
+  check "${e}: the Gateway accepted every HTTPRoute and resolved its references, and the Application that holds it is Healthy (no override of the health): $(tail -n +2 "${DATA}/raw/${e}-httproutes.csv" | cut -d, -f3,4,5,7 | paste -sd' ' -)" \
+    bash -c "[ \"\$(tail -n +2 '${DATA}/raw/${e}-httproutes.csv' | wc -l)\" -ge 5 ] && [ -z \"\$(tail -n +2 '${DATA}/raw/${e}-httproutes.csv' | awk -F, '\$4 != \"True\" || \$5 != \"True\" || \$7 != \"Healthy\"')\" ]"
   ca_of "${e}"
   for app in app1 app2 php-web-app; do probe_route "${e}" "${app}"; done
 

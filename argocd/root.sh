@@ -67,8 +67,8 @@ render_root() { # ENV: the root Application with its values filled in
     if [ -n "${VALUES}" ]; then awk -v f="${VALUES}" '{print} /^    helm:$/ {print "      valueFiles:"; print "        - " f}'; else cat; fi
 }
 
-app_rows() { # ENV: name, sync, health, spec.source, comparedTo.source of every Application (tab separated)
-  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\t"}{.spec.source}{"\t"}{.status.sync.comparedTo.source}{"\n"}{end}' 2>/dev/null
+app_rows() { # ENV: name, sync, health, spec.source(s), comparedTo.source(s) of every Application (tab separated); a chart child has `sources` (spec 008), the others `source`
+  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\t"}{.spec.source}{.spec.sources}{"\t"}{.status.sync.comparedTo.source}{.status.sync.comparedTo.sources}{"\n"}{end}' 2>/dev/null
 }
 
 # is_ready NAME: reads the rows on standard input; true when the Application is Synced and Healthy AND its status belongs to its current spec

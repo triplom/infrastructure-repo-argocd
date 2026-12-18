@@ -6,7 +6,7 @@ usage: platform_probe.py COMMAND ARGS...
   charts ENV APPS_JSON VERSIONS_ENV       CSV of the chart children: live chart, version, repository, release and values files against the pins of versions.env (equal: yes|no)
   order-ok APPS_JSON SAMPLES_TSV          "ok", or the children that were created more than SLACK seconds before a child of a lower wave was first seen Healthy
   not-ready APPS_JSON                     names of the Applications that are not Synced and Healthy
-  routes ENV APPS_JSON                    CSV of the HTTPRoute objects ArgoCD tracks: application, route, health status
+  routes ENV APPS_JSON HTTPROUTES_JSON    CSV of the HTTPRoute objects of the cluster: the Gateway's answer (Accepted, ResolvedRefs of the parents) and the health of the Application that holds the route
   app-state APPS_JSON NAME                sync/health of one Application, and its first condition or operation message (one line)
   wildcards APPPROJECTS_JSON              number of strings with '*' in the specs of the AppProjects
 
@@ -116,11 +116,19 @@ def main(argv):
     elif cmd == "not-ready":
         print("\n".join(a["metadata"]["name"] for a in items(argv[2]) if (a.get("status", {}).get("sync", {}).get("status"), a.get("status", {}).get("health", {}).get("status")) != ("Synced", "Healthy")))
     elif cmd == "routes":
-        print("environment,application,route,health")
-        for a in sorted(items(argv[3]), key=lambda x: x["metadata"]["name"]):
+        env, apps, routes = argv[2], argv[3], argv[4]
+        holder = {}
+        for a in items(apps):
             for r in a.get("status", {}).get("resources", []):
                 if r.get("kind") == "HTTPRoute":
-                    print(",".join([argv[2], a["metadata"]["name"], r.get("name", "?"), (r.get("health") or {}).get("status", "-")]))
+                    holder[(r.get("namespace"), r.get("name"))] = (a["metadata"]["name"], a.get("status", {}).get("health", {}).get("status", "-"))
+        print("environment,namespace,route,accepted,resolved_refs,application,application_health")
+        for r in sorted(items(routes), key=lambda x: (x["metadata"]["namespace"], x["metadata"]["name"])):
+            conds = [c for p in r.get("status", {}).get("parents", []) for c in p.get("conditions", [])]
+            acc = ",".join(sorted({c["status"] for c in conds if c["type"] == "Accepted"})) or "-"
+            res = ",".join(sorted({c["status"] for c in conds if c["type"] == "ResolvedRefs"})) or "-"
+            app, health = holder.get((r["metadata"]["namespace"], r["metadata"]["name"]), ("-", "-"))
+            print(",".join([env, r["metadata"]["namespace"], r["metadata"]["name"], acc, res, app, health]))
     elif cmd == "app-state":
         for a in items(argv[2]):
             if a["metadata"]["name"] == argv[3]:
