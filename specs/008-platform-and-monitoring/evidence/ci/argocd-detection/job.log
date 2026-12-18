@@ -1,0 +1,1030 @@
+2026-12-18T16:43:29.3283263Z Current runner version: '2.338.2'
+2026-12-18T16:43:29.3311997Z ##[group]Runner Image Provisioner
+2026-12-18T16:43:29.3313125Z Hosted Compute Agent
+2026-12-18T16:43:29.3313900Z Version: 20261111.635
+2026-12-18T16:43:29.3314767Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T16:43:29.3315768Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T16:43:29.3316587Z Worker ID: {515fca56-d2c6-4de9-aee8-a132279d1709}
+2026-12-18T16:43:29.3317530Z Region: eastus2
+2026-12-18T16:43:29.3318204Z Cloud: Azure
+2026-12-18T16:43:29.3318864Z ##[endgroup]
+2026-12-18T16:43:29.3320754Z ##[group]Operating System
+2026-12-18T16:43:29.3321504Z Ubuntu
+2026-12-18T16:43:29.3322237Z 26.04.1
+2026-12-18T16:43:29.3323076Z LTS
+2026-12-18T16:43:29.3323792Z ##[endgroup]
+2026-12-18T16:43:29.3324495Z ##[group]Runner Image
+2026-12-18T16:43:29.3325295Z Image: ubuntu-26.04
+2026-12-18T16:43:29.3325962Z Version: 20261129.15.1
+2026-12-18T16:43:29.3327661Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-18T16:43:29.3329677Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-18T16:43:29.3330858Z ##[endgroup]
+2026-12-18T16:43:29.3332267Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T16:43:29.3334981Z Contents: read
+2026-12-18T16:43:29.3335781Z Metadata: read
+2026-12-18T16:43:29.3336444Z ##[endgroup]
+2026-12-18T16:43:29.3339335Z Secret source: Actions
+2026-12-18T16:43:29.3340599Z Cache mode: write
+2026-12-18T16:43:29.3341396Z Prepare workflow directory
+2026-12-18T16:43:29.3794155Z Prepare all required actions
+2026-12-18T16:43:29.3851196Z Getting action download info
+2026-12-18T16:43:29.6186860Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-18T16:43:29.7903409Z Complete job name: argocd-detection
+2026-12-18T16:43:29.8655457Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-18T16:43:29.8656281Z with:
+2026-12-18T16:43:29.8656719Z   repository: triplom/infrastructure-repo-argocd
+2026-12-18T16:43:29.8660058Z   token: ***
+2026-12-18T16:43:29.8660432Z   ssh-strict: true
+2026-12-18T16:43:29.8660793Z   ssh-user: git
+2026-12-18T16:43:29.8661168Z   persist-credentials: true
+2026-12-18T16:43:29.8661556Z   clean: true
+2026-12-18T16:43:29.8661922Z   sparse-checkout-cone-mode: true
+2026-12-18T16:43:29.8662334Z   fetch-depth: 1
+2026-12-18T16:43:29.8663048Z   fetch-tags: false
+2026-12-18T16:43:29.8663458Z   show-progress: true
+2026-12-18T16:43:29.8663822Z   lfs: false
+2026-12-18T16:43:29.8664159Z   submodules: false
+2026-12-18T16:43:29.8664528Z   set-safe-directory: true
+2026-12-18T16:43:29.8664936Z   allow-unsafe-pr-checkout: false
+2026-12-18T16:43:29.8665612Z ##[endgroup]
+2026-12-18T16:43:30.1539734Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-18T16:43:30.1541845Z ##[group]Getting Git version info
+2026-12-18T16:43:30.1542960Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-18T16:43:30.1544117Z [command]/usr/bin/git version
+2026-12-18T16:43:30.1550333Z git version 2.56.1
+2026-12-18T16:43:30.1567901Z ##[endgroup]
+2026-12-18T16:43:30.1576355Z Temporarily overriding HOME='/home/runner/work/_temp/b29369a6-3ddc-41f3-b6f8-e8d82abbda47' before making global git config changes
+2026-12-18T16:43:30.1578180Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-18T16:43:30.1579857Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-18T16:43:30.1632982Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-18T16:43:30.1635897Z ##[group]Determining repository object format
+2026-12-18T16:43:30.1637397Z ##[endgroup]
+2026-12-18T16:43:30.1638504Z ##[group]Initializing the repository
+2026-12-18T16:43:30.1641381Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-18T16:43:30.1733155Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T16:43:30.1734561Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T16:43:30.1735406Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T16:43:30.1736043Z hint: call:
+2026-12-18T16:43:30.1736400Z hint:
+2026-12-18T16:43:30.1736852Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T16:43:30.1737392Z hint:
+2026-12-18T16:43:30.1737892Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T16:43:30.1738679Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T16:43:30.1739313Z hint:
+2026-12-18T16:43:30.1739681Z hint: 	git branch -m <name>
+2026-12-18T16:43:30.1740091Z hint:
+2026-12-18T16:43:30.1741015Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T16:43:30.1743092Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-18T16:43:30.1752419Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-18T16:43:30.1808537Z ##[endgroup]
+2026-12-18T16:43:30.1809638Z ##[group]Disabling automatic garbage collection
+2026-12-18T16:43:30.1811803Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-18T16:43:30.1847396Z ##[endgroup]
+2026-12-18T16:43:30.1849183Z ##[group]Setting up auth
+2026-12-18T16:43:30.1850149Z Removing SSH command configuration
+2026-12-18T16:43:30.1852379Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T16:43:30.1891062Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-18T16:43:30.2304801Z Removing HTTP extra header
+2026-12-18T16:43:30.2309825Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-18T16:43:30.2339851Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-18T16:43:30.2576357Z Removing includeIf entries pointing to credentials config files
+2026-12-18T16:43:30.2580709Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-18T16:43:30.2609577Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-18T16:43:30.2839950Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-18T16:43:30.2874944Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T16:43:30.2908178Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T16:43:30.2944559Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T16:43:30.2973963Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T16:43:30.3004000Z ##[endgroup]
+2026-12-18T16:43:30.3005146Z ##[group]Fetching the repository
+2026-12-18T16:43:30.3010451Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +57aea33d48889c3afc96832f34c91e354916c52e:refs/remotes/pull/73/merge
+2026-12-18T16:43:31.2282741Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-18T16:43:31.2284439Z  * [new ref]         57aea33d48889c3afc96832f34c91e354916c52e -> pull/73/merge
+2026-12-18T16:43:31.2291929Z ##[endgroup]
+2026-12-18T16:43:31.2293416Z ##[group]Determining the checkout info
+2026-12-18T16:43:31.2294503Z ##[endgroup]
+2026-12-18T16:43:31.2295139Z [command]/usr/bin/git sparse-checkout disable
+2026-12-18T16:43:31.2984373Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-18T16:43:31.3611211Z ##[group]Checking out the ref
+2026-12-18T16:43:31.3614414Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/73/merge
+2026-12-18T16:43:31.4518530Z Note: switching to 'refs/remotes/pull/73/merge'.
+2026-12-18T16:43:31.4519319Z 
+2026-12-18T16:43:31.4520135Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-18T16:43:31.4521489Z changes and commit them, and you can discard any commits you make in this
+2026-12-18T16:43:31.4522173Z state without impacting any branches by switching back to a branch.
+2026-12-18T16:43:31.4523592Z 
+2026-12-18T16:43:31.4523922Z If you want to create a new branch to retain commits you create, you may
+2026-12-18T16:43:31.4525329Z do so (now or later) by using -c with the switch command. Example:
+2026-12-18T16:43:31.4525693Z 
+2026-12-18T16:43:31.4525860Z   git switch -c <new-branch-name>
+2026-12-18T16:43:31.4526753Z 
+2026-12-18T16:43:31.4527075Z Or undo this operation with:
+2026-12-18T16:43:31.4527317Z 
+2026-12-18T16:43:31.4527458Z   git switch -
+2026-12-18T16:43:31.4527696Z 
+2026-12-18T16:43:31.4528163Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-18T16:43:31.4528685Z 
+2026-12-18T16:43:31.4530504Z HEAD is now at 57aea33 Merge 9706c3bfd3dbfb5fb5c1a085387cf8dfdc8516eb into 9fa7868f24ece898e90046710476d4ae13503ce0
+2026-12-18T16:43:31.4537269Z ##[endgroup]
+2026-12-18T16:43:31.4583955Z [command]/usr/bin/git log -1 --format=%H
+2026-12-18T16:43:31.4606437Z 57aea33d48889c3afc96832f34c91e354916c52e
+2026-12-18T16:43:31.4807265Z ##[group]Run scripts/ci/install-tools.sh all
+2026-12-18T16:43:31.4807671Z [36;1mscripts/ci/install-tools.sh all[0m
+2026-12-18T16:43:31.4841984Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T16:43:31.4842328Z ##[endgroup]
+2026-12-18T16:43:31.7187238Z installed shellcheck 0.12.0 (sha256 verified)
+2026-12-18T16:43:31.8484415Z installed actionlint 1.7.12 (sha256 verified)
+2026-12-18T16:43:32.0303564Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-18T16:43:32.2099245Z installed kubeconform 0.8.0 (sha256 verified)
+2026-12-18T16:43:32.4155498Z installed gitleaks 8.30.1 (sha256 verified)
+2026-12-18T16:43:32.8013033Z installed helm 3.22.2 (sha256 verified)
+2026-12-18T16:43:35.3840318Z installed yamllint 1.38.0 (pip, version pinned)
+2026-12-18T16:43:35.9423818Z installed kubectl 1.32.13 (sha256 verified)
+2026-12-18T16:43:36.0759855Z installed kind 0.27.0 (sha256 verified)
+2026-12-18T16:43:36.0760995Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+2026-12-18T16:43:36.1257263Z ##[group]Run argocd/tests/static-checks.sh
+2026-12-18T16:43:36.1257573Z [36;1margocd/tests/static-checks.sh[0m
+2026-12-18T16:43:36.1257855Z [36;1margocd/tests/static-checks.sh --self-test[0m
+2026-12-18T16:43:36.1288695Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T16:43:36.1288974Z ##[endgroup]
+2026-12-18T16:43:39.8048365Z ok   argocd/versions.env exists
+2026-12-18T16:43:39.8048974Z ok   versions.env defines ARGOCD_VERSION
+2026-12-18T16:43:39.8049342Z ok   versions.env defines ARGOCD_COMMIT
+2026-12-18T16:43:39.8049697Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+2026-12-18T16:43:39.8050061Z ok   versions.env defines ARGOCD_IMAGE
+2026-12-18T16:43:39.8050401Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+2026-12-18T16:43:39.8050755Z ok   versions.env defines DEX_IMAGE
+2026-12-18T16:43:39.8051087Z ok   versions.env defines DEX_IMAGE_DIGEST
+2026-12-18T16:43:39.8051899Z ok   versions.env defines REDIS_IMAGE
+2026-12-18T16:43:39.8052291Z ok   versions.env defines REDIS_IMAGE_DIGEST
+2026-12-18T16:43:39.8052854Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+2026-12-18T16:43:39.8053295Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+2026-12-18T16:43:39.8053735Z ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+2026-12-18T16:43:39.8054263Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+2026-12-18T16:43:39.8054772Z ok   ARGOCD_COMMIT is a full commit SHA
+2026-12-18T16:43:39.8055113Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+2026-12-18T16:43:39.8055440Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+2026-12-18T16:43:39.8055782Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+2026-12-18T16:43:39.8056119Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+2026-12-18T16:43:39.8056662Z ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+2026-12-18T16:43:39.8057313Z ok   install kustomization: namespace argocd
+2026-12-18T16:43:39.8057807Z ok   install kustomization references manifests/install.yaml by the recorded commit
+2026-12-18T16:43:39.8058343Z ok   no branch, tag or 'stable' reference to the manifest
+2026-12-18T16:43:39.8058784Z ok   image argocd: digest in the kustomization equals versions.env
+2026-12-18T16:43:39.8059271Z ok   image dex: digest in the kustomization equals versions.env
+2026-12-18T16:43:39.8059757Z ok   image redis: digest in the kustomization equals versions.env
+2026-12-18T16:43:39.8060499Z ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+2026-12-18T16:43:39.8061255Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+2026-12-18T16:43:39.8061746Z ok   install kustomization runs Dex at zero replicas
+2026-12-18T16:43:39.8062230Z ok   resources patch sets requests and limits for at least five workloads
+2026-12-18T16:43:39.8062978Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+2026-12-18T16:43:39.8063498Z ok   forbidden-patterns.txt is present
+2026-12-18T16:43:39.8063843Z ok   forbidden patterns use Python syntax
+2026-12-18T16:43:39.8064265Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+2026-12-18T16:43:39.8064694Z ok   argocd/bootstrap.sh: no forbidden pattern
+2026-12-18T16:43:39.8065069Z ok   argocd/bootstrap.sh: set -euo pipefail
+2026-12-18T16:43:39.8065511Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8066026Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+2026-12-18T16:43:39.8066499Z ok   argocd/teardown.sh: no forbidden pattern
+2026-12-18T16:43:39.8066881Z ok   argocd/teardown.sh: set -euo pipefail
+2026-12-18T16:43:39.8067322Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8067890Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+2026-12-18T16:43:39.8068415Z ok   argocd/repo-credentials.sh: no forbidden pattern
+2026-12-18T16:43:39.8069118Z ok   argocd/repo-credentials.sh: set -euo pipefail
+2026-12-18T16:43:39.8069645Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8070239Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+2026-12-18T16:43:39.8070717Z ok   argocd/lib/common.sh: no forbidden pattern
+2026-12-18T16:43:39.8071118Z ok   argocd/lib/common.sh: set -euo pipefail
+2026-12-18T16:43:39.8071593Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8072125Z ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+2026-12-18T16:43:39.8073643Z ok   argocd/root.sh: no forbidden pattern
+2026-12-18T16:43:39.8074029Z ok   argocd/root.sh: set -euo pipefail
+2026-12-18T16:43:39.8074456Z ok   argocd/root.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8074896Z ok   legacy infrastructure/argocd/base is removed
+2026-12-18T16:43:39.8075739Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+2026-12-18T16:43:39.8076305Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+2026-12-18T16:43:39.8076907Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+2026-12-18T16:43:39.8077438Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+2026-12-18T16:43:39.8077969Z ok   argocd-bootstrap.yaml: permissions contents: read
+2026-12-18T16:43:39.8078400Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+2026-12-18T16:43:39.8078934Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+2026-12-18T16:43:39.8079453Z ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+2026-12-18T16:43:39.8079916Z ok   helm is available
+2026-12-18T16:43:39.8080196Z ok   kustomize is available
+2026-12-18T16:43:39.8080841Z ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+2026-12-18T16:43:39.8081660Z ok   waves: projects -20, platform -10, monitoring 0, apps 10
+2026-12-18T16:43:39.8082217Z ok   the schema requires environment, targetRevision and repoURL
+2026-12-18T16:43:39.8083016Z ok   the chart refuses environment outside dev, qa, prod
+2026-12-18T16:43:39.8083447Z ok   the chart refuses environment missing
+2026-12-18T16:43:39.8083865Z ok   the chart refuses targetRevision HEAD
+2026-12-18T16:43:39.8084292Z ok   the chart refuses targetRevision with a wildcard
+2026-12-18T16:43:39.8084729Z ok   the chart refuses targetRevision missing
+2026-12-18T16:43:39.8086115Z ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'argocd-metrics-dev', 'cert-manager-dev', 'gateway-api-crds-dev', 'gateway-dev', 'issuers-dev', 'kube-prometheus-stack-dev', 'metrics-server-dev', 'monitoring-manifests-dev', 'php-web-app-dev', 'traefik-dev']
+2026-12-18T16:43:39.8087566Z ok   dev: every child name ends with -dev (no other environment)
+2026-12-18T16:43:39.8088100Z ok   dev: AppProjects platform, monitoring, apps are rendered
+2026-12-18T16:43:39.8089105Z ok   dev: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-18T16:43:39.8090050Z ok   dev: the projects are created first (wave -20)
+2026-12-18T16:43:39.8090917Z ok   dev: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-18T16:43:39.8092012Z ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-18T16:43:39.8093716Z ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'argocd-metrics-qa', 'cert-manager-qa', 'gateway-api-crds-qa', 'gateway-qa', 'issuers-qa', 'kube-prometheus-stack-qa', 'metrics-server-qa', 'monitoring-manifests-qa', 'php-web-app-qa', 'traefik-qa']
+2026-12-18T16:43:39.8094905Z ok   qa: every child name ends with -qa (no other environment)
+2026-12-18T16:43:39.8095391Z ok   qa: AppProjects platform, monitoring, apps are rendered
+2026-12-18T16:43:39.8096481Z ok   qa: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-18T16:43:39.8097386Z ok   qa: the projects are created first (wave -20)
+2026-12-18T16:43:39.8098234Z ok   qa: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-18T16:43:39.8099251Z ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-18T16:43:39.8100817Z ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'argocd-metrics-prod', 'cert-manager-prod', 'gateway-api-crds-prod', 'gateway-prod', 'issuers-prod', 'kube-prometheus-stack-prod', 'metrics-server-prod', 'monitoring-manifests-prod', 'php-web-app-prod', 'traefik-prod']
+2026-12-18T16:43:39.8102591Z ok   prod: every child name ends with -prod (no other environment)
+2026-12-18T16:43:39.8103108Z ok   prod: AppProjects platform, monitoring, apps are rendered
+2026-12-18T16:43:39.8104060Z ok   prod: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-18T16:43:39.8104943Z ok   prod: the projects are created first (wave -20)
+2026-12-18T16:43:39.8105732Z ok   prod: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-18T16:43:39.8106937Z ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-18T16:43:39.8107768Z ok   the three environments render identically apart from the environment name
+2026-12-18T16:43:39.8108302Z ok   ci/default-values.yaml renders
+2026-12-18T16:43:39.8108675Z ok   ci/order-values.yaml renders
+2026-12-18T16:43:39.8109179Z ok   the order fixture adds a platform and a monitoring child with existing paths
+2026-12-18T16:43:39.8109805Z ok   fixture images are the immutable app1 image of the dev overlay
+2026-12-18T16:43:39.8110263Z ok   argocd/root.sh exists
+2026-12-18T16:43:39.8110581Z ok   argocd/root/project.yaml exists
+2026-12-18T16:43:39.8110976Z ok   argocd/root/application.yaml exists
+2026-12-18T16:43:39.8111364Z ok   argocd/root/default-project.yaml exists
+2026-12-18T16:43:39.8112127Z ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+2026-12-18T16:43:39.8113068Z ok   the default project is locked down (no sources, no destinations, no wildcard)
+2026-12-18T16:43:39.8113858Z ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+2026-12-18T16:43:39.8114695Z ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+2026-12-18T16:43:39.8115402Z ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+2026-12-18T16:43:39.8116131Z ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+2026-12-18T16:43:39.8116840Z ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+2026-12-18T16:43:39.8117740Z ok   argocd-cm has no override of the HTTPRoute health (the check of the pinned ArgoCD reads the status of the Gateway; spec 008, decision D7)
+2026-12-18T16:43:39.8118878Z ok   argocd/tests/fixtures/no-platform.sh installs the pinned Gateway API CRDs and the test-only HTTPRoute health (the clusters of specs 005 and 007 have no Gateway controller)
+2026-12-18T16:43:39.8119876Z ok   argocd/tests/root.sh prepares every cluster with the no-platform fixture
+2026-12-18T16:43:39.8120495Z ok   argocd/tests/promotion.sh prepares every cluster with the no-platform fixture
+2026-12-18T16:43:39.8121200Z ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+2026-12-18T16:43:39.8122004Z ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+2026-12-18T16:43:39.8122607Z ok   argocd-root.yaml: permissions contents: read
+2026-12-18T16:43:39.8123112Z ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+2026-12-18T16:43:39.8123891Z ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+2026-12-18T16:43:39.8124568Z ok   argocd-root.yaml: actions pinned by commit SHA
+2026-12-18T16:43:39.8125000Z ok   php-web-app dev: the page shows ENVIRONMENT=dev
+2026-12-18T16:43:39.8125446Z ok   php-web-app dev: no deprecated patchesStrategicMerge
+2026-12-18T16:43:39.8125886Z ok   php-web-app qa: the page shows ENVIRONMENT=qa
+2026-12-18T16:43:39.8126327Z ok   php-web-app qa: no deprecated patchesStrategicMerge
+2026-12-18T16:43:39.8126779Z ok   php-web-app prod: the page shows ENVIRONMENT=prod
+2026-12-18T16:43:39.8127391Z ok   php-web-app prod: no deprecated patchesStrategicMerge
+2026-12-18T16:43:39.8127827Z ok   legacy app-of-apps is removed
+2026-12-18T16:43:39.8128216Z ok   legacy root-app/templates/app-of-apps.yaml is removed
+2026-12-18T16:43:39.8128673Z ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+2026-12-18T16:43:39.8129199Z ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+2026-12-18T16:43:39.8129833Z ok   legacy infrastructure/argocd/applications/root.yaml is removed
+2026-12-18T16:43:39.8130457Z ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+2026-12-18T16:43:39.8131093Z ok   legacy infrastructure/argocd/projects/default.yaml is removed
+2026-12-18T16:43:39.8131549Z ok   versions.env defines WEBHOOK_FALLBACK
+2026-12-18T16:43:39.8131941Z ok   versions.env defines RELAY_TUNNEL_IMAGE
+2026-12-18T16:43:39.8132358Z ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+2026-12-18T16:43:39.8132887Z ok   versions.env defines RELAY_GATE_IMAGE
+2026-12-18T16:43:39.8133261Z ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+2026-12-18T16:43:39.8133744Z ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+2026-12-18T16:43:39.8134205Z ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+2026-12-18T16:43:39.8134594Z ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+2026-12-18T16:43:39.8134946Z ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+2026-12-18T16:43:39.8135327Z ok   RELAY_GATE_IMAGE has a version tag, not latest
+2026-12-18T16:43:39.8135841Z ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+2026-12-18T16:43:39.8136521Z ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+2026-12-18T16:43:39.8137281Z ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+2026-12-18T16:43:39.8137931Z ok   relay kustomization: namespace argocd, deployment.yaml
+2026-12-18T16:43:39.8138410Z ok   relay kustomization generates the gate ConfigMap from gate.conf
+2026-12-18T16:43:39.8138912Z ok   relay pod: containers gate and tunnel only
+2026-12-18T16:43:39.8139301Z ok   relay: one replica (one tunnel, one URL)
+2026-12-18T16:43:39.8139717Z ok   relay pod: no service account token mounted
+2026-12-18T16:43:39.8140520Z ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+2026-12-18T16:43:39.8141639Z ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate, HTTP/2 to the edge (QUIC needs UDP, which not every host allows)
+2026-12-18T16:43:39.8142391Z ok   gate: listens on 8080 only
+2026-12-18T16:43:39.8142935Z ok   gate: exactly one proxied location, the exact path /api/webhook
+2026-12-18T16:43:39.8143412Z ok   gate: only POST is allowed on the webhook path
+2026-12-18T16:43:39.8143797Z ok   gate: every other path answers 404
+2026-12-18T16:43:39.8144187Z ok   gate: forwards to argocd-server in the argocd namespace
+2026-12-18T16:43:39.8144633Z ok   gate: no version banner, bounded body size
+2026-12-18T16:43:39.8145051Z ok   set-detection.sh: set -euo pipefail
+2026-12-18T16:43:39.8145611Z ok   set-detection.sh: no xtrace (it would print the secret)
+2026-12-18T16:43:39.8146061Z ok   set-detection.sh: TLS is always verified
+2026-12-18T16:43:39.8146524Z ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+2026-12-18T16:43:39.8147330Z ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+2026-12-18T16:43:39.8148133Z ok   set-detection.sh: the secret is never part of an argument list
+2026-12-18T16:43:39.8148934Z ok   set-detection.sh: the public URL is probed only after the tunnel registered a connection, and a failure says what curl said
+2026-12-18T16:43:39.8149577Z ok   set-detection.sh: every kubectl call names its kubeconfig file
+2026-12-18T16:43:39.8150123Z ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+2026-12-18T16:43:39.8150822Z ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+2026-12-18T16:43:39.8151425Z ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+2026-12-18T16:43:39.8152080Z ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+2026-12-18T16:43:39.8152878Z ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+2026-12-18T16:43:39.8153771Z ok   detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed
+2026-12-18T16:43:39.8154696Z ok   detection.sh: a failed switch is diagnosed at once (a later switch overwrites the log and the relay)
+2026-12-18T16:43:39.8155583Z ok   argocd-detection.yaml: the hosted test waits at least 10 minutes for the name of a quick tunnel (cloudflare/cloudflared#1835)
+2026-12-18T16:43:39.8156450Z ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+2026-12-18T16:43:39.8157149Z ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+2026-12-18T16:43:39.8157782Z ok   the promotion scripts, the workflow, CODEOWNERS, the documents and the tests exist
+2026-12-18T16:43:39.8158677Z ok   legacy .github/workflows/promote-apps.yaml is removed (direct commit, latest argocd CLI, kubeconfig secret, use-context, masked failures)
+2026-12-18T16:43:39.8159646Z ok   .github/workflows/promote.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+2026-12-18T16:43:39.8160480Z ok   .github/workflows/promote.yaml: inputs source (dev, qa), target (qa, prod), applications, base_branch
+2026-12-18T16:43:39.8161129Z ok   .github/workflows/promote.yaml: a GitHub-hosted runner
+2026-12-18T16:43:39.8161844Z ok   .github/workflows/promote.yaml: permissions contents: read, and for the job contents: write and pull-requests: write only
+2026-12-18T16:43:39.8162911Z ok   .github/workflows/promote.yaml: no expression inside a run script (inputs reach the script through the environment)
+2026-12-18T16:43:39.8163696Z ok   .github/workflows/promote.yaml: it only calls scripts/promote/open-pr.sh
+2026-12-18T16:43:39.8164254Z ok   .github/workflows/promote.yaml: the only credential is the workflow's own token
+2026-12-18T16:43:39.8164792Z ok   .github/workflows/promote.yaml: no kubeconfig
+2026-12-18T16:43:39.8165192Z ok   .github/workflows/promote.yaml: no kubectl
+2026-12-18T16:43:39.8165583Z ok   .github/workflows/promote.yaml: no ArgoCD CLI
+2026-12-18T16:43:39.8166002Z ok   .github/workflows/promote.yaml: no context switch
+2026-12-18T16:43:39.8166416Z ok   .github/workflows/promote.yaml: no masked failure
+2026-12-18T16:43:39.8166822Z ok   .github/workflows/promote.yaml: no [skip ci]
+2026-12-18T16:43:39.8167322Z ok   .github/workflows/promote.yaml: no secret other than the workflow token
+2026-12-18T16:43:39.8168067Z ok   .github/workflows/promote.yaml: no git push of its own (the script pushes the promotion branch, never the base)
+2026-12-18T16:43:39.8168787Z ok   .github/workflows/promote.yaml: actions pinned by commit SHA
+2026-12-18T16:43:39.8169409Z ok   scripts/promote/open-pr.sh: set -euo pipefail
+2026-12-18T16:43:39.8169819Z ok   scripts/promote/open-pr.sh: no kubeconfig
+2026-12-18T16:43:39.8170197Z ok   scripts/promote/open-pr.sh: no kubectl
+2026-12-18T16:43:39.8170579Z ok   scripts/promote/open-pr.sh: no ArgoCD CLI
+2026-12-18T16:43:39.8170965Z ok   scripts/promote/open-pr.sh: no context switch
+2026-12-18T16:43:39.8171357Z ok   scripts/promote/open-pr.sh: no masked failure
+2026-12-18T16:43:39.8171741Z ok   scripts/promote/open-pr.sh: no [skip ci]
+2026-12-18T16:43:39.8172130Z ok   scripts/promote/protect.sh: set -euo pipefail
+2026-12-18T16:43:39.8172636Z ok   scripts/promote/protect.sh: no kubeconfig
+2026-12-18T16:43:39.8173001Z ok   scripts/promote/protect.sh: no kubectl
+2026-12-18T16:43:39.8173359Z ok   scripts/promote/protect.sh: no ArgoCD CLI
+2026-12-18T16:43:39.8173739Z ok   scripts/promote/protect.sh: no context switch
+2026-12-18T16:43:39.8174281Z ok   scripts/promote/protect.sh: no masked failure
+2026-12-18T16:43:39.8174639Z ok   scripts/promote/protect.sh: no [skip ci]
+2026-12-18T16:43:39.8175195Z ok   scripts/promote/open-pr.sh: pushes the promotion branch only (one explicit refspec, no force, never the base)
+2026-12-18T16:43:39.8175739Z ok   scripts/promote/open-pr.sh: opens a pull request against the base
+2026-12-18T16:43:39.8176207Z ok   scripts/promote/open-pr.sh: creates the missing labels before it creates a branch, and labels the pull request
+2026-12-18T16:43:39.8176710Z ok   scripts/promote/open-pr.sh: stages explicit paths, never git add -A
+2026-12-18T16:43:39.8177150Z ok   scripts/promote/open-pr.sh refuses promoting dev straight to prod with exit 2 before any change
+2026-12-18T16:43:39.8177698Z ok   scripts/promote/open-pr.sh refuses a base branch with a space with exit 2 before any change
+2026-12-18T16:43:39.8178350Z ok   scripts/promote/open-pr.sh refuses a base branch with shell metacharacters with exit 2 before any change
+2026-12-18T16:43:39.8178860Z ok   scripts/promote/open-pr.sh refuses an invalid application list with exit 2 before any change
+2026-12-18T16:43:39.8179291Z ok   scripts/promote/open-pr.sh refuses no target with exit 2 before any change
+2026-12-18T16:43:39.8179733Z ok   scripts/promote/protect.sh: sets code-owner review and the workflow pull-request permission
+2026-12-18T16:43:39.8180155Z ok   scripts/promote/protect.sh refuses to apply without --yes (exit 2)
+2026-12-18T16:43:39.8180481Z ok   argocd/tests/promotion_gate.sh: set -euo pipefail
+2026-12-18T16:43:39.8180991Z ok   argocd/tests/promotion_gate.sh: never merges with administrator privileges (--admin): the gate is shown by what a normal merge is refused
+2026-12-18T16:43:39.8181565Z ok   argocd/tests/promotion_gate.sh: never approves anything (the owner approves in the UI)
+2026-12-18T16:43:39.8181925Z ok   argocd/tests/promotion_gate.sh: no kubeconfig
+2026-12-18T16:43:39.8182185Z ok   argocd/tests/promotion_gate.sh: no kubectl
+2026-12-18T16:43:39.8182627Z ok   argocd/tests/promotion_gate.sh: no context switch
+2026-12-18T16:43:39.8182923Z ok   argocd/tests/promotion_gate.sh: no masked failure
+2026-12-18T16:43:39.8183187Z ok   argocd/tests/promotion_gate.sh: no [skip ci]
+2026-12-18T16:43:39.8183595Z ok   argocd/tests/promotion_gate.sh refuses to run without --github, before it creates anything (exit 2)
+2026-12-18T16:43:39.8184046Z ok   argocd/tests/promotion_gate.sh refuses to run without --evidence (exit 2)
+2026-12-18T16:43:39.8184604Z ok   promotion-checks.yaml runs the static checks, the unit tests, the stub test of open-pr.sh and their self-tests (no cluster, no GitHub side effect)
+2026-12-18T16:43:39.8185110Z ok   CODEOWNERS names an owner for the production overlays
+2026-12-18T16:43:39.8185429Z ok   every newTag of every overlay is an immutable sha-<7 hex> tag
+2026-12-18T16:43:39.8185822Z ok   promote.py and its tests are listed as shared files (the push scenario promotes the same way)
+2026-12-18T16:43:39.8186280Z ok   docs/promotion.md covers the scripts, the review gate and the trade-off of the workflow token
+2026-12-18T16:43:39.8187135Z ok   the duplicate and the retired parts are gone (app-of-apps-infra and -monitoring, the hand-written Prometheus, Grafana and Alertmanager, ingress-nginx, the legacy layouts and workflows)
+2026-12-18T16:43:39.8187998Z ok   no manifest, script or workflow installs or names ingress-nginx (retired upstream; the platform is the Gateway API with Traefik; a line may say that it is retired)
+2026-12-18T16:43:39.8188688Z ok   the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)
+2026-12-18T16:43:39.8189397Z ok   .github/workflows/argocd-platform.yaml: runs the static checks, the verification of the chart digests and its test with self-test; hosted runner, read-only, no kubeconfig
+2026-12-18T16:43:39.8189989Z ok   .github/workflows/argocd-platform.yaml: actions pinned by commit SHA
+2026-12-18T16:43:39.8190555Z ok   root.sh creates the Grafana admin Secret with the shared script (explicit kubeconfig) before the root application is applied, unless --no-grafana-secret
+2026-12-18T16:43:39.8191167Z ok   root.sh holds no password
+2026-12-18T16:43:39.8191681Z ok   root.sh compares the sources of a child with the sources it was last compared to, for `source` and for the `sources` of a chart child (whose comparedTo.source is the empty object)
+2026-12-18T16:43:39.8192418Z ok   argocd-cm: HTTPRoute health is the upstream check or reads the Accepted condition of the Gateway (no longer 'Healthy once it exists')
+2026-12-18T16:43:39.8193292Z ok   argocd-cm: a child Application is Healthy for the root only when it is Synced and no operation of it is running (the next wave waits for the whole chart, not for its CRDs)
+2026-12-18T16:43:39.8194121Z ok   argocd/tests/ui_window.py: the window to ArgoCD and to Grafana through the Gateway refuses a non-loopback API server and a privileged port, and prints no password or token
+2026-12-18T16:43:39.8194826Z ok   argocd/tests/ui_window.py: the timer that limits the window is a daemon thread (the process ends when the server stops)
+2026-12-18T16:43:39.8195515Z ok   argocd/tests/ui_window.py: the passwords are read from the Secrets inside the process, and Grafana is reached through the Gateway with the CA of the cluster verified
+2026-12-18T16:43:39.8196403Z ok   platform.sh collects the offline evidence (static checks and self-test, chart digests, quality gates, parity, what was removed and the ratchet) before any cluster exists, and the tables are generated from it
+2026-12-18T16:43:39.8197205Z ok   platform.sh waits for a quiet host after the offline checks and before the first cluster (the self-test loads every CPU for minutes)
+2026-12-18T16:43:39.8197827Z ok   platform.sh removes the repository and home paths from the offline logs and writes the header of httproutes.csv once
+2026-12-18T16:43:39.8198496Z ok   infrastructure/gateway-api-crds/standard-install.yaml has the SHA-256 of GATEWAY_CRDS_SHA256 (the bundle the push scenario verifies at deploy time)
+2026-12-18T16:43:39.8199081Z ok   infrastructure/gateway-api-crds/standard-install.yaml is the version v1.6.3
+2026-12-18T16:43:39.8199522Z ok   infrastructure/gateway-api-crds/kustomization.yaml lists the bundle and nothing else
+2026-12-18T16:43:39.8200091Z ok   root-app/values.yaml: the platform layer lists gateway-api-crds, cert-manager, issuers, traefik, gateway with the pins of versions.env
+2026-12-18T16:43:39.8200821Z ok   root-app/values.yaml: the monitoring layer lists kube-prometheus-stack, metrics-server, monitoring-manifests, argocd-metrics with the pins of versions.env
+2026-12-18T16:43:39.8201454Z ok   the values files of the charts are shared files of the parity check (the same bytes in both scenarios)
+2026-12-18T16:43:39.8201916Z ok   the pinned charts are in the cache with the SHA-256 of their pins (argocd/verify-charts.sh)
+2026-12-18T16:43:39.8202655Z ok   dev: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-18T16:43:39.8203413Z ok   dev: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-18T16:43:39.8204043Z ok   qa: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-18T16:43:39.8204658Z ok   qa: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-18T16:43:39.8205274Z ok   prod: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-18T16:43:39.8205899Z ok   prod: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-18T16:43:39.8206504Z ok   dev: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-18T16:43:39.8207325Z ok   qa: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-18T16:43:39.8208008Z ok   prod: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-18T16:43:39.8208471Z argocd static checks: all passed
+2026-12-18T16:46:06.9347123Z ok   self-test: the unmodified copy passes
+2026-12-18T16:46:06.9347608Z ok   self-test: 'commit not in the manifest URL' is detected
+2026-12-18T16:46:06.9348018Z ok   self-test: 'manifest by tag' is detected
+2026-12-18T16:46:06.9348380Z ok   self-test: 'kustomization digest differs' is detected
+2026-12-18T16:46:06.9348795Z ok   self-test: 'versions.env digest malformed' is detected
+2026-12-18T16:46:06.9349171Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+2026-12-18T16:46:06.9349544Z ok   self-test: 'polling set in the patch' is detected
+2026-12-18T16:46:06.9349978Z ok   self-test: 'default revision cache recorded wrong' is detected
+2026-12-18T16:46:06.9350419Z ok   self-test: 'insecure removed' is detected
+2026-12-18T16:46:06.9350799Z ok   self-test: 'validate=false in bootstrap' is detected
+2026-12-18T16:46:06.9351191Z ok   self-test: 'masked failure in bootstrap' is detected
+2026-12-18T16:46:06.9351577Z ok   self-test: 'kubectl without kubeconfig' is detected
+2026-12-18T16:46:06.9351956Z ok   self-test: 'use-context in common.sh' is detected
+2026-12-18T16:46:06.9352333Z ok   self-test: 'legacy base back' is detected
+2026-12-18T16:46:06.9352869Z ok   self-test: 'script hidden by .gitignore' is detected
+2026-12-18T16:46:06.9353243Z ok   self-test: 'docs without the version' is detected
+2026-12-18T16:46:06.9353644Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+2026-12-18T16:46:06.9354060Z ok   self-test: 'workflow action unpinned' is detected
+2026-12-18T16:46:06.9354445Z ok   self-test: 'environment gets a default' is detected
+2026-12-18T16:46:06.9354861Z ok   self-test: 'targetRevision gets the default HEAD' is detected
+2026-12-18T16:46:06.9355294Z ok   self-test: 'schema accepts staging' is detected
+2026-12-18T16:46:06.9355668Z ok   self-test: 'schema accepts HEAD' is detected
+2026-12-18T16:46:06.9356055Z ok   self-test: 'a child path does not exist' is detected
+2026-12-18T16:46:06.9356453Z ok   self-test: 'wave of the platform layer wrong' is detected
+2026-12-18T16:46:06.9356895Z ok   self-test: 'child in the default project' is detected
+2026-12-18T16:46:06.9357281Z ok   self-test: 'selfHeal off' is detected
+2026-12-18T16:46:06.9357625Z ok   self-test: 'retry removed' is detected
+2026-12-18T16:46:06.9357973Z ok   self-test: 'resources finalizer removed' is detected
+2026-12-18T16:46:06.9358339Z ok   self-test: 'directory recursion' is detected
+2026-12-18T16:46:06.9358722Z ok   self-test: 'wildcard kind in the apps project' is detected
+2026-12-18T16:46:06.9359141Z ok   self-test: 'wildcard source in the projects' is detected
+2026-12-18T16:46:06.9359613Z ok   self-test: 'environment-specific content in a template' is detected
+2026-12-18T16:46:06.9360559Z ok   self-test: 'an overlay renders a ClusterRole' is detected
+2026-12-18T16:46:06.9361066Z ok   self-test: 'an overlay sets the namespace of another environment' is detected
+2026-12-18T16:46:06.9361577Z ok   self-test: 'order fixture path missing' is detected
+2026-12-18T16:46:06.9361997Z ok   self-test: 'root project with a wildcard' is detected
+2026-12-18T16:46:06.9362557Z ok   self-test: 'default project not locked down' is detected
+2026-12-18T16:46:06.9362979Z ok   self-test: 'root application on HEAD' is detected
+2026-12-18T16:46:06.9363385Z ok   self-test: 'root application in the default project' is detected
+2026-12-18T16:46:06.9363797Z ok   self-test: 'root.sh accepts HEAD' is detected
+2026-12-18T16:46:06.9364187Z ok   self-test: 'root.sh accepts a wildcard revision' is detected
+2026-12-18T16:46:06.9364617Z ok   self-test: 'legacy app-of-apps chart back' is detected
+2026-12-18T16:46:06.9365007Z ok   self-test: 'legacy root application back' is detected
+2026-12-18T16:46:06.9365671Z ok   self-test: 'Application health removed from argocd-cm' is detected
+2026-12-18T16:46:06.9366264Z ok   self-test: 'the no-platform fixture does not install the Gateway API CRDs' is detected
+2026-12-18T16:46:06.9366926Z ok   self-test: 'the root test does not prepare the cluster with the fixture' is detected
+2026-12-18T16:46:06.9367616Z ok   self-test: 'the promotion test does not prepare the cluster with the fixture' is detected
+2026-12-18T16:46:06.9368335Z ok   self-test: 'the HTTPRoute health override is back in the shipped argocd-cm' is detected
+2026-12-18T16:46:06.9368918Z ok   self-test: 'fixture image is mutable' is detected
+2026-12-18T16:46:06.9369354Z ok   self-test: 'root workflow action unpinned' is detected
+2026-12-18T16:46:06.9369837Z ok   self-test: 'root workflow with a kubeconfig secret' is detected
+2026-12-18T16:46:06.9370395Z ok   self-test: 'root workflow puts the branch name in a script' is detected
+2026-12-18T16:46:06.9370955Z ok   self-test: 'php page shows another environment' is detected
+2026-12-18T16:46:06.9371469Z ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+2026-12-18T16:46:06.9371919Z ok   self-test: 'fallback 0' is detected
+2026-12-18T16:46:06.9372382Z ok   self-test: 'relay tunnel digest differs in the kustomization' is detected
+2026-12-18T16:46:06.9373025Z ok   self-test: 'relay image latest' is detected
+2026-12-18T16:46:06.9373449Z ok   self-test: 'relay container runs as root' is detected
+2026-12-18T16:46:06.9373843Z ok   self-test: 'relay root file system writable' is detected
+2026-12-18T16:46:06.9374250Z ok   self-test: 'relay container without limits' is detected
+2026-12-18T16:46:06.9374669Z ok   self-test: 'tunnel points at argocd-server' is detected
+2026-12-18T16:46:06.9375073Z ok   self-test: 'tunnel uses QUIC again' is detected
+2026-12-18T16:46:06.9375459Z ok   self-test: 'tunnel autoupdate allowed' is detected
+2026-12-18T16:46:06.9375856Z ok   self-test: 'gate proxies every path' is detected
+2026-12-18T16:46:06.9376255Z ok   self-test: 'gate allows every method' is detected
+2026-12-18T16:46:06.9376695Z ok   self-test: 'gate has a second proxied location' is detected
+2026-12-18T16:46:06.9377111Z ok   self-test: 'gate answers 200 for other paths' is detected
+2026-12-18T16:46:06.9377583Z ok   self-test: 'a failed detection run says nothing about the relay' is detected
+2026-12-18T16:46:06.9378132Z ok   self-test: 'the hosted test waits 300 s for the name of a quick tunnel' is detected
+2026-12-18T16:46:06.9378739Z ok   self-test: 'a failed switch is not diagnosed where it happens' is detected
+2026-12-18T16:46:06.9379314Z ok   self-test: 'the script probes the tunnel before it registered' is detected
+2026-12-18T16:46:06.9379837Z ok   self-test: 'script prints the secret' is detected
+2026-12-18T16:46:06.9380331Z ok   self-test: 'script puts the secret in an argument' is detected
+2026-12-18T16:46:06.9380843Z ok   self-test: 'script disables TLS verification' is detected
+2026-12-18T16:46:06.9381383Z ok   self-test: 'script checks the login with gh auth status' is detected
+2026-12-18T16:46:06.9382061Z ok   self-test: 'script turns xtrace on' is detected
+2026-12-18T16:46:06.9382652Z ok   self-test: 'script accepts any variant' is detected
+2026-12-18T16:46:06.9383093Z ok   self-test: 'docs forget the revision cache' is detected
+2026-12-18T16:46:06.9383548Z ok   self-test: 'legacy promote-apps.yaml back' is detected
+2026-12-18T16:46:06.9384021Z ok   self-test: 'workflow triggered by a push' is detected
+2026-12-18T16:46:06.9384471Z ok   self-test: 'workflow with a kubeconfig' is detected
+2026-12-18T16:46:06.9384948Z ok   self-test: 'workflow masks a failure' is detected
+2026-12-18T16:46:06.9385369Z ok   self-test: 'workflow with [skip ci]' is detected
+2026-12-18T16:46:06.9385837Z ok   self-test: 'workflow with a personal token' is detected
+2026-12-18T16:46:06.9386310Z ok   self-test: 'workflow with a wider permission' is detected
+2026-12-18T16:46:06.9386860Z ok   self-test: 'workflow puts an input in a script' is detected
+2026-12-18T16:46:06.9387648Z ok   self-test: 'workflow action unpinned' is detected
+2026-12-18T16:46:06.9388090Z ok   self-test: 'workflow pushes by itself' is detected
+2026-12-18T16:46:06.9388539Z ok   self-test: 'CI does not run the unit tests' is detected
+2026-12-18T16:46:06.9389022Z ok   self-test: 'open-pr.sh pushes the base branch' is detected
+2026-12-18T16:46:06.9389501Z ok   self-test: 'CI does not run the stub test' is detected
+2026-12-18T16:46:06.9389947Z ok   self-test: 'gate test uses --admin' is detected
+2026-12-18T16:46:06.9390405Z ok   self-test: 'gate test approves a pull request' is detected
+2026-12-18T16:46:06.9390900Z ok   self-test: 'gate test runs without --github' is detected
+2026-12-18T16:46:06.9391373Z ok   self-test: 'open-pr.sh does not create the labels' is detected
+2026-12-18T16:46:06.9391831Z ok   self-test: 'open-pr.sh stages everything' is detected
+2026-12-18T16:46:06.9392222Z ok   self-test: 'open-pr.sh calls kubectl' is detected
+2026-12-18T16:46:06.9392809Z ok   self-test: 'protect.sh applies without --yes' is detected
+2026-12-18T16:46:06.9393358Z ok   self-test: 'CODEOWNERS without the production overlays' is detected
+2026-12-18T16:46:06.9393902Z ok   self-test: 'an overlay with a mutable tag' is detected
+2026-12-18T16:46:06.9394336Z ok   self-test: 'promote.py not shared' is detected
+2026-12-18T16:46:06.9394717Z ok   self-test: 'docs without the trade-off' is detected
+2026-12-18T16:46:06.9395221Z ok   self-test: 'cert-manager's chart version differs from versions.env' is detected
+2026-12-18T16:46:06.9395814Z ok   self-test: 'Traefik's chart repository differs from versions.env' is detected
+2026-12-18T16:46:06.9396370Z ok   self-test: 'a chart child loses its shared values file' is detected
+2026-12-18T16:46:06.9396883Z ok   self-test: 'a chart child takes another values file' is detected
+2026-12-18T16:46:06.9397368Z ok   self-test: 'Traefik starts before cert-manager' is detected
+2026-12-18T16:46:06.9397843Z ok   self-test: 'the Gateway starts before the issuers' is detected
+2026-12-18T16:46:06.9398332Z ok   self-test: 'cert-manager loses server-side apply' is detected
+2026-12-18T16:46:06.9398842Z ok   self-test: 'the monitoring manifests start with the chart' is detected
+2026-12-18T16:46:06.9399387Z ok   self-test: 'the stack is deployed into another namespace' is detected
+2026-12-18T16:46:06.9399908Z ok   self-test: 'a wildcard kind in the platform project' is detected
+2026-12-18T16:46:06.9400495Z ok   self-test: 'the platform project cannot create a ClusterIssuer' is detected
+2026-12-18T16:46:06.9401212Z ok   self-test: 'the platform project cannot deploy into kube-system (cert-manager's leader election)' is detected
+2026-12-18T16:46:06.9401900Z ok   self-test: 'the platform project may create a StatefulSet' is detected
+2026-12-18T16:46:06.9402634Z ok   self-test: 'the root chart loses the chart repositories of the projects' is detected
+2026-12-18T16:46:06.9403209Z ok   self-test: 'the vendored Gateway API bundle is altered' is detected
+2026-12-18T16:46:06.9403710Z ok   self-test: 'the vendored bundle is not listed' is detected
+2026-12-18T16:46:06.9404370Z ok   self-test: 'ingress-nginx comes back as a directory' is detected
+2026-12-18T16:46:06.9404889Z ok   self-test: 'the legacy app-of-apps-infra comes back' is detected
+2026-12-18T16:46:06.9405413Z ok   self-test: 'the hand-written Prometheus comes back' is detected
+2026-12-18T16:46:06.9405908Z ok   self-test: 'a workflow installs ingress-nginx' is detected
+2026-12-18T16:46:06.9406332Z ok   self-test: 'root.sh forgets the Grafana Secret' is detected
+2026-12-18T16:46:06.9406770Z ok   self-test: 'root.sh ignores the sources of a chart child' is detected
+2026-12-18T16:46:06.9407356Z ok   self-test: 'root.sh does not drop the empty comparedTo.source of a chart child' is detected
+2026-12-18T16:46:06.9408103Z ok   self-test: 'a child Application is Healthy for the root while its sync is not finished' is detected
+2026-12-18T16:46:06.9408967Z ok   self-test: 'a child Application is Healthy for the root while an operation of it is running' is detected
+2026-12-18T16:46:06.9409833Z ok   self-test: 'the window prints the injected header' is detected
+2026-12-18T16:46:06.9410436Z ok   self-test: 'the window timer keeps the process alive after the stop' is detected
+2026-12-18T16:46:06.9411083Z ok   self-test: 'the window does not verify the Gateway certificate' is detected
+2026-12-18T16:46:06.9411746Z ok   self-test: 'the live test forgets the self-test of the static checks' is detected
+2026-12-18T16:46:06.9412806Z ok   self-test: 'the live test does not wait for a quiet host after the offline checks' is detected
+2026-12-18T16:46:06.9413512Z ok   self-test: 'the live test keeps the home path in the offline logs' is detected
+2026-12-18T16:46:06.9414049Z ok   self-test: 'root.sh holds a password' is detected
+2026-12-18T16:46:06.9414528Z ok   self-test: 'the HTTPRoute health is 'Healthy once it exists' again' is detected
+2026-12-18T16:46:06.9415050Z ok   self-test: 'the workflow forgets the chart digests' is detected
+2026-12-18T16:46:06.9415566Z ok   self-test: 'the workflow holds a kubeconfig' is detected
+2026-12-18T16:46:06.9416098Z ok   self-test: 'the decision record is missing' is detected
+2026-12-18T16:46:06.9416554Z ok   self-test: 'the verification of the charts is missing' is detected
+2026-12-18T16:46:06.9417120Z ok   self-test: 'versions.env digest of a chart differs' is detected
+2026-12-18T16:46:06.9417663Z ok   self-test: 'a child source has inline Helm values' is detected
+2026-12-18T16:46:06.9523335Z ##[group]Run argocd/tests/detection_stub_test.sh
+2026-12-18T16:46:06.9523629Z [36;1margocd/tests/detection_stub_test.sh[0m
+2026-12-18T16:46:06.9552288Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T16:46:06.9552816Z ##[endgroup]
+2026-12-18T16:46:07.0039296Z == set-detection stub test (2026-12-18T16:46Z)
+2026-12-18T16:46:07.2632806Z ok   poll: exits 0
+2026-12-18T16:46:07.2685313Z ok   poll: the secret is not in any argument of any tool
+2026-12-18T16:46:07.2738777Z ok   poll: the secret is not in the output of the script
+2026-12-18T16:46:07.2793573Z ok   poll: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+2026-12-18T16:46:07.2853774Z ok   poll: every kubectl call names the kubeconfig file
+2026-12-18T16:46:07.2916595Z ok   poll: the polling settings are removed from argocd-cm (ArgoCD's defaults apply again)
+2026-12-18T16:46:07.2972108Z ok   poll: the webhook secret key is removed from argocd-secret
+2026-12-18T16:46:07.3027293Z ok   poll: the GitHub hook of the record is deleted
+2026-12-18T16:46:07.6072406Z ok   webhook: exits 0
+2026-12-18T16:46:07.6121487Z ok   webhook: the secret is not in any argument of any tool
+2026-12-18T16:46:07.6169542Z ok   webhook: the secret is not in the output of the script
+2026-12-18T16:46:07.6219338Z ok   webhook: the secret is not in a file of the scratch (HOME and TMPDIR) directory
+2026-12-18T16:46:07.6275080Z ok   webhook: every kubectl call names the kubeconfig file
+2026-12-18T16:46:07.6323409Z ok   webhook: the secret reached kubectl through standard input
+2026-12-18T16:46:07.6370583Z ok   webhook: the secret reached gh through standard input
+2026-12-18T16:46:07.6429623Z ok   webhook: the polling interval is set to the fallback and the jitter kept at the default (applied through standard input)
+2026-12-18T16:46:07.6488387Z ok   webhook: the hook is created with TLS verification on and the push event only
+2026-12-18T16:46:07.6534900Z ok   webhook: the tunnel URL found in the log is the one given to GitHub
+2026-12-18T16:46:13.8826596Z      (noreg: exit 1) ERROR: dev-cluster: the tunnel https://stub-relay-test.trycloudflare.com never registered a connection within 5s|
+2026-12-18T16:46:13.8878313Z ok   webhook: a tunnel that has a URL but never registered a connection is not probed (exit 1, says so)
+2026-12-18T16:46:14.1387848Z ok   webhook --no-github-hook: exits 0 and never calls gh
+2026-12-18T16:46:14.1898573Z      (badlogin: exit 2) ERROR: gh is not logged in (gh auth login with the repo scope); --no-github-hook skips the GitHub side|
+2026-12-18T16:46:14.1954522Z ok   a GitHub login that does not work is refused with exit 2 before any cluster call (gh api user fails)
+2026-12-18T16:46:14.1996523Z ok   an invalid fallback is refused with exit 2 and no tool is called
+2026-12-18T16:46:14.2061719Z ok   the secret was never written below the repository's .tools directory outside the stub's own stdin captures
+2026-12-18T16:46:14.5514746Z ok   self-test: a secret in an argument is detected
+2026-12-18T16:46:14.8700394Z ok   self-test: a secret in the output is detected
+2026-12-18T16:46:15.1867999Z ok   self-test: a secret in a file is detected
+2026-12-18T16:46:15.1892022Z == set-detection stub test: 26 checks, 0 failed
+2026-12-18T16:46:15.1968228Z ##[group]Run argocd/tests/detection.sh
+2026-12-18T16:46:15.1968502Z [36;1margocd/tests/detection.sh[0m
+2026-12-18T16:46:15.1997857Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-18T16:46:15.1998132Z env:
+2026-12-18T16:46:15.1998309Z   DETECTION_DNS_WAIT: 720
+2026-12-18T16:46:15.1998499Z ##[endgroup]
+2026-12-18T16:46:16.6328949Z == change-detection test (dev), mode ci-without-github, ArgoCD v3.4.16, 57aea33 (2026-12-18T16:46Z)
+2026-12-18T16:46:16.6329488Z -- 0. clusters (spec 002) and ArgoCD (spec 004)
+2026-12-18T16:47:09.9617641Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+2026-12-18T16:47:39.1549534Z ok   dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)
+2026-12-18T16:47:39.1549896Z -- 1. refusals on dev-cluster: nothing is changed
+2026-12-18T16:47:39.2086035Z ok   non-loopback API server: exit 2 (not loopback)
+2026-12-18T16:47:39.3031113Z ok   the kubeconfig of dev-cluster given as qa-cluster: exit 2 (does not belong)
+2026-12-18T16:47:39.5435267Z ok   variant webhook without a working GitHub login: exit 2
+2026-12-18T16:47:40.2860767Z ok   --status before any switch: exit 1 and says there is no record
+2026-12-18T16:47:40.3725256Z ok   dev: no refused run left a record or a relay
+2026-12-18T16:47:40.4649700Z ok   dev: the polling is still at ArgoCD's defaults (not set) after the refusals
+2026-12-18T16:47:40.4650212Z -- 2. variant A (poll): ArgoCD as installed, proved from the running pods
+2026-12-18T16:47:55.4761515Z ok   set-detection.sh poll exits 0 in every cluster
+2026-12-18T16:47:56.6044341Z ok   dev: --status is consistent: poll, no polling variable in the controller or the repo-server, no secret, no relay
+2026-12-18T16:47:56.6587879Z ok   dev: the running controller and repo-server have no ARGOCD_RECONCILIATION_TIMEOUT or _JITTER (the upstream defaults 120s + 60s, cache 180s apply)
+2026-12-18T16:48:11.5743681Z ok   re-running poll is idempotent (exit 0, still consistent)
+2026-12-18T16:48:11.5744444Z -- 3. variant B (webhook): relay, secret, GitHub webhook, exposure
+2026-12-18T17:00:25.8971814Z set-detection.sh webhook (sequence 2) exited 1
+2026-12-18T17:00:25.8972372Z --- the log of the last run of the script under test (run-9.log) ---
+2026-12-18T17:00:25.9002013Z ERROR: the quick tunnel https://drives-accessory-girls-mail.trycloudflare.com does not answer through the gate within 720s (last status '000', curl said: curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com)
+2026-12-18T17:00:25.9039679Z --- name resolution of drives-accessory-girls-mail.trycloudflare.com from this runner (the tunnel is still up) ---
+2026-12-18T17:00:25.9050426Z nameserver 127.0.0.53
+2026-12-18T17:00:25.9335076Z system resolver: does NOT resolve
+2026-12-18T17:00:25.9434869Z 2606:4700::6810:e784 api.trycloudflare.com
+2026-12-18T17:00:25.9435182Z 2606:4700::6810:e684 api.trycloudflare.com
+2026-12-18T17:00:25.9435434Z system resolver: api.trycloudflare.com resolves
+2026-12-18T17:00:25.9810106Z DNS over HTTPS https://1.1.1.1/dns-query: HTTP curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com 000
+2026-12-18T17:00:26.1028858Z DNS over HTTPS https://8.8.8.8/dns-query: HTTP curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com 000
+2026-12-18T17:00:26.1029817Z --- dev-cluster: the pods of argocd, the events and the logs of the relay's two containers ---
+2026-12-18T17:00:26.1466360Z NAME                                                READY   STATUS    RESTARTS   AGE   IP           NODE                  NOMINATED NODE   READINESS GATES
+2026-12-18T17:00:26.1467289Z argocd-application-controller-0                     1/1     Running   0          12m   10.244.2.7   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:26.1468177Z argocd-applicationset-controller-85647d8596-5w48k   1/1     Running   0          13m   10.244.1.2   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:26.1469739Z argocd-notifications-controller-6979d6d5f7-g7p4d    1/1     Running   0          13m   10.244.2.2   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:26.1470491Z argocd-redis-7fdf7794b4-htkzj                       1/1     Running   0          13m   10.244.1.3   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:26.1471086Z argocd-repo-server-865fb898c5-57md2                 1/1     Running   0          12m   10.244.2.6   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:26.1471702Z argocd-server-776c7bf5cb-lcf84                      1/1     Running   0          13m   10.244.1.4   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:26.1472265Z webhook-relay-bd9f484c7-dhwhp                       2/2     Running   0          12m   10.244.1.6   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:26.1988723Z LAST SEEN   TYPE      REASON              OBJECT                                                   MESSAGE
+2026-12-18T17:00:26.1989729Z 13m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-cf48d9bdb from 0 to 1
+2026-12-18T17:00:26.1990993Z 13m         Normal    ScalingReplicaSet   deployment/argocd-notifications-controller               Scaled up replica set argocd-notifications-controller-6979d6d5f7 from 0 to 1
+2026-12-18T17:00:26.1992118Z 13m         Normal    Scheduled           pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully assigned argocd/argocd-repo-server-cf48d9bdb-d4t4l to dev-cluster-worker2
+2026-12-18T17:00:26.1993886Z 13m         Normal    SuccessfulCreate    replicaset/argocd-applicationset-controller-85647d8596   Created pod: argocd-applicationset-controller-85647d8596-5w48k
+2026-12-18T17:00:26.1995172Z 13m         Normal    ScalingReplicaSet   deployment/argocd-applicationset-controller              Scaled up replica set argocd-applicationset-controller-85647d8596 from 0 to 1
+2026-12-18T17:00:26.1996252Z 13m         Normal    ScalingReplicaSet   deployment/argocd-redis                                  Scaled up replica set argocd-redis-7fdf7794b4 from 0 to 1
+2026-12-18T17:00:26.1997174Z 13m         Normal    SuccessfulCreate    replicaset/argocd-redis-7fdf7794b4                       Created pod: argocd-redis-7fdf7794b4-htkzj
+2026-12-18T17:00:26.1998065Z 13m         Normal    ScalingReplicaSet   deployment/argocd-server                                 Scaled up replica set argocd-server-776c7bf5cb from 0 to 1
+2026-12-18T17:00:26.1999081Z 13m         Normal    SuccessfulCreate    replicaset/argocd-server-776c7bf5cb                      Created pod: argocd-server-776c7bf5cb-lcf84
+2026-12-18T17:00:26.2000126Z 13m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-cf48d9bdb                  Created pod: argocd-repo-server-cf48d9bdb-d4t4l
+2026-12-18T17:00:26.2001272Z 13m         Normal    Scheduled           pod/argocd-redis-7fdf7794b4-htkzj                        Successfully assigned argocd/argocd-redis-7fdf7794b4-htkzj to dev-cluster-worker
+2026-12-18T17:00:26.2002846Z 13m         Normal    Scheduled           pod/argocd-applicationset-controller-85647d8596-5w48k    Successfully assigned argocd/argocd-applicationset-controller-85647d8596-5w48k to dev-cluster-worker
+2026-12-18T17:00:26.2003768Z 13m         Normal    SuccessfulCreate    replicaset/argocd-notifications-controller-6979d6d5f7    Created pod: argocd-notifications-controller-6979d6d5f7-g7p4d
+2026-12-18T17:00:26.2005018Z 13m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:26.2005983Z 13m         Normal    Scheduled           pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Successfully assigned argocd/argocd-notifications-controller-6979d6d5f7-g7p4d to dev-cluster-worker2
+2026-12-18T17:00:26.2006888Z 13m         Normal    Scheduled           pod/argocd-server-776c7bf5cb-lcf84                       Successfully assigned argocd/argocd-server-776c7bf5cb-lcf84 to dev-cluster-worker
+2026-12-18T17:00:26.2007927Z 13m         Normal    Pulling             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2008931Z 13m         Normal    Pulling             pod/argocd-redis-7fdf7794b4-htkzj                        Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2009910Z 13m         Normal    Pulling             pod/argocd-applicationset-controller-85647d8596-5w48k    Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2010887Z 13m         Warning   FailedMount         pod/argocd-repo-server-cf48d9bdb-d4t4l                   MountVolume.SetUp failed for volume "gpg-keys" : failed to sync configmap cache: timed out waiting for the condition
+2026-12-18T17:00:26.2011821Z 13m         Normal    Pulling             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2012845Z 13m         Normal    Started             pod/argocd-applicationset-controller-85647d8596-5w48k    Started container argocd-applicationset-controller
+2026-12-18T17:00:26.2013780Z 13m         Normal    Pulling             pod/argocd-server-776c7bf5cb-lcf84                       Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2015072Z 13m         Normal    Pulled              pod/argocd-applicationset-controller-85647d8596-5w48k    Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 6.007s (6.007s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2016564Z 13m         Normal    Created             pod/argocd-applicationset-controller-85647d8596-5w48k    Created container: argocd-applicationset-controller
+2026-12-18T17:00:26.2017779Z 13m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2019499Z 13m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 179ms (6.137s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2021053Z 13m         Warning   Failed              pod/argocd-application-controller-0                      Error: secret "argocd-redis" not found
+2026-12-18T17:00:26.2021985Z 13m         Normal    Pulled              pod/argocd-redis-7fdf7794b4-htkzj                        Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 110ms (6.105s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2023489Z 13m         Normal    Pulled              pod/argocd-server-776c7bf5cb-lcf84                       Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 105ms (6.108s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2025103Z 13m         Normal    Pulled              pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 6.129s (6.129s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2026122Z 13m         Normal    Created             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Created container: argocd-notifications-controller
+2026-12-18T17:00:26.2027324Z 13m         Normal    Started             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Started container argocd-notifications-controller
+2026-12-18T17:00:26.2028199Z 13m         Warning   Failed              pod/argocd-server-776c7bf5cb-lcf84                       Error: secret "argocd-redis" not found
+2026-12-18T17:00:26.2028747Z 13m         Normal    Started             pod/argocd-redis-7fdf7794b4-htkzj                        Started container secret-init
+2026-12-18T17:00:26.2029280Z 13m         Normal    Created             pod/argocd-redis-7fdf7794b4-htkzj                        Created container: secret-init
+2026-12-18T17:00:26.2029807Z 13m         Normal    Started             pod/argocd-server-776c7bf5cb-lcf84                       Started container argocd-server
+2026-12-18T17:00:26.2030714Z 13m         Normal    Pulled              pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 1.02s (4.924s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2031622Z 13m         Normal    Created             pod/argocd-server-776c7bf5cb-lcf84                       Created container: argocd-server
+2026-12-18T17:00:26.2032667Z 13m         Normal    Pulled              pod/argocd-server-776c7bf5cb-lcf84                       Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 961ms (961ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2033578Z 13m         Normal    Created             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Created container: copyutil
+2026-12-18T17:00:26.2034122Z 13m         Normal    Started             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Started container copyutil
+2026-12-18T17:00:26.2034729Z 13m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:26.2035401Z 13m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:26.2036806Z 13m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 516ms (1.247s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2038308Z 13m         Normal    Pulling             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2039636Z 13m         Normal    Pulled              pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 88ms (88ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2040737Z 13m         Normal    Created             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Created container: argocd-repo-server
+2026-12-18T17:00:26.2041642Z 12m         Normal    Pulling             pod/argocd-redis-7fdf7794b4-htkzj                        Pulling image "public.ecr.aws/docker/library/redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba"
+2026-12-18T17:00:26.2042850Z 12m         Normal    Started             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Started container argocd-repo-server
+2026-12-18T17:00:26.2043902Z 12m         Normal    Pulled              pod/argocd-redis-7fdf7794b4-htkzj                        Successfully pulled image "public.ecr.aws/docker/library/redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba" in 937ms (937ms including waiting). Image size: 27510315 bytes.
+2026-12-18T17:00:26.2044946Z 12m         Normal    Started             pod/argocd-redis-7fdf7794b4-htkzj                        Started container redis
+2026-12-18T17:00:26.2045760Z 12m         Normal    Created             pod/argocd-redis-7fdf7794b4-htkzj                        Created container: redis
+2026-12-18T17:00:26.2046692Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-665b8766c5 from 0 to 1
+2026-12-18T17:00:26.2047756Z 12m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-665b8766c5                 Created pod: argocd-repo-server-665b8766c5-9bsxf
+2026-12-18T17:00:26.2048750Z 12m         Normal    Killing             pod/argocd-application-controller-0                      Stopping container argocd-application-controller
+2026-12-18T17:00:26.2049879Z 12m         Normal    Scheduled           pod/argocd-repo-server-665b8766c5-9bsxf                  Successfully assigned argocd/argocd-repo-server-665b8766c5-9bsxf to dev-cluster-worker
+2026-12-18T17:00:26.2051247Z 12m         Normal    Pulled              pod/argocd-repo-server-665b8766c5-9bsxf                  Container image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" already present on machine
+2026-12-18T17:00:26.2052171Z 12m         Normal    Created             pod/argocd-repo-server-665b8766c5-9bsxf                  Created container: copyutil
+2026-12-18T17:00:26.2052994Z 12m         Normal    Started             pod/argocd-repo-server-665b8766c5-9bsxf                  Started container copyutil
+2026-12-18T17:00:26.2054076Z 12m         Normal    Pulled              pod/argocd-repo-server-665b8766c5-9bsxf                  Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 86ms (86ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2055202Z 12m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:26.2055988Z 12m         Normal    Created             pod/argocd-repo-server-665b8766c5-9bsxf                  Created container: argocd-repo-server
+2026-12-18T17:00:26.2056654Z 12m         Normal    Started             pod/argocd-repo-server-665b8766c5-9bsxf                  Started container argocd-repo-server
+2026-12-18T17:00:26.2057621Z 12m         Normal    Pulling             pod/argocd-repo-server-665b8766c5-9bsxf                  Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2058489Z 12m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:26.2059183Z 12m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:26.2060233Z 12m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 102ms (102ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2061529Z 12m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2062775Z 12m         Normal    SuccessfulDelete    replicaset/argocd-repo-server-cf48d9bdb                  Deleted pod: argocd-repo-server-cf48d9bdb-d4t4l
+2026-12-18T17:00:26.2063511Z 12m         Normal    Killing             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Stopping container argocd-repo-server
+2026-12-18T17:00:26.2064241Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled down replica set argocd-repo-server-cf48d9bdb from 1 to 0
+2026-12-18T17:00:26.2065259Z 12m         Normal    SuccessfulDelete    statefulset/argocd-application-controller                delete Pod argocd-application-controller-0 in StatefulSet argocd-application-controller successful
+2026-12-18T17:00:26.2066132Z 12m         Normal    Created             pod/argocd-repo-server-865fb898c5-57md2                  Created container: copyutil
+2026-12-18T17:00:26.2067044Z 12m         Normal    Pulled              pod/argocd-repo-server-865fb898c5-57md2                  Container image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" already present on machine
+2026-12-18T17:00:26.2068406Z 12m         Normal    Started             pod/argocd-repo-server-865fb898c5-57md2                  Started container copyutil
+2026-12-18T17:00:26.2069338Z 12m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-865fb898c5                 Created pod: argocd-repo-server-865fb898c5-57md2
+2026-12-18T17:00:26.2070400Z 12m         Normal    Killing             pod/argocd-application-controller-0                      Stopping container argocd-application-controller
+2026-12-18T17:00:26.2071594Z 12m         Normal    Scheduled           pod/argocd-repo-server-865fb898c5-57md2                  Successfully assigned argocd/argocd-repo-server-865fb898c5-57md2 to dev-cluster-worker2
+2026-12-18T17:00:26.2073038Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-865fb898c5 from 0 to 1
+2026-12-18T17:00:26.2074177Z 12m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:26.2075112Z 12m         Normal    SuccessfulCreate    statefulset/argocd-application-controller                create Pod argocd-application-controller-0 in StatefulSet argocd-application-controller successful
+2026-12-18T17:00:26.2076322Z 12m         Normal    Pulling             pod/argocd-repo-server-865fb898c5-57md2                  Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2077181Z 12m         Normal    Created             pod/argocd-repo-server-865fb898c5-57md2                  Created container: argocd-repo-server
+2026-12-18T17:00:26.2078212Z 12m         Normal    Pulled              pod/argocd-repo-server-865fb898c5-57md2                  Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 185ms (185ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2079581Z 12m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 156ms (156ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:26.2080625Z 12m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:26.2081241Z 12m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:26.2081829Z 12m         Normal    Started             pod/argocd-repo-server-865fb898c5-57md2                  Started container argocd-repo-server
+2026-12-18T17:00:26.2083190Z 12m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:26.2084497Z 12m         Normal    SuccessfulCreate    replicaset/webhook-relay-bd9f484c7                       Created pod: webhook-relay-bd9f484c7-dhwhp
+2026-12-18T17:00:26.2085185Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled down replica set argocd-repo-server-665b8766c5 from 1 to 0
+2026-12-18T17:00:26.2085966Z 12m         Normal    Killing             pod/argocd-repo-server-665b8766c5-9bsxf                  Stopping container argocd-repo-server
+2026-12-18T17:00:26.2086599Z 12m         Normal    SuccessfulDelete    replicaset/argocd-repo-server-665b8766c5                 Deleted pod: argocd-repo-server-665b8766c5-9bsxf
+2026-12-18T17:00:26.2087316Z 12m         Normal    Scheduled           pod/webhook-relay-bd9f484c7-dhwhp                        Successfully assigned argocd/webhook-relay-bd9f484c7-dhwhp to dev-cluster-worker
+2026-12-18T17:00:26.2088177Z 12m         Normal    ScalingReplicaSet   deployment/webhook-relay                                 Scaled up replica set webhook-relay-bd9f484c7 from 0 to 1
+2026-12-18T17:00:26.2089138Z 12m         Normal    Pulling             pod/webhook-relay-bd9f484c7-dhwhp                        Pulling image "nginxinc/nginx-unprivileged@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6"
+2026-12-18T17:00:26.2089973Z 12m         Normal    Started             pod/webhook-relay-bd9f484c7-dhwhp                        Started container gate
+2026-12-18T17:00:26.2090685Z 12m         Normal    Pulling             pod/webhook-relay-bd9f484c7-dhwhp                        Pulling image "cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+2026-12-18T17:00:26.2091501Z 12m         Normal    Created             pod/webhook-relay-bd9f484c7-dhwhp                        Created container: gate
+2026-12-18T17:00:26.2092423Z 12m         Normal    Pulled              pod/webhook-relay-bd9f484c7-dhwhp                        Successfully pulled image "nginxinc/nginx-unprivileged@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6" in 770ms (770ms including waiting). Image size: 8234607 bytes.
+2026-12-18T17:00:26.2093890Z 12m         Normal    Pulled              pod/webhook-relay-bd9f484c7-dhwhp                        Successfully pulled image "cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254" in 1.11s (1.11s including waiting). Image size: 29780254 bytes.
+2026-12-18T17:00:26.2094988Z 12m         Normal    Created             pod/webhook-relay-bd9f484c7-dhwhp                        Created container: tunnel
+2026-12-18T17:00:26.2095733Z 12m         Normal    Started             pod/webhook-relay-bd9f484c7-dhwhp                        Started container tunnel
+2026-12-18T17:00:26.2096574Z 12m         Warning   Unhealthy           pod/webhook-relay-bd9f484c7-dhwhp                        Readiness probe failed: Get "http://10.244.1.6:2000/ready": dial tcp 10.244.1.6:2000: connect: connection refused
+2026-12-18T17:00:26.2538079Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-18T17:00:26.2539221Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-18T17:00:26.2540215Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-18T17:00:26.2541332Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 10-listen-on-ipv6-by-default.sh: info: can not modify /etc/nginx/conf.d/default.conf (read-only file system?)
+2026-12-18T17:00:26.2542729Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-18T17:00:26.2543799Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-18T17:00:26.2544807Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-18T17:00:26.2546042Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-18T17:00:26.2546865Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: using the "epoll" event method
+2026-12-18T17:00:26.2547908Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: nginx/1.30.6
+2026-12-18T17:00:26.2548467Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026-12-18T17:00:26.2549293Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: OS: Linux 7.0.0-1020-azure
+2026-12-18T17:00:26.2550068Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 2147483584:2147483584
+2026-12-18T17:00:26.2550706Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker processes
+2026-12-18T17:00:26.2551246Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 28
+2026-12-18T17:00:26.2551908Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 29
+2026-12-18T17:00:26.2552754Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 30
+2026-12-18T17:00:26.2553208Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 31
+2026-12-18T17:00:26.2572155Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF +--------------------------------------------------------------------------------------------+
+2026-12-18T17:00:26.2573664Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+2026-12-18T17:00:26.2575065Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF |  https://drives-accessory-girls-mail.trycloudflare.com                                     |
+2026-12-18T17:00:26.2576377Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF +--------------------------------------------------------------------------------------------+
+2026-12-18T17:00:26.2577890Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp /etc/cloudflared /usr/local/etc/cloudflared]
+2026-12-18T17:00:26.2579551Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Version 2026.12.0 (Checksum 57b8e2e71eef1e416fd2a83a229b093335a3b885ef1f1f1efbb87e0b20b28e2a)
+2026-12-18T17:00:26.2580628Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF GOOS: linux, GOVersion: go1.27.4, GoArch: amd64
+2026-12-18T17:00:26.2581814Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Settings: map[ha-connections:1 metrics:0.0.0.0:2000 no-autoupdate:true p:http2 protocol:http2 url:http://127.0.0.1:8080]
+2026-12-18T17:00:26.2583174Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Generated Connector ID: 2dd0ed2b-74a1-4975-b301-1841f43f9f78
+2026-12-18T17:00:26.2584060Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Initial protocol http2
+2026-12-18T17:00:26.2584908Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF ICMP proxy will use 10.244.1.6 as source for IPv4
+2026-12-18T17:00:26.2586041Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF ICMP proxy will use fe80::486d:59ff:fee4:f3c2 in zone eth0 as source for IPv6
+2026-12-18T17:00:26.2587080Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF ICMP proxy will use 10.244.1.6 as source for IPv4
+2026-12-18T17:00:26.2588125Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF ICMP proxy will use fe80::486d:59ff:fee4:f3c2 in zone eth0 as source for IPv6
+2026-12-18T17:00:26.2588938Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Starting metrics server on [::]:2000/metrics
+2026-12-18T17:00:26.2590116Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026/12/18 16:48:19 failed to sufficiently increase receive buffer size (was: 1024 kiB, wanted: 7168 kiB, got: 2048 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026-12-18T17:00:26.2593217Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.23
+2026-12-18T17:00:26.2594917Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Registered tunnel connection connIndex=0 connection=0611fd50-2d7e-46a8-a517-56feef21342a event=0 ip=198.41.200.23 location=iad14 protocol=http2
+2026-12-18T17:00:26.2596104Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:26.2596776Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |                               CONNECTIVITY PRE-CHECKS                                |
+2026-12-18T17:00:26.2597448Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:26.2598148Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  COMPONENT         TARGET                     STATUS  DETAILS                        |
+2026-12-18T17:00:26.2598839Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully      |
+2026-12-18T17:00:26.2599600Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully      |
+2026-12-18T17:00:26.2600373Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful     |
+2026-12-18T17:00:26.2601115Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  UDP Connectivity  region2.v2.argotunnel.com  PASS    QUIC connection successful     |
+2026-12-18T17:00:26.2601836Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful   |
+2026-12-18T17:00:26.2602773Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  TCP Connectivity  region2.v2.argotunnel.com  PASS    HTTP/2 connection successful   |
+2026-12-18T17:00:26.2603523Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable               |
+2026-12-18T17:00:26.2604175Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |                                                                                      |
+2026-12-18T17:00:26.2604820Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  SUMMARY: Environment is healthy. cloudflared will use 'http2' as primary protocol.  |
+2026-12-18T17:00:26.2605495Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:26.2606388Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:26.2607496Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:26.2608749Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:26.2609823Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:26.2610996Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:26.2612231Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:26.2613515Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="Cloudflare API" details="API is reachable" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=api.cloudflare.com:443
+2026-12-18T17:00:26.2614957Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck complete hard_fail=false run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 suggested_protocol=http2
+2026-12-18T17:00:26.2616097Z FAIL set-detection.sh webhook exits 0 in every cluster
+2026-12-18T17:00:27.4168941Z FAIL dev: --status is consistent: webhook, fallback 3600s, secret present, relay Ready
+2026-12-18T17:00:27.4343773Z FAIL dev: the live interval is the fallback 3600s (controller and repo-server)
+2026-12-18T17:00:27.4709064Z FAIL dev: the relay is Ready and has a quick-tunnel URL
+2026-12-18T17:00:27.6094382Z FAIL through the public URL: GET / is answered 404 by the gate
+2026-12-18T17:00:27.6996564Z FAIL through the public URL: GET /api/version (ArgoCD) is answered 404 by the gate
+2026-12-18T17:00:27.7894589Z FAIL through the public URL: GET /api/v1/applications is answered 404 by the gate
+2026-12-18T17:00:27.8792836Z FAIL through the public URL: POST /api/v1/session (login) is answered 404 by the gate
+2026-12-18T17:00:27.9700986Z FAIL through the public URL: GET /api/webhook is refused (403) by the gate
+2026-12-18T17:00:28.0587676Z FAIL through the public URL: POST /api/webhook without a signature is rejected by ArgoCD (400)
+2026-12-18T17:00:28.1480553Z FAIL through the public URL: POST /api/webhook with a wrong signature is rejected by ArgoCD (400)
+2026-12-18T17:00:28.2406989Z FAIL through the public URL: POST /api/webhook with a valid signature is accepted by ArgoCD (200)
+2026-12-18T17:00:35.6849635Z --- the log of the last run of the script under test (run-9.log) ---
+2026-12-18T17:00:35.6876550Z ERROR: the quick tunnel https://drives-accessory-girls-mail.trycloudflare.com does not answer through the gate within 720s (last status '000', curl said: curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com)
+2026-12-18T17:00:35.6913083Z --- name resolution of drives-accessory-girls-mail.trycloudflare.com from this runner (the tunnel is still up) ---
+2026-12-18T17:00:35.6922908Z nameserver 127.0.0.53
+2026-12-18T17:00:35.7321759Z system resolver: does NOT resolve
+2026-12-18T17:00:35.7335533Z 2606:4700::6810:e684 api.trycloudflare.com
+2026-12-18T17:00:35.7337270Z 2606:4700::6810:e784 api.trycloudflare.com
+2026-12-18T17:00:35.7337674Z system resolver: api.trycloudflare.com resolves
+2026-12-18T17:00:35.7671115Z DNS over HTTPS https://1.1.1.1/dns-query: HTTP curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com 000
+2026-12-18T17:00:35.8116107Z DNS over HTTPS https://8.8.8.8/dns-query: HTTP curl: (6) Could not resolve host: drives-accessory-girls-mail.trycloudflare.com 000
+2026-12-18T17:00:35.8566227Z --- dev-cluster: the pods of argocd, the events and the logs of the relay's two containers ---
+2026-12-18T17:00:35.8566949Z NAME                                                READY   STATUS    RESTARTS   AGE   IP           NODE                  NOMINATED NODE   READINESS GATES
+2026-12-18T17:00:35.8567545Z argocd-application-controller-0                     1/1     Running   0          12m   10.244.2.7   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:35.8568196Z argocd-applicationset-controller-85647d8596-5w48k   1/1     Running   0          13m   10.244.1.2   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:35.8569214Z argocd-notifications-controller-6979d6d5f7-g7p4d    1/1     Running   0          13m   10.244.2.2   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:35.8569834Z argocd-redis-7fdf7794b4-htkzj                       1/1     Running   0          13m   10.244.1.3   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:35.8570406Z argocd-repo-server-865fb898c5-57md2                 1/1     Running   0          12m   10.244.2.6   dev-cluster-worker2   <none>           <none>
+2026-12-18T17:00:35.8570985Z argocd-server-776c7bf5cb-lcf84                      1/1     Running   0          13m   10.244.1.4   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:35.8571574Z webhook-relay-bd9f484c7-dhwhp                       2/2     Running   0          12m   10.244.1.6   dev-cluster-worker    <none>           <none>
+2026-12-18T17:00:35.9079361Z LAST SEEN   TYPE      REASON              OBJECT                                                   MESSAGE
+2026-12-18T17:00:35.9080344Z 13m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-cf48d9bdb from 0 to 1
+2026-12-18T17:00:35.9081583Z 13m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:35.9083161Z 13m         Normal    SuccessfulCreate    replicaset/argocd-applicationset-controller-85647d8596   Created pod: argocd-applicationset-controller-85647d8596-5w48k
+2026-12-18T17:00:35.9084526Z 13m         Normal    ScalingReplicaSet   deployment/argocd-applicationset-controller              Scaled up replica set argocd-applicationset-controller-85647d8596 from 0 to 1
+2026-12-18T17:00:35.9085713Z 13m         Normal    ScalingReplicaSet   deployment/argocd-redis                                  Scaled up replica set argocd-redis-7fdf7794b4 from 0 to 1
+2026-12-18T17:00:35.9086735Z 13m         Normal    SuccessfulCreate    replicaset/argocd-redis-7fdf7794b4                       Created pod: argocd-redis-7fdf7794b4-htkzj
+2026-12-18T17:00:35.9087764Z 13m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-cf48d9bdb                  Created pod: argocd-repo-server-cf48d9bdb-d4t4l
+2026-12-18T17:00:35.9088812Z 13m         Normal    ScalingReplicaSet   deployment/argocd-server                                 Scaled up replica set argocd-server-776c7bf5cb from 0 to 1
+2026-12-18T17:00:35.9089848Z 13m         Normal    SuccessfulCreate    replicaset/argocd-server-776c7bf5cb                      Created pod: argocd-server-776c7bf5cb-lcf84
+2026-12-18T17:00:35.9090969Z 13m         Normal    Scheduled           pod/argocd-redis-7fdf7794b4-htkzj                        Successfully assigned argocd/argocd-redis-7fdf7794b4-htkzj to dev-cluster-worker
+2026-12-18T17:00:35.9092263Z 13m         Normal    ScalingReplicaSet   deployment/argocd-notifications-controller               Scaled up replica set argocd-notifications-controller-6979d6d5f7 from 0 to 1
+2026-12-18T17:00:35.9093592Z 13m         Normal    SuccessfulCreate    replicaset/argocd-notifications-controller-6979d6d5f7    Created pod: argocd-notifications-controller-6979d6d5f7-g7p4d
+2026-12-18T17:00:35.9094510Z 13m         Normal    Scheduled           pod/argocd-applicationset-controller-85647d8596-5w48k    Successfully assigned argocd/argocd-applicationset-controller-85647d8596-5w48k to dev-cluster-worker
+2026-12-18T17:00:35.9095770Z 13m         Normal    Scheduled           pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully assigned argocd/argocd-repo-server-cf48d9bdb-d4t4l to dev-cluster-worker2
+2026-12-18T17:00:35.9096665Z 13m         Normal    Scheduled           pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Successfully assigned argocd/argocd-notifications-controller-6979d6d5f7-g7p4d to dev-cluster-worker2
+2026-12-18T17:00:35.9097670Z 13m         Normal    Scheduled           pod/argocd-server-776c7bf5cb-lcf84                       Successfully assigned argocd/argocd-server-776c7bf5cb-lcf84 to dev-cluster-worker
+2026-12-18T17:00:35.9098605Z 13m         Normal    Pulling             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9099580Z 13m         Normal    Pulling             pod/argocd-redis-7fdf7794b4-htkzj                        Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9100811Z 13m         Normal    Pulling             pod/argocd-applicationset-controller-85647d8596-5w48k    Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9102618Z 13m         Warning   FailedMount         pod/argocd-repo-server-cf48d9bdb-d4t4l                   MountVolume.SetUp failed for volume "gpg-keys" : failed to sync configmap cache: timed out waiting for the condition
+2026-12-18T17:00:35.9104158Z 13m         Normal    Pulling             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9106002Z 13m         Normal    Pulled              pod/argocd-server-776c7bf5cb-lcf84                       Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 105ms (6.108s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9108225Z 13m         Normal    Pulled              pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 6.129s (6.129s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9110713Z 13m         Normal    Pulled              pod/argocd-applicationset-controller-85647d8596-5w48k    Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 6.007s (6.007s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9112612Z 13m         Normal    Created             pod/argocd-applicationset-controller-85647d8596-5w48k    Created container: argocd-applicationset-controller
+2026-12-18T17:00:35.9113632Z 13m         Normal    Started             pod/argocd-applicationset-controller-85647d8596-5w48k    Started container argocd-applicationset-controller
+2026-12-18T17:00:35.9115095Z 13m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9116596Z 13m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 179ms (6.137s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9117860Z 13m         Normal    Pulling             pod/argocd-server-776c7bf5cb-lcf84                       Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9118729Z 13m         Warning   Failed              pod/argocd-server-776c7bf5cb-lcf84                       Error: secret "argocd-redis" not found
+2026-12-18T17:00:35.9119566Z 13m         Normal    Started             pod/argocd-redis-7fdf7794b4-htkzj                        Started container secret-init
+2026-12-18T17:00:35.9120781Z 13m         Normal    Created             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Created container: argocd-notifications-controller
+2026-12-18T17:00:35.9122125Z 13m         Normal    Started             pod/argocd-notifications-controller-6979d6d5f7-g7p4d     Started container argocd-notifications-controller
+2026-12-18T17:00:35.9123323Z 13m         Normal    Created             pod/argocd-redis-7fdf7794b4-htkzj                        Created container: secret-init
+2026-12-18T17:00:35.9125030Z 13m         Normal    Pulled              pod/argocd-redis-7fdf7794b4-htkzj                        Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 110ms (6.105s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9126713Z 13m         Warning   Failed              pod/argocd-application-controller-0                      Error: secret "argocd-redis" not found
+2026-12-18T17:00:35.9127675Z 13m         Normal    Started             pod/argocd-server-776c7bf5cb-lcf84                       Started container argocd-server
+2026-12-18T17:00:35.9128718Z 13m         Normal    Created             pod/argocd-server-776c7bf5cb-lcf84                       Created container: argocd-server
+2026-12-18T17:00:35.9130419Z 13m         Normal    Pulled              pod/argocd-server-776c7bf5cb-lcf84                       Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 961ms (961ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9132395Z 13m         Normal    Created             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Created container: copyutil
+2026-12-18T17:00:35.9134453Z 13m         Normal    Pulled              pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 1.02s (4.924s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9136127Z 13m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:35.9137318Z 13m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:35.9139050Z 13m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 516ms (1.247s including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9140832Z 13m         Normal    Started             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Started container copyutil
+2026-12-18T17:00:35.9142066Z 13m         Normal    Pulling             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9144134Z 13m         Normal    Pulled              pod/argocd-repo-server-cf48d9bdb-d4t4l                   Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 88ms (88ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9145944Z 13m         Normal    Created             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Created container: argocd-repo-server
+2026-12-18T17:00:35.9147342Z 13m         Normal    Pulling             pod/argocd-redis-7fdf7794b4-htkzj                        Pulling image "public.ecr.aws/docker/library/redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba"
+2026-12-18T17:00:35.9208100Z 13m         Normal    Started             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Started container argocd-repo-server
+2026-12-18T17:00:35.9209032Z 13m         Normal    Created             pod/argocd-redis-7fdf7794b4-htkzj                        Created container: redis
+2026-12-18T17:00:35.9209894Z 13m         Normal    Started             pod/argocd-redis-7fdf7794b4-htkzj                        Started container redis
+2026-12-18T17:00:35.9211669Z 13m         Normal    Pulled              pod/argocd-redis-7fdf7794b4-htkzj                        Successfully pulled image "public.ecr.aws/docker/library/redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba" in 937ms (937ms including waiting). Image size: 27510315 bytes.
+2026-12-18T17:00:35.9213465Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-665b8766c5 from 0 to 1
+2026-12-18T17:00:35.9214616Z 12m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-665b8766c5                 Created pod: argocd-repo-server-665b8766c5-9bsxf
+2026-12-18T17:00:35.9215717Z 12m         Normal    Killing             pod/argocd-application-controller-0                      Stopping container argocd-application-controller
+2026-12-18T17:00:35.9216923Z 12m         Normal    Scheduled           pod/argocd-repo-server-665b8766c5-9bsxf                  Successfully assigned argocd/argocd-repo-server-665b8766c5-9bsxf to dev-cluster-worker
+2026-12-18T17:00:35.9218078Z 12m         Normal    Started             pod/argocd-repo-server-665b8766c5-9bsxf                  Started container copyutil
+2026-12-18T17:00:35.9218972Z 12m         Normal    Created             pod/argocd-repo-server-665b8766c5-9bsxf                  Created container: copyutil
+2026-12-18T17:00:35.9220350Z 12m         Normal    Pulled              pod/argocd-repo-server-665b8766c5-9bsxf                  Container image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" already present on machine
+2026-12-18T17:00:35.9221782Z 12m         Normal    Created             pod/argocd-repo-server-665b8766c5-9bsxf                  Created container: argocd-repo-server
+2026-12-18T17:00:35.9223114Z 12m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:35.9224284Z 12m         Normal    Started             pod/argocd-repo-server-665b8766c5-9bsxf                  Started container argocd-repo-server
+2026-12-18T17:00:35.9225879Z 12m         Normal    Pulled              pod/argocd-repo-server-665b8766c5-9bsxf                  Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 86ms (86ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9227726Z 12m         Normal    Pulling             pod/argocd-repo-server-665b8766c5-9bsxf                  Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9229022Z 12m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:35.9230044Z 12m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:35.9231673Z 12m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 102ms (102ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9233781Z 12m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9235398Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled down replica set argocd-repo-server-cf48d9bdb from 1 to 0
+2026-12-18T17:00:35.9236494Z 12m         Normal    Killing             pod/argocd-repo-server-cf48d9bdb-d4t4l                   Stopping container argocd-repo-server
+2026-12-18T17:00:35.9237671Z 12m         Normal    SuccessfulDelete    replicaset/argocd-repo-server-cf48d9bdb                  Deleted pod: argocd-repo-server-cf48d9bdb-d4t4l
+2026-12-18T17:00:35.9239036Z 12m         Normal    SuccessfulDelete    statefulset/argocd-application-controller                delete Pod argocd-application-controller-0 in StatefulSet argocd-application-controller successful
+2026-12-18T17:00:35.9240795Z 12m         Normal    Pulled              pod/argocd-repo-server-865fb898c5-57md2                  Container image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" already present on machine
+2026-12-18T17:00:35.9242388Z 12m         Normal    Scheduled           pod/argocd-repo-server-865fb898c5-57md2                  Successfully assigned argocd/argocd-repo-server-865fb898c5-57md2 to dev-cluster-worker2
+2026-12-18T17:00:35.9243609Z 12m         Normal    Started             pod/argocd-repo-server-865fb898c5-57md2                  Started container copyutil
+2026-12-18T17:00:35.9244629Z 12m         Normal    SuccessfulCreate    replicaset/argocd-repo-server-865fb898c5                 Created pod: argocd-repo-server-865fb898c5-57md2
+2026-12-18T17:00:35.9245697Z 12m         Normal    Killing             pod/argocd-application-controller-0                      Stopping container argocd-application-controller
+2026-12-18T17:00:35.9246672Z 12m         Normal    Created             pod/argocd-repo-server-865fb898c5-57md2                  Created container: copyutil
+2026-12-18T17:00:35.9247599Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled up replica set argocd-repo-server-865fb898c5 from 0 to 1
+2026-12-18T17:00:35.9248350Z 12m         Normal    Scheduled           pod/argocd-application-controller-0                      Successfully assigned argocd/argocd-application-controller-0 to dev-cluster-worker2
+2026-12-18T17:00:35.9249707Z 12m         Normal    SuccessfulCreate    statefulset/argocd-application-controller                create Pod argocd-application-controller-0 in StatefulSet argocd-application-controller successful
+2026-12-18T17:00:35.9251308Z 12m         Normal    Pulling             pod/argocd-repo-server-865fb898c5-57md2                  Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9253282Z 12m         Normal    Pulled              pod/argocd-application-controller-0                      Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 156ms (156ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9255151Z 12m         Normal    Pulling             pod/argocd-application-controller-0                      Pulling image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91"
+2026-12-18T17:00:35.9256464Z 12m         Normal    Started             pod/argocd-repo-server-865fb898c5-57md2                  Started container argocd-repo-server
+2026-12-18T17:00:35.9257454Z 12m         Normal    Created             pod/argocd-repo-server-865fb898c5-57md2                  Created container: argocd-repo-server
+2026-12-18T17:00:35.9258713Z 12m         Normal    Pulled              pod/argocd-repo-server-865fb898c5-57md2                  Successfully pulled image "quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91" in 185ms (185ms including waiting). Image size: 198200478 bytes.
+2026-12-18T17:00:35.9260535Z 12m         Normal    Started             pod/argocd-application-controller-0                      Started container argocd-application-controller
+2026-12-18T17:00:35.9261153Z 12m         Normal    Created             pod/argocd-application-controller-0                      Created container: argocd-application-controller
+2026-12-18T17:00:35.9261748Z 12m         Normal    Killing             pod/argocd-repo-server-665b8766c5-9bsxf                  Stopping container argocd-repo-server
+2026-12-18T17:00:35.9262649Z 12m         Normal    ScalingReplicaSet   deployment/argocd-repo-server                            Scaled down replica set argocd-repo-server-665b8766c5 from 1 to 0
+2026-12-18T17:00:35.9263378Z 12m         Normal    ScalingReplicaSet   deployment/webhook-relay                                 Scaled up replica set webhook-relay-bd9f484c7 from 0 to 1
+2026-12-18T17:00:35.9264022Z 12m         Normal    SuccessfulCreate    replicaset/webhook-relay-bd9f484c7                       Created pod: webhook-relay-bd9f484c7-dhwhp
+2026-12-18T17:00:35.9264723Z 12m         Normal    Scheduled           pod/webhook-relay-bd9f484c7-dhwhp                        Successfully assigned argocd/webhook-relay-bd9f484c7-dhwhp to dev-cluster-worker
+2026-12-18T17:00:35.9265440Z 12m         Normal    SuccessfulDelete    replicaset/argocd-repo-server-665b8766c5                 Deleted pod: argocd-repo-server-665b8766c5-9bsxf
+2026-12-18T17:00:35.9266245Z 12m         Normal    Pulling             pod/webhook-relay-bd9f484c7-dhwhp                        Pulling image "nginxinc/nginx-unprivileged@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6"
+2026-12-18T17:00:35.9266963Z 12m         Normal    Started             pod/webhook-relay-bd9f484c7-dhwhp                        Started container gate
+2026-12-18T17:00:35.9267480Z 12m         Normal    Created             pod/webhook-relay-bd9f484c7-dhwhp                        Created container: gate
+2026-12-18T17:00:35.9268395Z 12m         Normal    Pulled              pod/webhook-relay-bd9f484c7-dhwhp                        Successfully pulled image "nginxinc/nginx-unprivileged@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6" in 770ms (770ms including waiting). Image size: 8234607 bytes.
+2026-12-18T17:00:35.9269500Z 12m         Normal    Pulling             pod/webhook-relay-bd9f484c7-dhwhp                        Pulling image "cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+2026-12-18T17:00:35.9270593Z 12m         Normal    Pulled              pod/webhook-relay-bd9f484c7-dhwhp                        Successfully pulled image "cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254" in 1.11s (1.11s including waiting). Image size: 29780254 bytes.
+2026-12-18T17:00:35.9271493Z 12m         Normal    Created             pod/webhook-relay-bd9f484c7-dhwhp                        Created container: tunnel
+2026-12-18T17:00:35.9272031Z 12m         Normal    Started             pod/webhook-relay-bd9f484c7-dhwhp                        Started container tunnel
+2026-12-18T17:00:35.9272858Z 12m         Warning   Unhealthy           pod/webhook-relay-bd9f484c7-dhwhp                        Readiness probe failed: Get "http://10.244.1.6:2000/ready": dial tcp 10.244.1.6:2000: connect: connection refused
+2026-12-18T17:00:35.9273681Z 5s          Normal    ResourceUpdated     application/detect-probe-ci                              Updated health status:  -> Healthy
+2026-12-18T17:00:35.9274644Z 5s          Normal    ResourceUpdated     application/detect-probe-ci                              Updated sync status:  -> Synced
+2026-12-18T17:00:35.9603975Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+2026-12-18T17:00:35.9605029Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+2026-12-18T17:00:35.9606123Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+2026-12-18T17:00:35.9607100Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 10-listen-on-ipv6-by-default.sh: info: can not modify /etc/nginx/conf.d/default.conf (read-only file system?)
+2026-12-18T17:00:35.9608218Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+2026-12-18T17:00:35.9608981Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+2026-12-18T17:00:35.9610127Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+2026-12-18T17:00:35.9611082Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] /docker-entrypoint.sh: Configuration complete; ready for start up
+2026-12-18T17:00:35.9611907Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: using the "epoll" event method
+2026-12-18T17:00:35.9612930Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: nginx/1.30.6
+2026-12-18T17:00:35.9613507Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026-12-18T17:00:35.9614275Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: OS: Linux 7.0.0-1020-azure
+2026-12-18T17:00:35.9615014Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 2147483584:2147483584
+2026-12-18T17:00:35.9615718Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker processes
+2026-12-18T17:00:35.9616276Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 28
+2026-12-18T17:00:35.9616746Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 29
+2026-12-18T17:00:35.9617222Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 30
+2026-12-18T17:00:35.9617682Z [pod/webhook-relay-bd9f484c7-dhwhp/gate] 2026/12/18 16:48:13 [notice] 1#1: start worker process 31
+2026-12-18T17:00:35.9637556Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF +--------------------------------------------------------------------------------------------+
+2026-12-18T17:00:35.9638681Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |
+2026-12-18T17:00:35.9643703Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF |  https://drives-accessory-girls-mail.trycloudflare.com                                     |
+2026-12-18T17:00:35.9644936Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF +--------------------------------------------------------------------------------------------+
+2026-12-18T17:00:35.9646499Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp /etc/cloudflared /usr/local/etc/cloudflared]
+2026-12-18T17:00:35.9648071Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Version 2026.12.0 (Checksum 57b8e2e71eef1e416fd2a83a229b093335a3b885ef1f1f1efbb87e0b20b28e2a)
+2026-12-18T17:00:35.9649201Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF GOOS: linux, GOVersion: go1.27.4, GoArch: amd64
+2026-12-18T17:00:35.9650273Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Settings: map[ha-connections:1 metrics:0.0.0.0:2000 no-autoupdate:true p:http2 protocol:http2 url:http://127.0.0.1:8080]
+2026-12-18T17:00:35.9651603Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Generated Connector ID: 2dd0ed2b-74a1-4975-b301-1841f43f9f78
+2026-12-18T17:00:35.9652601Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF Initial protocol http2
+2026-12-18T17:00:35.9653589Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF ICMP proxy will use 10.244.1.6 as source for IPv4
+2026-12-18T17:00:35.9654536Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:18Z INF ICMP proxy will use fe80::486d:59ff:fee4:f3c2 in zone eth0 as source for IPv6
+2026-12-18T17:00:35.9655417Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF ICMP proxy will use 10.244.1.6 as source for IPv4
+2026-12-18T17:00:35.9656490Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF ICMP proxy will use fe80::486d:59ff:fee4:f3c2 in zone eth0 as source for IPv6
+2026-12-18T17:00:35.9657607Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Starting metrics server on [::]:2000/metrics
+2026-12-18T17:00:35.9658923Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026/12/18 16:48:19 failed to sufficiently increase receive buffer size (was: 1024 kiB, wanted: 7168 kiB, got: 2048 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+2026-12-18T17:00:35.9659948Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256] connIndex=0 event=0 ip=198.41.200.23
+2026-12-18T17:00:35.9660926Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:19Z INF Registered tunnel connection connIndex=0 connection=0611fd50-2d7e-46a8-a517-56feef21342a event=0 ip=198.41.200.23 location=iad14 protocol=http2
+2026-12-18T17:00:35.9661943Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:35.9662772Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |                               CONNECTIVITY PRE-CHECKS                                |
+2026-12-18T17:00:35.9663411Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:35.9664060Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  COMPONENT         TARGET                     STATUS  DETAILS                        |
+2026-12-18T17:00:35.9664773Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully      |
+2026-12-18T17:00:35.9665496Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully      |
+2026-12-18T17:00:35.9666210Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful     |
+2026-12-18T17:00:35.9666928Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  UDP Connectivity  region2.v2.argotunnel.com  PASS    QUIC connection successful     |
+2026-12-18T17:00:35.9667638Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful   |
+2026-12-18T17:00:35.9668351Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  TCP Connectivity  region2.v2.argotunnel.com  PASS    HTTP/2 connection successful   |
+2026-12-18T17:00:35.9669059Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable               |
+2026-12-18T17:00:35.9669701Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |                                                                                      |
+2026-12-18T17:00:35.9670349Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF |  SUMMARY: Environment is healthy. cloudflared will use 'http2' as primary protocol.  |
+2026-12-18T17:00:35.9671032Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF +--------------------------------------------------------------------------------------+
+2026-12-18T17:00:35.9672094Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:35.9673368Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="DNS Resolution" details="DNS Resolved successfully" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:35.9674626Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:35.9675732Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="UDP Connectivity" details="QUIC connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:35.9676833Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region1.v2.argotunnel.com
+2026-12-18T17:00:35.9677930Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="TCP Connectivity" details="HTTP/2 connection successful" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=region2.v2.argotunnel.com
+2026-12-18T17:00:35.9678998Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck component="Cloudflare API" details="API is reachable" run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 status=pass target=api.cloudflare.com:443
+2026-12-18T17:00:35.9679910Z [pod/webhook-relay-bd9f484c7-dhwhp/tunnel] 2026-12-18T16:48:25Z INF precheck complete hard_fail=false run_id=d1e826a4-f5dd-4bd7-b845-5d41ceb4b9c3 suggested_protocol=http2
+2026-12-18T17:00:41.6592314Z logs kept in .tools/detection-test.z8wkqI
+2026-12-18T17:00:41.6606770Z ##[error]Process completed with exit code 1.
+2026-12-18T17:00:41.6713387Z Post job cleanup.
+2026-12-18T17:00:41.7424452Z [command]/usr/bin/git version
+2026-12-18T17:00:41.7481373Z git version 2.56.1
+2026-12-18T17:00:41.7513463Z Temporarily overriding HOME='/home/runner/work/_temp/b868d982-8182-4e49-a165-1d043d399b59' before making global git config changes
+2026-12-18T17:00:41.7514633Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-18T17:00:41.7516558Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-18T17:00:41.7545906Z Removing SSH command configuration
+2026-12-18T17:00:41.7550885Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-18T17:00:41.7583654Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-18T17:00:41.7851838Z Removing HTTP extra header
+2026-12-18T17:00:41.7858842Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-18T17:00:41.7906490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-18T17:00:41.8174581Z Removing includeIf entries pointing to credentials config files
+2026-12-18T17:00:41.8178351Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-18T17:00:41.8213203Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-18T17:00:41.8214110Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-18T17:00:41.8214977Z includeif.gitdir:/github/workspace/.git.path
+2026-12-18T17:00:41.8215273Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-18T17:00:41.8216218Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-18T17:00:41.8233308Z /home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T17:00:41.8241226Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-36dc1a98\-459e\-45b4\-af23\-2e4ee42c532e\.config
+2026-12-18T17:00:41.8276384Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-18T17:00:41.8297987Z /home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T17:00:41.8306195Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-36dc1a98\-459e\-45b4\-af23\-2e4ee42c532e\.config
+2026-12-18T17:00:41.8335040Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-18T17:00:41.8355250Z /github/runner_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T17:00:41.8362201Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-36dc1a98\-459e\-45b4\-af23\-2e4ee42c532e\.config
+2026-12-18T17:00:41.8390185Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-18T17:00:41.8410602Z /github/runner_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config
+2026-12-18T17:00:41.8415967Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-36dc1a98\-459e\-45b4\-af23\-2e4ee42c532e\.config
+2026-12-18T17:00:41.8444805Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-18T17:00:41.8681795Z Removing credentials config '/home/runner/work/_temp/git-credentials-36dc1a98-459e-45b4-af23-2e4ee42c532e.config'
+2026-12-18T17:00:41.8844870Z Cleaning up orphan processes
