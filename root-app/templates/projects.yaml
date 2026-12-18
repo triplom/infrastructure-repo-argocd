@@ -1,8 +1,10 @@
 {{- range $layer := list "platform" "monitoring" "apps" }}
 {{- $conf := get $.Values.projects $layer }}
 {{- $namespaces := list }}
+{{- $chartRepos := list }}
 {{- range (get $.Values $layer) }}
 {{- $namespaces = append $namespaces (include "root.namespace" (dict "entry" . "env" $.Values.environment)) }}
+{{- if .chart }}{{- $chartRepos = append $chartRepos .chart.repo }}{{- end }}
 {{- end }}
 ---
 apiVersion: argoproj.io/v1alpha1
@@ -19,6 +21,9 @@ spec:
   description: {{ $conf.description }} ({{ $.Values.environment }})
   sourceRepos:
     - {{ $.Values.repoURL }}
+{{- range ($chartRepos | uniq | sortAlpha) }}
+    - {{ . }}
+{{- end }}
   destinations:
 {{- range ($namespaces | uniq | sortAlpha) }}
     - server: {{ $.Values.server }}

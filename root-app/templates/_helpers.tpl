@@ -11,7 +11,12 @@
 {{- .entry.namespace | default (printf "%s-%s" .entry.name .env) -}}
 {{- end -}}
 
-{{/* One child Application. Context: root (the chart context $), layer, entry. */}}
+{{/* Sync wave of a child: the wave of its layer plus the wave offset of its entry (the order inside the layer). */}}
+{{- define "root.wave" -}}
+{{- add (get .root.Values.waves .layer) (.entry.wave | default 0) -}}
+{{- end -}}
+
+{{/* One child Application. Context: root (the chart context $), layer, entry. A chart entry has two sources: the pinned chart and the values file(s) of this repository (spec 008, D1); any other entry has one, a path of this repository. */}}
 {{- define "root.application" -}}
 {{- $env := .root.Values.environment -}}
 apiVersion: argoproj.io/v1alpha1
@@ -24,15 +29,31 @@ metadata:
     gitops.thesis/layer: {{ .layer }}
     gitops.thesis/environment: {{ $env }}
   annotations:
-    argocd.argoproj.io/sync-wave: {{ get .root.Values.waves .layer | quote }}
+    argocd.argoproj.io/sync-wave: {{ include "root.wave" (dict "root" .root "layer" .layer "entry" .entry) | quote }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: {{ .layer }}
+{{- if .entry.chart }}
+  sources:
+    - repoURL: {{ .entry.chart.repo }}
+      chart: {{ .entry.chart.name }}
+      targetRevision: {{ .entry.chart.version | quote }}
+      helm:
+        releaseName: {{ .entry.chart.releaseName }}
+        valueFiles:
+{{- range .entry.chart.values }}
+          - $values/{{ . }}
+{{- end }}
+    - repoURL: {{ .root.Values.repoURL }}
+      targetRevision: {{ .root.Values.targetRevision }}
+      ref: values
+{{- else }}
   source:
     repoURL: {{ .root.Values.repoURL }}
     targetRevision: {{ .root.Values.targetRevision }}
     path: {{ include "root.path" (dict "layer" .layer "entry" .entry "env" $env) }}
+{{- end }}
   destination:
     server: {{ .root.Values.server }}
     namespace: {{ include "root.namespace" (dict "entry" .entry "env" $env) }}
@@ -42,6 +63,9 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+{{- if .entry.serverSideApply }}
+      - ServerSideApply=true
+{{- end }}
     retry:
       limit: 5
       backoff:

@@ -4,6 +4,8 @@
 # Applies, per cluster and in this order: the locked-down `default` project, the `root` project and the root Application (argocd/root/),
 # which renders root-app/ for THAT cluster's environment and creates the layer projects and the children. Waits until the root is Synced
 # and Healthy and every child is Synced and Healthy, within an explicit timeout; on failure it prints what is not ready and why.
+# Before the root it creates the Grafana admin Secret of the monitoring stack (spec 008, D5: ArgoCD syncs only what is in Git, and no password is) with the shared script
+# scripts/platform/grafana-admin-secret.sh, once per cluster, through standard input; an existing Secret is left as it is. A fixture root without Grafana says --no-grafana-secret.
 # Idempotent: a second run reconciles. The default kubeconfig (~/.kube/config) is never read, written or switched; a cluster whose API
 # server is not loopback is refused; the environment is bound to its cluster by the name of the control-plane node; no Secret is read.
 set -euo pipefail
@@ -15,13 +17,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_TIMEOUT="${ROOT_TIMEOUT:-600}"
 REVISION="main"
 VALUES=""
+GRAFANA_SECRET=1
 
 usage() {
   cat <<EOF2
-Usage: $0 [--revision REV] [--values FILE] [--timeout SECONDS] [dev|qa|prod ...]
+Usage: $0 [--revision REV] [--values FILE] [--no-grafana-secret] [--timeout SECONDS] [dev|qa|prod ...]
 
   --revision REV   branch or tag every Application follows (default main). HEAD and anything that is not a plain branch or tag name is refused.
   --values FILE    an extra Helm values file of root-app/, for example ci/order-values.yaml (it must be in the pushed revision)
+  --no-grafana-secret   do not create the Grafana admin Secret (for a fixture root without the monitoring stack, e.g. ci/order-values.yaml)
   --timeout N      seconds to wait for the root and its children (default ${ROOT_TIMEOUT})
   (no env)         all three environments
 
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --revision) [ -n "${2:-}" ] || die 2 "--revision needs a branch or tag name"; REVISION="$2"; shift 2 ;;
     --values) [ -n "${2:-}" ] || die 2 "--values needs a file of root-app/"; VALUES="$2"; shift 2 ;;
+    --no-grafana-secret) GRAFANA_SECRET=0; shift ;;
     --timeout) [[ "${2:-}" =~ ^[0-9]+$ ]] || die 2 "--timeout needs a number of seconds"; ROOT_TIMEOUT="$2"; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; die 2 "unknown option $1" ;;
@@ -75,6 +80,9 @@ is_ready() {
 for e in "${ENVS[@]}"; do
   start="$(date +%s)"
   kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f "${SCRIPT_DIR}/root/default-project.yaml" -f "${SCRIPT_DIR}/root/project.yaml" >/dev/null || die 1 "${e}-cluster: the projects could not be applied"
+  if [ "${GRAFANA_SECRET}" -eq 1 ]; then
+    bash "${REPO_ROOT}/scripts/platform/grafana-admin-secret.sh" --kubeconfig "$(kubeconfig_file "${e}")" >/dev/null || die 1 "${e}-cluster: the Grafana admin Secret could not be created"
+  fi
   render_root "${e}" | kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f - >/dev/null || die 1 "${e}-cluster: the root application could not be applied"
   # ask for a refresh and wait until the controller has consumed it: only then does the status describe what was just applied
   kctl "${e}" -n argocd annotate application root argocd.argoproj.io/refresh=normal --overwrite >/dev/null || die 1 "${e}-cluster: the refresh of the root application could not be requested"

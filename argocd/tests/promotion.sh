@@ -256,7 +256,9 @@ done
 for e in "${ENVS[@]}"; do
   run bash "${BOOTSTRAP}" "${e}"
   check "${e}: argocd/bootstrap.sh installs ArgoCD (exit 0)" same "${RC}" 0
-  run bash "${ROOT}" --revision "${BASE}" --values ci/order-values.yaml --timeout 900 "${e}"
+  run bash "${HERE}/fixtures/no-platform.sh" --kubeconfig "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
+  check "${e}: the no-platform fixture installs the Gateway API CRDs and the test-only HTTPRoute health (exit 0)" same "${RC}" 0
+  run bash "${ROOT}" --revision "${BASE}" --values ci/order-values.yaml --no-grafana-secret --timeout 900 "${e}"
   check "${e}: argocd/root.sh converges on ${BASE} (exit 0)" same "${RC}" 0
 done
 record baseline

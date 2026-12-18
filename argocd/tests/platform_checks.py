@@ -24,7 +24,7 @@ HEALTH_CM = "infrastructure/argocd/install/patches/argocd-cm.yaml"
 ROUTE_KEY = "resource.customizations.health.gateway.networking.k8s.io_HTTPRoute"
 WORKFLOW = ".github/workflows/argocd-platform.yaml"
 CLUSTER_KINDS = {"Namespace", "CustomResourceDefinition", "ClusterRole", "ClusterRoleBinding", "MutatingWebhookConfiguration", "ValidatingWebhookConfiguration", "GatewayClass",
-                 "ClusterIssuer", "APIService", "StorageClass", "PriorityClass", "IngressClass"}
+                 "ClusterIssuer", "APIService", "StorageClass", "PriorityClass", "IngressClass", "ValidatingAdmissionPolicy", "ValidatingAdmissionPolicyBinding"}
 # kinds the live clusters needed beyond the offline render (none so far; every addition is justified in docs/decisions/008-platform-and-monitoring.md)
 EXTRA_CLUSTER, EXTRA_NAMESPACED = set(), set()
 
@@ -259,8 +259,11 @@ def check_removed(root, res):
 
 def check_secret_step(root, res):
     t = rc.read(root, "argocd/root.sh") if rc.exists(root, "argocd/root.sh") else ""
-    i, j = t.find("grafana-admin-secret.sh"), t.find("argocd/root/application.yaml")
-    res.check(i >= 0 and (j < 0 or i < j) and "--kubeconfig" in t[i:i + 200], "root.sh creates the Grafana admin Secret with the shared script (explicit kubeconfig) before the root application is applied", "argocd/root.sh must run scripts/platform/grafana-admin-secret.sh --kubeconfig <file> before it applies the root application")
+    call = re.search(r'^\s*bash "\$\{REPO_ROOT\}/scripts/platform/grafana-admin-secret\.sh" --kubeconfig ', t, re.M)
+    apply_root = re.search(r'^\s*render_root "\$\{e\}" \| kctl', t, re.M)
+    res.check(call is not None and apply_root is not None and call.start() < apply_root.start() and "--no-grafana-secret" in t,
+              "root.sh creates the Grafana admin Secret with the shared script (explicit kubeconfig) before the root application is applied, unless --no-grafana-secret",
+              "argocd/root.sh must run scripts/platform/grafana-admin-secret.sh --kubeconfig <file> before it applies the root application (and offer --no-grafana-secret for fixtures)")
     res.check(not re.search(r"(password|adminPassword)\s*[:=]\s*\S*admin", t, re.I), "root.sh holds no password", "argocd/root.sh must not hold a password")
 
 
@@ -327,7 +330,7 @@ def mutations(sub, append, create, remove):
         ("a wildcard kind in the platform project", sub(V, r"(  platform:\n(?:.*\n)*?    clusterResources:\n)", r"\g<1>      - {group: '*', kind: '*'}\n")),
         ("the platform project cannot create a ClusterIssuer", sub(V, r"\n      - \{group: cert-manager\.io, kind: ClusterIssuer\}", "")),
         ("the platform project may create a StatefulSet", sub(V, r"(  platform:\n(?:.*\n)*?    namespacedResources:\n)", r"\g<1>      - {group: apps, kind: StatefulSet}\n")),
-        ("the root chart loses the chart repositories of the projects", sub("root-app/templates/projects.yaml", r"\n(?:.*\n)*?  destinations:", "\n  sourceRepos:\n    - {{ $.Values.repoURL }}\n  destinations:")),
+        ("the root chart loses the chart repositories of the projects", sub("root-app/templates/projects.yaml", r"(  sourceRepos:\n    - \{\{ \$\.Values\.repoURL \}\}\n)(?:.*\n)*?  destinations:", r"\g<1>  destinations:")),
         ("the vendored Gateway API bundle is altered", append(CRDS_FILE, "\n# altered\n")),
         ("the vendored bundle is not listed", sub(f"{CRDS_DIR}/kustomization.yaml", r"- standard-install\.yaml", "- other.yaml")),
         ("ingress-nginx comes back as a directory", create("infrastructure/ingress-nginx/base/kustomization.yaml", "resources: []\n")),

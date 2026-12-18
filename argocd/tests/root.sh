@@ -221,7 +221,7 @@ trap cleanup EXIT
 
 echo "== root application test (${ENVS[*]}), revision ${REVISION} @ ${LOCAL_SHA:0:7}, ArgoCD v${ARGOCD_VERSION} ($(date -u +%Y-%m-%dT%H:%MZ))"
 
-step "0. clusters (spec 002), ArgoCD (spec 004) and the pinned Gateway API CRDs (spec 006a: the applications render HTTPRoutes)"
+step "0. clusters (spec 002), ArgoCD (spec 004) and the no-platform fixture (spec 008: the Gateway API CRDs that the applications render HTTPRoutes against, and the test-only HTTPRoute health)"
 for e in "${ENVS[@]}"; do
   if cluster_exists "${e}-cluster"; then
     if [ "${USE_EXISTING}" = 0 ]; then
@@ -244,8 +244,8 @@ for e in "${ENVS[@]}"; do
   run bash "${BOOTSTRAP}" "${e}"
   check "${e}: argocd/bootstrap.sh installs ArgoCD v${ARGOCD_VERSION} (exit 0)" same "${RC}" 0
   check "${e}: argocd-cm assesses the health of child Applications" health_on "${e}"
-  run bash "${REPO}/scripts/platform/gateway-api-crds.sh" --apply "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
-  check "${e}: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)" same "${RC}" 0
+  run bash "${HERE}/fixtures/no-platform.sh" --kubeconfig "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
+  check "${e}: the no-platform fixture installs the pinned, verified Gateway API bundle and the test-only HTTPRoute health (exit 0)" same "${RC}" 0
 done
 
 step "1. negative tests on ${E1}-cluster: refused before any change"
@@ -279,7 +279,7 @@ dispose_root() { # ENV: delete the root (its children and their resources go wit
 converge() { # ENV LABEL: root.sh with the fixture, raw snapshot, convergence row
   local e="$1" l="$2" t0
   t0="$(now_ms)"
-  run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --timeout 600 "${e}"
+  run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --no-grafana-secret --timeout 600 "${e}"
   snap "${e}" "${l}"
   printf '%s,%s,%s,%s,%s\n' "${e}" "${l}" "${REVISION}" "$(secs_since "${t0}")" "$(sed -n "s/^RESULT ${e}-cluster root synced children=\([0-9]*\) .*/\1/p" "${OUT}")" >>"${DATA}/converge.csv"
 }
@@ -347,7 +347,7 @@ done
 
 step "5. ${E1}-cluster: idempotence, the locked default project, a revision that does not exist"
 specs_before="$(specs_digest "${E1}")"
-run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" "${E1}"
+run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --no-grafana-secret "${E1}"
 check "re-run exits 0 and reports the same result" rc_and_out 0 "^RESULT ${E1}-cluster root synced"
 check "re-run changes no Application (the specs are byte-identical)" same "$(specs_digest "${E1}")" "${specs_before}"
 kc "${E1}" apply -f - >/dev/null <<APPEOF
@@ -369,12 +369,12 @@ APPEOF
 check "an Application in the locked default project is refused by ArgoCD (InvalidSpecError)" wait_until 90 has_condition "${E1}" probe-in-default InvalidSpecError
 kc "${E1}" -n argocd get application probe-in-default -o jsonpath='{.status.conditions[*].message}' >"${DATA}/raw/${E1}-default-project-refusal.txt"
 kc "${E1}" -n argocd delete application probe-in-default --wait=true --timeout=60s >/dev/null
-run bash "${ROOT}" --revision no-such-branch-xyz --values "${FIXTURE}" --timeout 45 "${E1}"
+run bash "${ROOT}" --revision no-such-branch-xyz --values "${FIXTURE}" --no-grafana-secret --timeout 45 "${E1}"
 cp "${OUT}" "${DATA}/raw/${E1}-bad-revision.log"
 check "a revision that does not exist: exit 1 and the message says it did not converge" rc_and_out 1 "did not converge"
 check "a revision that does not exist: ArgoCD reports why (ComparisonError)" has_condition "${E1}" root ComparisonError
 check "a revision that does not exist: the running children are not removed" same "$(count_children "${E1}")" "$(probe live "${DATA}/raw/${E1}-healed-applications.json" | wc -l)"
-run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --timeout 300 "${E1}"
+run bash "${ROOT}" --revision "${REVISION}" --values "${FIXTURE}" --no-grafana-secret --timeout 300 "${E1}"
 check "recovery: root.sh with the right revision exits 0" same "${RC}" 0
 snap "${E1}" final
 check "recovery: every Application is Synced and Healthy again" same "$(probe not-ready "${DATA}/raw/${E1}-final-applications.json")" ""
