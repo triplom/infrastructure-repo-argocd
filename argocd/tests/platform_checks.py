@@ -288,9 +288,9 @@ def check_secret_step(root, res):
 
 def check_root_sources(root, res):
     t = rc.read(root, "argocd/root.sh") if rc.exists(root, "argocd/root.sh") else ""
-    res.check("{.spec.source}{.spec.sources}" in t and "{.status.sync.comparedTo.source}{.status.sync.comparedTo.sources}" in t,
-              "root.sh compares the sources of a child with the sources it was last compared to, for `source` and for the `sources` of a chart child",
-              "argocd/root.sh must read .spec.sources and .status.sync.comparedTo.sources too: a chart child has no .spec.source, so it would never count as ready (found by the first live run)")
+    res.check("{.spec.source}{.spec.sources}" in t and "{.status.sync.comparedTo.source}{.status.sync.comparedTo.sources}" in t and 'gsub(/\\{"repoURL":""\\}/, "", $5)' in t,
+              "root.sh compares the sources of a child with the sources it was last compared to, for `source` and for the `sources` of a chart child (whose comparedTo.source is the empty object)",
+              "argocd/root.sh must read .spec.sources and .status.sync.comparedTo.sources too and drop the empty comparedTo.source {\"repoURL\":\"\"} of a chart child: otherwise a chart child never counts as ready (found by the live runs)")
 
 
 def check_route_health(root, res):
@@ -367,6 +367,7 @@ def mutations(sub, append, create, remove):
         ("a workflow installs ingress-nginx", append(".github/workflows/argocd-root.yaml", "\n# helm install ingress-nginx ingress-nginx/ingress-nginx\n")),
         ("root.sh forgets the Grafana Secret", sub("argocd/root.sh", r"grafana-admin-secret\.sh", "grafana-secret-later.sh", count=0)),
         ("root.sh ignores the sources of a chart child", sub("argocd/root.sh", r"\{\.spec\.source\}\{\.spec\.sources\}", "{.spec.source}")),
+        ("root.sh does not drop the empty comparedTo.source of a chart child", sub("argocd/root.sh", r'\{ gsub\(/\\\{"repoURL":""\\\}/, "", \$5\) \} ', "")),
         ("root.sh holds a password", append("argocd/root.sh", "\nadminPassword=admin\n")),
         ("the HTTPRoute health is 'Healthy once it exists' again", sub(HEALTH_CM, r"^data:\n", "data:\n  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |\n    hs = {}\n    hs.status = \"Healthy\"\n    return hs\n")),
         ("the workflow forgets the chart digests", sub(WORKFLOW, r"argocd/verify-charts\.sh", "echo skipped", count=0)),

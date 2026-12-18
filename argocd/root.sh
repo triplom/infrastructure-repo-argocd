@@ -72,9 +72,9 @@ app_rows() { # ENV: name, sync, health, spec.source(s), comparedTo.source(s) of 
 }
 
 # is_ready NAME: reads the rows on standard input; true when the Application is Synced and Healthy AND its status belongs to its current spec
-# (right after a change the controller still reports the previous comparison, which must not count as success)
+# (right after a change the controller still reports the previous comparison, which must not count as success). A chart child has `sources`: its comparedTo.source is the empty object {"repoURL":""}, which is dropped before the comparison.
 is_ready() {
-  awk -F'\t' -v c="$1" '$1 == c && $2 == "Synced" && $3 == "Healthy" && $4 != "" && $4 == $5 {f = 1} END {exit !f}'
+  awk -F'\t' -v c="$1" '{ gsub(/\{"repoURL":""\}/, "", $5) } $1 == c && $2 == "Synced" && $3 == "Healthy" && $4 != "" && $4 == $5 {f = 1} END {exit !f}'
 }
 
 for e in "${ENVS[@]}"; do
