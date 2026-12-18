@@ -44,5 +44,5 @@ if python3 -c 'import PIL' 2>/dev/null; then
   mkdir -p "${OUT}/screenshots"
   python3 "${REPO}/scripts/evidence/term_shot.py" "${OUT}/evidence.log" "${OUT}/screenshots/events-tests" --title "argocd/tests/events_evidence.sh (${REPO##*/})"
 fi
-(cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -path './real/*' | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
+(cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -path './real-*' | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
 echo "evidence written to ${OUT}"

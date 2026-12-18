@@ -9,9 +9,9 @@
 - [x] T003 [US1] `scripts/events/argocd_events.py` (`github`, `watch`, `events`)
 - [x] T004 [US3] `docs/events.md` (pull column made exact; corrected comparability note; the real ArgoCD metrics named as not the instrument) in BOTH repositories; `docs/decisions/009-pull-events.md`; `docs/detection.md` link; parity list
 - [x] T005 [US2] `argocd/tests/real-events-run.sh`, `events_tables.py`, `events_evidence.sh` (E1 to E3) with `events_test_tables.py`; `.github/workflows/argocd-events.yaml` (not `quality-gates.yaml`, which is a shared file)
-- [ ] T006 FR-008 `scripts/evidence/collect-ci-run.sh` through the API with a test, and the push `grafana_window.py` daemon timer (both repositories)
+- [x] T006 FR-008 `scripts/evidence/collect-ci-run.sh` through the API with a test, and the push `grafana_window.py` daemon timer (both repositories)
 ## Phase 3: Verification and delivery
-- [ ] T007 Local: every CI step, parity, the tests with their defects
-- [ ] T008 Counterpart PR in the push repository (the shared files, the two fixes); both PRs (not merged); hosted CI; the owner's go-ahead
-- [ ] T009 The real run, polling variant (owner's go-ahead for the commits), evidence in this PR
-- [ ] T010 The webhook variant's real run, when the name of a quick tunnel resolves (cloudflared#1835, #74); until then the record of why it is blocked (E8)
+- [x] T007 Local: every CI step, parity, the tests with their defects
+- [x] T008 Counterpart PR in the push repository (the shared files, the two fixes); both PRs (not merged); hosted CI
+- [x] T009 The real run, polling variant (owner's go-ahead for the commits), evidence in this PR
+- [x] T010 The webhook variant's real run, when the name of a quick tunnel resolves (cloudflared#1835, #74); until then the record of why it is blocked (E8)

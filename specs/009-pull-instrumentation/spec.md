@@ -76,3 +76,7 @@ Event, run, treatment (`pull-polling`, `pull-webhook`), watch record, Applicatio
 - **SC-002**: Every deliberate defect of the collector, the validator use and the static checks is caught; hosted CI is green except a job whose failure is documented as upstream.
 - **SC-003**: After the real run: `main` as before (the revert), no cluster, `~/.kube/config` untouched.
 - **SC-004**: The webhook variant's real run is either done with the real webhook, or the pull request states that it is blocked by cloudflared#1835 and which task remains open. Nothing simulated is presented as the webhook variant.
+
+## Outcome (2026-12-18)
+- Both variants were run for real, from the same code, one at a time on the same host: `evidence/real-polling/` (41 checks, 0 failed) and `evidence/real-webhook/` (44 checks, 0 failed; the relay, its GitHub webhook and the quick tunnel were set up and removed by the run). The name of the quick tunnel resolved this time (the hosted detection job of this pull request also passed, after 22 min 43 s): the block of cloudflare/cloudflared#1835 is intermittent, not permanent, and the thesis says so (Chapter 6, threats to validity).
+- SC-001 to SC-004 hold. `main` ended each run with the tree it had before (the revert) and eight net-zero commits; two new public images (`app1` sha-c038197 and sha-0063a41, the images of the two changes) remain in GHCR (immutable tags).

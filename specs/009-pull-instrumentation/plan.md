@@ -48,5 +48,5 @@ push repository: scripts/cd/tests/grafana_window.py (daemon timer), the shared f
 - The first record that names `C2` may be the operation request or the status: both are accepted; E6 shows which it was. If ArgoCD v3.4.16 behaves differently from the description in the spec, the real run shows it and the definition is corrected before the pull request.
 - A watch can lose records (restart, compaction): a gap before the needed record is refused, not guessed.
 - The real run commits to `main` of the public repository (a source change, its revert, the bot's two tag commits) and publishes one new public image: it needs the owner's go-ahead, and restores `main`.
-- Quick tunnel names (cloudflared#1835): the webhook run is blocked while they do not resolve; recorded, not worked around.
+- Quick tunnel names (cloudflared#1835): the webhook run is blocked while they do not resolve; recorded, not worked around. **Outcome (2026-12-18): the name resolved, on this host and in the hosted detection job of this pull request (22 min 43 s), and both variants were run for real.**
 - Host load: the run is made on a quiet host (MemAvailable and load checked as in spec 008) and the load is recorded; the comparison between scenarios belongs to the analysis spec 011.
