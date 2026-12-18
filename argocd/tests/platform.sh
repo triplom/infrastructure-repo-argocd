@@ -108,6 +108,13 @@ if [ -n "${EVID}" ] && [ -z "${PLATFORM_TEST_CHILD:-}" ]; then
   git -C "${REPO}" diff --name-status --no-renames "${BASE}" HEAD >"${EVID}/raw/changed-files.tsv"
   git -C "${REPO}" show "${BASE}:.quality-gates/known-failures.txt" >"${EVID}/raw/known-failures-before.txt"
   cp "${REPO}/.quality-gates/known-failures.txt" "${EVID}/raw/known-failures-after.txt"
+  # the offline checks above load the host (the self-test takes minutes on all CPUs): wait until it is quiet again before the first cluster, the child checks it too
+  if [ -z "${PLATFORM_ALLOW_BUSY_HOST:-}" ]; then
+    for _ in $(seq 1 90); do
+      if [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -lt 3 ] && [ "$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)" -ge 5500 ]; then break; fi
+      sleep 10
+    done
+  fi
   args=(--revision "${REVISION}" --evidence "${EVID}")
   if [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
   if [ "${CONTROL}" = 1 ]; then args+=(--control); fi
