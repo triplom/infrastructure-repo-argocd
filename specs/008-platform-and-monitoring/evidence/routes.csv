@@ -1,0 +1,4 @@
+environment,case,route,application_state
+dev,the health check of the pinned ArgoCD (no override),orphan,Progressing
+dev,the old override (Healthy once it exists),orphan,Healthy
+dev,the override removed again,orphan,Progressing

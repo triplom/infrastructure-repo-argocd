@@ -1,0 +1,17 @@
+# TEST FIXTURE of argocd/tests/platform.sh --control (spec 008, decision D7): an HTTPRoute whose parent Gateway does not exist. No controller reports a status for it, so the health check
+# that ships with ArgoCD says Progressing ("Waiting for HTTPRoute status"); the old override of argocd-cm ("Healthy once it exists") would have called it Healthy.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orphan
+spec:
+  parentRefs:
+    - name: no-such-gateway
+      namespace: traefik
+      sectionName: https
+  hostnames:
+    - orphan.gitops.local
+  rules:
+    - backendRefs:
+        - name: no-such-service
+          port: 80

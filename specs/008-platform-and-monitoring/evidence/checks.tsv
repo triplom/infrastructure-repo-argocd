@@ -1,0 +1,91 @@
+step	check	result
+dev. cluster (spec 002) and ArgoCD (spec 004)	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+dev. cluster (spec 002) and ArgoCD (spec 004)	dev: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)	ok
+dev. cluster (spec 002) and ArgoCD (spec 004)	dev: nothing of the platform exists yet (no namespace cert-manager, traefik or monitoring)	ok
+dev. argocd/root.sh with the real values of root-app/ on 008-platform-and-monitoring @ 75cd304: the Grafana Secret, the projects, the platform, the monitoring, the applications	dev: argocd/root.sh converges (exit 0) in 513.0 s	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: the root and every child are Synced and Healthy	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: the live children are exactly the ones the chart renders for dev (12)	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: the four chart children name the chart, repository and version of versions.env, the release name of the push scenario and the shared values files, no inline values	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: no child was created before a child of a lower wave was Healthy (the order of the waves)	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: the projects hold no wildcard	ok
+dev. every child is Synced and Healthy, from the pinned charts, in the order of the waves	dev: the namespaces of the platform and the monitoring exist	ok
+dev. the platform works	dev: the GatewayClass traefik is Accepted, the Gateway gitops-gateway is Programmed, the certificate is Ready and both issuers are Ready	ok
+dev. the platform works	dev: the Gateway accepted every HTTPRoute and resolved its references, and the Application that holds it is Healthy (no override of the health): app1,True,True,Healthy app2,True,True,Healthy grafana,True,True,Healthy php-web-app,True,True,Healthy https-redirect,True,True,Healthy	ok
+dev. the platform works	dev/app1: https://app1-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-dev.gitops.local:8080/ answers 301 to https (status 301)	ok
+dev. the platform works	dev/app2: https://app2-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-dev.gitops.local:8080/ answers 301 to https (status 301)	ok
+dev. the platform works	dev/php-web-app: https://php-web-app-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-dev.gitops.local:8080/ answers 301 to https (status 301)	ok
+dev. the monitoring works	dev: Prometheus scrapes app1 and app2 through their ServiceMonitors (2 of 2 targets up, one per replica) and holds the application metrics (5 series, 45 requests counted)	ok
+dev. the monitoring works	dev: Prometheus scrapes ArgoCD through the ServiceMonitors of infrastructure/argocd/monitoring (3 targets of the namespace argocd up, three expected)	ok
+dev. the monitoring works	dev: the rule group gitops-apps holds its five rules, all healthy (5)	ok
+dev. the monitoring works	dev: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)	ok
+dev. the monitoring works	dev: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed	ok
+dev. the monitoring works	dev: kubectl top nodes and kubectl top pods work (metrics-server)	ok
+dev. the monitoring works	dev: the Grafana password is in no file of the repository checkout and in no log of this run	ok
+dev. the projects refuse what they do not list	dev: a StatefulSet is refused by the project platform, visibly (OutOfSync/Missing one or more synchronization tasks are not valid. Retrying attempt #1 at 1:57PM.)	ok
+dev. the projects refuse what they do not list	dev: the StatefulSet was not created	ok
+dev. the projects refuse what they do not list	dev: a repository that is not in the sourceRepos of the project is refused (Unknown/Unknown InvalidSpecError: application repo https://example.invalid/forbidden.git is not permitted in project 'platform')	ok
+dev. the projects refuse what they do not list	dev: a namespace that is not a destination of the project is refused (Unknown/Unknown InvalidSpecError: application destination server 'https://kubernetes.default.svc' and namespace 'kube-public' do not match any of the )	ok
+dev. a second argocd/root.sh changes nothing: the pods are the same and the Grafana password is not regenerated	dev: the repeat exits 0 and the pods of cert-manager, traefik and monitoring and the Grafana Secret are the same objects	ok
+dev. control (decision D7): an HTTPRoute whose Gateway does not exist	dev control: with the health check of the pinned ArgoCD an HTTPRoute whose Gateway does not exist is not Healthy (Progressing)	ok
+dev. control (decision D7): an HTTPRoute whose Gateway does not exist	dev control: with the old override the same route counts as Healthy (Healthy, after 2 s): it hid a route that nothing accepts	ok
+dev. control (decision D7): an HTTPRoute whose Gateway does not exist	dev control: with the override removed the route is Progressing again, and no override remains in argocd-cm	ok
+dev. control (decision D7): an HTTPRoute whose Gateway does not exist	dev control: the application route of app2 stays Healthy throughout (Healthy): the Gateway accepts it	ok
+dev. the cluster is removed before the next one is created	dev: kind/teardown-kind.sh removes the cluster (exit 0)	ok
+qa. cluster (spec 002) and ArgoCD (spec 004)	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+qa. cluster (spec 002) and ArgoCD (spec 004)	qa: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)	ok
+qa. cluster (spec 002) and ArgoCD (spec 004)	qa: nothing of the platform exists yet (no namespace cert-manager, traefik or monitoring)	ok
+qa. argocd/root.sh with the real values of root-app/ on 008-platform-and-monitoring @ 75cd304: the Grafana Secret, the projects, the platform, the monitoring, the applications	qa: argocd/root.sh converges (exit 0) in 333.7 s	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: the root and every child are Synced and Healthy	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: the live children are exactly the ones the chart renders for qa (12)	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: the four chart children name the chart, repository and version of versions.env, the release name of the push scenario and the shared values files, no inline values	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: no child was created before a child of a lower wave was Healthy (the order of the waves)	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: the projects hold no wildcard	ok
+qa. every child is Synced and Healthy, from the pinned charts, in the order of the waves	qa: the namespaces of the platform and the monitoring exist	ok
+qa. the platform works	qa: the GatewayClass traefik is Accepted, the Gateway gitops-gateway is Programmed, the certificate is Ready and both issuers are Ready	ok
+qa. the platform works	qa: the Gateway accepted every HTTPRoute and resolved its references, and the Application that holds it is Healthy (no override of the health): app1,True,True,Healthy app2,True,True,Healthy grafana,True,True,Healthy php-web-app,True,True,Healthy https-redirect,True,True,Healthy	ok
+qa. the platform works	qa/app1: https://app1-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-qa.gitops.local:9080/ answers 301 to https (status 301)	ok
+qa. the platform works	qa/app2: https://app2-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-qa.gitops.local:9080/ answers 301 to https (status 301)	ok
+qa. the platform works	qa/php-web-app: https://php-web-app-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-qa.gitops.local:9080/ answers 301 to https (status 301)	ok
+qa. the monitoring works	qa: Prometheus scrapes app1 and app2 through their ServiceMonitors (4 of 4 targets up, one per replica) and holds the application metrics (10 series, 76 requests counted)	ok
+qa. the monitoring works	qa: Prometheus scrapes ArgoCD through the ServiceMonitors of infrastructure/argocd/monitoring (3 targets of the namespace argocd up, three expected)	ok
+qa. the monitoring works	qa: the rule group gitops-apps holds its five rules, all healthy (5)	ok
+qa. the monitoring works	qa: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)	ok
+qa. the monitoring works	qa: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed	ok
+qa. the monitoring works	qa: kubectl top nodes and kubectl top pods work (metrics-server)	ok
+qa. the monitoring works	qa: the Grafana password is in no file of the repository checkout and in no log of this run	ok
+qa. the projects refuse what they do not list	qa: a StatefulSet is refused by the project platform, visibly (OutOfSync/Missing one or more synchronization tasks are not valid. Retrying attempt #1 at 2:06PM.)	ok
+qa. the projects refuse what they do not list	qa: the StatefulSet was not created	ok
+qa. the projects refuse what they do not list	qa: a repository that is not in the sourceRepos of the project is refused (Unknown/Unknown InvalidSpecError: application repo https://example.invalid/forbidden.git is not permitted in project 'platform')	ok
+qa. the projects refuse what they do not list	qa: a namespace that is not a destination of the project is refused (Unknown/Unknown InvalidSpecError: application destination server 'https://kubernetes.default.svc' and namespace 'kube-public' do not match any of the )	ok
+qa. a second argocd/root.sh changes nothing: the pods are the same and the Grafana password is not regenerated	qa: the repeat exits 0 and the pods of cert-manager, traefik and monitoring and the Grafana Secret are the same objects	ok
+qa. the cluster is removed before the next one is created	qa: kind/teardown-kind.sh removes the cluster (exit 0)	ok
+prod. cluster (spec 002) and ArgoCD (spec 004)	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+prod. cluster (spec 002) and ArgoCD (spec 004)	prod: argocd/bootstrap.sh installs ArgoCD v3.4.16 (exit 0)	ok
+prod. cluster (spec 002) and ArgoCD (spec 004)	prod: nothing of the platform exists yet (no namespace cert-manager, traefik or monitoring)	ok
+prod. argocd/root.sh with the real values of root-app/ on 008-platform-and-monitoring @ 75cd304: the Grafana Secret, the projects, the platform, the monitoring, the applications	prod: argocd/root.sh converges (exit 0) in 327.0 s	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: the root and every child are Synced and Healthy	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: the live children are exactly the ones the chart renders for prod (12)	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: the four chart children name the chart, repository and version of versions.env, the release name of the push scenario and the shared values files, no inline values	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: no child was created before a child of a lower wave was Healthy (the order of the waves)	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: the projects hold no wildcard	ok
+prod. every child is Synced and Healthy, from the pinned charts, in the order of the waves	prod: the namespaces of the platform and the monitoring exist	ok
+prod. the platform works	prod: the GatewayClass traefik is Accepted, the Gateway gitops-gateway is Programmed, the certificate is Ready and both issuers are Ready	ok
+prod. the platform works	prod: the Gateway accepted every HTTPRoute and resolved its references, and the Application that holds it is Healthy (no override of the health): app1,True,True,Healthy app2,True,True,Healthy grafana,True,True,Healthy php-web-app,True,True,Healthy https-redirect,True,True,Healthy	ok
+prod. the platform works	prod/app1: https://app1.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1.gitops.local:10080/ answers 301 to https (status 301)	ok
+prod. the platform works	prod/app2: https://app2.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2.gitops.local:10080/ answers 301 to https (status 301)	ok
+prod. the platform works	prod/php-web-app: https://php-web-app.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app.gitops.local:10080/ answers 301 to https (status 301)	ok
+prod. the monitoring works	prod: Prometheus scrapes app1 and app2 through their ServiceMonitors (6 of 6 targets up, one per replica) and holds the application metrics (17 series, 80 requests counted)	ok
+prod. the monitoring works	prod: Prometheus scrapes ArgoCD through the ServiceMonitors of infrastructure/argocd/monitoring (3 targets of the namespace argocd up, three expected)	ok
+prod. the monitoring works	prod: the rule group gitops-apps holds its five rules, all healthy (5)	ok
+prod. the monitoring works	prod: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)	ok
+prod. the monitoring works	prod: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed	ok
+prod. the monitoring works	prod: kubectl top nodes and kubectl top pods work (metrics-server)	ok
+prod. the monitoring works	prod: the Grafana password is in no file of the repository checkout and in no log of this run	ok
+prod. the projects refuse what they do not list	prod: a StatefulSet is refused by the project platform, visibly (OutOfSync/Missing one or more synchronization tasks are not valid. Retrying attempt #1 at 2:14PM.)	ok
+prod. the projects refuse what they do not list	prod: the StatefulSet was not created	ok
+prod. the projects refuse what they do not list	prod: a repository that is not in the sourceRepos of the project is refused (Unknown/Unknown InvalidSpecError: application repo https://example.invalid/forbidden.git is not permitted in project 'platform')	ok
+prod. the projects refuse what they do not list	prod: a namespace that is not a destination of the project is refused (Unknown/Unknown InvalidSpecError: application destination server 'https://kubernetes.default.svc' and namespace 'kube-public' do not match any of the )	ok
+prod. a second argocd/root.sh changes nothing: the pods are the same and the Grafana password is not regenerated	prod: the repeat exits 0 and the pods of cert-manager, traefik and monitoring and the Grafana Secret are the same objects	ok
+prod. the cluster is removed before the next one is created	prod: kind/teardown-kind.sh removes the cluster (exit 0)	ok
+the user's kubeconfig was not touched	the sandbox kubeconfig is unchanged	ok
+the user's kubeconfig was not touched	the real ~/.kube/config is byte-identical to its state at the start	ok

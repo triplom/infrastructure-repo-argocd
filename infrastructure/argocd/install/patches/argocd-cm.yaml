@@ -1,13 +1,15 @@
 # Polling of Git is deliberately NOT set here (spec 006): variant A is ArgoCD as installed (argocd/versions.env says what that means), variant B
 # (argocd/set-detection.sh webhook) sets the interval and the jitter itself.
-# Health of child Applications (spec 005): upstream removed the health assessment of argoproj.io/Application in 1.8, so without the
-# Lua check below a sync wave of the root application does not wait for the previous layer to be Healthy. The script is the one
-# recommended by https://argo-cd.readthedocs.io/en/stable/operator-manual/health/ (Argo CD App health, "Application CRD").
-# Health of HTTPRoute objects (specs 005 and 006a): the applications attach an HTTPRoute to the platform Gateway (the community ingress-nginx was retired,
-# finding P-26). ArgoCD calls an HTTPRoute Healthy only when a Gateway controller has accepted it and reported a status for it; until the platform
-# provides the Gateway (spec 008) nothing does, so the Applications of app1, app2 and php-web-app would stay Progressing (the same trap the Ingress of
-# spec 005 fell into on a cluster without a load balancer). An HTTPRoute counts as Healthy once it exists; whether it routes is not measured by ArgoCD
-# (state this in the threats to validity). Spec 008 revisits this setting when the real Gateway is part of the platform.
+# Health of child Applications (specs 005 and 008): upstream removed the health assessment of argoproj.io/Application in 1.8, so without the
+# Lua check below a sync wave of the root application does not wait for the previous layer to be Healthy. The script starts from the one
+# recommended by https://argo-cd.readthedocs.io/en/stable/operator-manual/health/ (Argo CD App health, "Application CRD") and adds one condition (spec 008): a child counts as
+# Healthy only when its own sync has FINISHED (Synced, no operation running). Without it a child whose first resources (the CRDs) are Healthy while the rest is still being
+# applied is Healthy for the root, and the next wave starts while the chart is still installing (measured: kube-prometheus-stack was Degraded or Progressing for 4 minutes while the
+# monitoring manifests and the applications were already created).
+# Health of HTTPRoute objects (specs 005, 006a and 008): there is NO override. Until the platform provided the Gateway (spec 008), an override called a route Healthy
+# once it existed, because nothing reported a status for it. Now Traefik does, and the check that ships with the pinned ArgoCD
+# (resource_customizations/gateway.networking.k8s.io/HTTPRoute/health.lua of v3.4.16) reads it: Progressing until a parent reports conditions for the current generation,
+# Degraded when Accepted or ResolvedRefs is False, Healthy otherwise. docs/platform-argocd.md shows the three states on a real cluster.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -24,10 +26,14 @@ data:
           hs.message = obj.status.health.message
         end
       end
+      if hs.status == "Healthy" then
+        if obj.status.sync == nil or obj.status.sync.status ~= "Synced" then
+          hs.status = "Progressing"
+          hs.message = "the sync of the Application has not finished"
+        elseif obj.status.operationState ~= nil and obj.status.operationState.phase == "Running" then
+          hs.status = "Progressing"
+          hs.message = "an operation of the Application is running"
+        end
+      end
     end
-    return hs
-  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |
-    hs = {}
-    hs.status = "Healthy"
-    hs.message = "no Gateway controller reports a status for the route yet: an HTTPRoute counts as Healthy once it exists"
     return hs

@@ -1,0 +1,1 @@
+Unknown/Unknown InvalidSpecError: application destination server 'https://kubernetes.default.svc' and namespace 'kube-public' do not match any of the allowed destinations in project 'monitoring'

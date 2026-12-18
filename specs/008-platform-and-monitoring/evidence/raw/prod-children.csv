@@ -1,0 +1,13 @@
+environment,application,layer,wave,source,chart,version,namespace,sync,health,seconds_to_created,seconds_to_ready
+prod,gateway-api-crds-prod,platform,-10,path,-,infrastructure/gateway-api-crds,traefik,Synced,Healthy,11,21
+prod,cert-manager-prod,platform,-9,chart,cert-manager,v1.20.5,cert-manager,Synced,Healthy,33,58
+prod,issuers-prod,platform,-8,path,-,infrastructure/cert-manager/issuers,cert-manager,Synced,Healthy,79,81
+prod,traefik-prod,platform,-7,chart,traefik,42.4.3,traefik,Synced,Healthy,81,103
+prod,gateway-prod,platform,-6,path,-,infrastructure/gateway/overlays/prod,traefik,Synced,Healthy,140,141
+prod,kube-prometheus-stack-prod,monitoring,0,chart,kube-prometheus-stack,92.22.0,monitoring,Synced,Healthy,142,247
+prod,metrics-server-prod,monitoring,0,chart,metrics-server,3.14.0,kube-system,Synced,Healthy,142,176
+prod,monitoring-manifests-prod,monitoring,1,path,-,infrastructure/monitoring/manifests/overlays/prod,monitoring,Synced,Healthy,278,280
+prod,argocd-metrics-prod,monitoring,2,path,-,infrastructure/argocd/monitoring,argocd,Synced,Healthy,280,282
+prod,app1-prod,apps,10,path,-,apps/app1/overlays/prod,app1-prod,Synced,Healthy,282,319
+prod,app2-prod,apps,10,path,-,apps/app2/overlays/prod,app2-prod,Synced,Healthy,282,326
+prod,php-web-app-prod,apps,10,path,-,apps/php-web-app/overlays/prod,php-web-app-prod,Synced,Healthy,282,299

@@ -1,0 +1,16 @@
+environment,component,object,condition,status
+dev,GatewayClass,traefik,Accepted,True
+dev,Gateway,traefik/gitops-gateway,Programmed,True
+dev,Certificate,traefik/gitops-gateway-tls,Ready,True
+dev,ClusterIssuer,selfsigned-bootstrap,Ready,True
+dev,ClusterIssuer,gitops-local-ca,Ready,True
+qa,GatewayClass,traefik,Accepted,True
+qa,Gateway,traefik/gitops-gateway,Programmed,True
+qa,Certificate,traefik/gitops-gateway-tls,Ready,True
+qa,ClusterIssuer,selfsigned-bootstrap,Ready,True
+qa,ClusterIssuer,gitops-local-ca,Ready,True
+prod,GatewayClass,traefik,Accepted,True
+prod,Gateway,traefik/gitops-gateway,Programmed,True
+prod,Certificate,traefik/gitops-gateway-tls,Ready,True
+prod,ClusterIssuer,selfsigned-bootstrap,Ready,True
+prod,ClusterIssuer,gitops-local-ca,Ready,True

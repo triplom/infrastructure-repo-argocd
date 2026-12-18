@@ -42,7 +42,10 @@ help:
 	@echo "  promote-gate        The REAL promote.yaml and the review gate on a protected throw-away branch (PHASE=gate|finish|abort; needs gh and the owner's go-ahead)"
 	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
-	@echo "  setup-monitoring    Setup monitoring stack on current cluster"
+	@echo "  platform-checks     Static checks of the platform and monitoring layers, the chart digests and their stub test (no cluster)"
+	@echo "  platform-test       Live test of the platform and monitoring layers on a throw-away dev-cluster (ALL=1: dev, qa and prod, one after the other)"
+	@echo "  platform-evidence   The same for dev, qa and prod one after the other, writing the thesis evidence (docs/evidence.md)"
+	@echo "  port-forward-grafana  Port forward the Grafana of ENV (default dev) to http://127.0.0.1:3000"
 	@echo "  gates               Install pinned tools and run the quality gates (also: make test)"
 
 # KIND clusters (spec 002): pinned versions, idempotent, one kubeconfig per cluster under .kube/, ~/.kube/config untouched
@@ -188,44 +191,36 @@ setup-registry:
 .PHONY: clean-clusters
 clean-clusters: kind-down
 
-# Setup monitoring
-.PHONY: setup-monitoring
-setup-monitoring:
-	@echo "Setting up monitoring stack..."
-	kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
-	kubectl apply -k infrastructure/monitoring/overlays/dev
-	@echo "Monitoring stack installed!"
+# Platform and monitoring through ArgoCD (spec 008): pinned charts, vendored Gateway API CRDs. See docs/platform-argocd.md.
+PLATFORM_EVIDENCE_DIR ?= specs/008-platform-and-monitoring/evidence
+.PHONY: platform-checks platform-test platform-evidence
+platform-checks:
+	./scripts/ci/install-tools.sh gates
+	./argocd/tests/static-checks.sh
+	./argocd/tests/static-checks.sh --self-test
+	./argocd/verify-charts.sh
+	python3 argocd/tests/verify_charts_test.py
+	python3 argocd/tests/verify_charts_test.py --self-test
 
-# Setup ingress
-.PHONY: setup-ingress
-setup-ingress:
-	@echo "Setting up ingress controller..."
-	kubectl apply -k infrastructure/ingress-nginx/overlays/dev
-	@echo "Ingress controller installed!"
+platform-test:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/platform.sh --revision $(REVISION) $(if $(ALL),--all,)
 
-# Setup cert-manager
-.PHONY: setup-cert-manager
-setup-cert-manager:
-	@echo "Setting up cert-manager..."
-	kubectl apply -k infrastructure/cert-manager/overlays/dev
-	@echo "Cert-manager installed!"
+platform-evidence:
+	./scripts/ci/install-tools.sh all
+	./argocd/tests/platform.sh --all --control --revision $(REVISION) --evidence $(PLATFORM_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
-# Setup all infrastructure on current cluster
-.PHONY: setup-infra
-setup-infra: setup-ingress setup-cert-manager setup-monitoring setup-argocd
-	@echo "All infrastructure components installed!"
-
-# Port forward Grafana
+# Port forward Grafana (the password is in the Secret grafana-admin of the namespace monitoring; docs/platform-argocd.md)
 .PHONY: port-forward-grafana
 port-forward-grafana:
-	@echo "Port forwarding Grafana to http://localhost:3000"
-	kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80
+	@echo "Grafana of $(ENV)-cluster on http://127.0.0.1:3000"
+	kubectl --kubeconfig .kube/$(ENV)-cluster.kubeconfig -n monitoring port-forward --address 127.0.0.1 svc/kube-prometheus-stack-grafana 3000:80
 
 # Port forward application for testing
 .PHONY: port-forward-app
 port-forward-app:
-	@echo "Port forwarding app1 to http://localhost:8081"
-	kubectl port-forward svc/app1 -n app1-dev 8081:80
+	@echo "app1 of $(ENV)-cluster on http://127.0.0.1:8081"
+	kubectl --kubeconfig .kube/$(ENV)-cluster.kubeconfig -n app1-$(ENV) port-forward --address 127.0.0.1 svc/app1 8081:80
 
 
 # Images (spec 003): content-addressed tags, build what is missing, smoke-test, never publish from here (CI publishes). See docs/images.md.

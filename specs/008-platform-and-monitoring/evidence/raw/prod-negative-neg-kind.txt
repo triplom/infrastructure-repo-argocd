@@ -1,0 +1,2 @@
+one or more synchronization tasks are not valid. Retrying attempt #1 at 2:14PM.
+resource apps:StatefulSet is not permitted in project platform

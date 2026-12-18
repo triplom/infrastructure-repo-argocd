@@ -123,6 +123,8 @@ def check_root(root, res):
     if not rendered:
         return
     values_apps = [a.get("name") for a in values.get("apps", [])]
+    offsets = {e["name"]: e.get("wave", 0) for layer in LAYERS for e in values.get(layer, [])}  # spec 008: the order inside a layer
+    chart_repos = {layer: sorted({e["chart"]["repo"] for e in values.get(layer, []) if e.get("chart")}) for layer in LAYERS}
     for env, docs in rendered.items():
         apps = [d for d in docs if d.get("kind") == "Application"]
         projects = {d["metadata"]["name"]: d for d in docs if d.get("kind") == "AppProject"}
@@ -135,20 +137,21 @@ def check_root(root, res):
         for a in apps:
             spec, md = a["spec"], a["metadata"]
             layer = (md.get("labels") or {}).get("gitops.thesis/layer")
-            src, dest = spec.get("source", {}), spec.get("destination", {})
+            src, dest = (spec.get("sources") or [{}])[-1] if "sources" in spec else spec.get("source", {}), spec.get("destination", {})  # a chart child: its last source is this repository (ref values)
             sync = spec.get("syncPolicy", {})
             path = src.get("path", "")
             if layer not in LAYERS or spec.get("project") != layer:
                 bad.append(f"{md['name']}: project {spec.get('project')!r} is not its layer {layer!r}")
-            if (md.get("annotations") or {}).get("argocd.argoproj.io/sync-wave") != WAVES.get(layer):
-                bad.append(f"{md['name']}: sync wave {(md.get('annotations') or {}).get('argocd.argoproj.io/sync-wave')!r}, expected {WAVES.get(layer)!r}")
+            wave = str(int(WAVES.get(layer, "0")) + offsets.get(md["name"][:-len(env) - 1], 0))
+            if (md.get("annotations") or {}).get("argocd.argoproj.io/sync-wave") != wave:
+                bad.append(f"{md['name']}: sync wave {(md.get('annotations') or {}).get('argocd.argoproj.io/sync-wave')!r}, expected {wave!r}")
             if src.get("targetRevision") != REVISION or src.get("repoURL") != values.get("repoURL"):
                 bad.append(f"{md['name']}: source is {src.get('repoURL')}@{src.get('targetRevision')}")
             if dest.get("server") != SERVER or not dest.get("namespace"):
                 bad.append(f"{md['name']}: destination {dest}")
             if layer == "apps" and (path != f"apps/{md['name'][:-len(env) - 1]}/overlays/{env}" or dest.get("namespace") != md["name"]):
                 bad.append(f"{md['name']}: apps child must use apps/<app>/overlays/{env} and namespace {md['name']} (got {path}, {dest.get('namespace')})")
-            if not path or not os.path.isdir(os.path.join(root, path)):
+            if "sources" not in spec and (not path or not os.path.isdir(os.path.join(root, path))):
                 bad.append(f"{md['name']}: path {path!r} does not exist in the repository")
             if "directory" in src or "recurse" in json.dumps(src):
                 bad.append(f"{md['name']}: directory recursion")
@@ -157,7 +160,7 @@ def check_root(root, res):
                 bad.append(f"{md['name']}: syncPolicy must be automated with prune, selfHeal, CreateNamespace=true and retry")
             if "resources-finalizer.argocd.argoproj.io" not in (md.get("finalizers") or []):
                 bad.append(f"{md['name']}: no resources finalizer (children would be orphaned)")
-        res.check(not bad, f"{env}: every child has its layer's project and wave, the pinned revision, an existing path, automated sync with prune and selfHeal", f"{env}: " + "; ".join(bad[:4]))
+        res.check(not bad, f"{env}: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal", f"{env}: " + "; ".join(bad[:4]))
         waves = {n: (p.get("metadata", {}).get("annotations") or {}).get("argocd.argoproj.io/sync-wave") for n, p in projects.items()}
         res.check(all(w == WAVES["projects"] for w in waves.values()), f"{env}: the projects are created first (wave {WAVES['projects']})", f"{env}: project waves are {waves}, expected {WAVES['projects']}")
         pbad = []
@@ -165,15 +168,15 @@ def check_root(root, res):
             spec = p["spec"]
             if stars(spec):
                 pbad.append(f"{n}: wildcard {stars(spec)[:2]}")
-            if spec.get("sourceRepos") != [values.get("repoURL")]:
+            if sorted(spec.get("sourceRepos") or []) != sorted([values.get("repoURL")] + chart_repos.get(n, [])):
                 pbad.append(f"{n}: sourceRepos {spec.get('sourceRepos')}")
-            layer_ns = sorted({a["spec"]["destination"]["namespace"] for a in apps if a["spec"]["project"] == n})
+            layer_ns = sorted({a["spec"]["destination"]["namespace"] for a in apps if a["spec"]["project"] == n} | set((values.get("projects", {}).get(n) or {}).get("extraNamespaces") or []))
             got = sorted(d.get("namespace") for d in spec.get("destinations", []))
             if got != layer_ns or any(d.get("server") != SERVER for d in spec.get("destinations", [])):
-                pbad.append(f"{n}: destinations {got}, expected the namespaces of its children {layer_ns}")
+                pbad.append(f"{n}: destinations {got}, expected the namespaces of its children and its extraNamespaces {layer_ns}")
             if not isinstance(spec.get("clusterResourceWhitelist"), list) or not spec.get("namespaceResourceWhitelist"):
                 pbad.append(f"{n}: explicit cluster and namespace resource whitelists are required")
-        res.check(not pbad, f"{env}: projects have one source, destinations derived from their children, explicit kinds and no wildcard", f"{env}: " + "; ".join(pbad[:4]))
+        res.check(not pbad, f"{env}: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard", f"{env}: " + "; ".join(pbad[:4]))
         # the kinds the overlays render must be inside the whitelist of the apps project
         wl = projects.get("apps", {}).get("spec", {})
         allowed_ns = {(w.get("group", ""), w.get("kind")) for w in wl.get("namespaceResourceWhitelist", [])}
@@ -260,12 +263,17 @@ def check_bootstrap_objects(root, res, values):
         res.check(p.returncode == 2 and word in p.stderr, f"argocd/root.sh refuses {desc} with exit 2 before any cluster call", f"argocd/root.sh must refuse {desc} with exit 2 and a message naming it (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
     cm = load(root, "infrastructure/argocd/install/patches/argocd-cm.yaml") or {}
     lua = (cm.get("data") or {}).get("resource.customizations.health.argoproj.io_Application", "")
-    route = (cm.get("data") or {}).get("resource.customizations.health.gateway.networking.k8s.io_HTTPRoute", "")
-    res.check("hs.status" in route and "Healthy" in route, "argocd-cm counts an HTTPRoute as Healthy (no Gateway controller reports a status for it yet)",
-              "the argocd-cm patch must define resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: without it app1, app2 and php-web-app stay Progressing until the platform has a Gateway")
-    rt = read(root, "argocd/tests/root.sh") if exists(root, "argocd/tests/root.sh") else ""
-    res.check(re.search(r'scripts/platform/gateway-api-crds\.sh"\s+--apply', rt) is not None, "argocd/tests/root.sh installs the pinned Gateway API CRDs on every cluster (the applications render HTTPRoutes)",
-              "argocd/tests/root.sh must run scripts/platform/gateway-api-crds.sh --apply on every cluster before the root Application: without the CRDs the HTTPRoutes of the applications cannot be applied")
+    route = (cm.get("data") or {}).get("resource.customizations.health.gateway.networking.k8s.io_HTTPRoute")
+    res.check(route is None, "argocd-cm has no override of the HTTPRoute health (the check of the pinned ArgoCD reads the status of the Gateway; spec 008, decision D7)",
+              "the argocd-cm patch must not override resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: the Gateway exists now, a route is Healthy when it is accepted (a test-only override lives in argocd/tests/fixtures)")
+    fx = read(root, "argocd/tests/fixtures/argocd-cm-httproute-healthy.yaml") if exists(root, "argocd/tests/fixtures/argocd-cm-httproute-healthy.yaml") else ""
+    nop = read(root, "argocd/tests/fixtures/no-platform.sh") if exists(root, "argocd/tests/fixtures/no-platform.sh") else ""
+    res.check("TEST FIXTURE" in fx and "gateway.networking.k8s.io_HTTPRoute" in fx and "argocd-cm-httproute-healthy.yaml" in nop and re.search(r'scripts/platform/gateway-api-crds\.sh"\s+--apply', nop) is not None,
+              "argocd/tests/fixtures/no-platform.sh installs the pinned Gateway API CRDs and the test-only HTTPRoute health (the clusters of specs 005 and 007 have no Gateway controller)",
+              "argocd/tests/fixtures/no-platform.sh must run scripts/platform/gateway-api-crds.sh --apply and apply the marked test-only HTTPRoute health: without them the applications render HTTPRoutes that nothing accepts")
+    for test in ("root.sh", "promotion.sh"):
+        rt = read(root, f"argocd/tests/{test}") if exists(root, f"argocd/tests/{test}") else ""
+        res.check("fixtures/no-platform.sh" in rt, f"argocd/tests/{test} prepares every cluster with the no-platform fixture", f"argocd/tests/{test} must run fixtures/no-platform.sh on every cluster before the root Application (the applications render HTTPRoutes)")
     res.check("obj.status.health" in lua and "hs.status" in lua, "argocd-cm assesses the health of child Applications (needed for sync waves between layers)",
               "the argocd-cm patch must define resource.customizations.health.argoproj.io_Application (upstream removed it in 1.8; without it a wave does not wait for the previous one)")
 

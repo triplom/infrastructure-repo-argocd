@@ -4,6 +4,8 @@
 # Applies, per cluster and in this order: the locked-down `default` project, the `root` project and the root Application (argocd/root/),
 # which renders root-app/ for THAT cluster's environment and creates the layer projects and the children. Waits until the root is Synced
 # and Healthy and every child is Synced and Healthy, within an explicit timeout; on failure it prints what is not ready and why.
+# Before the root it creates the Grafana admin Secret of the monitoring stack (spec 008, D5: ArgoCD syncs only what is in Git, and no password is) with the shared script
+# scripts/platform/grafana-admin-secret.sh, once per cluster, through standard input; an existing Secret is left as it is. A fixture root without Grafana says --no-grafana-secret.
 # Idempotent: a second run reconciles. The default kubeconfig (~/.kube/config) is never read, written or switched; a cluster whose API
 # server is not loopback is refused; the environment is bound to its cluster by the name of the control-plane node; no Secret is read.
 set -euo pipefail
@@ -12,16 +14,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "${SCRIPT_DIR}/lib/common.sh"
 
-ROOT_TIMEOUT="${ROOT_TIMEOUT:-600}"
+ROOT_TIMEOUT="${ROOT_TIMEOUT:-1200}"
 REVISION="main"
 VALUES=""
+GRAFANA_SECRET=1
 
 usage() {
   cat <<EOF2
-Usage: $0 [--revision REV] [--values FILE] [--timeout SECONDS] [dev|qa|prod ...]
+Usage: $0 [--revision REV] [--values FILE] [--no-grafana-secret] [--timeout SECONDS] [dev|qa|prod ...]
 
   --revision REV   branch or tag every Application follows (default main). HEAD and anything that is not a plain branch or tag name is refused.
   --values FILE    an extra Helm values file of root-app/, for example ci/order-values.yaml (it must be in the pushed revision)
+  --no-grafana-secret   do not create the Grafana admin Secret (for a fixture root without the monitoring stack, e.g. ci/order-values.yaml)
   --timeout N      seconds to wait for the root and its children (default ${ROOT_TIMEOUT})
   (no env)         all three environments
 
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --revision) [ -n "${2:-}" ] || die 2 "--revision needs a branch or tag name"; REVISION="$2"; shift 2 ;;
     --values) [ -n "${2:-}" ] || die 2 "--values needs a file of root-app/"; VALUES="$2"; shift 2 ;;
+    --no-grafana-secret) GRAFANA_SECRET=0; shift ;;
     --timeout) [[ "${2:-}" =~ ^[0-9]+$ ]] || die 2 "--timeout needs a number of seconds"; ROOT_TIMEOUT="$2"; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; die 2 "unknown option $1" ;;
@@ -62,19 +67,22 @@ render_root() { # ENV: the root Application with its values filled in
     if [ -n "${VALUES}" ]; then awk -v f="${VALUES}" '{print} /^    helm:$/ {print "      valueFiles:"; print "        - " f}'; else cat; fi
 }
 
-app_rows() { # ENV: name, sync, health, spec.source, comparedTo.source of every Application (tab separated)
-  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\t"}{.spec.source}{"\t"}{.status.sync.comparedTo.source}{"\n"}{end}' 2>/dev/null
+app_rows() { # ENV: name, sync, health, spec.source(s), comparedTo.source(s) of every Application (tab separated); a chart child has `sources` (spec 008), the others `source`
+  kctl "$1" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.sync.status}{"\t"}{.status.health.status}{"\t"}{.spec.source}{.spec.sources}{"\t"}{.status.sync.comparedTo.source}{.status.sync.comparedTo.sources}{"\n"}{end}' 2>/dev/null
 }
 
 # is_ready NAME: reads the rows on standard input; true when the Application is Synced and Healthy AND its status belongs to its current spec
-# (right after a change the controller still reports the previous comparison, which must not count as success)
+# (right after a change the controller still reports the previous comparison, which must not count as success). A chart child has `sources`: its comparedTo.source is the empty object {"repoURL":""}, which is dropped before the comparison.
 is_ready() {
-  awk -F'\t' -v c="$1" '$1 == c && $2 == "Synced" && $3 == "Healthy" && $4 != "" && $4 == $5 {f = 1} END {exit !f}'
+  awk -F'\t' -v c="$1" '{ gsub(/\{"repoURL":""\}/, "", $5) } $1 == c && $2 == "Synced" && $3 == "Healthy" && $4 != "" && $4 == $5 {f = 1} END {exit !f}'
 }
 
 for e in "${ENVS[@]}"; do
   start="$(date +%s)"
   kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f "${SCRIPT_DIR}/root/default-project.yaml" -f "${SCRIPT_DIR}/root/project.yaml" >/dev/null || die 1 "${e}-cluster: the projects could not be applied"
+  if [ "${GRAFANA_SECRET}" -eq 1 ]; then
+    bash "${REPO_ROOT}/scripts/platform/grafana-admin-secret.sh" --kubeconfig "$(kubeconfig_file "${e}")" >/dev/null || die 1 "${e}-cluster: the Grafana admin Secret could not be created"
+  fi
   render_root "${e}" | kctl "${e}" apply --server-side --force-conflicts --field-manager argocd-root -f - >/dev/null || die 1 "${e}-cluster: the root application could not be applied"
   # ask for a refresh and wait until the controller has consumed it: only then does the status describe what was just applied
   kctl "${e}" -n argocd annotate application root argocd.argoproj.io/refresh=normal --overwrite >/dev/null || die 1 "${e}-cluster: the refresh of the root application could not be requested"
@@ -83,6 +91,7 @@ for e in "${ENVS[@]}"; do
     sleep 1
   done
   declare -A seen=()
+  failed_apps=""
   ready=0
   n=0
   while [ "$(($(date +%s) - start))" -lt "${ROOT_TIMEOUT}" ]; do
@@ -104,12 +113,19 @@ for e in "${ENVS[@]}"; do
       ready=1
       break
     fi
+    # a sync that failed after its retries is final: ArgoCD does not repeat an automated sync of the same revision (it reports "Skipping auto-sync: failed previous sync attempt"), so waiting longer would only hide the reason
+    failed_apps="$(kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[?(@.status.operationState.phase=="Failed")]}{.metadata.name}{" "}{end}' 2>/dev/null)" || failed_apps=""
+    if [ -n "${failed_apps}" ]; then break; fi
     sleep 3
   done
   if [ "${ready}" -ne 1 ]; then
-    fail "${e}-cluster: the root application did not converge within ${ROOT_TIMEOUT}s (revision ${REVISION}); state of each Application (name, sync, health):"
+    if [ -n "${failed_apps:-}" ]; then
+      fail "${e}-cluster: a sync failed and is not retried (${failed_apps% }) after $(($(date +%s) - start))s (revision ${REVISION}); state of each Application (name, sync, health):"
+    else
+      fail "${e}-cluster: the root application did not converge within ${ROOT_TIMEOUT}s (revision ${REVISION}); state of each Application (name, sync, health):"
+    fi
     if ! app_rows "${e}" | cut -f1-3 >&2; then echo "(the state could not be read)" >&2; fi
-    if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
+    if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{range .status.operationState.syncResult.resources[?(@.status=="SyncFailed")]}{" ["}{.kind}{"/"}{.name}{": "}{.message}{"]"}{end}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
     die 1 "${e}-cluster: not converged"
   fi
   for c in "${!seen[@]}"; do printf '%s %s\n' "${seen[${c}]}" "${c}"; done | sort -n -k1,1 -k2,2 | while read -r secs c; do log "READY ${e}-cluster ${c} ${secs}s"; done

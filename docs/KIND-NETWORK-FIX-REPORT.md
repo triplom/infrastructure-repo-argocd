@@ -90,14 +90,9 @@ The issue is **NOT a DNS problem** but rather a **network timeout/connectivity i
 
 ## 🔍 Repository Structure Status
 
-✅ **Clean and Ready**:
+✅ **Clean and Ready** (at the time of this report; the structure today is in the README of the repository, and the app-of-apps charts of that time were replaced by `root-app/`, specs 005 and 008):
 ```
-app-of-apps/                    # Business applications (app1, app2, php-web-app)
-app-of-apps-infra/              # Infrastructure (cert-manager, ingress-nginx)
-app-of-apps-monitoring/         # Monitoring (prometheus, grafana, alertmanager)
 src/                           # Source code for internal apps
 apps/                          # Kustomize configurations
 infrastructure/                # Infrastructure components
 ```
-
-**The repository cleanup is complete and the structure is ready for GitHub Actions automation. The only remaining issue is the KIND cluster's network connectivity to GitHub.**

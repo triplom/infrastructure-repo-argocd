@@ -1,0 +1,420 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "HTTPRoute",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/tracking-id": "app1-dev:gateway.networking.k8s.io/HTTPRoute:app1-dev/app1",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"gateway.networking.k8s.io/v1\",\"kind\":\"HTTPRoute\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"app1-dev:gateway.networking.k8s.io/HTTPRoute:app1-dev/app1\"},\"name\":\"app1\",\"namespace\":\"app1-dev\"},\"spec\":{\"hostnames\":[\"app1-dev.gitops.local\"],\"parentRefs\":[{\"name\":\"gitops-gateway\",\"namespace\":\"traefik\",\"sectionName\":\"https\"}],\"rules\":[{\"backendRefs\":[{\"name\":\"app1\",\"port\":80}]}]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T13:55:49Z",
+                "generation": 1,
+                "name": "app1",
+                "namespace": "app1-dev",
+                "resourceVersion": "3049",
+                "uid": "60d4b9d4-ec47-4d4e-a231-e0e07fc11039"
+            },
+            "spec": {
+                "hostnames": [
+                    "app1-dev.gitops.local"
+                ],
+                "parentRefs": [
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway",
+                        "name": "gitops-gateway",
+                        "namespace": "traefik",
+                        "sectionName": "https"
+                    }
+                ],
+                "rules": [
+                    {
+                        "backendRefs": [
+                            {
+                                "group": "",
+                                "kind": "Service",
+                                "name": "app1",
+                                "port": 80,
+                                "weight": 1
+                            }
+                        ],
+                        "matches": [
+                            {
+                                "path": {
+                                    "type": "PathPrefix",
+                                    "value": "/"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "parents": [
+                    {
+                        "conditions": [
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:49Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "Accepted",
+                                "status": "True",
+                                "type": "Accepted"
+                            },
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:49Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "ResolvedRefs",
+                                "status": "True",
+                                "type": "ResolvedRefs"
+                            }
+                        ],
+                        "controllerName": "traefik.io/gateway-controller",
+                        "parentRef": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "Gateway",
+                            "name": "gitops-gateway",
+                            "namespace": "traefik",
+                            "sectionName": "https"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "HTTPRoute",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/tracking-id": "app2-dev:gateway.networking.k8s.io/HTTPRoute:app2-dev/app2",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"gateway.networking.k8s.io/v1\",\"kind\":\"HTTPRoute\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"app2-dev:gateway.networking.k8s.io/HTTPRoute:app2-dev/app2\"},\"name\":\"app2\",\"namespace\":\"app2-dev\"},\"spec\":{\"hostnames\":[\"app2-dev.gitops.local\"],\"parentRefs\":[{\"name\":\"gitops-gateway\",\"namespace\":\"traefik\",\"sectionName\":\"https\"}],\"rules\":[{\"backendRefs\":[{\"name\":\"app2\",\"port\":80}]}]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T13:55:49Z",
+                "generation": 1,
+                "name": "app2",
+                "namespace": "app2-dev",
+                "resourceVersion": "3067",
+                "uid": "0de02d0c-2c03-4197-a279-41ba0af94976"
+            },
+            "spec": {
+                "hostnames": [
+                    "app2-dev.gitops.local"
+                ],
+                "parentRefs": [
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway",
+                        "name": "gitops-gateway",
+                        "namespace": "traefik",
+                        "sectionName": "https"
+                    }
+                ],
+                "rules": [
+                    {
+                        "backendRefs": [
+                            {
+                                "group": "",
+                                "kind": "Service",
+                                "name": "app2",
+                                "port": 80,
+                                "weight": 1
+                            }
+                        ],
+                        "matches": [
+                            {
+                                "path": {
+                                    "type": "PathPrefix",
+                                    "value": "/"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "parents": [
+                    {
+                        "conditions": [
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:49Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "Accepted",
+                                "status": "True",
+                                "type": "Accepted"
+                            },
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:49Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "ResolvedRefs",
+                                "status": "True",
+                                "type": "ResolvedRefs"
+                            }
+                        ],
+                        "controllerName": "traefik.io/gateway-controller",
+                        "parentRef": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "Gateway",
+                            "name": "gitops-gateway",
+                            "namespace": "traefik",
+                            "sectionName": "https"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "HTTPRoute",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/tracking-id": "monitoring-manifests-dev:gateway.networking.k8s.io/HTTPRoute:monitoring/grafana",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"gateway.networking.k8s.io/v1\",\"kind\":\"HTTPRoute\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"monitoring-manifests-dev:gateway.networking.k8s.io/HTTPRoute:monitoring/grafana\"},\"name\":\"grafana\",\"namespace\":\"monitoring\"},\"spec\":{\"hostnames\":[\"grafana-dev.gitops.local\"],\"parentRefs\":[{\"name\":\"gitops-gateway\",\"namespace\":\"traefik\",\"sectionName\":\"https\"}],\"rules\":[{\"backendRefs\":[{\"name\":\"kube-prometheus-stack-grafana\",\"port\":80}]}]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T13:55:43Z",
+                "generation": 1,
+                "name": "grafana",
+                "namespace": "monitoring",
+                "resourceVersion": "2871",
+                "uid": "0fb5a8d0-f357-4855-8116-38d2d33150c5"
+            },
+            "spec": {
+                "hostnames": [
+                    "grafana-dev.gitops.local"
+                ],
+                "parentRefs": [
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway",
+                        "name": "gitops-gateway",
+                        "namespace": "traefik",
+                        "sectionName": "https"
+                    }
+                ],
+                "rules": [
+                    {
+                        "backendRefs": [
+                            {
+                                "group": "",
+                                "kind": "Service",
+                                "name": "kube-prometheus-stack-grafana",
+                                "port": 80,
+                                "weight": 1
+                            }
+                        ],
+                        "matches": [
+                            {
+                                "path": {
+                                    "type": "PathPrefix",
+                                    "value": "/"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "parents": [
+                    {
+                        "conditions": [
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:43Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "Accepted",
+                                "status": "True",
+                                "type": "Accepted"
+                            },
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:43Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "ResolvedRefs",
+                                "status": "True",
+                                "type": "ResolvedRefs"
+                            }
+                        ],
+                        "controllerName": "traefik.io/gateway-controller",
+                        "parentRef": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "Gateway",
+                            "name": "gitops-gateway",
+                            "namespace": "traefik",
+                            "sectionName": "https"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "HTTPRoute",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/tracking-id": "php-web-app-dev:gateway.networking.k8s.io/HTTPRoute:php-web-app-dev/php-web-app",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"gateway.networking.k8s.io/v1\",\"kind\":\"HTTPRoute\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"php-web-app-dev:gateway.networking.k8s.io/HTTPRoute:php-web-app-dev/php-web-app\"},\"name\":\"php-web-app\",\"namespace\":\"php-web-app-dev\"},\"spec\":{\"hostnames\":[\"php-web-app-dev.gitops.local\"],\"parentRefs\":[{\"name\":\"gitops-gateway\",\"namespace\":\"traefik\",\"sectionName\":\"https\"}],\"rules\":[{\"backendRefs\":[{\"name\":\"nginx-service\",\"port\":80}]}]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T13:55:48Z",
+                "generation": 1,
+                "name": "php-web-app",
+                "namespace": "php-web-app-dev",
+                "resourceVersion": "3007",
+                "uid": "b9fa1053-7ff1-481b-a94b-26cd91138f18"
+            },
+            "spec": {
+                "hostnames": [
+                    "php-web-app-dev.gitops.local"
+                ],
+                "parentRefs": [
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway",
+                        "name": "gitops-gateway",
+                        "namespace": "traefik",
+                        "sectionName": "https"
+                    }
+                ],
+                "rules": [
+                    {
+                        "backendRefs": [
+                            {
+                                "group": "",
+                                "kind": "Service",
+                                "name": "nginx-service",
+                                "port": 80,
+                                "weight": 1
+                            }
+                        ],
+                        "matches": [
+                            {
+                                "path": {
+                                    "type": "PathPrefix",
+                                    "value": "/"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "parents": [
+                    {
+                        "conditions": [
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:48Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "Accepted",
+                                "status": "True",
+                                "type": "Accepted"
+                            },
+                            {
+                                "lastTransitionTime": "2026-12-18T13:55:48Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "ResolvedRefs",
+                                "status": "True",
+                                "type": "ResolvedRefs"
+                            }
+                        ],
+                        "controllerName": "traefik.io/gateway-controller",
+                        "parentRef": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "Gateway",
+                            "name": "gitops-gateway",
+                            "namespace": "traefik",
+                            "sectionName": "https"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "HTTPRoute",
+            "metadata": {
+                "annotations": {
+                    "argocd.argoproj.io/tracking-id": "gateway-dev:gateway.networking.k8s.io/HTTPRoute:traefik/https-redirect",
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"gateway.networking.k8s.io/v1\",\"kind\":\"HTTPRoute\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"gateway-dev:gateway.networking.k8s.io/HTTPRoute:traefik/https-redirect\"},\"name\":\"https-redirect\",\"namespace\":\"traefik\"},\"spec\":{\"parentRefs\":[{\"name\":\"gitops-gateway\",\"sectionName\":\"http\"}],\"rules\":[{\"filters\":[{\"requestRedirect\":{\"port\":8443,\"scheme\":\"https\",\"statusCode\":301},\"type\":\"RequestRedirect\"}]}]}}\n"
+                },
+                "creationTimestamp": "2026-12-18T13:50:11Z",
+                "generation": 1,
+                "name": "https-redirect",
+                "namespace": "traefik",
+                "resourceVersion": "1754",
+                "uid": "8b5c2fce-24ac-490a-98e2-721634ba0853"
+            },
+            "spec": {
+                "parentRefs": [
+                    {
+                        "group": "gateway.networking.k8s.io",
+                        "kind": "Gateway",
+                        "name": "gitops-gateway",
+                        "sectionName": "http"
+                    }
+                ],
+                "rules": [
+                    {
+                        "filters": [
+                            {
+                                "requestRedirect": {
+                                    "port": 8443,
+                                    "scheme": "https",
+                                    "statusCode": 301
+                                },
+                                "type": "RequestRedirect"
+                            }
+                        ],
+                        "matches": [
+                            {
+                                "path": {
+                                    "type": "PathPrefix",
+                                    "value": "/"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "status": {
+                "parents": [
+                    {
+                        "conditions": [
+                            {
+                                "lastTransitionTime": "2026-12-18T13:50:11Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "Accepted",
+                                "status": "True",
+                                "type": "Accepted"
+                            },
+                            {
+                                "lastTransitionTime": "2026-12-18T13:50:11Z",
+                                "message": "",
+                                "observedGeneration": 1,
+                                "reason": "ResolvedRefs",
+                                "status": "True",
+                                "type": "ResolvedRefs"
+                            }
+                        ],
+                        "controllerName": "traefik.io/gateway-controller",
+                        "parentRef": {
+                            "group": "gateway.networking.k8s.io",
+                            "kind": "Gateway",
+                            "name": "gitops-gateway",
+                            "sectionName": "http"
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

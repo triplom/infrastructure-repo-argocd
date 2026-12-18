@@ -1,0 +1,16 @@
+# TEST FIXTURE, applied by argocd/tests/fixtures/no-platform.sh and by nothing else (spec 008).
+# The acceptance tests of specs 005 and 007 run the root with ci/order-values.yaml: stub platform and monitoring children and the REAL applications, whose HTTPRoutes
+# have no Gateway controller on those clusters. With the health check that ships with ArgoCD (Progressing until a parent reports a status) the applications would stay
+# Progressing for ever, so the tests count a route as Healthy once it exists. The shipped install (infrastructure/argocd/install) has no such override:
+# argocd/tests/platform.sh runs the real Gateway and proves the upstream check.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |
+    hs = {}
+    hs.status = "Healthy"
+    hs.message = "test fixture: no Gateway controller on this cluster, an HTTPRoute counts as Healthy once it exists"
+    return hs

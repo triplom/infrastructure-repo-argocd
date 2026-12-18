@@ -18,6 +18,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import detection_checks  # noqa: E402  (spec 006: change-detection variants)
+import platform_checks  # noqa: E402  (spec 008: platform and monitoring)
 import promotion_checks  # noqa: E402  (spec 007: promotion by pull request)
 import root_checks  # noqa: E402  (spec 005: the root application)
 
@@ -183,6 +184,7 @@ def run_checks(root):
     root_checks.check_root(root, res)
     detection_checks.check_detection(root, res)
     promotion_checks.check_promotion(root, res)
+    platform_checks.check_platform(root, res)
     return res
 
 
@@ -192,10 +194,13 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure/argocd", "docs", ".github", "root-app", "apps", "kind", "scripts/promote"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
-            if os.path.exists(s):
+            if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
+            elif os.path.exists(s):
+                os.makedirs(os.path.dirname(os.path.join(base, p)), exist_ok=True)
+                shutil.copy2(s, os.path.join(base, p))
         for f in (".gitignore", "versions.env", "scripts/parity-files.txt"):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
         subprocess.run(["git", "init", "-q", base], check=True)
@@ -224,6 +229,12 @@ def self_test():
         def restore_legacy(root):
             os.makedirs(os.path.join(root, "infrastructure/argocd/base"), exist_ok=True)
             open(os.path.join(root, "infrastructure/argocd/base/install.yaml"), "w").write("# legacy\n")
+
+        def remove(rel):
+            def f(root):
+                p = os.path.join(root, rel)
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+            return f
 
         def create(rel, text):
             def f(root):
@@ -279,8 +290,10 @@ def self_test():
             ("legacy app-of-apps chart back", create("app-of-apps/Chart.yaml", "name: app-of-apps\n")),
             ("legacy root application back", create("infrastructure/argocd/applications/root.yaml", "kind: Application\n")),
             ("Application health removed from argocd-cm", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"resource\.customizations\.health\.argoproj\.io_Application:", "resource.customizations.other:")),
-            ("the root test does not install the Gateway API CRDs", sub("argocd/tests/root.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
-            ("HTTPRoute health removed from argocd-cm", sub("infrastructure/argocd/install/patches/argocd-cm.yaml", r"resource\.customizations\.health\.gateway\.networking\.k8s\.io_HTTPRoute:", "resource.customizations.other2:")),
+            ("the no-platform fixture does not install the Gateway API CRDs", sub("argocd/tests/fixtures/no-platform.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
+            ("the root test does not prepare the cluster with the fixture", sub("argocd/tests/root.sh", r"fixtures/no-platform\.sh", "fixtures/none.sh")),
+            ("the promotion test does not prepare the cluster with the fixture", sub("argocd/tests/promotion.sh", r"fixtures/no-platform\.sh", "fixtures/none.sh", count=0)),
+            ("the HTTPRoute health override is back in the shipped argocd-cm", append("infrastructure/argocd/install/patches/argocd-cm.yaml", "  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |\n    hs = {}\n    hs.status = \"Healthy\"\n    return hs\n")),
             ("fixture image is mutable", sub("root-app/ci/fixtures/platform/platform-ready.yaml", r"app1:sha-[0-9a-f]{7}", "app1:latest")),
             ("root workflow action unpinned", sub(".github/workflows/argocd-root.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
             ("root workflow with a kubeconfig secret", append(".github/workflows/argocd-root.yaml", "\n# KUBECONFIG: ${{ secrets.KUBECONFIG }}\n")),
@@ -290,6 +303,7 @@ def self_test():
         ]
         muts += detection_checks.mutations(sub, append, create)
         muts += promotion_checks.mutations(sub, append, create)
+        muts += platform_checks.mutations(sub, append, create, remove)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)

@@ -15,36 +15,117 @@ waves:
   apps: 10
 
 # Layers. An entry has:
-#   name       the child is called <name>-<environment>
-#   path       repository path; apps default to apps/<name>; platform and monitoring entries must say it
-#   overlays   true (default): the child renders <path>/overlays/<environment>; false: <path> itself
-#   namespace  default <name>-<environment>
-# The destinations of each AppProject are derived from the namespaces of its entries.
-platform: []     # spec 008: ingress-nginx, cert-manager
-monitoring: []   # spec 008: kube-prometheus-stack
+#   name              the child is called <name>-<environment>
+#   path              repository path; apps default to apps/<name>; a platform or monitoring entry says it, or says chart
+#   overlays          true (default): the child renders <path>/overlays/<environment>; false: <path> itself
+#   chart             a pinned Helm chart instead of a path (spec 008, D1): name, repo, version and releaseName as in versions.env (checked by argocd/tests/static-checks.sh), and
+#                     values, the file(s) of THIS repository that the chart is installed with, the same files the push scenario uses (the child has two sources)
+#   namespace         default <name>-<environment>
+#   wave              offset added to the wave of the layer: the order inside the layer (default 0)
+#   serverSideApply   true for the manifests whose CRDs exceed the 256 KiB limit of client-side apply (spec 008, D8)
+# The destinations and the source repositories of each AppProject are derived from the entries.
+platform:
+  - name: gateway-api-crds
+    path: infrastructure/gateway-api-crds
+    overlays: false
+    namespace: traefik
+    wave: 0
+    serverSideApply: true
+  - name: cert-manager
+    wave: 1
+    namespace: cert-manager
+    serverSideApply: true
+    chart: {name: cert-manager, repo: https://charts.jetstack.io, version: v1.20.5, releaseName: cert-manager, values: [infrastructure/cert-manager/values.yaml]}
+  - name: issuers
+    wave: 2
+    path: infrastructure/cert-manager/issuers
+    overlays: false
+    namespace: cert-manager
+  - name: traefik
+    wave: 3
+    namespace: traefik
+    chart: {name: traefik, repo: https://traefik.github.io/charts, version: 42.4.3, releaseName: traefik, values: [infrastructure/traefik/values.yaml]}
+  - name: gateway
+    wave: 4
+    path: infrastructure/gateway
+    namespace: traefik
+monitoring:
+  - name: kube-prometheus-stack
+    wave: 0
+    namespace: monitoring
+    serverSideApply: true
+    chart: {name: kube-prometheus-stack, repo: https://prometheus-community.github.io/helm-charts, version: 92.22.0, releaseName: kube-prometheus-stack, values: [infrastructure/monitoring/values.yaml]}
+  - name: metrics-server
+    wave: 0
+    namespace: kube-system
+    chart: {name: metrics-server, repo: "https://kubernetes-sigs.github.io/metrics-server/", version: 3.14.0, releaseName: metrics-server, values: [infrastructure/monitoring/metrics-server-values.yaml]}
+  - name: monitoring-manifests
+    wave: 1
+    path: infrastructure/monitoring/manifests
+    namespace: monitoring
+  - name: argocd-metrics
+    wave: 2
+    path: infrastructure/argocd/monitoring
+    overlays: false
+    namespace: argocd
 apps:
   - name: app1
   - name: app2
   - name: php-web-app
 
-# What each layer may create. No wildcard anywhere (checked by argocd/tests/static-checks.sh); spec 008 extends platform and monitoring
-# when it adds the real components, with the rendered kinds as evidence.
+# What each layer may create: exactly the kinds that its pinned charts and paths render (helm template --include-crds, kustomize build), nothing else, no wildcard.
+# argocd/tests/static-checks.sh renders every child and compares both ways: a kind that is rendered and not listed fails the sync, a kind that is listed and not rendered is a permission without a reason.
 projects:
   platform:
-    description: Cluster platform (ingress, certificates)
+    description: Cluster platform (Gateway API, cert-manager, Traefik)
+    # The chart of cert-manager puts its leader-election Roles into kube-system (global.leaderElection.namespace, the default of the pinned chart; the push scenario creates them there too).
+    # The static checks list every namespace that a rendered object names explicitly: it must be a destination or this line must say so.
+    extraNamespaces: [kube-system]
     clusterResources:
       - {group: "", kind: Namespace}
+      - {group: admissionregistration.k8s.io, kind: MutatingWebhookConfiguration}
+      - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy}
+      - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding}
+      - {group: admissionregistration.k8s.io, kind: ValidatingWebhookConfiguration}
       - {group: apiextensions.k8s.io, kind: CustomResourceDefinition}
+      - {group: cert-manager.io, kind: ClusterIssuer}
+      - {group: gateway.networking.k8s.io, kind: GatewayClass}
+      - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+      - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
     namespacedResources:
+      - {group: "", kind: ConfigMap}
+      - {group: "", kind: Service}
+      - {group: "", kind: ServiceAccount}
       - {group: apps, kind: Deployment}
-      - {group: "", kind: ConfigMap}
+      - {group: batch, kind: Job}
+      - {group: cert-manager.io, kind: Certificate}
+      - {group: gateway.networking.k8s.io, kind: Gateway}
+      - {group: gateway.networking.k8s.io, kind: HTTPRoute}
+      - {group: rbac.authorization.k8s.io, kind: Role}
+      - {group: rbac.authorization.k8s.io, kind: RoleBinding}
   monitoring:
-    description: Monitoring stack
+    description: Monitoring stack (kube-prometheus-stack, metrics-server)
     clusterResources:
       - {group: "", kind: Namespace}
+      - {group: admissionregistration.k8s.io, kind: MutatingWebhookConfiguration}
+      - {group: admissionregistration.k8s.io, kind: ValidatingWebhookConfiguration}
       - {group: apiextensions.k8s.io, kind: CustomResourceDefinition}
+      - {group: apiregistration.k8s.io, kind: APIService}
+      - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+      - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
     namespacedResources:
       - {group: "", kind: ConfigMap}
+      - {group: "", kind: Secret}
+      - {group: "", kind: Service}
+      - {group: "", kind: ServiceAccount}
+      - {group: apps, kind: Deployment}
+      - {group: batch, kind: Job}
+      - {group: gateway.networking.k8s.io, kind: HTTPRoute}
+      - {group: monitoring.coreos.com, kind: Prometheus}
+      - {group: monitoring.coreos.com, kind: PrometheusRule}
+      - {group: monitoring.coreos.com, kind: ServiceMonitor}
+      - {group: rbac.authorization.k8s.io, kind: Role}
+      - {group: rbac.authorization.k8s.io, kind: RoleBinding}
   apps:
     description: The standard application set
     clusterResources:

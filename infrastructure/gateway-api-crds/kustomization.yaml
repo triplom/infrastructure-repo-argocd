@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The Gateway API standard CRDs, vendored byte for byte from the release pinned in versions.env (GATEWAY_CRDS_VERSION, GATEWAY_CRDS_SHA256; spec 008, decision D3).
+# argocd/tests/static-checks.sh compares the file with that digest, so a changed byte fails the checks; the push scenario downloads the same file at deploy time and verifies the same digest.
+resources:
+  - standard-install.yaml

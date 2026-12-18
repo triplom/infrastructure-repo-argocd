@@ -15,7 +15,7 @@ This repository implements the **pull-based GitOps** scenario used as the experi
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Pull-Based GitOps Flow                        │
 │                                                                  │
-│  Git push → GitHub Actions CI → Build image → Push to Hub       │
+│  Git push → GitHub Actions CI → Build image → Push to GHCR      │
 │                    ↓                                             │
 │         Update Kustomize manifest in Git (commit)               │
 │                    ↓                                             │
@@ -42,8 +42,8 @@ Each cluster runs ONE environment and is started from ONE root (spec 005, [docs/
 ```
 root  (Helm chart: root-app/, parameters: environment and targetRevision, applied by argocd/root.sh)
 ├── AppProjects: platform, monitoring, apps          (wave -20; root and the locked-down default are applied by root.sh)
-├── platform layer     (wave -10)   spec 008: ingress-nginx, cert-manager
-├── monitoring layer   (wave 0)     spec 008: kube-prometheus-stack
+├── platform layer     (waves -10 to -6)  gateway-api-crds, cert-manager, issuers, traefik, gateway           spec 008, docs/platform-argocd.md
+├── monitoring layer   (waves 0 to 2)     kube-prometheus-stack, metrics-server, monitoring-manifests, argocd-metrics
 └── apps layer         (wave 10)
     ├── app1-<env>           → apps/app1/overlays/<env>/           namespace app1-<env>
     ├── app2-<env>           → apps/app2/overlays/<env>/           namespace app2-<env>
@@ -59,111 +59,54 @@ root  (Helm chart: root-app/, parameters: environment and targetRevision, applie
 ```
 infrastructure-repo-argocd/
 ├── .github/workflows/
+│   ├── argocd-bootstrap.yaml        # ArgoCD bootstrap on a throw-away KIND cluster (spec 004)
+│   ├── argocd-root.yaml             # The root application on a throw-away KIND cluster (spec 005)
+│   ├── argocd-platform.yaml         # Chart digests, static checks and their self-test for the platform and monitoring layers (spec 008)
+│   ├── argocd-detection.yaml        # Change detection, polling and webhook (spec 006)
 │   ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
 │   ├── ci-pipeline.yaml             # Calls build-images, then commits the new tags to the dev overlays
-│   ├── deploy-argocd.yaml           # One-shot: install ArgoCD + bootstrap root app
-│   ├── deploy-infrastructure.yaml   # Validate manifests + bootstrap ArgoCD (KIND)
-│   ├── deploy-monitoring.yaml       # Validate + GitOps-commit monitoring changes
 │   ├── promote.yaml                 # Promotion by pull request: dev → qa → prod, prod needs the owner's review (spec 007)
-│   └── promotion-checks.yaml        # Static checks and unit tests of the promotion
-├── root-app/                        # Helm chart: the root of one cluster (spec 005)
+│   ├── promotion-checks.yaml        # Static checks and unit tests of the promotion
+│   └── quality-gates.yaml           # The shared quality gates (spec 001)
+├── root-app/                        # Helm chart: the root of one cluster (specs 005 and 008)
 │   ├── Chart.yaml  values.yaml  values.schema.json
 │   ├── templates/                   # projects.yaml, applications.yaml, _helpers.tpl
 │   └── ci/                          # values for the gates and the order-test fixture
-├── argocd/                          # bootstrap.sh, root.sh, set-detection.sh (poll or webhook, spec 006), root/, tests/
-│   (infrastructure/argocd/detection/relay: the webhook relay of variant B; docs/detection.md)
-├── scripts/promote/                 # promote.py (shared with the push repo), open-pr.sh, protect.sh, tests/ (spec 007; docs/promotion.md)
-├── app-of-apps-infra/               # Helm chart — leaf Application objects for infra (replaced by spec 008)
-│   ├── Chart.yaml
-│   ├── values.yaml
-│   └── templates/
-│       ├── cert-manager.yaml
-│       ├── cert-manager-config.yaml
-│       └── ingress-nginx.yaml
-├── app-of-apps-monitoring/          # Helm chart — leaf Application objects for monitoring (replaced by spec 008)
-│   ├── Chart.yaml
-│   ├── values.yaml
-│   └── templates/
-│       └── monitoring-applications.yaml
+├── argocd/                          # bootstrap.sh, root.sh, verify-charts.sh, set-detection.sh, root/, tests/ (static checks, live tests)
 ├── apps/
-│   ├── app1/                        # Python Flask app (base + dev/qa/prod overlays)
-│   ├── app2/                        # Python Flask app (base + dev/qa/prod overlays)
-│   ├── alertmanager/                # Alertmanager (base + dev overlay)
-│   ├── grafana/                     # Grafana + dashboards (base + dev overlay)
-│   ├── php-web-app/                 # PHP + nginx app (base + dev/qa/prod overlays)
-│   └── prometheus/                  # Prometheus (base + dev overlay)
+│   ├── app1/  app2/                 # Python Flask apps (base + dev/qa/prod overlays)
+│   └── php-web-app/                 # PHP + nginx app (base + dev/qa/prod overlays)
 ├── infrastructure/
-│   ├── argocd/
-│   │   ├── base/                    # ArgoCD install manifests (Kustomize)
-│   │   ├── applications/            # ArgoCD Application CRDs (root, infra, monitoring)
-│   │   ├── projects/                # ArgoCD Project definitions
-│   │   └── repositories/            # Repository secret template + setup script
-│   ├── cert-manager/                # cert-manager (base + dev/qa/prod overlays)
-│   ├── ingress-nginx/               # NGINX Ingress Controller (base + dev/qa/prod overlays)
-│   └── monitoring/                  # Monitoring namespace + base config (base + overlays)
-├── src/
-│   ├── app1/                        # app1 source code + Dockerfile
-│   └── app2/                        # app2 source code + Dockerfile
-├── kind/
-│   ├── clusters/                    # KIND cluster config files (dev/qa/prod)
-│   ├── setup-kind.sh                # Provision local KIND clusters (pinned, idempotent)
-│   ├── teardown-kind.sh             # Delete them again
-│   ├── lib/common.sh                # Shared helpers
-│   ├── tests/                       # static checks and lifecycle test
-│   └── monitoring-stack.sh          # Install monitoring on a cluster
-├── docs/
-│   ├── chapter-5-argocd-implementation.md
-│   ├── CONTRIBUTING.md
-│   ├── KIND-NETWORK-FIX-REPORT.md
-│   └── README.md
-├── Makefile                         # Common task shortcuts
-├── bootstrap.sh                     # One-shot local bootstrap script
-├── access.sh                        # ArgoCD + app port-forward helper
-└── .pre-commit-config.yaml
+│   ├── argocd/                      # install/ (pinned ArgoCD), monitoring/ (its ServiceMonitors), detection/relay/ (webhook relay)
+│   ├── gateway-api-crds/            # the vendored Gateway API bundle (pinned by SHA-256)
+│   ├── cert-manager/                # values.yaml and issuers/ (local CA)
+│   ├── traefik/                     # values.yaml
+│   ├── gateway/                     # the Gateway and the HTTP redirect (base + dev/qa/prod overlays)
+│   └── monitoring/                  # values.yaml, metrics-server-values.yaml, manifests/ (rules, dashboards, Grafana route)
+├── src/                             # app1 and app2 sources + Dockerfiles, the PHP app
+├── kind/                            # setup-kind.sh, teardown-kind.sh, clusters/, tests/
+├── scripts/                         # ci/ (gates, tools), images/, promote/, platform/, evidence/, events/
+├── docs/                            # index in docs/README.md
+├── specs/                           # one directory per specification, with its evidence
+├── versions.env                     # every pinned version and digest
+└── Makefile                         # `make help`
 ```
 
 ---
 
 ## CI/CD Workflows
 
-### 1. Deploy Infrastructure (`deploy-infrastructure.yaml`)
+### 1. ArgoCD bootstrap and root application (`argocd-bootstrap.yaml`, `argocd-root.yaml`, specs 004 and 005)
 
-Validates all manifests (Kustomize + Helm) and bootstraps ArgoCD on the target cluster — the only point where CI interacts with the cluster.
+Each installs the pinned ArgoCD on ONE throw-away KIND cluster of a GitHub-hosted runner and runs the acceptance test (no credential, no cluster of the owner). The live tests of the platform and the monitoring (`make platform-test`) need the 4 CPU / 16 GB host and run there.
 
-**Triggers:** push to `main` affecting `kind/**`, `infrastructure/argocd/**`, `infrastructure/cert-manager/**`, `infrastructure/ingress-nginx/**`, or `root-app/**`; manual dispatch.
+### 2. ArgoCD platform checks (`argocd-platform.yaml`, spec 008)
 
-```
-validate (kustomize build + helm lint)
-  └── bootstrap (if KUBECONFIG set)
-        ├── install cert-manager
-        ├── install ingress-nginx
-        ├── install ArgoCD
-        └── apply root application → ArgoCD takes ownership
-```
+No cluster. Downloads the four pinned charts and compares each SHA-256 with `versions.env`, renders every child of the root with them, and checks the whitelists of the projects against the rendered kinds, the vendored Gateway API bundle against its pin, the order of the waves and the removed legacy parts, each with a self-test that makes it fail on a deliberate drift.
 
-> After bootstrap, ArgoCD manages all further infrastructure changes. CI is no longer required for cluster updates.
+### 3. Change detection (`argocd-detection.yaml`, spec 006)
 
-### 2. Deploy ArgoCD (`deploy-argocd.yaml`)
-
-Alternative one-shot workflow: installs ArgoCD, configures the SSH repository secret, and registers the root application. Used for initial setup or full re-bootstrap.
-
-**Triggers:** push to `main` affecting `bootstrap.sh`, `root-app/**`, or `infrastructure/argocd/**`; manual dispatch with `bootstrap | sync-all | validate` action.
-
-```
-install ArgoCD → configure repo secret → apply root app → validate
-```
-
-### 3. Deploy Monitoring (`deploy-monitoring.yaml`)
-
-Validates and commits monitoring manifest changes to Git. ArgoCD detects the commit and reconciles `app-of-apps-monitoring` automatically. An optional `force_sync` input triggers an immediate ArgoCD sync via CLI.
-
-**Triggers:** push to `main` affecting `infrastructure/monitoring/**` or `app-of-apps-monitoring/**`; manual dispatch.
-
-```
-validate (helm lint + kustomize build)
-  └── gitops-update (commit manifest changes → ArgoCD auto-syncs)
-        └── [optional] argocd-sync (force sync via ArgoCD CLI)
-```
+Static checks and the stub test of the two detection variants (polling as installed, webhook through a relay).
 
 ### 4. CI Pipeline (`ci-pipeline.yaml`, spec 003)
 
@@ -197,7 +140,7 @@ promote.yaml (workflow_dispatch)
 Three environments are supported: **dev**, **qa**, **prod**. Each has:
 - A dedicated KIND cluster (`kind-dev-cluster`, `kind-qa-cluster`, `kind-prod-cluster`)
 - Kustomize overlays under `apps/<app>/overlays/<env>/`
-- Infrastructure overlays under `infrastructure/<component>/overlays/<env>/`
+- Overlays of the Gateway and the monitoring manifests under `infrastructure/{gateway,monitoring/manifests}/overlays/<env>/`
 
 **Promotion flow (pull-based):**
 
@@ -217,49 +160,9 @@ Each promotion step:
 
 ---
 
-## Secrets Required
+## Secrets
 
-| Secret | Value | Used by |
-|---|---|---|
-| `PAT` | GitHub PAT (for manifest commits) | `deploy-monitoring.yaml` |
-| `KUBECONFIG` | base64-encoded kubeconfig (bootstrap only) | `deploy-infrastructure.yaml`, `deploy-argocd.yaml` |
-| `SSH_PRIVATE_KEY` | SSH key for ArgoCD repo access | `deploy-argocd.yaml` |
-
-Image publishing, the dev overlay commit (`build-images.yaml`, `ci-pipeline.yaml`) and the promotion pull requests (`promote.yaml`) use only the built-in `GITHUB_TOKEN`: no Docker Hub, no PAT, no cluster credential.
-
-Generate the kubeconfig secret:
-```bash
-cat ~/.kube/config | base64 -w0 | \
-  gh secret set KUBECONFIG --repo triplom/infrastructure-repo-argocd
-```
-
-> After the initial bootstrap, ArgoCD manages the cluster without needing `KUBECONFIG` in CI. The secret is only consumed by the bootstrap workflows.
-
-### Local homelab note
-
-For a local Kind cluster on `triplom-linux`, the Kubernetes API is commonly bound to
-`127.0.0.1` or a private LAN IP. GitHub-hosted runners cannot reach those endpoints.
-
-Supported options:
-
-1. Use a self-hosted GitHub Actions runner on `triplom-linux`
-2. Use a routable/tunneled Kubernetes API endpoint
-3. Let pull-based GitOps continue locally and have GitHub-hosted workflows skip direct cluster access
-
-Self-hosted runner bootstrap helper:
-
-```bash
-RUNNER_TOKEN=<repo-runner-registration-token> \
-  ./scripts/setup-self-hosted-runner.sh
-```
-
-For the `girus` Kind cluster, bind the API server on the LAN address if you want it reachable from other machines on your network:
-
-```yaml
-networking:
-  apiServerAddress: "192.168.1.85"
-  apiServerPort: 6443
-```
+No workflow of this repository holds a cluster credential. Image publishing, the dev overlay commit (`build-images.yaml`, `ci-pipeline.yaml`) and the promotion pull requests (`promote.yaml`) use only the built-in `GITHUB_TOKEN`. The only secret that a cluster needs is the Grafana admin password, which `argocd/root.sh` generates in the process and creates in the cluster (never in Git, a log or an argument; [docs/platform-argocd.md](docs/platform-argocd.md)).
 
 ---
 
@@ -277,12 +180,7 @@ Images are published to GHCR under `ghcr.io/triplom/` (public, no pull secret) w
 
 ## Monitoring Stack
 
-Prometheus, Grafana, and Alertmanager are deployed into the `monitoring` namespace and managed by ArgoCD via `app-of-apps-monitoring`. Grafana ships with Kubernetes and ArgoCD dashboards pre-configured.
-
-```bash
-kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80
-# open http://localhost:3000   user: admin / admin
-```
+kube-prometheus-stack (Prometheus, Grafana; no Alertmanager, no node-exporter: the shared values say why) and metrics-server are installed by the `monitoring` layer from pinned charts, with the values files that the push scenario uses; the dashboards and rules are files in Git. Grafana answers through the Gateway and with `make port-forward-grafana ENV=dev` (user `admin`, the password is in the Secret `monitoring/grafana-admin`, see [docs/platform-argocd.md](docs/platform-argocd.md)).
 
 ---
 
