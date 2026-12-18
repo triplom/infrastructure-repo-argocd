@@ -1,0 +1,59 @@
+name: ArgoCD platform checks
+
+# Spec 008 (pull scenario). No cluster, no GitHub side effect: downloads the four pinned Helm charts and refuses any whose SHA-256 differs from the pin of versions.env
+# (ArgoCD fetches a chart by its version and cannot check a digest, so this job is where the pull scenario verifies the bytes the push scenario verifies at deploy time),
+# renders every child of the root application with those verified charts, and checks the whitelists of the projects against the rendered kinds, the vendored Gateway API
+# bundle against its pin, the order of the layers and the removed legacy parts. Each check is proved to fail on a deliberate drift (--self-test).
+# The live test (real clusters, one at a time) needs the host and runs there: make platform-evidence.
+on:
+  pull_request:
+    paths:
+      - 'root-app/**'
+      - 'infrastructure/**'
+      - 'argocd/**'
+      - 'versions.env'
+      - 'docs/platform-argocd.md'
+      - '.github/workflows/argocd-platform.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'root-app/**'
+      - 'infrastructure/**'
+      - 'versions.env'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: argocd-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  platform-checks:
+    name: platform-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh gates
+
+      - name: Download the pinned charts and compare each SHA-256 with its pin
+        run: argocd/verify-charts.sh
+
+      - name: Stub test of the verification (a fake helm) and proof that it fails when the script is defective
+        run: |
+          python3 argocd/tests/verify_charts_test.py
+          python3 argocd/tests/verify_charts_test.py --self-test
+
+      - name: Static checks and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test

@@ -39,6 +39,7 @@ MONITORING = [
     dict(name="kube-prometheus-stack", chart="kube-prometheus-stack", prefix="KUBE_PROMETHEUS_STACK", values=["infrastructure/monitoring/values.yaml"], namespace="monitoring", wave=0, ssa=True),
     dict(name="metrics-server", chart="metrics-server", prefix="METRICS_SERVER", values=["infrastructure/monitoring/metrics-server-values.yaml"], namespace="kube-system", wave=0, ssa=False),
     dict(name="monitoring-manifests", path="infrastructure/monitoring/manifests", overlays=True, namespace="monitoring", wave=1, ssa=False),
+    dict(name="argocd-metrics", path="infrastructure/argocd/monitoring", overlays=False, namespace="argocd", wave=2, ssa=False),
 ]
 LAYER = {"platform": PLATFORM, "monitoring": MONITORING}
 REMOVED = ("app-of-apps-infra", "app-of-apps-monitoring", "apps/prometheus", "apps/grafana", "apps/alertmanager", "infrastructure/ingress-nginx", "infrastructure/ingress-rules",
@@ -250,11 +251,11 @@ def check_removed(root, res):
             if "__pycache__" in p or "/.tools/" in p or p.endswith("known-failures.txt") or "/tests/" in p:
                 continue
             try:
-                if "ingress-nginx" in open(p, encoding="utf-8").read():
+                if any("ingress-nginx" in line and "retired" not in line for line in open(p, encoding="utf-8").read().splitlines()):
                     named.append(os.path.relpath(p, root))
             except (UnicodeDecodeError, OSError):
                 continue
-    res.check(not named, "no manifest, script or workflow installs or names ingress-nginx (retired upstream; the platform is the Gateway API with Traefik)", f"ingress-nginx is named in {named[:4]}")
+    res.check(not named, "no manifest, script or workflow installs or names ingress-nginx (retired upstream; the platform is the Gateway API with Traefik; a line may say that it is retired)", f"ingress-nginx is named in {named[:4]}")
 
 
 def check_secret_step(root, res):

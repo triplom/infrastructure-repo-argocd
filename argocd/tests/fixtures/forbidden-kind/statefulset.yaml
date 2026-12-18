@@ -1,0 +1,20 @@
+# TEST FIXTURE of argocd/tests/platform.sh (spec 008, negative test): a kind that the project `platform` does not list (StatefulSet). ArgoCD must refuse to sync it,
+# visibly, and nothing may be created. The image is never pulled.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: forbidden-kind-test
+spec:
+  serviceName: forbidden-kind-test
+  replicas: 0
+  selector:
+    matchLabels:
+      app: forbidden-kind-test
+  template:
+    metadata:
+      labels:
+        app: forbidden-kind-test
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

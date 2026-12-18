@@ -68,7 +68,7 @@ The token goes through the environment and a pipe to `kubectl` only: no file, no
 ## Metrics
 
 Controller (`argocd-metrics:8082`), API server (`argocd-server-metrics:8083`) and repo-server (`argocd-repo-server:8084`) expose Prometheus metrics; the test reads them through a loopback `kubectl port-forward` (the upstream NetworkPolicies admit pods of any namespace, such as Prometheus, but block the API server proxy for the controller and the repo-server).
-`infrastructure/argocd/monitoring/` holds the three ServiceMonitors; spec 008 applies them once the Prometheus Operator exists and verifies the scrape.
+`infrastructure/argocd/monitoring/` holds the three ServiceMonitors; the child `argocd-metrics` of the monitoring layer (spec 008, [platform-argocd.md](platform-argocd.md)) applies them after the Prometheus Operator, and `argocd/tests/platform.sh` verifies that Prometheus scrapes the three targets.
 
 ## The root application (spec 005)
 
@@ -84,7 +84,9 @@ The chart creates the AppProjects `platform`, `monitoring` and `apps` (wave -20)
 
 **Order of the layers.** ArgoCD does not assess the health of child Applications by default (removed upstream in 1.8). Without it a wave does not wait for the previous layer. The patch of `argocd-cm` in `infrastructure/argocd/install/patches/argocd-cm.yaml` adds the check recommended upstream, and `argocd/tests/root.sh --control` shows what happens without it.
 
-**The ServiceMonitor of `app1` and `app2`** is accepted only when its CRD exists, which is the monitoring layer's job (spec 008). Until then `root.sh` without `--values` does not converge for those two; the test uses `--values ci/order-values.yaml`, a fixture that adds one child per layer (a platform Deployment that needs ~20 s to be Ready and a stub of the CRD in the monitoring layer).
+**The platform and the monitoring stack** are the entries of the `platform` and `monitoring` lists of `root-app/values.yaml` (spec 008): pinned charts with the values files that the push scenario uses, the Gateway API CRDs, the issuers, the Gateway, kube-prometheus-stack, metrics-server and the ServiceMonitors of ArgoCD, in the order of a `wave` offset per entry. [platform-argocd.md](platform-argocd.md) says what is installed and in which order; [decisions/008-platform-and-monitoring.md](decisions/008-platform-and-monitoring.md) why.
+
+**The ServiceMonitor of `app1` and `app2`** is accepted only when its CRD exists, which the `kube-prometheus-stack` child provides before the applications (wave 0 against 10). The acceptance tests of specs 005 and 007 use `--values ci/order-values.yaml`, a fixture that replaces the two layers by one child each (a platform Deployment that needs ~20 s to be Ready and a stub of the CRD) and `--no-grafana-secret`; they prepare their clusters with `argocd/tests/fixtures/no-platform.sh` (the Gateway API CRDs and a test-only HTTPRoute health, because those clusters have no Gateway controller).
 
 **Least privilege.** The destinations of each project are the namespaces of its children (derived, not listed by hand); the allowed kinds are explicit in `root-app/values.yaml`; there is no wildcard anywhere, which `argocd/tests/static-checks.sh` checks by rendering the chart for the three environments and comparing the kinds of every app overlay with the whitelist of the `apps` project.
 

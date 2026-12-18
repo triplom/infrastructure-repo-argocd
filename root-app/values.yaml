@@ -63,6 +63,11 @@ monitoring:
     wave: 1
     path: infrastructure/monitoring/manifests
     namespace: monitoring
+  - name: argocd-metrics
+    wave: 2
+    path: infrastructure/argocd/monitoring
+    overlays: false
+    namespace: argocd
 apps:
   - name: app1
   - name: app2

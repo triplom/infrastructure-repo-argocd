@@ -196,8 +196,11 @@ def self_test():
         os.makedirs(base)
         for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
-            if os.path.exists(s):
+            if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
+            elif os.path.exists(s):
+                os.makedirs(os.path.dirname(os.path.join(base, p)), exist_ok=True)
+                shutil.copy2(s, os.path.join(base, p))
         for f in (".gitignore", "versions.env", "scripts/parity-files.txt"):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
         subprocess.run(["git", "init", "-q", base], check=True)
