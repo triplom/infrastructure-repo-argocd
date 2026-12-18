@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# The timing events of a REAL pull run (spec 009, evidence E4 to E6), polling variant: one source change of app1 pushed to `main`, the REAL ci-pipeline workflow (build and verification on
+# The timing events of a REAL pull run (spec 009, evidence E4 to E6), polling or webhook variant (spec 006): one source change of app1 pushed to `main`, the REAL ci-pipeline workflow (build and verification on
 # GitHub-hosted runners, the tag commit of the pipeline's bot), a throw-away dev-cluster with ArgoCD and the root application that follows `main`, and the events of that run collected
 # (GitHub's records, the watch of the Application objects, the pods), validated and tabulated; then the change is REVERTED (a second real run: the old image exists, nothing is built) so
 # that `main` holds the sources and the dev tags it held before and ArgoCD follows it back. Changes the public repository for the duration of the run (a source change, its revert, and
-# the two tag commits of the pipeline's own bot) and the host (one cluster); needs the owner's go-ahead.
+# the two tag commits of the pipeline's own bot) and the host (one cluster); needs the owner's go-ahead. The webhook variant also creates, for the duration of the run, one GitHub webhook that
+# points at the quick tunnel of the relay in the cluster (docs/detection.md); it needs a quick-tunnel name that resolves (cloudflare/cloudflared#1835) and is removed again at the end.
 #
-#   argocd/tests/real-events-run.sh --github --evidence DIR [--keep]    # the whole run, cleanup included (about 30 minutes); --keep leaves the cluster for screenshots of the ArgoCD UI
-#   argocd/tests/real-events-run.sh --github --evidence DIR --phase abort   # best effort: revert the change if it is still on main, remove the cluster
+#   argocd/tests/real-events-run.sh --github --evidence DIR [--variant poll|webhook] [--keep]    # the whole run, cleanup included (about 30 minutes); --keep leaves the cluster for screenshots of the ArgoCD UI
+#   argocd/tests/real-events-run.sh --github --evidence DIR --phase abort   # best effort: revert the change if it is still on main, remove the webhook and the cluster
 #
-# The webhook variant is not run here: it needs GitHub to deliver to a quick tunnel (docs/detection.md, spec 009 D5).
 # Safety (principle IX): explicit kubeconfig files in a directory of this checkout, ~/.kube/config asserted unchanged, loopback clusters only, main restored by a revert (git revert), never a force push.
 set -euo pipefail
 
@@ -24,7 +24,7 @@ BUILD_JOB="Build images / build-images"
 EV="${REPO}/scripts/events/events.py"
 ARGOEV="${REPO}/scripts/events/argocd_events.py"
 SCENARIO="incremental-change"
-TREATMENT="pull-polling"
+VARIANT="poll"
 APPS=(app1 app2 php-web-app)
 export KIND_KUBECONFIG_DIR="${WORKROOT}/kube"
 
@@ -33,11 +33,13 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --github) GITHUB=1; shift ;;
     --keep) KEEP=1; shift ;;
+    --variant) VARIANT="${2:-}"; shift 2 ;;
     --phase) PHASE="${2:-}"; shift 2 ;;
     --evidence) [ -n "${2:-}" ] || { echo "usage: --evidence DIR" >&2; exit 2; }; EVID="$2"; shift 2 ;;
-    *) echo "usage: $0 --github --evidence DIR [--keep] [--phase run|abort]" >&2; exit 2 ;;
+    *) echo "usage: $0 --github --evidence DIR [--variant poll|webhook] [--keep] [--phase run|abort]" >&2; exit 2 ;;
   esac
 done
+case "${VARIANT}" in poll) TREATMENT="pull-polling" ;; webhook) TREATMENT="pull-webhook" ;; *) echo "usage: --variant poll|webhook" >&2; exit 2 ;; esac
 [ "${GITHUB}" = 1 ] || { echo "REFUSING to run without --github: this test commits to ${GITHUB_REPO} and runs its ci-pipeline workflow (the owner's go-ahead is needed)" >&2; exit 2; }
 case "${PHASE}" in run | abort) ;; *) echo "usage: --phase run|abort" >&2; exit 2 ;; esac
 [ -n "${EVID}" ] || { echo "usage: --evidence DIR is required" >&2; exit 2; }
@@ -58,7 +60,7 @@ if [ -z "${REAL_RUNS_CHILD:-}" ]; then
   if [ "${KEEP}" = 1 ]; then keep_arg=(--keep); fi
   rc=0
   set +e
-  REAL_RUNS_CHILD=1 bash "${BASH_SOURCE[0]}" --github --evidence "${EVID}" --phase "${PHASE}" "${keep_arg[@]}" 2>&1 | sed -u -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" | tee "${log}"
+  REAL_RUNS_CHILD=1 bash "${BASH_SOURCE[0]}" --github --evidence "${EVID}" --phase "${PHASE}" --variant "${VARIANT}" "${keep_arg[@]}" 2>&1 | sed -u -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" | tee "${log}"
   rc="${PIPESTATUS[0]}"
   set -e
   if [ "${PHASE}" = run ] && [ "${rc}" -eq 0 ]; then
@@ -147,6 +149,9 @@ stop_watch() {
     WATCH_PID=""
   fi
 }
+remove_hooks() { # the webhooks of this repository that point at a quick tunnel: the relay's own is the only one that can exist (the pre-flight made sure none did)
+  bash "${REPO}/argocd/set-detection.sh" --cleanup-hooks --yes >/dev/null 2>&1 || echo "WARNING: could not remove the webhook of the quick tunnel (argocd/set-detection.sh --cleanup-hooks --yes)" >&2
+}
 cleanup_cluster() {
   stop_watch
   bash "${REPO}/kind/teardown-kind.sh" dev >/dev/null 2>&1 || echo "WARNING: could not remove dev-cluster" >&2
@@ -175,9 +180,10 @@ if [ "${PHASE}" = abort ]; then
       if revert_change && find_push_run "${REVERT_SHA}"; then wait_run "${RUN_ID}"; echo "abort: the run of the revert ended: ${CONCLUSION}"; fi
     fi
   fi
+  remove_hooks
   cleanup_cluster
   rm -f "${STATE}"
-  echo "abort: the cluster is removed"
+  echo "abort: the webhook and the cluster are removed"
   exit 0
 fi
 
@@ -190,9 +196,9 @@ EVF="${DATA}/events.jsonl"
 WATCHF="${DATA}/watch.jsonl"
 ARGS=(--file "${EVF}" --run-id "${RID}" --scenario "${SCENARIO}" --treatment "${TREATMENT}")
 
-step "0. pre-flight: the workflow is active and idle, no webhook points at a quick tunnel (this is the polling variant), nothing of ours exists yet, the host is quiet, its clock is steady"
+step "0. pre-flight: the workflow is active and idle, no webhook points at a quick tunnel yet, nothing of ours exists yet, the host is quiet, its clock is steady"
 check "the workflow ci-pipeline is active on main and none of its runs is in progress or queued" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/actions/workflows --jq '[.workflows[] | select((.path | test(\"ci-pipeline\")) and .state == \"active\")] | length')\" = 1 ] && [ \"\$(gh run list --repo ${GITHUB_REPO} --workflow ${WF} --limit 20 --json status --jq '[.[] | select(.status != \"completed\")] | length')\" = 0 ]"
-check "no webhook of the repository points at a quick tunnel (the polling variant needs none)" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/hooks --jq '[.[] | select(.config.url | test(\"trycloudflare.com\"))] | length')\" = 0 ]"
+check "no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/hooks --jq '[.[] | select(.config.url | test(\"trycloudflare.com\"))] | length')\" = 0 ]"
 check "no KIND cluster dev-cluster, qa-cluster or prod-cluster exists" bash -c "! kind get clusters 2>/dev/null | grep -qE '^(dev|qa|prod)-cluster\$'"
 check "this checkout is clean: the evidence comes from a committed tree" bash -c "[ -z \"\$(git -C '${REPO}' status --porcelain --untracked-files=no)\" ]"
 check "the host is quiet (5500 MiB available, load below 4): one cluster with ArgoCD and the applications needs about 3 GB" host_quiet
@@ -223,10 +229,19 @@ bash "${REPO}/argocd/root.sh" --revision main --values ci/order-values.yaml --no
 check "argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)" same "${rc}" 0
 [ "${FAILED}" -eq 0 ] || { tail -n 30 "${WORKROOT}/root.log" >&2; exit 1; }
 rc=0
-bash "${REPO}/argocd/set-detection.sh" poll dev >"${WORKROOT}/set-detection.log" 2>&1 || rc=$?
-check "argocd/set-detection.sh poll records the variant: ArgoCD as installed, no webhook (exit 0)" same "${rc}" 0
-bash "${REPO}/argocd/set-detection.sh" --status dev >"${DATA}/detection-status.json"
-check "the recorded variant is poll and agrees with the live settings (--status exit 0)" bash -c "jq -e '.recorded_variant == \"poll\" and .consistent' '${DATA}/detection-status.json'"
+if [ "${VARIANT}" = webhook ]; then
+  DETECTION_DNS_WAIT=720 bash "${REPO}/argocd/set-detection.sh" webhook dev >"${WORKROOT}/set-detection.log" 2>&1 || rc=$?
+  check "argocd/set-detection.sh webhook deploys the relay and creates the GitHub webhook of its quick tunnel (exit 0)" same "${rc}" 0
+else
+  bash "${REPO}/argocd/set-detection.sh" poll dev >"${WORKROOT}/set-detection.log" 2>&1 || rc=$?
+  check "argocd/set-detection.sh poll records the variant: ArgoCD as installed, no webhook (exit 0)" same "${rc}" 0
+fi
+[ "${FAILED}" -eq 0 ] || { tail -n 20 "${WORKROOT}/set-detection.log" >&2; exit 1; }
+bash "${REPO}/argocd/set-detection.sh" --status dev >"${DATA}/detection-status.json" || echo "note: set-detection.sh --status reports a problem (it is checked below)"
+check "the recorded variant is ${VARIANT} and agrees with the live settings (--status exit 0)" bash -c "jq -e --arg v '${VARIANT}' '.recorded_variant == \$v and .consistent' '${DATA}/detection-status.json'"
+if [ "${VARIANT}" = webhook ]; then
+  check "the GitHub webhook of the relay is active and points at the tunnel of this cluster" bash -c "jq -e '.github_hook_state | startswith(\"active=true url_matches=true\")' '${DATA}/detection-status.json'"
+fi
 for a in "${APPS[@]}"; do
   check "${a}-dev follows ${BASE_SHA:0:7} (main as it is): Synced, Healthy, operation Succeeded" converged "${a}-dev" "${BASE_SHA}"
 done
@@ -235,7 +250,7 @@ check "dev runs the tag the overlay of main names: app1 ${BASE_TAG}" same "$(dep
 UIDS_APP2="$(pod_uids app2)"
 UIDS_PHP="$(pod_uids php-web-app)"
 kk -n argocd get application app1-dev -o json | jq 'del(.metadata.managedFields)' >"${DATA}/applications-before.json"
-printf 'what,value\nbase_commit,%s\nbase_tag_app1,%s\nbase_tree_app1,%s\n' "${BASE_SHA}" "${BASE_TAG}" "$(git -C "${CLONE}" rev-parse HEAD:src/app1)" >"${DATA}/state.csv"
+printf 'what,value\nvariant,%s\nbase_commit,%s\nbase_tag_app1,%s\nbase_tree_app1,%s\n' "${VARIANT}" "${BASE_SHA}" "${BASE_TAG}" "$(git -C "${CLONE}" rev-parse HEAD:src/app1)" >"${DATA}/state.csv"
 [ "${FAILED}" -eq 0 ] || exit 1
 host_row after-bootstrap
 
@@ -271,7 +286,7 @@ NEW_TAG="$(overlay_tag app1)"
 check "main holds a new dev tag for app1 (${BASE_TAG} -> ${NEW_TAG}) written by the pipeline" bash -c "[ '${NEW_TAG}' != '${BASE_TAG}' ] && [ '${NEW_TAG}' = \"\$(jq -r 'map(select(.name==\"app1\"))[0].tag' '${DATA}/ci/run-change/images.json')\" ]"
 [ "${FAILED}" -eq 0 ] || exit 1
 
-step "5. ArgoCD notices the tag commit (polling, up to about 3 minutes) and syncs app1-dev; the events of the run: GitHub's records, the watch, the pods, the clocks again"
+step "5. ArgoCD notices the tag commit (polling: up to about 3 minutes; webhook: the delivery of GitHub) and syncs app1-dev; the events of the run: GitHub's records, the watch, the pods, the clocks again"
 rc=0
 python3 "${ARGOEV}" github --repo "${GITHUB_REPO}" --commit "${CHANGE_SHA}" "${ARGS[@]}" --workflow-run "${CHANGE_RUN}" >"${WORKROOT}/github.out" || rc=$?
 cat "${WORKROOT}/github.out"
@@ -322,7 +337,11 @@ check "dev runs the baseline image of app1 again" same "$(dep_tag app1)" "${BASE
 printf 'final_tag_app1,%s\nfinal_commit,%s\n' "$(overlay_tag app1)" "${FINAL_SHA}" >>"${DATA}/state.csv"
 host_row after-revert
 
-step "7. everything the run created on the host is removed (unless --keep); the user's kubeconfig is unchanged"
+step "7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged"
+if [ "${VARIANT}" = webhook ]; then
+  remove_hooks
+  check "no webhook of the repository points at a quick tunnel any more" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/hooks --jq '[.[] | select(.config.url | test(\"trycloudflare.com\"))] | length')\" = 0 ]"
+fi
 if [ "${KEEP}" = 1 ]; then
   echo "note: --keep: the cluster stays for the screenshots; remove it with argocd/tests/real-events-run.sh --github --evidence DIR --phase abort"
 else

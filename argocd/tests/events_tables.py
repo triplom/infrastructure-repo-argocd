@@ -23,7 +23,7 @@ MEANING = {
     "change_pushed->build_started": "from the push to the start of the build job (GitHub queue and runner start)",
     "build_started->image_pushed": "build, smoke test and publish of the images",
     "image_pushed->manifest_committed": "verification jobs of the build workflow (anonymous pull, pull by a KIND cluster) and the tag commit",
-    "manifest_committed->change_detected": "from the tag commit to the first record of the Application that names it: ArgoCD's refresh finds the commit (polling: up to the interval plus the jitter), resolves, renders and compares it",
+    "manifest_committed->change_detected": "from the tag commit to the first record of the Application that names it: ArgoCD's refresh finds the commit (polling: up to the interval plus the jitter; webhook: GitHub's delivery to the relay and the refresh it asks for), resolves, renders and compares it",
     "change_detected->apply_started": "from that first record to the start of ArgoCD's sync operation for the revision (the controller's own start time)",
     "apply_started->apply_finished": "ArgoCD's sync operation: the resources are applied (not yet Ready)",
     "apply_finished->all_ready": "from the end of the operation to the last pod Ready (the rollout)",
@@ -67,7 +67,7 @@ def main(d):
         add("Checks of the real run per step.", table(["Step", "Checks", "Passed", "Failed"], [[k, v[0], v[1], v[2]] for k, v in per.items()]), "`checks.tsv`")
     status = load(d / "detection-status.json")
     if status:
-        add("How ArgoCD learns about a change in this run (the polling variant: ArgoCD as installed, spec 006).",
+        add(f"How ArgoCD learns about a change in this run (variant {status['recorded_variant']} of spec 006: poll is ArgoCD as installed, webhook a long fallback interval and the relay).",
             table(["Recorded variant", "Controller interval", "Controller jitter", "Repo-server interval", "Webhook secret", "Relay", "Consistent"],
                   [[status["recorded_variant"], status["live_controller_interval"] or "default (120 s)", status["live_controller_jitter"] or "default (60 s)", status["live_repo_server_interval"] or "default (180 s)",
                     "no" if not status["webhook_secret_present"] else "yes", "no" if not status["relay_present"] else "yes", status["consistent"]]]), "`detection-status.json`")

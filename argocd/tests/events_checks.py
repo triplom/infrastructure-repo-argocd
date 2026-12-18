@@ -156,7 +156,10 @@ def check_real_run(root, res):
     res.check(t.count("clock_agrees") >= 2 and 0 <= t.find('check "the host\'s clock agrees with GitHub') < t.find("host_row before"), "real-events-run.sh checks the host's clock against GitHub's before it creates anything",
               f"{REAL} must check the clock in the pre-flight (clock_agrees), before the cluster exists")
     res.check(0 <= pre and 0 <= gate < push, "real-events-run.sh pushes nothing when the watch or the clock cannot be used", f"{REAL} must exit before the change is pushed when the watch or the clock-offset check failed")
-    res.check(all(w in t for w in ("set-detection.sh\" poll dev", "set-detection.sh\" --status dev", "trycloudflare.com")), "real-events-run.sh runs the polling variant: it records it, and no webhook points at a quick tunnel", f"{REAL} must record the variant with set-detection.sh poll and check that no webhook of a quick tunnel exists")
+    res.check(all(w in t for w in ("set-detection.sh\" poll dev", "set-detection.sh\" webhook dev", "set-detection.sh\" --status dev", "--cleanup-hooks --yes", "pull-polling", "pull-webhook")),
+              "real-events-run.sh runs either variant (--variant poll|webhook) and records it with set-detection.sh --status", f"{REAL} must switch with set-detection.sh poll or webhook, record --status and name the treatments pull-polling and pull-webhook")
+    res.check(t.count("trycloudflare.com") >= 2 and t.count("remove_hooks") >= 3, "real-events-run.sh checks that no webhook of a quick tunnel exists before it starts and after it ended, and removes its own also when it aborts",
+              f"{REAL} must check the hooks of the repository (trycloudflare.com) before and after the run and call remove_hooks at the end and in the abort phase")
     bad = [name for name, rx in (("shell=True", r"shell\s*=\s*True"), ("a masked failure", r"\|\|\s*true\b"), ("a context switch", r"use-context|set-context"), ("an approval", r"pending_deployments"), ("a force push", r"push[^\n]*(--force|-f\b)"))
            if re.search(rx, t)]
     res.check(not bad, "real-events-run.sh has no shell=True, masked failure, context switch, approval or force push", f"unsafe constructs in {REAL}: {bad}")
@@ -190,8 +193,10 @@ def mutations(sub, append, create):
         ("the real run reads the watch before it stops it", sub(REAL, r"^stop_watch$", ":", 1)),
         ("the real run does not check the clock in the pre-flight", sub(REAL, r'^check "the host\'s clock agrees with GitHub.*\n', "")),
         ("the real run pushes although the watch or the clock cannot be used", sub(REAL, r'^\[ "\$\{FAILED\}" -eq 0 \] \|\| \{ echo "the watch or the clock is not usable.*\n', "")),
-        ("the real run does not record the polling variant", sub(REAL, r"--status dev", "--help", 0)),
-        ("the real run uses a webhook", sub(REAL, r"trycloudflare\.com", "example.org", 0)),
+        ("the real run does not record the variant", sub(REAL, r"--status dev", "--help", 0)),
+        ("the real run does not check for webhooks of a quick tunnel", sub(REAL, r"trycloudflare\.com", "example.org", 0)),
+        ("the real run leaves its webhook when it aborts", sub(REAL, r"^  remove_hooks\n  cleanup_cluster\n  rm -f", "  cleanup_cluster\n  rm -f")),
+        ("the real run does not name the webhook treatment", sub(REAL, r"webhook\) TREATMENT=\"pull-webhook\"", "webhook) TREATMENT=\"pull-polling\"")),
         ("the workflow does not run the self-test of the collector's tests", sub(WORKFLOW_FILE, r"python3 scripts/events/tests/argocd_events_test.py --self-test", "true")),
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"^          argocd/tests/static-checks.sh$", "          true")),
         ("the vocabulary table is edited by hand", sub(DOC, r"ArgoCD's sync operation for the revision starts", "ArgoCD syncs")),
