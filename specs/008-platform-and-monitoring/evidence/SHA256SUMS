@@ -1,9 +1,12 @@
 f03ec01bbf295ce234de3828f93885eef679763f23d5fe2d31f9da37d39f1ef8  ./applications.csv
 704681ae5b000063f82f6b7d6ba01a6d7b3a5dd6ca204ee25546d219e91a3c64  ./charts.csv
 6ce3a72999fa78a08e7642579a589a7b701035fd369f4d04798bc42b9970f3ac  ./checks.tsv
+4322eebc41264c1146773662e050e9d043fdf1437eea46fb28cc87914ed66697  ./ci/argocd-root/run.json
+4bd16660c7cdcba80d3f9cd294e197b1bd835b0980f743e960fe782f022a6c07  ./ci/platform-checks/run.json
+505a1ec57fb56a7407cd338865b8974751fd7f2b19efbb26e4392b58afa568a8  ./ci/quality-gates/run.json
 9938ff9ef3d30534eb89df7761a4d10f971218218cd2d65abb3ededd18629130  ./converge.csv
 678cc9a7ff982cf1c31bcf279ba7f0a8242ac2f8ff0501a9d45494d8fa319741  ./env-manifest.json
-dbca54512431103863c2ecbb04b5d24d4f4f130fa880b506b0927a9af53231e8  ./figure-map.md
+a5cb8efb307b121de6e458d28af7b96f4f0cbe4f12ef4d25ba0400387334c19f  ./figure-map.md
 d90081dfb9a7902afca3466153e8fdd3b7c97ee1eadec81bc3c13f7ff3635e59  ./footprint.csv
 0346dd25648a4cfeb6fc99b0a95e94a314e39784469342773ccba04e56f1edbd  ./gateway.csv
 c224246c06be390c5497c6613b55839e4f71c99facacc23ac1cdcea9beea45d7  ./host.csv
@@ -73,9 +76,11 @@ ed6c90d96b11c306d7b24d3391cb4d70d5d33ce1423eb9eabeae2653304edde1  ./raw/quality-
 4950411df6063d589419f85727085d90222516634f66d27babd3e6dadc7a9b97  ./raw/verify-charts-test.log
 7cc12b99c7313738a23f9a2184a45cde7250f586944e4141965ddade69da12a4  ./raw/verify-charts.log
 55c422817676b44ea86ebb61bcadfd3c9fca24a498d1a93358544aa7e3c16b69  ./routes.csv
-04d92f6fe91c1ea46caba03a084fb3c94961f6d60b9d1fe843263e6515908c2f  ./screenshots/README.md
+9f4e0cff14b147db2a180606c6b94a67120df3a8f4ccd003f95e24ce5766ac36  ./screenshots/README.md
 fc5107f23d5e5c81aad6ceef90e8c4fbda58cfc573b250b8008e854866011af7  ./screenshots/argocd-applications-table-dev-01.png
 22886702c2323cde1a9e38f71c9e4590ed8780a4a671a84495285275a71a29b1  ./screenshots/argocd-root-tree-dev-01.png
+54f5fdea97c1b840ca0112c84bf1b869a71d2bb3bd14103dcb86f9deb382d677  ./screenshots/ci-argocd-root-01.png
+8664f790e2bcfd9540404756fdc55efa72e485afa0682f3cdd34a4c6e6bc41bb  ./screenshots/ci-platform-checks-01.png
 85a10dad7f3d2cfaab93aec28e1d6c5c2bf396efec6f1b64b1f2020580309252  ./screenshots/grafana-gitops-apps-dev-01.png
 b4e07268a71c545f8ddcfa16645609033aece2120917221a061437d16d62f940  ./screenshots/platform-01.png
 e017352bc09eda6de41ca81199c38d9634f7c57a5f43be93c3a890e612569cd4  ./screenshots/platform-02.png
