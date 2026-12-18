@@ -17,4 +17,4 @@
 ## Phase 3: Verification and delivery
 - [x] T011 Local: static checks and self-test, stub tests, quality gates, parity (shared files unchanged or counterpart PR)
 - [x] T012 Live test from a clean committed tree: dev, then qa, then prod (one at a time); control for the HTTPRoute health; evidence
-- [ ] T013 PR; hosted CI; the owner's go-ahead; sync both clones and run parity
+- [x] T013 PR (#73, squash c2cc25c); hosted CI (all green but the detection job, see the PR: upstream fault); the owner's go-ahead; sync both clones and run parity
