@@ -70,6 +70,19 @@ def kinds_of(text):
     return found
 
 
+def namespaces_of(text):
+    """Namespaces that the namespaced objects of a rendered manifest name explicitly (a chart that puts an object into another namespace than its release, such as the leader-election Roles of cert-manager in kube-system)."""
+    found = set()
+    for doc in re.split(r"^---\s*$", text, flags=re.M):
+        if re.search(r"^kind:\s*CustomResourceDefinition", doc, re.M):
+            continue
+        meta = re.search(r"^metadata:\n((?:[ ]{2}.*\n|\n)*)", doc, re.M)
+        n = re.search(r"^  namespace:\s*(\S+)", meta.group(1), re.M) if meta else None
+        if n:
+            found.add(n.group(1).strip("\"'"))
+    return found
+
+
 def chart_file(v, name, prefix):
     return os.path.join(CACHE, f"{name}-{v.get(prefix + '_CHART_VERSION', '?')}.tgz")
 
@@ -101,26 +114,27 @@ def helm_kinds(root, e, v):
         for f in e["values"]:
             args += ["-f", os.path.join(root, f)]
         code, out, err = rc.run(args, root, timeout=180)
-        _HELM[key] = (kinds_of(out), "" if code == 0 else err.strip()[:200])
+        _HELM[key] = (kinds_of(out), "" if code == 0 else err.strip()[:200], namespaces_of(out))
     return _HELM[key]
 
 
 def path_kinds(root, e, env):
     path = e["path"] + (f"/overlays/{env}" if e["overlays"] else "")
     code, out, err = rc.run(["kustomize", "build", path], root)
-    return kinds_of(out), "" if code == 0 else err.strip()[:200]
+    return kinds_of(out), "" if code == 0 else err.strip()[:200], namespaces_of(out)
 
 
 def expected_kinds(root, layer, v):
-    """(cluster, namespaced) kinds that the children of a layer render, offline, for dev (the overlays differ only in values)."""
-    cluster, namespaced, errors = {("", "Namespace")}, set(), []
+    """(cluster kinds, namespaced kinds, errors, namespaces named explicitly) that the children of a layer render, offline, for dev (the overlays differ only in values)."""
+    cluster, namespaced, errors, named = {("", "Namespace")}, set(), [], set()
     for e in LAYER[layer]:
-        ks, err = helm_kinds(root, e, v) if "chart" in e else path_kinds(root, e, "dev")
+        ks, err, ns = helm_kinds(root, e, v) if "chart" in e else path_kinds(root, e, "dev")
         if err:
             errors.append(f"{e['name']}: {err}")
+        named |= ns
         for g, k in ks:
             (cluster if k in CLUSTER_KINDS else namespaced).add((g, k))
-    return cluster | EXTRA_CLUSTER, namespaced | EXTRA_NAMESPACED, errors
+    return cluster | EXTRA_CLUSTER, namespaced | EXTRA_NAMESPACED, errors, named
 
 
 def chart_source_ok(src, e, v, values_repo):
@@ -190,8 +204,12 @@ def check_projects(root, res, v, rendered, kinds):
             repos = sorted({rc.load(root, "root-app/values.yaml").get("repoURL")} | {v.get(e["prefix"] + "_CHART_REPO") for e in LAYER[layer] if "chart" in e})
             if sorted(spec.get("sourceRepos") or []) != repos:
                 bad.append(f"{layer}: sourceRepos {spec.get('sourceRepos')}, expected {repos}")
-            cluster, namespaced, errors = kinds[layer]
+            cluster, namespaced, errors, named = kinds[layer]
             bad += [f"{layer}: render failed: {m}" for m in errors]
+            want_ns = {e["namespace"] for e in LAYER[layer]} | named
+            got_ns = {d.get("namespace") for d in spec.get("destinations") or []}
+            if want_ns != got_ns:
+                bad.append(f"{layer}: destinations {sorted(got_ns)}, expected the namespaces of its children and the namespaces its objects name {sorted(want_ns)}")
             got_c = {(w.get("group", ""), w.get("kind")) for w in spec.get("clusterResourceWhitelist") or []}
             got_n = {(w.get("group", ""), w.get("kind")) for w in spec.get("namespaceResourceWhitelist") or []}
             for what, want, got in (("cluster", cluster, got_c), ("namespaced", namespaced, got_n)):
@@ -330,6 +348,7 @@ def mutations(sub, append, create, remove):
         ("the stack is deployed into another namespace", sub(V, r"(- name: kube-prometheus-stack\n(?:    .*\n)*?    namespace: )monitoring", r"\g<1>observability")),
         ("a wildcard kind in the platform project", sub(V, r"(  platform:\n(?:.*\n)*?    clusterResources:\n)", r"\g<1>      - {group: '*', kind: '*'}\n")),
         ("the platform project cannot create a ClusterIssuer", sub(V, r"\n      - \{group: cert-manager\.io, kind: ClusterIssuer\}", "")),
+        ("the platform project cannot deploy into kube-system (cert-manager's leader election)", sub(V, r"    extraNamespaces: \[kube-system\]\n", "")),
         ("the platform project may create a StatefulSet", sub(V, r"(  platform:\n(?:.*\n)*?    namespacedResources:\n)", r"\g<1>      - {group: apps, kind: StatefulSet}\n")),
         ("the root chart loses the chart repositories of the projects", sub("root-app/templates/projects.yaml", r"(  sourceRepos:\n    - \{\{ \$\.Values\.repoURL \}\}\n)(?:.*\n)*?  destinations:", r"\g<1>  destinations:")),
         ("the vendored Gateway API bundle is altered", append(CRDS_FILE, "\n# altered\n")),

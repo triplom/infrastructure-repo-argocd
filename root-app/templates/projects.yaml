@@ -6,6 +6,9 @@
 {{- $namespaces = append $namespaces (include "root.namespace" (dict "entry" . "env" $.Values.environment)) }}
 {{- if .chart }}{{- $chartRepos = append $chartRepos .chart.repo }}{{- end }}
 {{- end }}
+{{- range ($conf.extraNamespaces | default list) }}
+{{- $namespaces = append $namespaces . }}
+{{- end }}
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject

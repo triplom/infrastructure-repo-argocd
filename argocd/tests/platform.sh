@@ -470,6 +470,12 @@ do_env() { # ENV: one environment from nothing to measured, then (unless --keep 
   secs="$(secs_since "${t0ms}")"
   redact <"${OUT}" >"${DATA}/raw/${e}-root.log"
   check "${e}: argocd/root.sh converges (exit 0) in ${secs} s" same "${RC}" 0
+  if [ "${RC}" -ne 0 ]; then
+    snap "${e}" final
+    tail -n 12 "${DATA}/raw/${e}-root.log" | cut -c1-600
+    echo "the root did not converge: the checks that follow need it, the run stops here (the cluster is removed)"
+    exit 1
+  fi
   n="$(sed -n "s/^RESULT ${e}-cluster root synced children=\([0-9]*\) .*/\1/p" "${OUT}")"
   printf '%s,%s,%s,%s\n' "${e}" "root" "${secs}" "${n:-0}" >>"${DATA}/converge.csv"
   sleep 6

@@ -170,10 +170,10 @@ def check_root(root, res):
                 pbad.append(f"{n}: wildcard {stars(spec)[:2]}")
             if sorted(spec.get("sourceRepos") or []) != sorted([values.get("repoURL")] + chart_repos.get(n, [])):
                 pbad.append(f"{n}: sourceRepos {spec.get('sourceRepos')}")
-            layer_ns = sorted({a["spec"]["destination"]["namespace"] for a in apps if a["spec"]["project"] == n})
+            layer_ns = sorted({a["spec"]["destination"]["namespace"] for a in apps if a["spec"]["project"] == n} | set((values.get("projects", {}).get(n) or {}).get("extraNamespaces") or []))
             got = sorted(d.get("namespace") for d in spec.get("destinations", []))
             if got != layer_ns or any(d.get("server") != SERVER for d in spec.get("destinations", [])):
-                pbad.append(f"{n}: destinations {got}, expected the namespaces of its children {layer_ns}")
+                pbad.append(f"{n}: destinations {got}, expected the namespaces of its children and its extraNamespaces {layer_ns}")
             if not isinstance(spec.get("clusterResourceWhitelist"), list) or not spec.get("namespaceResourceWhitelist"):
                 pbad.append(f"{n}: explicit cluster and namespace resource whitelists are required")
         res.check(not pbad, f"{env}: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard", f"{env}: " + "; ".join(pbad[:4]))

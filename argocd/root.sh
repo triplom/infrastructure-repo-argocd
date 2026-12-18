@@ -91,6 +91,7 @@ for e in "${ENVS[@]}"; do
     sleep 1
   done
   declare -A seen=()
+  failed_apps=""
   ready=0
   n=0
   while [ "$(($(date +%s) - start))" -lt "${ROOT_TIMEOUT}" ]; do
@@ -112,12 +113,19 @@ for e in "${ENVS[@]}"; do
       ready=1
       break
     fi
+    # a sync that failed after its retries is final: ArgoCD does not repeat an automated sync of the same revision (it reports "Skipping auto-sync: failed previous sync attempt"), so waiting longer would only hide the reason
+    failed_apps="$(kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[?(@.status.operationState.phase=="Failed")]}{.metadata.name}{" "}{end}' 2>/dev/null)" || failed_apps=""
+    if [ -n "${failed_apps}" ]; then break; fi
     sleep 3
   done
   if [ "${ready}" -ne 1 ]; then
-    fail "${e}-cluster: the root application did not converge within ${ROOT_TIMEOUT}s (revision ${REVISION}); state of each Application (name, sync, health):"
+    if [ -n "${failed_apps:-}" ]; then
+      fail "${e}-cluster: a sync failed and is not retried (${failed_apps% }) after $(($(date +%s) - start))s (revision ${REVISION}); state of each Application (name, sync, health):"
+    else
+      fail "${e}-cluster: the root application did not converge within ${ROOT_TIMEOUT}s (revision ${REVISION}); state of each Application (name, sync, health):"
+    fi
     if ! app_rows "${e}" | cut -f1-3 >&2; then echo "(the state could not be read)" >&2; fi
-    if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
+    if ! kctl "${e}" -n argocd get applications.argoproj.io -o jsonpath='{range .items[*]}{.metadata.name}{": "}{range .status.conditions[*]}{.type}{" "}{.message}{" | "}{end}{.status.operationState.message}{range .status.operationState.syncResult.resources[?(@.status=="SyncFailed")]}{" ["}{.kind}{"/"}{.name}{": "}{.message}{"]"}{end}{"\n"}{end}' 2>/dev/null | cut -c1-400 >&2; then echo "(the conditions could not be read)" >&2; fi
     die 1 "${e}-cluster: not converged"
   fi
   for c in "${!seen[@]}"; do printf '%s %s\n' "${seen[${c}]}" "${c}"; done | sort -n -k1,1 -k2,2 | while read -r secs c; do log "READY ${e}-cluster ${c} ${secs}s"; done

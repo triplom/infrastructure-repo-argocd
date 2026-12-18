@@ -78,6 +78,9 @@ apps:
 projects:
   platform:
     description: Cluster platform (Gateway API, cert-manager, Traefik)
+    # The chart of cert-manager puts its leader-election Roles into kube-system (global.leaderElection.namespace, the default of the pinned chart; the push scenario creates them there too).
+    # The static checks list every namespace that a rendered object names explicitly: it must be a destination or this line must say so.
+    extraNamespaces: [kube-system]
     clusterResources:
       - {group: "", kind: Namespace}
       - {group: admissionregistration.k8s.io, kind: MutatingWebhookConfiguration}
