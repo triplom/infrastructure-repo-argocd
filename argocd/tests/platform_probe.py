@@ -4,7 +4,7 @@
 usage: platform_probe.py COMMAND ARGS...
   children ENV APPS_JSON SAMPLES_TSV T0   CSV of every child but root: layer, wave, kind of source, chart, version, namespace, sync, health, seconds from T0 to its creation and to its first Synced and Healthy sample
   charts ENV APPS_JSON VERSIONS_ENV       CSV of the chart children: live chart, version, repository, release and values files against the pins of versions.env (equal: yes|no)
-  order-ok APPS_JSON SAMPLES_TSV          "ok", or the children that were created more than SLACK seconds before a child of a lower wave was first seen Healthy
+  order-ok APPS_JSON SAMPLES_TSV          "ok", or the children that were created more than SLACK seconds before a child of a lower wave was first seen Synced and Healthy
   not-ready APPS_JSON                     names of the Applications that are not Synced and Healthy
   routes ENV APPS_JSON HTTPROUTES_JSON    CSV of the HTTPRoute objects of the cluster: the Gateway's answer (Accepted, ResolvedRefs of the parents) and the health of the Application that holds the route
   app-state APPS_JSON NAME                sync/health of one Application, and its first condition or operation message (one line)

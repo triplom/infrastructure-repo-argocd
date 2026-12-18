@@ -133,7 +133,7 @@ def main(d):
         for e in envs:
             msg = platform_probe.order_problems(str(raw / f"{e}-final-applications.json"), str(raw / f"{e}-samples.tsv"))
             rows.append([e, "yes" if not msg else "NO", "; ".join(msg) or "none"])
-        add("The order of the waves: whether any child was created more than 3 seconds before a child of a lower wave was first seen Healthy (platform_probe.py order-ok).",
+        add("The order of the waves: whether any child was created more than 3 seconds before a child of a lower wave was first seen Synced and Healthy (platform_probe.py order-ok).",
             table(["Cluster", "Order held", "Violations"], rows), "`raw/<env>-final-applications.json`, `raw/<env>-samples.tsv`")
     conv = read_csv(d / "converge.csv")
     host = read_csv(d / "host.csv")
