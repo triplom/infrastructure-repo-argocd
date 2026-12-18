@@ -24,7 +24,7 @@ MEANING = {
     "build_started->image_pushed": "build, smoke test and publish of the images",
     "image_pushed->manifest_committed": "verification jobs of the build workflow (anonymous pull, pull by a KIND cluster) and the tag commit",
     "manifest_committed->change_detected": "from the tag commit to the first record of the Application that names it: ArgoCD's refresh finds the commit (polling: up to the interval plus the jitter; webhook: GitHub's delivery to the relay and the refresh it asks for), resolves, renders and compares it",
-    "change_detected->apply_started": "from that first record to the start of ArgoCD's sync operation for the revision (the controller's own start time)",
+    "change_detected->apply_started": "from that first record to the start of ArgoCD's sync operation for the revision (the controller's own start time, whole seconds): below its resolution, the records of the watch give the order and the delay in milliseconds",
     "apply_started->apply_finished": "ArgoCD's sync operation: the resources are applied (not yet Ready)",
     "apply_finished->all_ready": "from the end of the operation to the last pod Ready (the rollout)",
     "manifest_committed->all_ready": "the deploy latency: from the tag commit to Ready pods (the interval comparable with the push scenario)",
@@ -35,6 +35,10 @@ MEANING = {
 def load(path):
     p = pathlib.Path(path)
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def default(value, fallback):
+    return f"default ({fallback})" if value in (None, "", "-") else value
 
 
 def seconds(a, b):
@@ -69,7 +73,7 @@ def main(d):
     if status:
         add(f"How ArgoCD learns about a change in this run (variant {status['recorded_variant']} of spec 006: poll is ArgoCD as installed, webhook a long fallback interval and the relay).",
             table(["Recorded variant", "Controller interval", "Controller jitter", "Repo-server interval", "Webhook secret", "Relay", "Consistent"],
-                  [[status["recorded_variant"], status["live_controller_interval"] or "default (120 s)", status["live_controller_jitter"] or "default (60 s)", status["live_repo_server_interval"] or "default (180 s)",
+                  [[status["recorded_variant"], default(status["live_controller_interval"], "120 s"), default(status["live_controller_jitter"], "60 s"), default(status["live_repo_server_interval"], "180 s"),
                     "no" if not status["webhook_secret_present"] else "yes", "no" if not status["relay_present"] else "yes", status["consistent"]]]), "`detection-status.json`")
     rows = []
     if (d / "events.jsonl").exists():
@@ -126,7 +130,7 @@ def main(d):
             if not c[2] and c2 and c2 in (r.get("sync_revision"), r.get("spec_operation_revision"), r.get("op_revision")):
                 c[2] = r["arrived"]
         gaps = sum(1 for r in watch if r.get("gap"))
-        add(f"What the watch of the Application objects recorded: the records per application (in all, and since the change was pushed), the arrival of the first record that names the tag commit `{short(c2)}`, and the gaps of the watch ({gaps}).",
+        add(f"What the watch of the Application objects recorded: the records per application (in all, and since the change was pushed), the arrival of the first record that names the tag commit `{short(c2)}` (`-`: the refresh of that application after the tag commit came after the watch was stopped), and the gaps of the watch ({gaps}).",
             table(["Application", "Records", "Since the push", "First record naming the tag commit (UTC)"], [[k, v[0], v[1], v[2] or "-"] for k, v in per.items()]), "`watch.jsonl`")
         body = []
         for r in watch:
@@ -141,8 +145,6 @@ def main(d):
         if rj:
             body = [[j["name"], j["started_utc"], j["completed_utc"], seconds(j["started_utc"], j["completed_utc"]), j["conclusion"]] for j in rj["jobs"]]
             add(f"The jobs of the real `ci-pipeline` run that {title} started (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
-            steps = [[j["name"], s["name"][:60], s["started_utc"], seconds(s["started_utc"], s["completed_utc"]), s["conclusion"]] for j in rj["jobs"] for s in j["steps"] if s["started_utc"] and s["completed_utc"] and seconds(s["started_utc"], s["completed_utc"]) >= 5]
-            add(f"The steps of those jobs that lasted five seconds or more ({title}).", table(["Job", "Step", "Started (UTC)", "Seconds", "Conclusion"], steps), f"`ci/{label}/run.json`")
         im = load(d / "ci" / label / "images.json")
         if im:
             add(f"The images the build reported for the run of {title}.", table(["Image", "Tag", "State", "Digest"], [[i["name"], i["tag"], i["state"], (i.get("digest") or "-")[:19]] for i in im]), f"`ci/{label}/images.json`")
