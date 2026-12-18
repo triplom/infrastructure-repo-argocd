@@ -52,4 +52,8 @@ jobs:
         run: argocd/tests/detection_stub_test.sh
 
       - name: Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)
+        # Cloudflare publishes the name of a new quick tunnel late (2 to 22 minutes were reported on 2026-12-15 to 2026-12-17, cloudflare/cloudflared#1835; two of three runs of this job on 2026-12-18
+        # failed at 300 s with the tunnel registered and the name unresolvable): the wait for the public URL is 12 minutes here, the job limit above leaves room for the two switches that need it.
+        env:
+          DETECTION_DNS_WAIT: '720'
         run: argocd/tests/detection.sh

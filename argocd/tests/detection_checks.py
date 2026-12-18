@@ -115,6 +115,7 @@ def check_detection(root, res):
 
     check_script(root, res)
     check_test_diagnostics(root, res)
+    check_workflow_wait(root, res)
     check_docs(root, res)
 
 
@@ -161,6 +162,14 @@ def check_test_diagnostics(root, res):
               "argocd/tests/detection.sh switch() must call diagnose() when set-detection.sh fails: at the end of the run only the last switch's log is left and the relay is gone")
 
 
+def check_workflow_wait(root, res):
+    w = read(root, ".github/workflows/argocd-detection.yaml") if exists(root, ".github/workflows/argocd-detection.yaml") else ""
+    m = re.search(r"DETECTION_DNS_WAIT:\s*'?(\d+)'?", w)
+    res.check(m is not None and int(m.group(1)) >= 600,
+              "argocd-detection.yaml: the hosted test waits at least 10 minutes for the name of a quick tunnel (cloudflare/cloudflared#1835)",
+              "the acceptance step of .github/workflows/argocd-detection.yaml must set DETECTION_DNS_WAIT to 600 or more: Cloudflare publishes the names of new quick tunnels 2 to 22 minutes late (#1835)")
+
+
 def check_docs(root, res):
     d = read(root, "docs/detection.md") if exists(root, "docs/detection.md") else ""
     need = ("set-detection.sh", "120", "60", "180", "revision cache", "relay", "trycloudflare", "webhook.github.secret", "X-Hub-Signature-256", "smee", "fallback")
@@ -188,6 +197,7 @@ def mutations(sub, append, create):
         ("gate has a second proxied location", append(G, "\nlocation = /api/version { proxy_pass http://argocd-server.argocd.svc:80; }\n")),
         ("gate answers 200 for other paths", sub(G, r"return 404;", "return 200;")),
         ("a failed detection run says nothing about the relay", sub("argocd/tests/detection.sh", r'if \[ "\$\{rc\}" -ne 0 \] \|\| \[ "\$\{FAILED\}" -ne 0 \]; then diagnose; fi', "")),
+        ("the hosted test waits 300 s for the name of a quick tunnel", sub(".github/workflows/argocd-detection.yaml", r"DETECTION_DNS_WAIT: '720'", "DETECTION_DNS_WAIT: '300'")),
         ("a failed switch is not diagnosed where it happens", sub("argocd/tests/detection.sh", r'  if \[ "\$\{RC\}" -ne 0 \]; then echo "set-detection.sh \$\{v\} \(sequence \$\{SEQ\}\) exited \$\{RC\}" >&2; diagnose; fi\n', "")),
         ("the script probes the tunnel before it registered", sub(SCRIPT, r"Registered tunnel connection", "Your quick Tunnel has been created")),
         ("script prints the secret", append(SCRIPT, '\nlog "secret is ${WEBHOOK_SECRET}"\n')),
