@@ -2,7 +2,7 @@
 """Probes of the platform test (spec 008): small questions about raw `kubectl get -o json` files and the samples of the run, so that the shell test stays readable.
 
 usage: platform_probe.py COMMAND ARGS...
-  children ENV APPS_JSON SAMPLES_TSV T0   CSV of every child but root: layer, wave, kind of source, chart, version, namespace, sync, health, seconds from T0 to its creation and to its first Healthy sample
+  children ENV APPS_JSON SAMPLES_TSV T0   CSV of every child but root: layer, wave, kind of source, chart, version, namespace, sync, health, seconds from T0 to its creation and to its first Synced and Healthy sample
   charts ENV APPS_JSON VERSIONS_ENV       CSV of the chart children: live chart, version, repository, release and values files against the pins of versions.env (equal: yes|no)
   order-ok APPS_JSON SAMPLES_TSV          "ok", or the children that were created more than SLACK seconds before a child of a lower wave was first seen Healthy
   not-ready APPS_JSON                     names of the Applications that are not Synced and Healthy
@@ -36,11 +36,12 @@ def children(path):
     return [a for a in items(path) if a["metadata"]["name"] != "root"]
 
 
-def first_healthy(samples):
+def first_ready(samples):
+    """Per Application, the epoch second of the first sample that says Synced AND Healthy (a child whose first resources are Healthy while its sync is still running is not ready)."""
     first = {}
     for line in open(samples):
         parts = line.rstrip("\n").split("\t")
-        if len(parts) == 4 and parts[3] == "Healthy" and parts[1] not in first:
+        if len(parts) == 4 and parts[2] == "Synced" and parts[3] == "Healthy" and parts[1] not in first:
             first[parts[1]] = int(parts[0])
     return first
 
@@ -59,7 +60,7 @@ def versions(path):
 
 
 def order_problems(apps, samples):
-    fh = first_healthy(samples)
+    fh = first_ready(samples)
     msgs = []
     kids = children(apps)
     for a in kids:
@@ -69,9 +70,9 @@ def order_problems(apps, samples):
             if wave_of(b) < wave_of(a):
                 h = fh.get(b["metadata"]["name"])
                 if h is None:
-                    msgs.append(f"{b['metadata']['name']} was never seen Healthy")
+                    msgs.append(f"{b['metadata']['name']} was never seen Synced and Healthy")
                 elif created + SLACK < h:
-                    msgs.append(f"{n} (wave {wave_of(a)}) was created {h - created}s before {b['metadata']['name']} (wave {wave_of(b)}) was first Healthy")
+                    msgs.append(f"{n} (wave {wave_of(a)}) was created {h - created}s before {b['metadata']['name']} (wave {wave_of(b)}) was first Synced and Healthy")
     return sorted(set(msgs))
 
 
@@ -87,8 +88,8 @@ def main(argv):
     cmd = argv[1]
     if cmd == "children":
         env, apps, samples, t0 = argv[2], argv[3], argv[4], int(argv[5])
-        fh = first_healthy(samples)
-        print("environment,application,layer,wave,source,chart,version,namespace,sync,health,seconds_to_created,seconds_to_healthy")
+        fh = first_ready(samples)
+        print("environment,application,layer,wave,source,chart,version,namespace,sync,health,seconds_to_created,seconds_to_ready")
         for a in sorted(children(apps), key=lambda x: (wave_of(x) + 0, x["metadata"]["name"])):
             spec, st, md = a["spec"], a.get("status", {}), a["metadata"]
             chart = (spec.get("sources") or [{}])[0] if "sources" in spec else {}

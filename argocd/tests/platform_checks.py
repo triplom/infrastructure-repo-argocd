@@ -300,6 +300,14 @@ def check_route_health(root, res):
               f"{HEALTH_CM}: the HTTPRoute override must be removed or read status.parents[].conditions Accepted (the Gateway exists now)")
 
 
+def check_app_health(root, res):
+    cm = rc.load(root, HEALTH_CM) or {}
+    lua = (cm.get("data") or {}).get("resource.customizations.health.argoproj.io_Application", "")
+    res.check('sync.status ~= "Synced"' in lua and 'operationState.phase == "Running"' in lua,
+              "argocd-cm: a child Application is Healthy for the root only when it is Synced and no operation of it is running (the next wave waits for the whole chart, not for its CRDs)",
+              f"{HEALTH_CM}: the health of argoproj.io/Application must be Progressing while status.sync.status is not Synced or an operation is Running (found by the live run: the monitoring manifests and the applications were created while kube-prometheus-stack was still installing, because its CRDs were Healthy)")
+
+
 def check_files_and_ci(root, res):
     missing = [f for f in FILES if not rc.exists(root, f)]
     res.check(not missing, "the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)", f"missing: {missing}")
@@ -317,6 +325,7 @@ def check_platform(root, res):
     check_secret_step(root, res)
     check_root_sources(root, res)
     check_route_health(root, res)
+    check_app_health(root, res)
     if not rc.exists(root, "versions.env") or not rc.exists(root, "root-app/values.yaml"):
         res.check(False, "", "versions.env and root-app/values.yaml are required")
         return
@@ -368,6 +377,8 @@ def mutations(sub, append, create, remove):
         ("root.sh forgets the Grafana Secret", sub("argocd/root.sh", r"grafana-admin-secret\.sh", "grafana-secret-later.sh", count=0)),
         ("root.sh ignores the sources of a chart child", sub("argocd/root.sh", r"\{\.spec\.source\}\{\.spec\.sources\}", "{.spec.source}")),
         ("root.sh does not drop the empty comparedTo.source of a chart child", sub("argocd/root.sh", r'\{ gsub\(/\\\{"repoURL":""\\\}/, "", \$5\) \} ', "")),
+        ("a child Application is Healthy for the root while its sync is not finished", sub(HEALTH_CM, r'obj\.status\.sync\.status ~= "Synced"', 'false')),
+        ("a child Application is Healthy for the root while an operation of it is running", sub(HEALTH_CM, r'obj\.status\.operationState\.phase == "Running"', 'false')),
         ("root.sh holds a password", append("argocd/root.sh", "\nadminPassword=admin\n")),
         ("the HTTPRoute health is 'Healthy once it exists' again", sub(HEALTH_CM, r"^data:\n", "data:\n  resource.customizations.health.gateway.networking.k8s.io_HTTPRoute: |\n    hs = {}\n    hs.status = \"Healthy\"\n    return hs\n")),
         ("the workflow forgets the chart digests", sub(WORKFLOW, r"argocd/verify-charts\.sh", "echo skipped", count=0)),

@@ -371,7 +371,7 @@ spec:
   source: {repoURL: ${REPO_URL}, targetRevision: ${REVISION}, path: argocd/tests/fixtures/forbidden-kind}
   destination: {server: https://kubernetes.default.svc, namespace: kube-public}
 EOF
-  wait_until 120 bash -c "kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application neg-kind -o jsonpath='{.status.operationState.phase}' | grep -q Failed" || echo "note: neg-kind did not fail within 120 s"
+  wait_until 120 bash -c "kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application neg-kind -o jsonpath='{.status.operationState.syncResult.resources[*].message}' | grep -q 'is not permitted in project'" || echo "note: neg-kind has no refusal to show after 120 s"
   wait_until 60 bash -c "kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application neg-repo -o jsonpath='{.status.conditions[*].type}' | grep -q InvalidSpecError" || echo "note: neg-repo has no InvalidSpecError after 60 s"
   wait_until 60 bash -c "kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application neg-namespace -o jsonpath='{.status.conditions[*].type}' | grep -q InvalidSpecError" || echo "note: neg-namespace has no InvalidSpecError after 60 s"
   snap "${e}" negative
@@ -418,12 +418,15 @@ EOF
   check "${e} control: with the health check of the pinned ArgoCD an HTTPRoute whose Gateway does not exist is not Healthy (${s1})" bash -c "[ '${s1}' = Progressing ]"
   snap "${e}" control-upstream
   kc "${e}" apply --server-side --force-conflicts --field-manager test-fixture -f "${HERE}/fixtures/argocd-cm-httproute-healthy.yaml" >/dev/null
+  # a change of argocd-cm is not applied to the health already computed: the controller reassesses it at the next refresh of the Application, so ask for one
+  kc "${e}" -n argocd annotate application route-control argocd.argoproj.io/refresh=hard --overwrite >/dev/null
   t0="$(date +%s)"
   wait_until 120 bash -c "[ \"\$(kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application route-control -o jsonpath='{.status.health.status}')\" = Healthy ]" || echo "note: route-control is not Healthy after 120 s"
   s2="$(kc "${e}" -n argocd get application route-control -o jsonpath='{.status.health.status}')"
   echo "${e},the old override (Healthy once it exists),orphan,${s2}" >>"${DATA}/routes.csv"
   check "${e} control: with the old override the same route counts as Healthy (${s2}, after $(($(date +%s) - t0)) s): it hid a route that nothing accepts" bash -c "[ '${s2}' = Healthy ]"
   kc "${e}" -n argocd patch configmap argocd-cm --type=json -p '[{"op":"remove","path":"/data/resource.customizations.health.gateway.networking.k8s.io_HTTPRoute"}]' >/dev/null
+  kc "${e}" -n argocd annotate application route-control argocd.argoproj.io/refresh=hard --overwrite >/dev/null
   wait_until 120 bash -c "[ \"\$(kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' -n argocd get application route-control -o jsonpath='{.status.health.status}')\" = Progressing ]" || echo "note: route-control is not Progressing after 120 s"
   s3="$(kc "${e}" -n argocd get application route-control -o jsonpath='{.status.health.status}')"
   echo "${e},the override removed again,orphan,${s3}" >>"${DATA}/routes.csv"

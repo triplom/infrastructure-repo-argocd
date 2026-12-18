@@ -55,13 +55,13 @@ def main(d):
 
     apps = read_csv(d / "applications.csv")
     if apps:
-        add("Platform and monitoring Applications of each cluster, installed from Git by `argocd/root.sh` and nothing else: layer, wave (order), kind of source, chart and version, namespace, final state and the seconds from the start of `root.sh` to the creation of the child and to its first Healthy sample (sampled every 2 s).",
-            table(["Cluster", "Application", "Layer", "Wave", "Source", "Chart or path", "Version", "Namespace", "Sync", "Health", "Created (s)", "Healthy (s)"],
-                  [[r["environment"], r["application"], r["layer"], r["wave"], r["source"], r["chart"] if r["source"] == "chart" else r["version"], r["version"] if r["source"] == "chart" else "-", r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_healthy"]] for r in apps if r["layer"] in ("platform", "monitoring")]),
+        add("Platform and monitoring Applications of each cluster, installed from Git by `argocd/root.sh` and nothing else: layer, wave (order), kind of source, chart and version, namespace, final state and the seconds from the start of `root.sh` to the creation of the child and to its first Synced and Healthy sample (sampled every 2 s).",
+            table(["Cluster", "Application", "Layer", "Wave", "Source", "Chart or path", "Version", "Namespace", "Sync", "Health", "Created (s)", "Synced and Healthy (s)"],
+                  [[r["environment"], r["application"], r["layer"], r["wave"], r["source"], r["chart"] if r["source"] == "chart" else r["version"], r["version"] if r["source"] == "chart" else "-", r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_ready"]] for r in apps if r["layer"] in ("platform", "monitoring")]),
             "`applications.csv` (built from `raw/<env>-final-applications.json` and `raw/<env>-samples.tsv`)")
         add("The applications that follow the platform: they become Healthy only after the layers before them (wave 10), with the route accepted by the Gateway.",
-            table(["Cluster", "Application", "Wave", "Namespace", "Sync", "Health", "Created (s)", "Healthy (s)"],
-                  [[r["environment"], r["application"], r["wave"], r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_healthy"]] for r in apps if r["layer"] == "apps"]),
+            table(["Cluster", "Application", "Wave", "Namespace", "Sync", "Health", "Created (s)", "Synced and Healthy (s)"],
+                  [[r["environment"], r["application"], r["wave"], r["namespace"], r["sync"], r["health"], r["seconds_to_created"], r["seconds_to_ready"]] for r in apps if r["layer"] == "apps"]),
             "`applications.csv`")
     charts = read_csv(d / "charts.csv")
     if charts:

@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "${SCRIPT_DIR}/lib/common.sh"
 
-ROOT_TIMEOUT="${ROOT_TIMEOUT:-600}"
+ROOT_TIMEOUT="${ROOT_TIMEOUT:-1200}"
 REVISION="main"
 VALUES=""
 GRAFANA_SECRET=1

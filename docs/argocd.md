@@ -76,7 +76,7 @@ Each cluster runs ONE environment. `argocd/root.sh [--revision REV] [--values FI
 
 1. it locks down the built-in `default` project (no sources, no destinations: every Application has to name a project that says what it may do) and applies the `root` project (this repository only, namespace `argocd` only, Applications and AppProjects only);
 2. it applies the root Application, which renders the chart `root-app/` with the parameters `environment` and `targetRevision` (strings; `HEAD` is refused, as is anything that is not a plain branch or tag name; the default is `main`);
-3. it waits, with an explicit timeout (`--timeout`, default 600 s), until the root is Synced and Healthy and so is every child; otherwise it prints which Application is not ready and why, and exits 1.
+3. it waits, with an explicit timeout (`--timeout`, default 1200 s: the real platform converged in about 430 s on dev, measured by `argocd/tests/platform.sh`), until the root is Synced and Healthy and so is every child; otherwise it prints which Application is not ready and why, and exits 1.
 
 The chart creates the AppProjects `platform`, `monitoring` and `apps` (wave -20), then the children of the layers in this order: `platform` (wave -10), `monitoring` (0), `apps` (10). A child is called `<name>-<environment>`, follows `apps/<name>/overlays/<environment>` and deploys into the namespace `<name>-<environment>`; the three environments therefore render identically except for the environment name. The children are the standard application set `app1`, `app2` and `php-web-app` (the demo page shows its environment); the lists `platform` and `monitoring` are empty until spec 008 fills them.
 
