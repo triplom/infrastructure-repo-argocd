@@ -18,6 +18,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import detection_checks  # noqa: E402  (spec 006: change-detection variants)
+import platform_checks  # noqa: E402  (spec 008: platform and monitoring)
 import promotion_checks  # noqa: E402  (spec 007: promotion by pull request)
 import root_checks  # noqa: E402  (spec 005: the root application)
 
@@ -183,6 +184,7 @@ def run_checks(root):
     root_checks.check_root(root, res)
     detection_checks.check_detection(root, res)
     promotion_checks.check_promotion(root, res)
+    platform_checks.check_platform(root, res)
     return res
 
 
@@ -192,7 +194,7 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure/argocd", "docs", ".github", "root-app", "apps", "kind", "scripts/promote"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
             if os.path.exists(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
@@ -224,6 +226,12 @@ def self_test():
         def restore_legacy(root):
             os.makedirs(os.path.join(root, "infrastructure/argocd/base"), exist_ok=True)
             open(os.path.join(root, "infrastructure/argocd/base/install.yaml"), "w").write("# legacy\n")
+
+        def remove(rel):
+            def f(root):
+                p = os.path.join(root, rel)
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+            return f
 
         def create(rel, text):
             def f(root):
@@ -290,6 +298,7 @@ def self_test():
         ]
         muts += detection_checks.mutations(sub, append, create)
         muts += promotion_checks.mutations(sub, append, create)
+        muts += platform_checks.mutations(sub, append, create, remove)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)
