@@ -315,6 +315,9 @@ def check_ui_window(root, res):
     res.check(src != "" and "is not loopback" in src and "port must be between 1024 and 65000" in src and not shown,
               f"{f}: the window to ArgoCD and to Grafana through the Gateway refuses a non-loopback API server and a privileged port, and prints no password or token",
               f"{f} must refuse a kubeconfig whose API server is not loopback and a port below 1024, and must never print a password, a token or the injected header ({shown[:2]})")
+    res.check("limit.daemon = True" in src and "threading.Timer(a.seconds, stop)" in src,
+              f"{f}: the timer that limits the window is a daemon thread (the process ends when the server stops)",
+              f"{f}: the Timer that enforces --seconds must be a daemon thread, otherwise the process lives on after SIGTERM until the timer fires (found when the screenshots were taken)")
     res.check("argocd-initial-admin-secret" in src and "grafana-admin" in src and "gitops-gateway-tls" in src and "create_default_context(cadata=ca)" in src,
               f"{f}: the passwords are read from the Secrets inside the process, and Grafana is reached through the Gateway with the CA of the cluster verified",
               f"{f} must read argocd-initial-admin-secret and grafana-admin in-process and verify the Gateway certificate against the ca.crt of gitops-gateway-tls")
@@ -410,6 +413,7 @@ def mutations(sub, append, create, remove):
         ("a child Application is Healthy for the root while its sync is not finished", sub(HEALTH_CM, r'obj\.status\.sync\.status ~= "Synced"', 'false')),
         ("a child Application is Healthy for the root while an operation of it is running", sub(HEALTH_CM, r'obj\.status\.operationState\.phase == "Running"', 'false')),
         ("the window prints the injected header", append("argocd/tests/ui_window.py", "\nprint(inject)\n")),
+        ("the window timer keeps the process alive after the stop", sub("argocd/tests/ui_window.py", r"    limit\.daemon = True[^\n]*\n", "")),
         ("the window does not verify the Gateway certificate", sub("argocd/tests/ui_window.py", r"create_default_context\(cadata=ca\)", "_create_unverified_context()")),
         ("the live test forgets the self-test of the static checks", sub("argocd/tests/platform.sh", r"offline static-selftest ", "offline static-selftest-skipped ")),
         ("the live test does not wait for a quiet host after the offline checks", sub("argocd/tests/platform.sh", r"      sleep 10\n", "      :\n")),

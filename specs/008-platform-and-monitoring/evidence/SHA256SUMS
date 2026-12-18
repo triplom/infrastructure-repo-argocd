@@ -3,6 +3,7 @@ f03ec01bbf295ce234de3828f93885eef679763f23d5fe2d31f9da37d39f1ef8  ./applications
 6ce3a72999fa78a08e7642579a589a7b701035fd369f4d04798bc42b9970f3ac  ./checks.tsv
 9938ff9ef3d30534eb89df7761a4d10f971218218cd2d65abb3ededd18629130  ./converge.csv
 678cc9a7ff982cf1c31bcf279ba7f0a8242ac2f8ff0501a9d45494d8fa319741  ./env-manifest.json
+dbca54512431103863c2ecbb04b5d24d4f4f130fa880b506b0927a9af53231e8  ./figure-map.md
 d90081dfb9a7902afca3466153e8fdd3b7c97ee1eadec81bc3c13f7ff3635e59  ./footprint.csv
 0346dd25648a4cfeb6fc99b0a95e94a314e39784469342773ccba04e56f1edbd  ./gateway.csv
 c224246c06be390c5497c6613b55839e4f71c99facacc23ac1cdcea9beea45d7  ./host.csv
@@ -72,6 +73,10 @@ ed6c90d96b11c306d7b24d3391cb4d70d5d33ce1423eb9eabeae2653304edde1  ./raw/quality-
 4950411df6063d589419f85727085d90222516634f66d27babd3e6dadc7a9b97  ./raw/verify-charts-test.log
 7cc12b99c7313738a23f9a2184a45cde7250f586944e4141965ddade69da12a4  ./raw/verify-charts.log
 55c422817676b44ea86ebb61bcadfd3c9fca24a498d1a93358544aa7e3c16b69  ./routes.csv
+04d92f6fe91c1ea46caba03a084fb3c94961f6d60b9d1fe843263e6515908c2f  ./screenshots/README.md
+fc5107f23d5e5c81aad6ceef90e8c4fbda58cfc573b250b8008e854866011af7  ./screenshots/argocd-applications-table-dev-01.png
+22886702c2323cde1a9e38f71c9e4590ed8780a4a671a84495285275a71a29b1  ./screenshots/argocd-root-tree-dev-01.png
+85a10dad7f3d2cfaab93aec28e1d6c5c2bf396efec6f1b64b1f2020580309252  ./screenshots/grafana-gitops-apps-dev-01.png
 b4e07268a71c545f8ddcfa16645609033aece2120917221a061437d16d62f940  ./screenshots/platform-01.png
 e017352bc09eda6de41ca81199c38d9634f7c57a5f43be93c3a890e612569cd4  ./screenshots/platform-02.png
 6a55039ae1329bb448001891ca7be3fa6a591aa82a2fe328554261df09ffa6c9  ./screenshots/platform-03.png
