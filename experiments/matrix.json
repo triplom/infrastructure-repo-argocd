@@ -1,0 +1,127 @@
+{
+  "schema": "gitops-matrix/1",
+  "scenarios": [
+    {
+      "ids": [
+        "first-deploy"
+      ],
+      "sub_spec": "013b",
+      "stimulus": "an empty dev cluster with the delivery mechanism installed; the three applications appear from Git",
+      "push": "a dispatch of `deploy-apps` builds (nothing new: the images exist), commits no new tag and applies `--all` (`docs/cd.md`, push)",
+      "pull": "the root application renders and syncs the three Applications (`docs/argocd.md`, \"The root application\")",
+      "recorded": "the events of the chain, the manual actions (push: the dispatch; pull: `root.sh`)"
+    },
+    {
+      "ids": [
+        "incremental-change"
+      ],
+      "sub_spec": "013a",
+      "stimulus": "a source change of `app1` pushed to `main`",
+      "push": "the 008 chain: build, tag commit, apply on the runner (`docs/cd.md`, push; `docs/events.md`)",
+      "pull": "the 009 chain: build, tag commit, ArgoCD notices (polling: within the interval, the repo-server cache and per-Application jitter; webhook: the delivery) (`docs/detection.md`, `docs/events.md`)",
+      "recorded": "the 9 events and their intervals; the outcome"
+    },
+    {
+      "ids": [
+        "rollback"
+      ],
+      "sub_spec": "013b",
+      "stimulus": "`git revert` of the change of `incremental-change`, pushed",
+      "push": "the same chain with the old image, which exists: nothing is built (`specs/008-push-instrumentation/evidence/real/`, push)",
+      "pull": "the same (`specs/009-pull-instrumentation/evidence/real-polling/`)",
+      "recorded": "the chain of the revert; steps to roll back (1: the revert)"
+    },
+    {
+      "ids": [
+        "drift-scale"
+      ],
+      "sub_spec": "013b",
+      "stimulus": "`kubectl scale` of a Deployment of dev to 5 replicas",
+      "push": "stays until the next apply; not detected (`docs/cd.md`, push: \"No continuous reconciliation\")",
+      "pull": "detected (OutOfSync) and reverted by self-heal (`root-app/templates/_helpers.tpl`; tested in `argocd/tests/root.sh`)",
+      "recorded": "`drift_injected`, `drift_detected` (pull), `drift_corrected`; for push also the manual dispatch that corrects it"
+    },
+    {
+      "ids": [
+        "drift-edit"
+      ],
+      "sub_spec": "013b",
+      "stimulus": "`kubectl set image` of a Deployment to another existing immutable tag",
+      "push": "same as `drift-scale`",
+      "pull": "same as `drift-scale`",
+      "recorded": "same"
+    },
+    {
+      "ids": [
+        "drift-delete"
+      ],
+      "sub_spec": "013b",
+      "stimulus": "`kubectl delete` of a Deployment",
+      "push": "stays missing until the next apply (`docs/cd.md`, push)",
+      "pull": "recreated by self-heal (`argocd/tests/root.sh`)",
+      "recorded": "same"
+    },
+    {
+      "ids": [
+        "bad-image"
+      ],
+      "sub_spec": "013c",
+      "stimulus": "a **bad release**: a source change of `app1` that builds, passes the smoke test (which runs the image outside Kubernetes) and exits at start when `KUBERNETES_SERVICE_HOST` is set",
+      "push": "the apply's rollout wait fails after its timeout, the job is red, the Deployment stays applied (`docs/cd.md`, push: \"A rollout that does not finish\")",
+      "pull": "the sync reports success, the new pods crash-loop, the Application is Progressing and then Degraded; the previous ReplicaSet keeps serving (a hypothesis: no document of this repository states it yet; the run documents it)",
+      "recorded": "`reported`, `reached`, `service_kept`, time to the report, manual actions (the revert)"
+    },
+    {
+      "ids": [
+        "invalid-manifest"
+      ],
+      "sub_spec": "013c",
+      "stimulus": "a commit that changes only `apps/app1/base`: valid YAML that the API server refuses",
+      "push": "nothing starts; a dispatch of `deploy-apps` is refused before the apply by the server-side dry run, the cluster unchanged (`docs/cd.md`, push: \"A failure before the apply leaves the objects unchanged\")",
+      "pull": "ArgoCD syncs by itself and the sync fails, with retries (5, backoff 5 s to 3 min, `root-app/templates/_helpers.tpl`); nothing is applied (a hypothesis to be observed)",
+      "recorded": "as above"
+    },
+    {
+      "ids": [
+        "api-outage"
+      ],
+      "sub_spec": "013c",
+      "stimulus": "the node container of the throw-away cluster paused for a fixed time at the delivery moment of the treatment (push: the apply job has started; pull: the first record naming the new revision), during an `incremental-change`",
+      "push": "the apply fails or waits; the run is red and a person re-runs it (`docs/cd.md`, push: \"Git is ahead of the cluster\")",
+      "pull": "ArgoCD retries and converges when the API is back (the retry policy is in `root-app/templates/_helpers.tpl`; the outcome is a hypothesis)",
+      "recorded": "as above; the pause is recorded"
+    },
+    {
+      "ids": [
+        "scale-3",
+        "scale-5",
+        "scale-10"
+      ],
+      "sub_spec": "013d",
+      "stimulus": "the first deploy of N applications (the three real ones, and synthetic copies for 5 and 10)",
+      "push": "one apply of `--all`, applications in sequence (`docs/cd.md`, push)",
+      "pull": "the controller syncs the Applications, in parallel where the waves allow (`docs/argocd.md`)",
+      "recorded": "time to all Ready; the work of the delivery mechanism over the interval"
+    },
+    {
+      "ids": [
+        "promotion"
+      ],
+      "sub_spec": "013e",
+      "stimulus": "`dev` to `qa` (and `qa` to `prod`, once, with the owner's approval of the Environment)",
+      "push": "`promote-apps` after the Environment gate: one job commits the target overlay and applies (`docs/cd.md`, push)",
+      "pull": "a pull request that changes the target overlay only; ArgoCD applies it after the merge (`docs/promotion.md`)",
+      "recorded": "files and lines per promotion; manual actions"
+    },
+    {
+      "ids": [
+        "bootstrap"
+      ],
+      "sub_spec": "013e",
+      "stimulus": "an empty host: cluster, the delivery mechanism, platform, monitoring, applications",
+      "push": "the sequence of the push specs 002 to 007 (`docs/kind-clusters.md`, `docs/runner.md`, push)",
+      "pull": "the sequence of the pull specs 002 to 008 (`docs/kind-clusters.md`, `docs/argocd.md`)",
+      "recorded": "steps, commands, time to the baseline"
+    }
+  ]
+}

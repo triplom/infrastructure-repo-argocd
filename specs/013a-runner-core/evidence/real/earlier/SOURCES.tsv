@@ -1,0 +1,4 @@
+treatment	spec	repository	path	commit
+push	spec 008	infrastructure-repo	specs/008-push-instrumentation/evidence/real/intervals.csv	6eca93d9362993365c9c35c42ed43a8f4ddd55b0
+pull-polling	spec 009	infrastructure-repo-argocd	specs/009-pull-instrumentation/evidence/real-polling/intervals.csv	4815fa7aae95de1f35df773db5c9055d54655047
+pull-webhook	spec 009	infrastructure-repo-argocd	specs/009-pull-instrumentation/evidence/real-webhook/intervals.csv	4815fa7aae95de1f35df773db5c9055d54655047

@@ -1,0 +1,70 @@
+{
+    "branch": "013a-runner-core",
+    "commit": "bb2ba3e782abdf3fe52f5cf4aa64ca85e669d120",
+    "conclusion": "failure",
+    "created_utc": "2026-12-19T21:23:41Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-19T21:28:45Z",
+            "conclusion": "failure",
+            "name": "experiments-checks",
+            "started_utc": "2026-12-19T21:23:48Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "failure",
+                    "name": "Unit tests of the runner and proof that they fail when the code is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "skipped",
+                    "name": "The matrix and its document agree",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "skipped",
+                    "name": "Static checks and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50541487642/job/155950115328"
+        }
+    ],
+    "run_id": 50541487642,
+    "status": "completed",
+    "updated_utc": "2026-12-19T21:28:45Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50541487642"
+}

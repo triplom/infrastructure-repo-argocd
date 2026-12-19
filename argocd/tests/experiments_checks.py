@@ -1,0 +1,220 @@
+"""Static checks of the experiment runner (spec 013a): the safety rules of the real runs (explicit kubeconfig, no use-context, no forced push, no `|| true`, no shell strings, the user's
+kubeconfig never named, `--github` required), the contract with the pipelines and scripts the drivers call, no treatment name in the scenarios, the matrix and its document in agreement,
+every expectation sourced, the fields of the result documented.
+
+Called by static_checks.py (run_checks); `mutations()` gives the deliberate drifts of its self-test. No cluster and no network needed.
+"""
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "experiments")))
+
+RUN = "experiments/run.py"
+XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py")
+MATRIX = "experiments/matrix.json"
+TABLES = "experiments/matrix_tables.py"
+DOC = "docs/validation-matrix.md"
+TEST = "experiments/tests/runner_test.py"
+WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
+FILES = (RUN, *XP, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md")
+PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
+                "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
+                "argocd/tests/events_tables.py")
+PUSH_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "scripts/cd/apply-env.sh", "runner/publish-kubeconfigs.sh", "scripts/platform/gateway-api-crds.sh", "scripts/cd/tests/fixtures/servicemonitor-crd.yaml",
+                "scripts/cd/tests/events_tables.py", "scripts/events/push_events.py")
+FORBIDDEN = (
+    (r"use-context|set-context", "changes the current kubectl context"),
+    (r"\|\|\s*true", "masks a failure with `|| true`"),
+    (r"--force|--force-with-lease|\"-f\",\s*\"origin\"", "forces a push"),
+    (r"\[skip ci\]", "carries the CI-skip marker in a message"),
+    (r"shell\s*=\s*True", "runs a command string through a shell"),
+    (r"(?<![A-Z_])KUBECONFIG\b", "sets or reads the KUBECONFIG environment variable (the kubeconfig is always an explicit file)"),
+    (r"pending_deployments", "approves a deployment"),
+)
+TREATMENT_NAMES = re.compile(r"\b(PushDriver|PullDriver|PullPollDriver|PullHookDriver)\b|ctx\.treatment\s*[=!]=|[\"'](push|pull-polling|pull-webhook|argocd|deploy-apps|ci-pipeline)[\"']")
+SOURCE = re.compile(r"`([\w./-]+\.(?:md|tpl|sh|yaml|py|json)|[\w./-]+/)`")
+
+
+def read(root, rel):
+    with open(os.path.join(root, rel), encoding="utf-8") as f:
+        return f.read()
+
+
+def exists(root, rel):
+    return os.path.exists(os.path.join(root, rel))
+
+
+def push_repo(root):
+    env = os.environ.get("PUSH_REPO")
+    cand = [env] if env else []
+    cand.append(os.path.abspath(os.path.join(root, "..", "..", "push-based", "infrastructure-repo")))
+    return next((c for c in cand if c and os.path.isdir(c) and not os.path.islink(root)), None)
+
+
+def constant(code, name):
+    m = re.search(rf'^\s*{name}\s*=\s*(.+)$', code, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def strip_comment_lines(text):
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
+def check_sources(root, res, data):
+    push = push_repo(root)
+    ids = {i for s in data["scenarios"] for i in s["ids"]}
+    bad = []
+    for s in data["scenarios"]:
+        for column, repo in (("push", push), ("pull", root)):
+            cell = s[column]
+            same = re.match(r"^same as `([\w-]+)`", cell)
+            if same:
+                if same.group(1) not in ids:
+                    bad.append(f"{s['ids'][0]}/{column}: 'same as {same.group(1)}' names no scenario")
+                continue
+            sources = SOURCE.findall(cell)
+            if not sources and "hypothesis" not in cell:
+                bad.append(f"{s['ids'][0]}/{column}: no source and not marked a hypothesis")
+            for p in sources:
+                if repo is not None and not os.path.exists(os.path.join(repo, p)):
+                    bad.append(f"{s['ids'][0]}/{column}: `{p}` does not exist in the {'push' if column == 'push' else 'pull'} repository")
+    res.check(not bad, "every expectation of the matrix cites a document, a script or an evidence directory that exists, is marked a hypothesis, or says 'same as' another scenario"
+              + ("" if push else " (the push repository is not next to this checkout: its sources are not checked)"), "; ".join(bad))
+
+
+def check_experiments(root, res):
+    missing = [f for f in FILES if not exists(root, f)]
+    res.check(not missing, "the runner, its tests, the matrix, its document, its workflow and the spec exist", f"missing: {missing}")
+    if missing:
+        return
+    code = {f: read(root, f) for f in (RUN, *XP)}
+    # 1. the safety rules, on every line of code and comment of the runner (not of its tests, which name the rules)
+    problems = []
+    for f, text in code.items():
+        for rx, why in FORBIDDEN:
+            if re.search(rx, text):
+                problems.append(f"{f}: {why}")
+    res.check(not problems, "the runner never changes a context, masks a failure, forces a push, skips CI, uses a shell string, reads KUBECONFIG or approves a deployment", "; ".join(problems))
+    bad = []
+    for f, text in code.items():
+        for m in re.finditer(r"\[\"kubectl\"([^\]]*)\]", text):
+            if f != "experiments/xp/core.py" or '"--kubeconfig"' not in m.group(1):
+                bad.append(f)
+        if re.search(r"(?<!\w)\.kube(?!\w)", text) and f != "experiments/xp/core.py":
+            bad.append(f"{f} names a kube directory")
+    res.check(not bad, "kubectl is called only through Ctx.kubectl with the explicit kubeconfig, and only core.py names the user's ~/.kube (to read its checksum)", f"{sorted(set(bad))}")
+    core = code["experiments/xp/core.py"]
+    res.check(bool(re.search(r"def real_kube_sha\(\):.*?open\(f, \"rb\"\)", core, re.S)) and not re.search(r"\.kube[^\n]*\"[wa]b?\"", core), "the user's kubeconfig is only read (its checksum), never written", "core.py must open ~/.kube/config for reading only")
+    check_args = re.search(r"def check_args\(a\):\s*\n\s*if not a\.github:", code[RUN])
+    res.check(bool(check_args) and "--github" in code[RUN], "the runner refuses without --github before it does anything", "run.py check_args must refuse when --github is absent, as its first test")
+    res.check("loopback_kubeconfig" in code["experiments/xp/core.py"] and re.search(r"127\\.0\\.0\\.1", code["experiments/xp/core.py"]) is not None, "the loopback rule of principle IX is in the runner", "core.py must hold loopback_kubeconfig")
+
+    # 2. the scenarios do not know the treatments
+    scen = strip_comment_lines(code["experiments/xp/scenarios.py"])
+    scen = re.sub(r'""".*?"""', "", scen, flags=re.S)
+    names = TREATMENT_NAMES.findall(scen)
+    res.check(not names, "the scenario module names no treatment (the differences are in the drivers)", f"found {names}")
+    msg = constant(code["experiments/xp/scenarios.py"], "CHANGE_MESSAGE")
+    res.check(bool(msg) and "skip ci" not in msg and "update dev image tags" not in msg, "the message of the change neither skips CI nor imitates the tag commit of the pipeline's bot", f"CHANGE_MESSAGE is {msg}")
+
+    # 3. the contract with the pipelines and the scripts
+    drv = code["experiments/xp/drivers.py"]
+    wf_pull = constant(drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else "", "workflow")
+    res.check(wf_pull == '"ci-pipeline.yaml"' and exists(root, ".github/workflows/ci-pipeline.yaml"), "the pull driver reads the runs of .github/workflows/ci-pipeline.yaml", "drivers.py PullDriver.workflow must name an existing workflow file: ci-pipeline.yaml")
+    pull_log = constant(drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else "", "log_job")
+    collector = read(root, "scripts/events/argocd_events.py") if exists(root, "scripts/events/argocd_events.py") else ""
+    build_job = re.search(r'^BUILD_JOB, BUILD_STEP = "([^"]+)"', collector, re.M)
+    res.check(bool(build_job) and pull_log == f'"{build_job.group(1)}"', "the job whose log the pull driver keeps is the build job the collector reads", f"drivers.py PullDriver.log_job {pull_log} is not argocd_events.py BUILD_JOB")
+    alltext = "\n".join(code.values())
+    missing = [p for p in PULL_SCRIPTS if not exists(root, p)]
+    unused = [p for p in PULL_SCRIPTS if os.path.basename(p) not in alltext]
+    res.check(not missing and not unused, "every script and fixture the pull driver calls exists, and the driver names it", f"missing {missing}; not named in drivers.py {unused}")
+    push = push_repo(root)
+    push_wf = constant(drv.split("class PushDriver", 1)[1].split("class PullDriver", 1)[0] if "class PushDriver" in drv else "", "workflow")
+    push_log = constant(drv.split("class PushDriver", 1)[1].split("class PullDriver", 1)[0] if "class PushDriver" in drv else "", "log_job")
+    res.check(push_wf == '"deploy-apps.yaml"' and push_log == '"Apply to dev"', "the push driver reads the runs of deploy-apps.yaml and keeps the log of 'Apply to dev'", f"drivers.py PushDriver has workflow {push_wf} and log_job {push_log}")
+    unused = [p for p in PUSH_SCRIPTS if os.path.basename(p) not in alltext]
+    res.check(not unused, "the driver of the push treatment names every script of the push repository it calls", f"not named in the drivers: {unused}")
+    if push:
+        missing = [p for p in PUSH_SCRIPTS if not os.path.exists(os.path.join(push, p))]
+        wf = os.path.join(push, ".github", "workflows", "deploy-apps.yaml")
+        job_ok = False
+        if os.path.isfile(wf):
+            with open(wf, encoding="utf-8") as f:
+                job_ok = re.search(r"^\s+name: Apply to dev\s*$", f.read(), re.M) is not None
+        res.check(not missing and job_ok, "every script the push driver calls exists in the push repository, and deploy-apps.yaml has the job 'Apply to dev'", f"missing {missing}; job {job_ok}")
+    treatments = re.findall(r'^\s+treatment = "([^"]+)"', drv, re.M)
+    sys.path.insert(0, os.path.join(root, "scripts", "events"))
+    try:
+        import events as E
+        known = set(E.TREATMENTS)
+    except ImportError:
+        known = set()
+    finally:
+        sys.path.pop(0)
+    res.check(sorted(treatments) == ["pull-polling", "pull-webhook", "push"] and set(treatments) <= known, "the drivers are the three treatments of the shared schema", f"drivers.py treatments {treatments}; schema {sorted(known)}")
+
+    # 4. the matrix, its document and its sources
+    try:
+        data = json.loads(read(root, MATRIX))
+    except ValueError as e:
+        res.check(False, "", f"{MATRIX} is not JSON: {e}")
+        return
+    import matrix_tables as M
+    doc = read(root, DOC)
+    try:
+        in_doc = M.document_table(doc)
+    except ValueError as e:
+        in_doc = str(e)
+    res.check(in_doc == M.table(data), "the table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
+    ids = {i for s in data["scenarios"] for i in s["ids"]}
+    name = re.search(r'^NAME = "([^"]+)"', code["experiments/xp/scenarios.py"], re.M)
+    res.check(bool(name) and name.group(1) in ids and 'SCENARIOS = {NAME:' in code["experiments/xp/scenarios.py"], "every scenario the runner implements is a row of the matrix", f"scenarios.py NAME {name.group(1) if name else None} is not in {sorted(ids)}")
+    check_sources(root, res, data)
+    from xp import results as R
+    undocumented = [k for k in R.FIELDS if f"`{k}`" not in doc]
+    res.check(not undocumented, "every field of result.json is described in docs/validation-matrix.md", f"undocumented: {undocumented}")
+    res.check(all(f"`{c}`" in doc for c in R.CLASSES) or all(c in doc for c in R.CLASSES), "every outcome class is defined in docs/validation-matrix.md", f"classes {R.CLASSES}")
+
+    # 5. the workflow runs the tests
+    wf = strip_comment_lines(read(root, WORKFLOW_FILE))
+    res.check("experiments/tests/runner_test.py" in wf and "--self-test" in wf and "argocd/tests/static-checks.sh" in wf, "the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks", f"{WORKFLOW_FILE} must run runner_test.py, --self-test and static-checks.sh")
+
+
+def mutations(sub, append, create):
+    """Deliberate drifts of the self-test: (name, function(root))."""
+    return [
+        ("the runner forces a push", append("experiments/xp/gitops.py", '\nFORCED = ["git", "push", "--force"]\n')),
+        ("the runner changes the kubectl context", append("experiments/xp/drivers.py", "\n# kubectl config use-context kind-dev-cluster\n")),
+        ("the runner masks a failure", append("experiments/run.py", '\nMASK = "kind get clusters || true"\n')),
+        ("the runner skips CI in a message", append("experiments/xp/gitops.py", '\nSKIP = "chore: x [skip ci]"\n')),
+        ("the runner runs a string through a shell", append("experiments/xp/core.py", '\nimport subprocess as _s\n_s.run("ls", shell=True)\n')),
+        ("the runner reads KUBECONFIG", append("experiments/xp/core.py", '\nK = os.environ.get("KUBECONFIG")\n')),
+        ("the runner calls kubectl without a kubeconfig", append("experiments/xp/drivers.py", '\nBARE = ["kubectl", "get", "pods"]\n')),
+        ("the runner names the user's kube directory", append("experiments/xp/drivers.py", '\nHOME_KUBE = "~/.kube/config"\n')),
+        ("the user's kubeconfig is opened for writing", sub("experiments/xp/core.py", r'with open\(f, "rb"\) as h:', 'with open(f, "wb") as h:')),
+        ("the runner approves a deployment", append("experiments/xp/gitops.py", '\nAPPROVE = "repos/x/y/actions/runs/1/pending_deployments"\n')),
+        ("the runner runs without --github", sub(RUN, r"    if not a\.github:", "    if False:")),
+        ("the scenario names a treatment", append("experiments/xp/scenarios.py", '\nT = "pull-polling"\n')),
+        ("the scenario names a driver", append("experiments/xp/scenarios.py", "\nD = PushDriver\n")),
+        ("the message of the change skips CI", sub("experiments/xp/scenarios.py", r"\(the same run reverts it\)", "(the same run reverts it) [skip ci]")),
+        ("the message of the change imitates the bot's", sub("experiments/xp/scenarios.py", r'^CHANGE_MESSAGE = "test\(013a\)', 'CHANGE_MESSAGE = "chore: update dev image tags to x test(013a)')),
+        ("the pull driver reads another workflow", sub("experiments/xp/drivers.py", r'    workflow = "ci-pipeline.yaml"', '    workflow = "ci.yaml"')),
+        ("the pull driver keeps the log of another job", sub("experiments/xp/drivers.py", r'    log_job = "Build images / build-images"', '    log_job = "Build"')),
+        ("the push driver reads another workflow", sub("experiments/xp/drivers.py", r'    workflow = "deploy-apps.yaml"', '    workflow = "deploy.yaml"')),
+        ("the push driver keeps the log of another job", sub("experiments/xp/drivers.py", r'    log_job = "Apply to dev"', '    log_job = "Apply"')),
+        ("the pull driver calls a script that does not exist", sub("experiments/xp/drivers.py", r"argocd/set-detection\.sh", "argocd/detect.sh", 0)),
+        ("the push driver calls a script that does not exist", sub("experiments/xp/drivers.py", r"runner/publish-kubeconfigs\.sh", "runner/publish.sh", 0)),
+        ("a treatment is not in the shared schema", sub("experiments/xp/drivers.py", r'    treatment = "pull-webhook"', '    treatment = "pull-hook"')),
+        ("the document's table differs from the matrix", sub(DOC, r"`first-deploy`", "`first-deployment`", 1)),
+        ("a scenario of the runner is not in the matrix", sub("experiments/xp/scenarios.py", r'^NAME = "incremental-change"', 'NAME = "incremental-changes"')),
+        ("an expectation cites a document that does not exist", sub(MATRIX, r"docs/argocd\.md", "docs/nope.md", 1)),
+        ("an expectation has no source", sub(MATRIX, r"stays missing until the next apply \(`docs/cd.md`, push\)", "stays missing until the next apply")),
+        ("a field of the result is not described", sub(DOC, r"`lines_changed`", "`lines`", 0)),
+        ("an outcome class is not defined", sub(DOC, r"false-success", "false-win", 0)),
+        ("the workflow does not run the self-test", sub(WORKFLOW_FILE, r"--self-test", "--list", 0)),
+        ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"argocd/tests/static-checks\.sh", "argocd/tests/none.sh", 0)),
+    ]

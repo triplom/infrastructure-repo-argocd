@@ -1,0 +1,258 @@
+2026-12-19T21:23:49.2298176Z Current runner version: '2.338.2'
+2026-12-19T21:23:49.2327000Z ##[group]Runner Image Provisioner
+2026-12-19T21:23:49.2328075Z Hosted Compute Agent
+2026-12-19T21:23:49.2328769Z Version: 20261207.648
+2026-12-19T21:23:49.2329674Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T21:23:49.2330554Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T21:23:49.2331465Z Worker ID: {ecafb02f-c068-43b3-939c-3c27b7270691}
+2026-12-19T21:23:49.2332383Z Region: eastus2
+2026-12-19T21:23:49.2333112Z Cloud: Azure
+2026-12-19T21:23:49.2333986Z ##[endgroup]
+2026-12-19T21:23:49.2335737Z ##[group]Operating System
+2026-12-19T21:23:49.2336482Z Ubuntu
+2026-12-19T21:23:49.2337113Z 26.04.1
+2026-12-19T21:23:49.2337841Z LTS
+2026-12-19T21:23:49.2338485Z ##[endgroup]
+2026-12-19T21:23:49.2339182Z ##[group]Runner Image
+2026-12-19T21:23:49.2339931Z Image: ubuntu-26.04
+2026-12-19T21:23:49.2340635Z Version: 20261214.36.1
+2026-12-19T21:23:49.2342232Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T21:23:49.2344418Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T21:23:49.2345597Z ##[endgroup]
+2026-12-19T21:23:49.2347055Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T21:23:49.2349432Z Contents: read
+2026-12-19T21:23:49.2350266Z Metadata: read
+2026-12-19T21:23:49.2350938Z ##[endgroup]
+2026-12-19T21:23:49.2353572Z Secret source: Actions
+2026-12-19T21:23:49.2354865Z Cache mode: write
+2026-12-19T21:23:49.2356130Z Prepare workflow directory
+2026-12-19T21:23:49.2784112Z Prepare all required actions
+2026-12-19T21:23:49.2842299Z Getting action download info
+2026-12-19T21:23:49.5141241Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-19T21:23:49.7137909Z Complete job name: experiments-checks
+2026-12-19T21:23:49.7857696Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-19T21:23:49.7858542Z with:
+2026-12-19T21:23:49.7858981Z   repository: triplom/infrastructure-repo-argocd
+2026-12-19T21:23:49.7862498Z   token: ***
+2026-12-19T21:23:49.7862864Z   ssh-strict: true
+2026-12-19T21:23:49.7863236Z   ssh-user: git
+2026-12-19T21:23:49.7863603Z   persist-credentials: true
+2026-12-19T21:23:49.7864128Z   clean: true
+2026-12-19T21:23:49.7864501Z   sparse-checkout-cone-mode: true
+2026-12-19T21:23:49.7864920Z   fetch-depth: 1
+2026-12-19T21:23:49.7865271Z   fetch-tags: false
+2026-12-19T21:23:49.7865639Z   show-progress: true
+2026-12-19T21:23:49.7866001Z   lfs: false
+2026-12-19T21:23:49.7866348Z   submodules: false
+2026-12-19T21:23:49.7866709Z   set-safe-directory: true
+2026-12-19T21:23:49.7867115Z   allow-unsafe-pr-checkout: false
+2026-12-19T21:23:49.7867702Z ##[endgroup]
+2026-12-19T21:23:49.8696199Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-19T21:23:49.8698040Z ##[group]Getting Git version info
+2026-12-19T21:23:49.8699013Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-19T21:23:49.8700089Z [command]/usr/bin/git version
+2026-12-19T21:23:49.8716224Z git version 2.56.1
+2026-12-19T21:23:49.8732441Z ##[endgroup]
+2026-12-19T21:23:49.8744605Z Temporarily overriding HOME='/home/runner/work/_temp/7fb03da7-2b57-42a4-bbd2-9dd4581c5fbf' before making global git config changes
+2026-12-19T21:23:49.8748298Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T21:23:49.8750036Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-19T21:23:49.8804825Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-19T21:23:49.8808058Z ##[group]Determining repository object format
+2026-12-19T21:23:49.8809478Z ##[endgroup]
+2026-12-19T21:23:49.8810411Z ##[group]Initializing the repository
+2026-12-19T21:23:49.8813917Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-19T21:23:49.8998711Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T21:23:49.9000910Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T21:23:49.9001809Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T21:23:49.9002502Z hint: call:
+2026-12-19T21:23:49.9003018Z hint:
+2026-12-19T21:23:49.9003506Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T21:23:49.9004269Z hint:
+2026-12-19T21:23:49.9004819Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T21:23:49.9005618Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T21:23:49.9006271Z hint:
+2026-12-19T21:23:49.9006691Z hint: 	git branch -m <name>
+2026-12-19T21:23:49.9007151Z hint:
+2026-12-19T21:23:49.9007781Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T21:23:49.9065180Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-19T21:23:49.9094797Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-19T21:23:49.9295552Z ##[endgroup]
+2026-12-19T21:23:49.9296263Z ##[group]Disabling automatic garbage collection
+2026-12-19T21:23:49.9299363Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T21:23:49.9335646Z ##[endgroup]
+2026-12-19T21:23:49.9336532Z ##[group]Setting up auth
+2026-12-19T21:23:49.9337234Z Removing SSH command configuration
+2026-12-19T21:23:49.9340530Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T21:23:49.9370980Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T21:23:49.9687310Z Removing HTTP extra header
+2026-12-19T21:23:49.9692594Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T21:23:49.9729097Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T21:23:49.9965547Z Removing includeIf entries pointing to credentials config files
+2026-12-19T21:23:49.9970449Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T21:23:50.0000797Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T21:23:50.0239257Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T21:23:50.0273197Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:23:50.0302067Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:23:50.0331771Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:23:50.0360268Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:23:50.0386543Z ##[endgroup]
+2026-12-19T21:23:50.0387451Z ##[group]Fetching the repository
+2026-12-19T21:23:50.0392783Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +32b72df437da86ec8e1d4bcb8be851ba14e917c4:refs/remotes/pull/77/merge
+2026-12-19T21:23:51.1927957Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-19T21:23:51.1930194Z  * [new ref]         32b72df437da86ec8e1d4bcb8be851ba14e917c4 -> pull/77/merge
+2026-12-19T21:23:51.1935146Z ##[endgroup]
+2026-12-19T21:23:51.1936154Z ##[group]Determining the checkout info
+2026-12-19T21:23:51.1937373Z ##[endgroup]
+2026-12-19T21:23:51.1938339Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T21:23:51.2092756Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T21:23:51.2123710Z ##[group]Checking out the ref
+2026-12-19T21:23:51.2126053Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/77/merge
+2026-12-19T21:23:51.3192350Z Note: switching to 'refs/remotes/pull/77/merge'.
+2026-12-19T21:23:51.3193436Z 
+2026-12-19T21:23:51.3194463Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-19T21:23:51.3196394Z changes and commit them, and you can discard any commits you make in this
+2026-12-19T21:23:51.3198295Z state without impacting any branches by switching back to a branch.
+2026-12-19T21:23:51.3199375Z 
+2026-12-19T21:23:51.3200159Z If you want to create a new branch to retain commits you create, you may
+2026-12-19T21:23:51.3201732Z do so (now or later) by using -c with the switch command. Example:
+2026-12-19T21:23:51.3202438Z 
+2026-12-19T21:23:51.3202812Z   git switch -c <new-branch-name>
+2026-12-19T21:23:51.3203413Z 
+2026-12-19T21:23:51.3204190Z Or undo this operation with:
+2026-12-19T21:23:51.3205014Z 
+2026-12-19T21:23:51.3205666Z   git switch -
+2026-12-19T21:23:51.3206206Z 
+2026-12-19T21:23:51.3207143Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-19T21:23:51.3208232Z 
+2026-12-19T21:23:51.3210143Z HEAD is now at 32b72df Merge bb2ba3e782abdf3fe52f5cf4aa64ca85e669d120 into 6ccd85820bf6936dbed422cec17d82901500bc41
+2026-12-19T21:23:51.3214650Z ##[endgroup]
+2026-12-19T21:23:51.3437316Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T21:23:51.3463309Z 32b72df437da86ec8e1d4bcb8be851ba14e917c4
+2026-12-19T21:23:51.3688769Z ##[group]Run scripts/ci/install-tools.sh gates
+2026-12-19T21:23:51.3690107Z [36;1mscripts/ci/install-tools.sh gates[0m
+2026-12-19T21:23:51.3730380Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T21:23:51.3731697Z ##[endgroup]
+2026-12-19T21:23:51.5837887Z installed shellcheck 0.12.0 (sha256 verified)
+2026-12-19T21:23:51.7116116Z installed actionlint 1.7.12 (sha256 verified)
+2026-12-19T21:23:51.9944245Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-19T21:23:52.1795117Z installed kubeconform 0.8.0 (sha256 verified)
+2026-12-19T21:23:52.3821757Z installed gitleaks 8.30.1 (sha256 verified)
+2026-12-19T21:23:52.8556658Z installed helm 3.22.2 (sha256 verified)
+2026-12-19T21:23:55.4987341Z installed yamllint 1.38.0 (pip, version pinned)
+2026-12-19T21:23:55.4988527Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+2026-12-19T21:23:55.5366970Z ##[group]Run python3 experiments/tests/runner_test.py
+2026-12-19T21:23:55.5367615Z [36;1mpython3 experiments/tests/runner_test.py[0m
+2026-12-19T21:23:55.5368202Z [36;1mpython3 experiments/tests/runner_test.py --self-test[0m
+2026-12-19T21:23:55.5405071Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T21:23:55.5405422Z ##[endgroup]
+2026-12-19T21:24:03.4517625Z ............s..........................................................................
+2026-12-19T21:24:03.4518128Z ----------------------------------------------------------------------
+2026-12-19T21:24:03.4518523Z Ran 87 tests in 7.827s
+2026-12-19T21:24:03.4518666Z 
+2026-12-19T21:24:03.4518758Z OK (skipped=1)
+2026-12-19T21:28:43.5462384Z ok   self-test: 'two values that agree within the sum of the uncertainties differ' is caught
+2026-12-19T21:28:43.5463090Z ok   self-test: 'a difference beyond the uncertainties is within' is caught
+2026-12-19T21:28:43.5464084Z FAIL self-test: cannot apply the defect 'the known cause is given for a value that is within' (pattern not found in cell_tables.py)
+2026-12-19T21:28:43.5465315Z ok   self-test: 'the hosted pipeline is not named as the cause' is caught
+2026-12-19T21:28:43.5465883Z ok   self-test: 'the timers are named as the cause for every treatment' is caught
+2026-12-19T21:28:43.5466450Z ok   self-test: 'a service that was not observed is reported kept' is caught
+2026-12-19T21:28:43.5466982Z ok   self-test: 'the failed checks are counted as passed' is caught
+2026-12-19T21:28:43.5467546Z ok   self-test: 'an interval the earlier run did not measure is compared' is caught
+2026-12-19T21:28:43.5468090Z ok   self-test: 'the table of the document is not compared' is caught
+2026-12-19T21:28:43.5468605Z ok   self-test: 'a scenario is left out of the generated table' is caught
+2026-12-19T21:28:43.5469120Z ok   self-test: 'a reached change with a manual action is converged' is caught
+2026-12-19T21:28:43.5469775Z ok   self-test: 'a reported success that was not reached is not a false success' is caught
+2026-12-19T21:28:43.5470444Z ok   self-test: 'a failure with a lost service is contained' is caught
+2026-12-19T21:28:43.5471250Z ok   self-test: 'a failure that changed the cluster is contained' is caught
+2026-12-19T21:28:43.5471775Z ok   self-test: 'a malformed result is classified' is caught
+2026-12-19T21:28:43.5472192Z ok   self-test: 'an unknown reported value is accepted' is caught
+2026-12-19T21:28:43.5472786Z ok   self-test: 'a remote API server is accepted' is caught
+2026-12-19T21:28:43.5473328Z ok   self-test: 'a kubeconfig without a server is accepted' is caught
+2026-12-19T21:28:43.5474044Z ok   self-test: 'the host is quiet with little memory' is caught
+2026-12-19T21:28:43.5474538Z ok   self-test: 'the host is quiet under any load' is caught
+2026-12-19T21:28:43.5474987Z ok   self-test: 'a modified tree is clean' is caught
+2026-12-19T21:28:43.5475440Z ok   self-test: 'a failed check is not counted' is caught
+2026-12-19T21:28:43.5475943Z ok   self-test: 'an exception in a check stops the run' is caught
+2026-12-19T21:28:43.5476415Z ok   self-test: 'a wait never gives up' is caught
+2026-12-19T21:28:43.5476821Z ok   self-test: 'the revert is forced' is caught
+2026-12-19T21:28:43.5477278Z ok   self-test: 'the revert is not rebased when main moved' is caught
+2026-12-19T21:28:43.5477768Z ok   self-test: 'the revert does not fetch before it reverts' is caught
+2026-12-19T21:28:43.5478148Z ok   self-test: 'the author of the commits is a person' is caught
+2026-12-19T21:28:43.5478519Z ok   self-test: 'a change to an application without sources is made' is caught
+2026-12-19T21:28:43.5478915Z ok   self-test: 'the overlay tag is read from the local checkout' is caught
+2026-12-19T21:28:43.5479301Z ok   self-test: 'the gh calls are not retried' is caught
+2026-12-19T21:28:43.5479612Z ok   self-test: 'the run of another event is taken' is caught
+2026-12-19T21:28:43.5479960Z ok   self-test: 'a Deployment that is not Synced is converged' is caught
+2026-12-19T21:28:43.5480552Z ok   self-test: 'an operation pending is converged' is caught
+2026-12-19T21:28:43.5480874Z ok   self-test: 'the wrong revision is converged' is caught
+2026-12-19T21:28:43.5481178Z ok   self-test: 'the pods are not sorted' is caught
+2026-12-19T21:28:43.5481545Z ok   self-test: 'the validation output names the absolute path of the evidence' is caught
+2026-12-19T21:28:43.5481941Z ok   self-test: 'the push collector is given a treatment' is caught
+2026-12-19T21:28:43.5482310Z ok   self-test: 'the pull collector is given a flag it does not know' is caught
+2026-12-19T21:28:43.5482681Z ok   self-test: 'the pull collector is not given a treatment' is caught
+2026-12-19T21:28:43.5483042Z ok   self-test: 'the pre-flight failure does not stop the run' is caught
+2026-12-19T21:28:43.5483389Z ok   self-test: 'the observation starts after the change' is caught
+2026-12-19T21:28:43.5483916Z ok   self-test: 'the abort does not revert the change' is caught
+2026-12-19T21:28:43.5484305Z ok   self-test: 'the abort reverts a change that was reverted already' is caught
+2026-12-19T21:28:43.5484819Z ok   self-test: 'the abort does not remove what the run created' is caught
+2026-12-19T21:28:43.5485179Z ok   self-test: 'a restarted application is not noticed' is caught
+2026-12-19T21:28:43.5485510Z ok   self-test: 'the count of commits is not checked' is caught
+2026-12-19T21:28:43.5485913Z ok   self-test: 'the baseline tag is not checked after the revert' is caught
+2026-12-19T21:28:43.5486256Z ok   self-test: 'the revert may build an image' is caught
+2026-12-19T21:28:43.5486575Z ok   self-test: 'a run that did not succeed is accepted' is caught
+2026-12-19T21:28:43.5486892Z ok   self-test: 'the change is not reverted' is caught
+2026-12-19T21:28:43.5487221Z ok   self-test: 'the kubeconfig of the user is not compared' is caught
+2026-12-19T21:28:43.5487610Z ok   self-test: 'a cluster that is left is not noticed' is caught
+2026-12-19T21:28:43.5487944Z ok   self-test: 'a kept cluster is looked for' is caught
+2026-12-19T21:28:43.5488275Z ok   self-test: 'the cluster is not removed at the end' is caught
+2026-12-19T21:28:43.5488637Z ok   self-test: 'the push apply does not verify the registry' is caught
+2026-12-19T21:28:43.5489004Z ok   self-test: 'the push apply runs outside the clone' is caught
+2026-12-19T21:28:43.5489379Z ok   self-test: 'the kubeconfig is published before the baseline' is caught
+2026-12-19T21:28:43.5489772Z ok   self-test: 'the push abort leaves the kubeconfig published' is caught
+2026-12-19T21:28:43.5490192Z ok   self-test: 'the webhook does not wait for the name of the tunnel' is caught
+2026-12-19T21:28:43.5490595Z ok   self-test: 'the polling variant is recorded as the webhook' is caught
+2026-12-19T21:28:43.5490959Z ok   self-test: 'the recorded variant is not compared' is caught
+2026-12-19T21:28:43.5491302Z ok   self-test: 'the pull abort leaves the webhook' is caught
+2026-12-19T21:28:43.5491614Z ok   self-test: 'the watch is not stopped' is caught
+2026-12-19T21:28:43.5491942Z ok   self-test: 'the watch ignores the explicit kubeconfig' is caught
+2026-12-19T21:28:43.5492343Z ok   self-test: 'an operation that is running is a success' is caught
+2026-12-19T21:28:43.5492760Z ok   self-test: 'the scripts run with the tools of the user' is caught
+2026-12-19T21:28:43.5493119Z ok   self-test: 'the cluster is kept without --keep' is caught
+2026-12-19T21:28:43.5493443Z ok   self-test: 'the runner name is not redacted' is caught
+2026-12-19T21:28:43.5493919Z ok   self-test: 'the runner runs without --github' is caught
+2026-12-19T21:28:43.5494278Z ok   self-test: 'a leak of the user name is not found' is caught
+2026-12-19T21:28:43.5494602Z ok   self-test: 'the checksums leave a file out' is caught
+2026-12-19T21:28:43.5582300Z ##[error]Process completed with exit code 1.
+2026-12-19T21:28:43.5700196Z Post job cleanup.
+2026-12-19T21:28:43.6406183Z [command]/usr/bin/git version
+2026-12-19T21:28:43.6451375Z git version 2.56.1
+2026-12-19T21:28:43.6483012Z Temporarily overriding HOME='/home/runner/work/_temp/eb8496ba-2407-43f1-8a4f-60b559bd16a7' before making global git config changes
+2026-12-19T21:28:43.6484334Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T21:28:43.6487742Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-19T21:28:43.6521196Z Removing SSH command configuration
+2026-12-19T21:28:43.6526647Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T21:28:43.6561584Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T21:28:43.6840901Z Removing HTTP extra header
+2026-12-19T21:28:43.6856668Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T21:28:43.6899356Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T21:28:43.7207834Z Removing includeIf entries pointing to credentials config files
+2026-12-19T21:28:43.7215256Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T21:28:43.7257253Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-19T21:28:43.7258679Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-19T21:28:43.7259646Z includeif.gitdir:/github/workspace/.git.path
+2026-12-19T21:28:43.7260823Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T21:28:43.7268714Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-19T21:28:43.7291489Z /home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:28:43.7309862Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-338829e0\-86da\-467e\-8daa\-be59c3d2b10b\.config
+2026-12-19T21:28:43.7338046Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-19T21:28:43.7358835Z /home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:28:43.7366582Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-338829e0\-86da\-467e\-8daa\-be59c3d2b10b\.config
+2026-12-19T21:28:43.7394982Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-19T21:28:43.7414795Z /github/runner_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:28:43.7420715Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-338829e0\-86da\-467e\-8daa\-be59c3d2b10b\.config
+2026-12-19T21:28:43.7450642Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-19T21:28:43.7471908Z /github/runner_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config
+2026-12-19T21:28:43.7479915Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-338829e0\-86da\-467e\-8daa\-be59c3d2b10b\.config
+2026-12-19T21:28:43.7515589Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T21:28:43.7766323Z Removing credentials config '/home/runner/work/_temp/git-credentials-338829e0-86da-467e-8daa-be59c3d2b10b.config'
+2026-12-19T21:28:43.7925066Z Cleaning up orphan processes

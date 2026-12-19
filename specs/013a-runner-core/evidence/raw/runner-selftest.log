@@ -1,0 +1,72 @@
+ok   self-test: 'two values that agree within the sum of the uncertainties differ' is caught
+ok   self-test: 'a difference beyond the uncertainties is within' is caught
+ok   self-test: 'the known cause is given for a value that is within' is caught
+ok   self-test: 'the hosted pipeline is not named as the cause' is caught
+ok   self-test: 'the timers are named as the cause for every treatment' is caught
+ok   self-test: 'a service that was not observed is reported kept' is caught
+ok   self-test: 'the failed checks are counted as passed' is caught
+ok   self-test: 'an interval the earlier run did not measure is compared' is caught
+ok   self-test: 'the table of the document is not compared' is caught
+ok   self-test: 'a scenario is left out of the generated table' is caught
+ok   self-test: 'a reached change with a manual action is converged' is caught
+ok   self-test: 'a reported success that was not reached is not a false success' is caught
+ok   self-test: 'a failure with a lost service is contained' is caught
+ok   self-test: 'a failure that changed the cluster is contained' is caught
+ok   self-test: 'a malformed result is classified' is caught
+ok   self-test: 'an unknown reported value is accepted' is caught
+ok   self-test: 'a remote API server is accepted' is caught
+ok   self-test: 'a kubeconfig without a server is accepted' is caught
+ok   self-test: 'the host is quiet with little memory' is caught
+ok   self-test: 'the host is quiet under any load' is caught
+ok   self-test: 'a modified tree is clean' is caught
+ok   self-test: 'a failed check is not counted' is caught
+ok   self-test: 'an exception in a check stops the run' is caught
+ok   self-test: 'a wait never gives up' is caught
+ok   self-test: 'the revert is forced' is caught
+ok   self-test: 'the revert is not rebased when main moved' is caught
+ok   self-test: 'the revert does not fetch before it reverts' is caught
+ok   self-test: 'the author of the commits is a person' is caught
+ok   self-test: 'a change to an application without sources is made' is caught
+ok   self-test: 'the overlay tag is read from the local checkout' is caught
+ok   self-test: 'the gh calls are not retried' is caught
+ok   self-test: 'the run of another event is taken' is caught
+ok   self-test: 'a Deployment that is not Synced is converged' is caught
+ok   self-test: 'an operation pending is converged' is caught
+ok   self-test: 'the wrong revision is converged' is caught
+ok   self-test: 'the pods are not sorted' is caught
+ok   self-test: 'the validation output names the absolute path of the evidence' is caught
+ok   self-test: 'the push collector is given a treatment' is caught
+ok   self-test: 'the pull collector is given a flag it does not know' is caught
+ok   self-test: 'the pull collector is not given a treatment' is caught
+ok   self-test: 'the pre-flight failure does not stop the run' is caught
+ok   self-test: 'the observation starts after the change' is caught
+ok   self-test: 'the abort does not revert the change' is caught
+ok   self-test: 'the abort reverts a change that was reverted already' is caught
+ok   self-test: 'the abort does not remove what the run created' is caught
+ok   self-test: 'a restarted application is not noticed' is caught
+ok   self-test: 'the count of commits is not checked' is caught
+ok   self-test: 'the baseline tag is not checked after the revert' is caught
+ok   self-test: 'the revert may build an image' is caught
+ok   self-test: 'a run that did not succeed is accepted' is caught
+ok   self-test: 'the change is not reverted' is caught
+ok   self-test: 'the kubeconfig of the user is not compared' is caught
+ok   self-test: 'a cluster that is left is not noticed' is caught
+ok   self-test: 'a kept cluster is looked for' is caught
+ok   self-test: 'the cluster is not removed at the end' is caught
+ok   self-test: 'the push apply does not verify the registry' is caught
+ok   self-test: 'the push apply runs outside the clone' is caught
+ok   self-test: 'the kubeconfig is published before the baseline' is caught
+ok   self-test: 'the push abort leaves the kubeconfig published' is caught
+ok   self-test: 'the webhook does not wait for the name of the tunnel' is caught
+ok   self-test: 'the polling variant is recorded as the webhook' is caught
+ok   self-test: 'the recorded variant is not compared' is caught
+ok   self-test: 'the pull abort leaves the webhook' is caught
+ok   self-test: 'the watch is not stopped' is caught
+ok   self-test: 'the watch ignores the explicit kubeconfig' is caught
+ok   self-test: 'an operation that is running is a success' is caught
+ok   self-test: 'the scripts run with the tools of the user' is caught
+ok   self-test: 'the cluster is kept without --keep' is caught
+ok   self-test: 'the runner name is not redacted' is caught
+ok   self-test: 'the runner runs without --github' is caught
+ok   self-test: 'a leak of the user name is not found' is caught
+ok   self-test: 'the checksums leave a file out' is caught

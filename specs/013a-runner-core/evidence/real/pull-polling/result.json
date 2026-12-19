@@ -1,0 +1,15 @@
+{
+  "class": "converged",
+  "files_touched": 1,
+  "lines_changed": 2,
+  "manual_actions": [],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "e2e-013a-20261219T205054Z",
+  "scenario": "incremental-change",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "pull-polling",
+  "unchanged": false
+}

@@ -1,0 +1,22 @@
+== experiments/tests/evidence.sh: exit codes
+suite	exit
+matrix and document agree	0
+runner tests	0
+runner self-test	0
+static checks	0
+static checks self-test	0
+
+== the tests of the runner
+----------------------------------------------------------------------
+Ran 87 tests in 8.052s
+
+OK
+== the deliberate defects of the runner
+72 defects caught
+none missed
+== the static checks
+argocd static checks: all passed
+== the static checks, deliberate drifts
+ok   self-test: 'an outcome class is not defined' is detected
+ok   self-test: 'the workflow does not run the self-test' is detected
+ok   self-test: 'the workflow does not run the static checks' is detected
