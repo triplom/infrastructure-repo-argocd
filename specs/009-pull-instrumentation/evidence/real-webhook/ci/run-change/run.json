@@ -1,0 +1,172 @@
+{
+    "branch": "main",
+    "commit": "9ed22825cb48d627dde3c2be235c90410f4b4e2b",
+    "conclusion": "success",
+    "created_utc": "2026-12-18T18:49:44Z",
+    "event": "push",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-18T18:50:16Z",
+            "conclusion": "success",
+            "name": "Build images / build-images",
+            "started_utc": "2026-12-18T18:49:50Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Decide whether to publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Log in to GHCR",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Build, smoke-test and publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Expose the result",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Upload build logs and images.json",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50364677697/job/155375552980"
+        },
+        {
+            "completed_utc": "2026-12-18T18:52:09Z",
+            "conclusion": "success",
+            "name": "Build images / verify-published",
+            "started_utc": "2026-12-18T18:50:22Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Anonymous pull of every image (empty Docker configuration)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50364677697/job/155375889625"
+        },
+        {
+            "completed_utc": "2026-12-18T18:52:25Z",
+            "conclusion": "success",
+            "name": "Update dev overlays",
+            "started_utc": "2026-12-18T18:52:16Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout main",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned kustomize (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Commit the dev tags (dev overlays only, serialised, [skip ci])",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout main",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50364677697/job/155377070052"
+        }
+    ],
+    "run_id": 50364677697,
+    "status": "completed",
+    "updated_utc": "2026-12-18T18:52:26Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50364677697"
+}

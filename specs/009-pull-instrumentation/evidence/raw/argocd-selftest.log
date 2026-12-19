@@ -1,0 +1,26 @@
+ok   self-test: 'a record that names the revision only by its status' is caught
+ok   self-test: 'the first record is the last one that names the revision' is caught
+ok   self-test: 'a refresh request from before the change counts' is caught
+ok   self-test: 'a gap before the detection is accepted' is caught
+ok   self-test: 'a watch that started after the change is accepted' is caught
+ok   self-test: 'an operation that did not succeed is accepted' is caught
+ok   self-test: 'an operation that is still running is accepted' is caught
+ok   self-test: 'an operation of another revision is taken' is caught
+ok   self-test: 'apply_started is the latest start' is caught
+ok   self-test: 'apply_finished is the arrival of the record' is caught
+ok   self-test: 'the attempts ignore the retry count' is caught
+ok   self-test: 'an application that is not in the change is read' is caught
+ok   self-test: 'a bookmark is a record' is caught
+ok   self-test: 'an error event of the stream is ignored' is caught
+ok   self-test: 'a cluster that is not loopback is watched' is caught
+ok   self-test: 'the watch does not ask for the watch events' is caught
+ok   self-test: 'a stream that ended is not a gap' is caught
+ok   self-test: 'two tag commits are accepted' is caught
+ok   self-test: 'a tag commit that does not descend from the commit is accepted' is caught
+ok   self-test: 'the message of any commit is a tag commit' is caught
+ok   self-test: 'a run that did not succeed is read' is caught
+ok   self-test: 'two runs of a commit are accepted' is caught
+ok   self-test: 'the first attempt of a rerun is read' is caught
+ok   self-test: 'any step is taken for the named one' is caught
+ok   self-test: 'a job without times is accepted' is caught
+ok   self-test: 'the revision is not required to be a full sha' is caught

@@ -5,7 +5,7 @@
 - [x] Evidence planned before implementation (plan.md, E1 to E10)
 - [x] Scope bounded: promotion (007), change detection (006), the ArgoCD events (009) and the experiments (010 to 013) are out of scope
 - [x] The design decisions D1 to D9 are written for the owner's review before the implementation is far (D10 was added by the live runs and is in the decision record)
-- [ ] Design reviewed by the owner (at the pull request)
+- [x] Design reviewed by the owner (D1 to D10 were listed for review in the pull request; the owner merged it on 2026-12-18)
 
 ## Analysis (filled at the end, 2026-12-18)
 Evidence: `../evidence/` (run at `75cd304`, 90 checks, 0 failed); `tables.md` numbers refer to it.
