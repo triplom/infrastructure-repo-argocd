@@ -37,6 +37,10 @@ class Fail(Exception):
     pass
 
 
+class NotDetected(Fail):
+    """The watch has no record of a drift after the injection: a finding about the treatment, not an error of the data (exit 3)."""
+
+
 def gh(*args):
     r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
@@ -134,7 +138,7 @@ def distill(doc, arrived):
         "spec_operation_revision": ((obj.get("operation") or {}).get("sync") or {}).get("revision"),
         "op_revision": (state.get("syncResult") or {}).get("revision") or (((state.get("operation") or {}).get("sync")) or {}).get("revision"),
         "op_phase": state.get("phase"), "op_started": state.get("startedAt"), "op_finished": state.get("finishedAt"), "retry_count": state.get("retryCount", 0),
-        "refresh": (meta.get("annotations") or {}).get(REFRESH), "health": (status.get("health") or {}).get("status"),
+        "refresh": (meta.get("annotations") or {}).get(REFRESH), "health": (status.get("health") or {}).get("status"), "created": meta.get("creationTimestamp"),
     }
 
 
@@ -224,13 +228,32 @@ def read_watch(path):
     return rows
 
 
-def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment):
+CREATED_DELAY = 2.5  # seconds: the creationTimestamp has a resolution of 1 s, the delivery of the event takes milliseconds
+
+
+def check_created(first, name, since):
+    """The first record of an Application that the stimulus created: its creation, delivered at once (a watch that connected late cannot satisfy this)."""
+    if first["type"] != "ADDED":
+        raise Fail(f"the first record of {name} is {first['type']}, not ADDED: the watch did not see the Application being created")
+    if not first.get("created"):
+        raise Fail(f"the first record of {name} has no creationTimestamp (a watch file of before spec 013b cannot be read with --created)")
+    created = E.parse_ts(E.from_github_ts(first["created"]))
+    if created + 1.0 <= E.parse_ts(since):
+        raise Fail(f"{name} existed before the stimulus (created {first['created']}, stimulus {since}): this is not a first deploy")
+    delay = E.parse_ts(first["arrived"]) - created
+    if delay > CREATED_DELAY:
+        raise Fail(f"the watch of {name} connected late: the record of its creation arrived {delay:.1f} s after its creationTimestamp (limit {CREATED_DELAY} s), so its first records may be missing")
+
+
+def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment, created=False):
     started, finished, detections = [], [], []
     for name in (f"{a}-{env}" for a in apps):
         mine = [r for r in rows if not r.get("gap") and r.get("app") == name]
         if not mine:
             raise Fail(f"the watch has no record of {name}")
-        if mine[0]["arrived"] > since:
+        if created:
+            check_created(mine[0], name, since)
+        elif mine[0]["arrived"] > since:
             raise Fail(f"the watch of {name} started after the change ({mine[0]['arrived']} is later than {since}): the first sign of the revision may have been missed")
         named = [r for r in rows if r.get("app") == name and names(r, revision)]
         if not named:
@@ -263,6 +286,55 @@ def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment
     return out
 
 
+def collect_drift(rows, app, env, since, run_id, scenario, treatment):
+    """The events of a live object changed by hand at `since`: the first record after it that reports the difference (OutOfSync, an operation request, or an operation not seen before), and the
+    sync operation(s) that follow. Only the Application of the drifted object is read."""
+    name = f"{app}-{env}"
+    mine = [r for r in rows if not r.get("gap") and r.get("app") == name]
+    if not mine:
+        raise Fail(f"the watch has no record of {name}")
+    if mine[0]["arrived"] > since:
+        raise Fail(f"the watch of {name} started after the injection ({mine[0]['arrived']} is later than {since}): the first sign of the drift may have been missed")
+    before = {r["op_started"] for r in mine if r["arrived"] < since and r.get("op_started")}
+
+    def signs(r):
+        out = []
+        if r.get("sync_status") == "OutOfSync":
+            out.append("sync-status")
+        if r.get("spec_operation_revision"):
+            out.append("operation-request")
+        if r.get("op_started") and r["op_started"] not in before:
+            out.append("operation-state")
+        return out
+
+    after = [r for r in mine if r["arrived"] >= since]
+    first = next((r for r in after if signs(r)), None)
+    if first is None:
+        raise NotDetected(f"no record of {name} after the injection ({since}) reports OutOfSync, an operation request or a new operation: ArgoCD did not report the drift in this watch")
+    for g in (r for r in rows if r.get("gap")):
+        if since <= g["arrived"] <= first["arrived"]:
+            raise Fail(f"the watch has a gap at {g['arrived']} between the injection and the first record of {name} that reports the drift ({g.get('reason')}): the true first record may be missing")
+    out = [E.make(run_id, scenario, treatment, "drift_detected", "argocd-api", first["arrived"], env, app, {"app": name, "rv": first["rv"], "named_by": "+".join(signs(first))})]
+    operations = {}
+    for r in after:
+        if r.get("op_started") and r["op_started"] not in before:
+            operations[r["op_started"]] = r
+    if not operations:
+        return out, "no sync operation after the injection: the drift was reported, nothing corrected it in this watch"
+    for started, last in operations.items():
+        if last["op_phase"] == "Running":
+            raise Fail(f"the operation of {name} started at {started} is not finished at the end of the watch (phase Running)")
+        if last["op_phase"] != "Succeeded":
+            raise Fail(f"the operation of {name} started at {started} ended in the phase {last['op_phase']}, not Succeeded")
+        if not last.get("op_finished"):
+            raise Fail(f"the operation of {name} started at {started} has no finishedAt")
+    first_start = min(E.from_github_ts(k) for k in operations)
+    last_finish = max(E.from_github_ts(v["op_finished"]) for v in operations.values())
+    out.append(E.make(run_id, scenario, treatment, "apply_started", "argocd-api", first_start, env, None, {"app": name}))
+    out.append(E.make(run_id, scenario, treatment, "apply_finished", "argocd-api", last_finish, env, app, {"app": name, "phase": "Succeeded", "operations": len(operations)}))
+    return out, f"{len(operations)} sync operation(s) after the injection"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="argocd_events.py")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -279,9 +351,14 @@ def main(argv=None):
     p.add_argument("--revision", required=True)
     p.add_argument("--since", required=True)
     p.add_argument("--app", action="append", required=True)
-    for p in (sub.choices["github"], sub.choices["watch"], sub.choices["events"]):
+    p.add_argument("--created", action="store_true")
+    p = sub.add_parser("drift")
+    p.add_argument("--watch", required=True)
+    p.add_argument("--since", required=True)
+    p.add_argument("--app", required=True)
+    for p in (sub.choices["github"], sub.choices["watch"], sub.choices["events"], sub.choices["drift"]):
         p.add_argument("--env", default="dev", choices=E.ENVS)
-    for p in (sub.choices["github"], sub.choices["events"]):
+    for p in (sub.choices["github"], sub.choices["events"], sub.choices["drift"]):
         p.add_argument("--file", required=True)
         p.add_argument("--run-id", required=True)
         p.add_argument("--scenario", required=True)
@@ -297,17 +374,25 @@ def main(argv=None):
             E.append(a.file, rows)
             print(f"collected {len(rows)} events of the run of {WORKFLOW} for {a.commit[:7]}; tag_commit={c2}")
             return 0
-        if not SHA_RE.match(a.revision):
+        if a.cmd == "events" and not SHA_RE.match(a.revision):
             raise E.Refused("--revision must be a full 40-character sha (ArgoCD records the full sha)")
         if not E.TS_RE.match(a.since):
             raise E.Refused("--since must be a timestamp of the schema (UTC, milliseconds)")
-        rows = collect_events(read_watch(a.watch), a.app, a.env, a.revision, a.since, a.run_id, a.scenario, a.treatment)
+        if a.cmd == "drift":
+            rows, note = collect_drift(read_watch(a.watch), a.app, a.env, a.since, a.run_id, a.scenario, a.treatment)
+            E.append(a.file, rows)
+            print(f"collected {len(rows)} events of ArgoCD for the drift of {a.app}-{a.env}: {note}")
+            return 0
+        rows = collect_events(read_watch(a.watch), a.app, a.env, a.revision, a.since, a.run_id, a.scenario, a.treatment, a.created)
         E.append(a.file, rows)
         print(f"collected {len(rows)} events of ArgoCD for the revision {a.revision[:7]}")
         return 0
     except E.Refused as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
+    except NotDetected as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 3
     except (Fail, ValueError, KeyError, OSError, subprocess.SubprocessError, RuntimeError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

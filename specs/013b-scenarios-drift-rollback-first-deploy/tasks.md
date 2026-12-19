@@ -5,7 +5,7 @@
 ## Part 1: the events (this repository and the push repository)
 ### Phase 1: Checks first
 - [ ] T001 `scripts/events/tests/events_test.py` (shared): the four events in the vocabulary; `chain_of`; the chain of `first-deploy` and of the drifts (order, optional and required events, `ready` refused in a drift, `manual_action` refused in `incremental-change`); `intervals` per chain; the default chain unchanged; each rule with a deliberate defect
-- [ ] T002 `scripts/events/tests/argocd_events_test.py`: `drift` (OutOfSync; an operation not seen before; gap; late watch; failed operation), `events --created` (ADDED within 2.5 s of `created`; an app that existed before; a late watch), `created` in the watch record; the real watch files of 013a give the same events as before (regression, P1-E3); a script that builds a drift watch file from a real one (`synthetic-`)
+- [ ] T002 `scripts/events/tests/argocd_events_test.py`: `drift` (OutOfSync; an operation not seen before; gap; late watch; failed operation), `events --created` (ADDED within 2.5 s of `created`; an app that existed before; a late watch), `created` in the watch record; the four real watch files of 009 and 013a give the same events as before (regression, P1-E3); the table generators of both repositories read the chain of the scenario
 - [ ] T003 `argocd/tests/events_checks.py` and `scripts/events/tests/static_checks.py`: `docs/events.md` equals the generated vocabulary and chain tables; the collector names the fields it reads; with their deliberate drifts
 ### Phase 2: Implementation
 - [ ] T004 `scripts/events/events.py` (vocabulary, `SCENARIO_CHAINS`, `chain_of`, `validate`, `intervals`, `chains` subcommand), `docs/events.md`
