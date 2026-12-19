@@ -5,7 +5,7 @@
 - [x] Evidence planned before implementation (plan.md, E1 to E9)
 - [x] Scope bounded: the harness and the scenarios (010), the analysis (011), the thesis text, and the real webhook run while Cloudflare does not publish quick-tunnel names are out of scope; the webhook variant is not simulated (D5; the name of the quick tunnel resolved on 2026-12-18 and the real run was made, see Outcome in spec.md)
 - [x] The design decisions D1 to D6 are written for the owner's review before the implementation starts
-- [ ] Design reviewed by the owner (at the pull request)
+- [x] Design reviewed by the owner (at the pull request: merged with the owner's go-ahead on 2026-12-19)
 
 ## Analysis against the evidence (2026-12-18)
 - [x] FR-001: `argocd_events.py` has `github`, `watch`, `events`; standard library, only `gh` and `kubectl`, explicit kubeconfig, loopback only (static check), no `|| true` (static check).
@@ -21,4 +21,4 @@
 - [x] SC-003: `main` holds the tree it had before plus eight net-zero commits; no cluster is left; `~/.kube/config` unchanged (a check of each run).
 - [x] SC-004: the webhook variant was run for real (`real-webhook/`); nothing was simulated.
 - [x] Decisions D1 to D6 written before the implementation; findings of the real runs added to the decision record, none changes a decision.
-- [ ] Design reviewed by the owner (at the pull request)
+- [x] Design reviewed by the owner (at the pull request: merged with the owner's go-ahead on 2026-12-19)
