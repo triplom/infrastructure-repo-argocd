@@ -29,3 +29,4 @@ copy push "spec 008" "${PUSH}" "infrastructure-repo" "specs/008-push-instrumenta
 copy pull-polling "spec 009" "${REPO}" "infrastructure-repo-argocd" "specs/009-pull-instrumentation/evidence/real-polling/intervals.csv"
 copy pull-webhook "spec 009" "${REPO}" "infrastructure-repo-argocd" "specs/009-pull-instrumentation/evidence/real-webhook/intervals.csv"
 python3 "${HERE}/cell_tables.py" compare "${DIR}"
+(cd "${DIR}" && { echo tables.md; find earlier -type f; } | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
