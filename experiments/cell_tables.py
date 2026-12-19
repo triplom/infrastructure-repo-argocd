@@ -17,11 +17,19 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "argocd", "tests")))
 from evidence_tables import read_csv, table  # noqa: E402
 
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
+HOSTED = "the GitHub-hosted pipeline (queue, build, verification), the same code in every treatment: its time varies from run to run and is not a property of the treatment"
 KNOWN_SPREAD = {
+    ("*", "change_pushed->build_started"): HOSTED,
+    ("*", "build_started->image_pushed"): HOSTED,
+    ("*", "image_pushed->manifest_committed"): HOSTED,
+    ("*", "change_pushed->all_ready"): "includes the hosted pipeline above",
     ("pull-polling", "manifest_committed->change_detected"): "set by ArgoCD's refresh timers (120 s plus 0 to 60 s of jitter for each Application, `docs/detection.md`): another value on every run",
     ("pull-polling", "manifest_committed->all_ready"): "includes the detection above",
-    ("pull-polling", "change_pushed->all_ready"): "includes the detection above",
 }
+
+
+def known_cause(treatment, name):
+    return KNOWN_SPREAD.get((treatment, name)) or KNOWN_SPREAD.get(("*", name)) or "-"
 
 
 def load_json(path):
@@ -93,10 +101,11 @@ def compare_tables(d):
                 continue
             (a, ua), (b, ub) = now[name], before[name]
             v = verdict(a - b, ua, ub)
-            rows.append([name, f"{a:.1f} ± {ua:.1f}", f"{b:.1f} ± {ub:.1f}", f"{a - b:+.1f}", v, KNOWN_SPREAD.get((t, name), "-") if v == "differs" else "-"])
+            rows.append([name, f"{a:.1f} ± {ua:.1f}", f"{b:.1f} ± {ub:.1f}", f"{a - b:+.1f}", v, known_cause(t, name) if v == "differs" else "-"])
         s = sources.get(t, {})
         add(f"{t}: the intervals of this run (runner) and of the earlier run of {s.get('spec', 'an earlier spec')} (seconds, with the uncertainty of the clock offset). 'within' means that the difference "
-            "is not larger than the sum of the two uncertainties; the note is given only for a difference whose cause is known.",
+            "is not larger than the sum of the two uncertainties. The uncertainty is that of the clock offset (about one second); it is not the variance from run to run, which only the repetition of "
+            "spec 010 measures. The note is given only for a difference whose cause is known.",
             table(["Interval", "Runner", "Earlier run", "Difference", "Versus the uncertainty", "Known cause"], rows), f"`{t}/intervals.csv`, `earlier/{t}.csv`")
     with open(os.path.join(d, "tables.md"), "w") as f:
         f.write("\n".join(parts) + "\n")

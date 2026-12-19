@@ -1093,7 +1093,19 @@ class TableTests(unittest.TestCase):
             text = cat(cell_tables.compare_tables(d))
         self.assertIn("| manifest_committed->change_detected | 163.4 ± 1.3 | 100.0 ± 1.3 | +63.4 | differs | set by ArgoCD's refresh timers", text)
         self.assertIn("| manifest_committed->all_ready | 177.6 ± 1.3 | 178.0 ± 1.3 | -0.4 | within | - |", text)
+        self.assertIn("not the variance from run to run", text)
         self.assertIn("| manifest_committed->all_ready | 31.7 ± 1.2 | 31.7 ± 1.2 | +0.0 | within | - |", text)
+
+    def test_the_hosted_pipeline_is_named_as_the_cause_for_every_treatment_and_the_timers_only_for_polling(self):
+        hosted = (("change_pushed->build_started", 20.0, 1.0), ("manifest_committed->change_detected", 163.4, 1.3))
+        with tempfile.TemporaryDirectory() as d:
+            self.runs(d, polling=hosted, earlier=(("change_pushed->build_started", 5.0, 1.0), ("manifest_committed->change_detected", 100.0, 1.3)))
+            intervals_file(os.path.join(d, "push", "intervals.csv"), (("change_pushed->build_started", 20.0, 1.0), ("manifest_committed->change_detected", 163.4, 1.3)))
+            intervals_file(os.path.join(d, "earlier", "push.csv"), (("change_pushed->build_started", 5.0, 1.0), ("manifest_committed->change_detected", 100.0, 1.3)))
+            text = cat(cell_tables.compare_tables(d))
+        self.assertEqual(text.count("| change_pushed->build_started | 20.0 ± 1.0 | 5.0 ± 1.0 | +15.0 | differs | the GitHub-hosted pipeline"), 2)
+        self.assertEqual(text.count("set by ArgoCD's refresh timers"), 1)
+        self.assertEqual(text.count("| manifest_committed->change_detected | 163.4 ± 1.3 | 100.0 ± 1.3 | +63.4 | differs | - |"), 1)
 
     def test_an_interval_that_the_earlier_run_did_not_measure_is_said_so(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1168,6 +1180,8 @@ DEFECTS = [
     ("two values that agree within the sum of the uncertainties differ", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\" if abs(difference) <= u_a else \"differs\""),
     ("a difference beyond the uncertainties is within", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\""),
     ("the known cause is given for a value that is within", "cell_tables.py", 'KNOWN_SPREAD.get((t, name), "-") if v == "differs" else "-"', 'KNOWN_SPREAD.get((t, name), "-")'),
+    ("the hosted pipeline is not named as the cause", "cell_tables.py", '    ("*", "change_pushed->build_started"): HOSTED,\n', ""),
+    ("the timers are named as the cause for every treatment", "cell_tables.py", 'return KNOWN_SPREAD.get((treatment, name)) or KNOWN_SPREAD.get(("*", name)) or "-"', 'return KNOWN_SPREAD.get(("pull-polling", name)) or KNOWN_SPREAD.get((treatment, name)) or KNOWN_SPREAD.get(("*", name)) or "-"'),
     ("a service that was not observed is reported kept", "cell_tables.py", 'None: "not observed"', 'None: "yes"'),
     ("the failed checks are counted as passed", "cell_tables.py", "return [len(rows), ok, len(rows) - ok]", "return [len(rows), len(rows), 0]"),
     ("an interval the earlier run did not measure is compared", "cell_tables.py", "            if name not in before:", "            if False:"),
