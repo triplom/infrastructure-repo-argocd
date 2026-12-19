@@ -38,15 +38,15 @@ Source: `exit-codes.tsv`
 | Class | Cases |
 |---|---|
 | CoreTests | 10 |
-| DriverTests | 16 |
+| DriverTests | 19 |
 | GhTests | 5 |
 | GitTests | 9 |
 | ObserveTests | 4 |
 | ResultTests | 10 |
 | RunTests | 2 |
-| ScenarioTests | 16 |
-| TableTests | 9 |
-| total | 81 |
+| ScenarioTests | 18 |
+| TableTests | 10 |
+| total | 87 |
 
 Source: `cases.tsv`
 
@@ -54,7 +54,7 @@ Source: `cases.tsv`
 
 | Suite | Defects | Caught |
 |---|---|---|
-| runner | 64 | 64 |
+| runner | 72 | 72 |
 | static checks | 31 | 31 |
 
 Source: `defects.tsv`
@@ -66,6 +66,8 @@ Source: `defects.tsv`
 | two values that agree within the sum of the uncertainties differ | caught |
 | a difference beyond the uncertainties is within | caught |
 | the known cause is given for a value that is within | caught |
+| the hosted pipeline is not named as the cause | caught |
+| the timers are named as the cause for every treatment | caught |
 | a service that was not observed is reported kept | caught |
 | the failed checks are counted as passed | caught |
 | an interval the earlier run did not measure is compared | caught |
@@ -97,6 +99,10 @@ Source: `defects.tsv`
 | an operation pending is converged | caught |
 | the wrong revision is converged | caught |
 | the pods are not sorted | caught |
+| the validation output names the absolute path of the evidence | caught |
+| the push collector is given a treatment | caught |
+| the pull collector is given a flag it does not know | caught |
+| the pull collector is not given a treatment | caught |
 | the pre-flight failure does not stop the run | caught |
 | the observation starts after the change | caught |
 | the abort does not revert the change | caught |
@@ -109,6 +115,8 @@ Source: `defects.tsv`
 | a run that did not succeed is accepted | caught |
 | the change is not reverted | caught |
 | the kubeconfig of the user is not compared | caught |
+| a cluster that is left is not noticed | caught |
+| a kept cluster is looked for | caught |
 | the cluster is not removed at the end | caught |
 | the push apply does not verify the registry | caught |
 | the push apply runs outside the clone | caught |

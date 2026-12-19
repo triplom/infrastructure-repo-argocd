@@ -10,8 +10,9 @@
 ## Phase 2: Implementation
 - [x] T003 `experiments/xp/` (`core`, `gitops`, `observe`, `results`, `drivers`, `scenarios`), `experiments/run.py`, `experiments/matrix.json`, `matrix_tables.py`, `cell_tables.py`, `compare_real.sh`, `tests/evidence.sh`, `tests/test_tables.py`, `experiments/README.md`
 - [x] T004 `docs/validation-matrix.md`: the table generated from `matrix.json`; `.github/workflows/experiments-checks.yaml` (pull-only; `quality-gates.yaml` is a shared file)
-- [ ] T005 Local: every CI step, parity, the tests with their defects
+- [x] T005 Local: every CI step, parity, the tests with their defects
 ## Phase 3: Real runs and evidence
-- [ ] T006 Pull request (not merged); hosted CI
-- [ ] T007 The owner's go-ahead for the list of the three real runs (plan.md); push, pull-polling and pull-webhook; the evidence E1 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T008 The CI runs collected (E8); the PR body; the owner's go-ahead to merge
+- [x] T006 Pull request (not merged); hosted CI
+- [x] T007 The owner's go-ahead for the list of the three real runs (plan.md); push, pull-polling and pull-webhook; the evidence E1 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T008a The CI runs collected (E8); the PR body
+- [ ] T008b The owner's go-ahead to merge

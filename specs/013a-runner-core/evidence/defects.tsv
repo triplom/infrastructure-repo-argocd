@@ -2,6 +2,8 @@ suite	defect	result
 runner	two values that agree within the sum of the uncertainties differ	caught
 runner	a difference beyond the uncertainties is within	caught
 runner	the known cause is given for a value that is within	caught
+runner	the hosted pipeline is not named as the cause	caught
+runner	the timers are named as the cause for every treatment	caught
 runner	a service that was not observed is reported kept	caught
 runner	the failed checks are counted as passed	caught
 runner	an interval the earlier run did not measure is compared	caught
@@ -33,6 +35,10 @@ runner	a Deployment that is not Synced is converged	caught
 runner	an operation pending is converged	caught
 runner	the wrong revision is converged	caught
 runner	the pods are not sorted	caught
+runner	the validation output names the absolute path of the evidence	caught
+runner	the push collector is given a treatment	caught
+runner	the pull collector is given a flag it does not know	caught
+runner	the pull collector is not given a treatment	caught
 runner	the pre-flight failure does not stop the run	caught
 runner	the observation starts after the change	caught
 runner	the abort does not revert the change	caught
@@ -45,6 +51,8 @@ runner	the revert may build an image	caught
 runner	a run that did not succeed is accepted	caught
 runner	the change is not reverted	caught
 runner	the kubeconfig of the user is not compared	caught
+runner	a cluster that is left is not noticed	caught
+runner	a kept cluster is looked for	caught
 runner	the cluster is not removed at the end	caught
 runner	the push apply does not verify the registry	caught
 runner	the push apply runs outside the clone	caught

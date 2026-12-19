@@ -11,6 +11,8 @@ CoreTests	wait until gives up at the limit and treats an error as not yet
 CoreTests	wait until succeeds at once and after some time
 DriverTests	down keeps the cluster only when asked
 DriverTests	every script runs with the tools of its repository and the runs kubeconfig directory
+DriverTests	the command given to the push collector is accepted by its parser when the push repository is here
+DriverTests	the commands given to the pull collector are accepted by its parser
 DriverTests	the drivers are the three treatments
 DriverTests	the pull driver brings ArgoCD up in the order of the real run
 DriverTests	the pull driver fails a variant that the cluster does not record
@@ -19,6 +21,7 @@ DriverTests	the pull driver reports the phase of the operation
 DriverTests	the pull driver starts a watch with the explicit kubeconfig and stops it
 DriverTests	the pull driver stops when ArgoCD cannot be installed
 DriverTests	the pull webhook driver waits for the name of the tunnel and checks the hook
+DriverTests	the push collector is not given a treatment and the pull collector is
 DriverTests	the push driver brings the environment up in the order of the real run
 DriverTests	the push driver publishes nothing when the cluster cannot be created
 DriverTests	the push driver redacts the name of the runner
@@ -56,6 +59,7 @@ ResultTests	success reported but not reached is false success
 RunTests	the leak scan finds the user and the host and the checksums cover every file
 RunTests	the runner refuses without github and for unknown scenarios and a push without its repository
 ScenarioTests	a change without a workflow run is an error and the abort reverts it
+ScenarioTests	a cluster that is left is a failed check and a kept cluster is not looked for
 ScenarioTests	a dirty checkout refuses before anything is created
 ScenarioTests	a failed bring up stops before the change
 ScenarioTests	a failed collection stops before the revert
@@ -70,12 +74,14 @@ ScenarioTests	the change event is emitted before anything is collected
 ScenarioTests	the evidence files have the names of the earlier runs
 ScenarioTests	the result file says converged with the commit counted
 ScenarioTests	the scenario never changes the users kubeconfig check
+ScenarioTests	the validation output names no path of the host
 ScenarioTests	the whole scenario passes and main moves by four commits
 TableTests	a treatment without a run is left out and no run at all is an error
 TableTests	an interval that the earlier run did not measure is said so
 TableTests	the catalogue table is generated and its document is compared
 TableTests	the comparison names a difference and its known cause only for a difference
 TableTests	the document of the repository holds the generated table
+TableTests	the hosted pipeline is named as the cause for every treatment and the timers only for polling
 TableTests	the matrix names every scenario once with a sub spec
 TableTests	the result row says yes no and not observed
 TableTests	the table of one run has the result and the counted checks

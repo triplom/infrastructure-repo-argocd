@@ -8,11 +8,11 @@ static checks self-test	0
 
 == the tests of the runner
 ----------------------------------------------------------------------
-Ran 81 tests in 5.470s
+Ran 87 tests in 8.052s
 
 OK
 == the deliberate defects of the runner
-64 defects caught
+72 defects caught
 none missed
 == the static checks
 argocd static checks: all passed

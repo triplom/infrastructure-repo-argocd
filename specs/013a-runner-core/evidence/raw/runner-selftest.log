@@ -1,6 +1,8 @@
 ok   self-test: 'two values that agree within the sum of the uncertainties differ' is caught
 ok   self-test: 'a difference beyond the uncertainties is within' is caught
 ok   self-test: 'the known cause is given for a value that is within' is caught
+ok   self-test: 'the hosted pipeline is not named as the cause' is caught
+ok   self-test: 'the timers are named as the cause for every treatment' is caught
 ok   self-test: 'a service that was not observed is reported kept' is caught
 ok   self-test: 'the failed checks are counted as passed' is caught
 ok   self-test: 'an interval the earlier run did not measure is compared' is caught
@@ -32,6 +34,10 @@ ok   self-test: 'a Deployment that is not Synced is converged' is caught
 ok   self-test: 'an operation pending is converged' is caught
 ok   self-test: 'the wrong revision is converged' is caught
 ok   self-test: 'the pods are not sorted' is caught
+ok   self-test: 'the validation output names the absolute path of the evidence' is caught
+ok   self-test: 'the push collector is given a treatment' is caught
+ok   self-test: 'the pull collector is given a flag it does not know' is caught
+ok   self-test: 'the pull collector is not given a treatment' is caught
 ok   self-test: 'the pre-flight failure does not stop the run' is caught
 ok   self-test: 'the observation starts after the change' is caught
 ok   self-test: 'the abort does not revert the change' is caught
@@ -44,6 +50,8 @@ ok   self-test: 'the revert may build an image' is caught
 ok   self-test: 'a run that did not succeed is accepted' is caught
 ok   self-test: 'the change is not reverted' is caught
 ok   self-test: 'the kubeconfig of the user is not compared' is caught
+ok   self-test: 'a cluster that is left is not noticed' is caught
+ok   self-test: 'a kept cluster is looked for' is caught
 ok   self-test: 'the cluster is not removed at the end' is caught
 ok   self-test: 'the push apply does not verify the registry' is caught
 ok   self-test: 'the push apply runs outside the clone' is caught
