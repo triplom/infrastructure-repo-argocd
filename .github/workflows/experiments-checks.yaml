@@ -1,0 +1,57 @@
+name: Experiment runner checks
+
+# Spec 013a (the validation matrix). No cluster, no GitHub side effect: the unit tests of the experiment runner (the classification of a result, the guards, the Git stimulus and its
+# revert against a local bare repository, the call sequence of each treatment driver against a fake command runner, the scenario end to end against a fake world including every failure
+# path that must end in the abort phase), the proof that they fail when the runner is defective (--self-test), and the static checks (safety rules, contract with the pipelines and the
+# scripts the drivers call, the matrix and its document). The real runs (a throw-away cluster, commits to main) need the host and run there: experiments/run.py.
+on:
+  pull_request:
+    paths:
+      - 'experiments/**'
+      - 'argocd/tests/experiments_checks.py'
+      - 'argocd/tests/static_checks.py'
+      - 'docs/validation-matrix.md'
+      - 'scripts/events/**'
+      - 'specs/013a-runner-core/**'
+      - '.github/workflows/experiments-checks.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'experiments/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiments-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  experiments-checks:
+    name: experiments-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh gates
+
+      - name: Unit tests of the runner and proof that they fail when the code is defective
+        run: |
+          python3 experiments/tests/runner_test.py
+          python3 experiments/tests/runner_test.py --self-test
+
+      - name: The matrix and its document agree
+        run: python3 experiments/matrix_tables.py --check
+
+      - name: Static checks and proof that each check fails on a deliberate drift
+        run: |
+          argocd/tests/static-checks.sh
+          argocd/tests/static-checks.sh --self-test

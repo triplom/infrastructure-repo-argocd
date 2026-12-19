@@ -1,0 +1,144 @@
+"""Git and GitHub for the runner (spec 013a): the work clone through which a scenario changes `main` and undoes it, and the calls to `gh` with their retries.
+
+A Git stimulus is undone by `git revert` on top of origin/main, never by a force push; the commit messages never carry the CI-skip marker (the pipelines must run for them).
+"""
+import json
+import os
+import re
+
+from xp.core import Refused
+
+AUTHOR = ("experiment-runner", "experiment-runner@users.noreply.github.com")
+GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
+
+
+class Work:
+    def __init__(self, sh, url, directory, git_env=None):
+        self.sh, self.url, self.dir = sh, url, directory
+        self.env = dict(GIT_ENV)
+        if git_env:
+            self.env.update(git_env)
+
+    def run(self, *args):
+        return self.sh.run(["git", "-C", self.dir, "-c", f"user.name={AUTHOR[0]}", "-c", f"user.email={AUTHOR[1]}", "-c", "commit.gpgsign=false", *args], env=self.env, timeout=300)
+
+    def git(self, *args):
+        r = self.run(*args)
+        if r.rc != 0:
+            raise RuntimeError(f"git {' '.join(args[:3])} failed: {r.err.strip()[:300]}")
+        return r.out.strip()
+
+    def clone(self):
+        self.sh.run(["rm", "-rf", self.dir])
+        r = self.sh.run(["git", "clone", "-q", self.url, self.dir], env=self.env, timeout=300)
+        if r.rc != 0:
+            raise RuntimeError(f"git clone failed: {r.err.strip()[:300]}")
+
+    def head(self):
+        return self.git("rev-parse", "HEAD")
+
+    def origin_main(self):
+        self.git("fetch", "-q", "origin", "main")
+        return self.git("rev-parse", "origin/main")
+
+    def overlay_tag(self, app, env="dev"):
+        """The newTag the overlay of `app` names on origin/main."""
+        self.git("fetch", "-q", "origin", "main")
+        text = self.git("show", f"origin/main:apps/{app}/overlays/{env}/kustomization.yaml")
+        m = re.search(r'^\s*newTag:\s*"?([^"\s#]+)', text, re.M)
+        if not m:
+            raise RuntimeError(f"apps/{app}/overlays/{env}/kustomization.yaml names no newTag")
+        return m.group(1)
+
+    def tree(self, path):
+        return self.git("rev-parse", f"HEAD:{path}")
+
+    def commit_change(self, app, run_id, message):
+        """A source change of `app` (a comment appended to src/<app>/app.py) committed and pushed to main; returns the sha. The caller records the time `git push` returned."""
+        target = os.path.join(self.dir, "src", app, "app.py")
+        if not os.path.isfile(target):
+            raise Refused(f"src/{app}/app.py does not exist in the clone")
+        with open(target, "a") as f:
+            f.write(f"\n# spec 013a: the source change of the run {run_id} (reverted by the same run)\n")
+        self.git("commit", "-q", "-am", message)
+        self.git("push", "-q", "origin", "main")
+        return self.head()
+
+    def revert(self, sha):
+        """Revert `sha` on top of origin/main and push (never forced; a rebase and three attempts when main moved); returns the revert's sha."""
+        self.git("fetch", "-q", "origin", "main")
+        self.git("checkout", "-q", "-B", "main", "origin/main")
+        self.git("revert", "--no-edit", sha)
+        for attempt in range(1, 4):
+            if self.run("push", "-q", "origin", "main").rc == 0:
+                break
+            if attempt == 3:
+                raise RuntimeError("the revert could not be pushed")
+            self.git("pull", "-q", "--rebase", "origin", "main")
+        return self.head()
+
+    def commits_since(self, base):
+        self.git("fetch", "-q", "origin", "main")
+        return int(self.git("rev-list", "--count", f"{base}..origin/main"))
+
+    def sources_equal(self, base, path="src"):
+        self.git("fetch", "-q", "origin", "main")
+        return self.run("diff", "--quiet", base, "origin/main", "--", path).rc == 0
+
+    def numstat(self, sha):
+        """(files touched, lines changed) of one commit."""
+        out = self.git("show", "--numstat", "--format=", sha)
+        files = lines = 0
+        for line in out.splitlines():
+            parts = line.split("\t")
+            if len(parts) == 3:
+                files += 1
+                lines += sum(int(p) for p in parts[:2] if p.isdigit())
+        return files, lines
+
+
+class Gh:
+    """`gh` with the retries of the earlier runs (4 attempts, 5 s apart); every call names the repository explicitly."""
+
+    def __init__(self, sh, clock, repo, env=None):
+        self.sh, self.clock, self.repo, self.env = sh, clock, repo, env
+
+    def call(self, *args, timeout=120):
+        last = None
+        for _ in range(4):
+            last = self.sh.run(["gh", *args], env=self.env, timeout=timeout)
+            if last.rc == 0:
+                return last.out
+            self.clock.sleep(5)
+        raise RuntimeError(f"gh {' '.join(args[:3])} failed: {last.err.strip()[:200]}")
+
+    def api(self, path, jq=None):
+        args = ["api", path] + (["--jq", jq] if jq else [])
+        return self.call(*args).strip()
+
+    def find_run(self, workflow, sha, tries=60):
+        """The run of `workflow` that the push of `sha` started; None when none appears within about five minutes."""
+        for _ in range(tries):
+            out = self.call("run", "list", "--repo", self.repo, "--workflow", workflow, "--event", "push", "--commit", sha, "--limit", "5", "--json", "databaseId", "--jq", ".[0].databaseId // empty").strip()
+            if out:
+                return out
+            self.clock.sleep(5)
+        return None
+
+    def wait_run(self, run_id, limit=2700):
+        """Until the run completes (`gh run watch`; an error of the watch is not an error of the run); returns its conclusion."""
+        self.sh.run(["gh", "run", "watch", str(run_id), "--repo", self.repo, "--interval", "10"], env=self.env, timeout=limit)
+        return self.call("run", "view", str(run_id), "--repo", self.repo, "--json", "conclusion", "--jq", ".conclusion").strip()
+
+    def jobs(self, run_id):
+        return json.loads(self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs"))["jobs"]
+
+    def workflows_idle(self, workflow, name_re):
+        """(the workflow is active on main, none of its runs is in progress or queued)."""
+        wfs = json.loads(self.api(f"repos/{self.repo}/actions/workflows"))["workflows"]
+        active = [w for w in wfs if re.search(name_re, w["path"]) and w["state"] == "active"]
+        runs = json.loads(self.call("run", "list", "--repo", self.repo, "--workflow", workflow, "--limit", "20", "--json", "status"))
+        return len(active) == 1, all(r["status"] == "completed" for r in runs)
+
+    def quick_tunnel_hooks(self):
+        return int(self.api(f"repos/{self.repo}/hooks", '[.[] | select(.config.url | test("trycloudflare.com"))] | length'))

@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import detection_checks  # noqa: E402  (spec 006: change-detection variants)
 import events_checks  # noqa: E402  (spec 009: the timing events of the pull scenario)
+import experiments_checks  # noqa: E402  (spec 013a: the experiment runner)
 import platform_checks  # noqa: E402  (spec 008: platform and monitoring)
 import promotion_checks  # noqa: E402  (spec 007: promotion by pull request)
 import root_checks  # noqa: E402  (spec 005: the root application)
@@ -187,6 +188,7 @@ def run_checks(root):
     promotion_checks.check_promotion(root, res)
     platform_checks.check_platform(root, res)
     events_checks.check_events(root, res)
+    experiments_checks.check_experiments(root, res)
     return res
 
 
@@ -196,7 +198,7 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "Makefile", "README.md"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/009-pull-instrumentation/evidence/real-polling", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
             if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
@@ -307,6 +309,7 @@ def self_test():
         muts += promotion_checks.mutations(sub, append, create)
         muts += platform_checks.mutations(sub, append, create, remove)
         muts += events_checks.mutations(sub, append, create)
+        muts += experiments_checks.mutations(sub, append, create)
         for name, fn in muts:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)
