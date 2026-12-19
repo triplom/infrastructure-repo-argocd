@@ -126,7 +126,8 @@ class Ctx:
         self.keep, self.numbers, self.out = keep, numbers, out
         self.checks, self.failed, self.step_name = 0, 0, ""
         self.events = os.path.join(evid, "events.jsonl")
-        self.args = ["--file", self.events, "--run-id", run_id, "--scenario", scenario, "--treatment", treatment]
+        self.base_args = ["--file", self.events, "--run-id", run_id, "--scenario", scenario]
+        self.args = self.base_args + ["--treatment", treatment]
         self.kube_dir = os.path.join(work, "kube")
         self.kubeconfig = os.path.join(self.kube_dir, "dev-cluster.kubeconfig")
         self.state_file = os.path.join(work, "state.env")

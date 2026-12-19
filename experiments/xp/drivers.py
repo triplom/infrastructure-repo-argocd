@@ -162,7 +162,7 @@ class PushDriver(Driver):
 
     def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
-        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
+        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run", r.rc == 0)
         r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
@@ -333,7 +333,6 @@ class PullDriver(Driver):
             ctx.out("note: --keep: the cluster stays for the screenshots; remove it with run.py --phase abort")
             return
         self.teardown_cluster(ctx)
-        ctx.check("no KIND cluster dev-cluster is left", lambda: self.no_clusters(ctx))
 
     def abort(self, ctx):
         self.stop_watch()

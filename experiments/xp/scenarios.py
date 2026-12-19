@@ -147,6 +147,8 @@ def run(ctx, drv, work, gh):
     ctx.step("7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged")
     drv.down(ctx)
     drv.post_checks(ctx)
+    if not ctx.keep:
+        ctx.check("no KIND cluster dev-cluster is left", lambda: drv.no_clusters(ctx))
     ctx.check("the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)", real_kube_sha() == kube_before)
     ctx.out(f"== run: {ctx.checks} checks, {ctx.failed} failed")
     return 0 if ctx.failed == 0 else 1

@@ -482,6 +482,7 @@ class FakeDriver:
     def __init__(self, origin, fail=None):
         self.origin, self.calls, self.fail = origin, [], fail
         self.deployed = BASE_TAG
+        self.clusters_left = False
         self.scripts_repo = "/nonexistent-clean"
 
     def preflight(self, ctx):
@@ -526,6 +527,10 @@ class FakeDriver:
 
     def post_checks(self, ctx):
         self.calls.append("post_checks")
+
+    def no_clusters(self, ctx):
+        self.calls.append("no_clusters")
+        return self.clusters_left is False
 
     def abort(self, ctx):
         self.calls.append("abort")
@@ -713,6 +718,20 @@ class ScenarioTests(unittest.TestCase):
             scenarios.run(ctx, self.drv, work, self.gh)
         self.assertNotIn("REVERT_SHA", ctx.load_state())
         self.assertNotIn("settle", self.drv.calls)
+
+    def test_a_cluster_that_is_left_is_a_failed_check_and_a_kept_cluster_is_not_looked_for(self):
+        ctx, work = self.build()
+        self.drv.clusters_left = True
+        rc = scenarios.run(ctx, self.drv, work, self.gh)
+        self.assertEqual(rc, 1)
+        self.assertTrue(any("no KIND cluster dev-cluster is left" in line and line.endswith("FAIL") for line in cat(ctx.path("checks.tsv")).splitlines()))
+        self.tearDown()
+        self.setUp()
+        ctx, work = self.build()
+        ctx.keep = True
+        self.drv.clusters_left = True
+        self.assertEqual(scenarios.run(ctx, self.drv, work, self.gh), 0)
+        self.assertNotIn("no_clusters", self.drv.calls)
 
     def test_the_abort_after_the_revert_does_not_revert_again(self):
         ctx, work, rc, before = self.run_scenario()
@@ -966,6 +985,62 @@ class DriverTests(unittest.TestCase):
                 self.assertTrue(env["PATH"].startswith(os.path.join(self.tmp, "pull", ".tools", "bin")), args)
                 self.assertEqual(env["KIND_KUBECONFIG_DIR"], ctx.kube_dir, args)
 
+    def test_the_push_collector_is_not_given_a_treatment_and_the_pull_collector_is(self):
+        ctx = self.ctx("push")
+        drv = drivers.PushDriver(None, os.path.join(self.tmp, "pull"), os.path.join(self.tmp, "push"))
+        drv.collect(ctx, self.work(), "c" * 40, 7, "2026-01-01T00:00:00.000Z", NEW_TAG)
+        call = ctx.sh.seen("push_events.py", "github")[0][0]
+        self.assertNotIn("--treatment", call)
+        for flag in ("--repo", "--commit", "--file", "--run-id", "--scenario", "--app", "--workflow-run"):
+            self.assertIn(flag, call)
+        self.assertIn("--treatment", ctx.args)
+
+    def pull_collection(self):
+        c2 = "d" * 40
+
+        class W:
+            def origin_main(self):
+                return c2
+
+        def route(a, c, e):
+            if "argocd_events.py" in " ".join(a) and "github" in a:
+                return Out(0, f"collected 3 events; tag_commit={c2}\n", "")
+            if "application" in a:
+                return Out(0, json.dumps(application(rev=c2)), "")
+            return None
+
+        ctx = self.ctx("pull-polling", [route])
+        drv = drivers.PullPollDriver(None, os.path.join(self.tmp, "pull"), "")
+        drv.watchf = ctx.path("watch.jsonl")
+        write(drv.watchf, "")
+        drv.collect(ctx, W(), "c" * 40, 7, "2026-01-01T00:00:00.000Z", NEW_TAG)
+        return ctx
+
+    def parser_accepts(self, cmd):
+        """The command goes through the real argument parser of the collector (a `gh` that always fails stands in for the network): a rejected flag prints the usage."""
+        fake = os.path.join(self.tmp, "fakebin")
+        write(os.path.join(fake, "gh"), "#!/bin/sh\nexit 1\n")
+        os.chmod(os.path.join(fake, "gh"), 0o755)
+        r = subprocess.run(cmd, capture_output=True, text=True, env={"PATH": f"{fake}:/usr/bin:/bin"}, timeout=60)
+        return "usage:" not in r.stderr, r.stderr[-300:]
+
+    def test_the_commands_given_to_the_pull_collector_are_accepted_by_its_parser(self):
+        ctx = self.pull_collection()
+        calls = ctx.sh.seen("argocd_events.py")
+        self.assertEqual([c[0][2] for c in calls], ["github", "events"])
+        for call in calls:
+            self.assertEqual(self.parser_accepts(call[0]), (True, self.parser_accepts(call[0])[1]), call[0])
+
+    def test_the_command_given_to_the_push_collector_is_accepted_by_its_parser_when_the_push_repository_is_here(self):
+        push = os.environ.get("PUSH_REPO") or os.path.abspath(os.path.join(SRC_ROOT, "..", "..", "push-based", "infrastructure-repo"))
+        if not os.path.isfile(os.path.join(push, "scripts", "events", "push_events.py")):
+            self.skipTest("the push repository is not next to this checkout")
+        ctx = self.ctx("push")
+        drv = drivers.PushDriver(None, os.path.join(self.tmp, "pull"), push)
+        drv.collect(ctx, self.work(), "c" * 40, 7, "2026-01-01T00:00:00.000Z", NEW_TAG)
+        ok, err = self.parser_accepts(ctx.sh.seen("push_events.py")[0][0])
+        self.assertTrue(ok, err)
+
     def test_the_drivers_are_the_three_treatments(self):
         self.assertEqual(sorted(drivers.DRIVERS), ["pull-polling", "pull-webhook", "push"])
         self.assertEqual({d.treatment for d in drivers.DRIVERS.values()}, set(drivers.DRIVERS))
@@ -1125,6 +1200,9 @@ DEFECTS = [
     ("the wrong revision is converged", "observe.py", ' and s.get("sync", {}).get("revision") == revision', ""),
     ("the pods are not sorted", "observe.py", 'return ",".join(sorted(p["metadata"]["uid"] for p in items))', 'return ",".join(p["metadata"]["uid"] for p in items)'),
     ("the validation output names the absolute path of the evidence", "scenarios.py", 'ctx.events_py("validate", "events.jsonl", "--complete", cwd=ctx.evid)', 'ctx.events_py("validate", ctx.events, "--complete")'),
+    ("the push collector is given a treatment", "drivers.py", '"--commit", change_sha, *ctx.base_args, "--app", "app1"', '"--commit", change_sha, *ctx.args, "--app", "app1"'),
+    ("the pull collector is given a flag it does not know", "drivers.py", '"--since", ts_push, *ctx.args, "--app", "app1"', '"--sincee", ts_push, *ctx.args, "--app", "app1"'),
+    ("the pull collector is not given a treatment", "drivers.py", '"--commit", change_sha, *ctx.args, "--workflow-run"', '"--commit", change_sha, *ctx.base_args, "--workflow-run"'),
     ("the pre-flight failure does not stop the run", "scenarios.py", '    if ctx.failed:\n        raise Refused("pre-flight failed: nothing was changed")', "    if False:\n        raise Refused"),
     ("the observation starts after the change", "scenarios.py", '    drv.begin(ctx)\n    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))', '    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))'),
     ("the abort does not revert the change", "scenarios.py", 'if st.get("CHANGE_SHA") and not st.get("REVERT_SHA")', 'if False and st.get("CHANGE_SHA")'),
@@ -1137,6 +1215,8 @@ DEFECTS = [
     ("a run that did not succeed is accepted", "scenarios.py", 'ctx.check("the run ended with the conclusion success", conclusion == "success")', 'ctx.check("the run ended with the conclusion success", True)'),
     ("the change is not reverted", "scenarios.py", "    revert_sha = work.revert(change_sha)", '    revert_sha = work.head()'),
     ("the kubeconfig of the user is not compared", "scenarios.py", "real_kube_sha() == kube_before)", "True)"),
+    ("a cluster that is left is not noticed", "scenarios.py", 'ctx.check("no KIND cluster dev-cluster is left", lambda: drv.no_clusters(ctx))', 'ctx.check("no KIND cluster dev-cluster is left", True)'),
+    ("a kept cluster is looked for", "scenarios.py", "    if not ctx.keep:\n        ctx.check(\"no KIND cluster", "    if True:\n        ctx.check(\"no KIND cluster"),
     ("the cluster is not removed at the end", "scenarios.py", "    drv.down(ctx)\n    drv.post_checks(ctx)", "    drv.post_checks(ctx)"),
     ("the push apply does not verify the registry", "drivers.py", '"--rollout-timeout", "240", "--verify-registry"]', '"--rollout-timeout", "240"]'),
     ("the push apply runs outside the clone", "drivers.py", "                         cwd=work.dir, timeout=900)", "                         timeout=900)"),
