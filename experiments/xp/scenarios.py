@@ -100,7 +100,7 @@ def run(ctx, drv, work, gh):
     drv.collect(ctx, work, change_sha, run_id, ts_change, new_tag)
     r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
     ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
-    r = ctx.events_py("validate", ctx.events, "--complete")
+    r = ctx.events_py("validate", "events.jsonl", "--complete", cwd=ctx.evid)
     with open(ctx.path("validate.txt"), "w") as f:
         f.write(r.out + r.err)
     ctx.out((r.out + r.err).strip())

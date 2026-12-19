@@ -547,7 +547,7 @@ def world_routes(origin, drv, uid_box):
                 if "--run-id" in a and a[a.index("--run-id") + 1] != "preflight":
                     E.append(f, [E.make(a[a.index("--run-id") + 1], a[a.index("--scenario") + 1], a[a.index("--treatment") + 1], "clock_offset", "harness", detail={"lo_ms": 0, "hi_ms": 500, "samples": 20})])
                 return Out(0, "", "")
-            r = subprocess.run(a, capture_output=True, text=True)
+            r = subprocess.run(a, capture_output=True, text=True, cwd=c)
             return Out(r.returncode, r.stdout, r.stderr)
         if a[0].endswith("collect-ci-run.sh"):
             dest, label = a[4], a[3]
@@ -634,6 +634,13 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(state["final_tag_app1"], BASE_TAG)
         self.assertEqual(len(cat(ctx.path("intervals.csv")).strip().splitlines()), 10)
         self.assertEqual([r.split(",")[0] for r in cat(ctx.path("host.csv")).splitlines()[1:]], ["before", "after-bootstrap", "after-run", "after-sync", "after-revert"])
+
+    def test_the_validation_output_names_no_path_of_the_host(self):
+        ctx, work, rc, before = self.run_scenario()
+        text = cat(ctx.path("validate.txt"))
+        self.assertIn("events.jsonl: valid and complete", text)
+        self.assertNotIn(self.tmp, text)
+        self.assertNotIn("/", text.split(":")[0])
 
     def test_the_change_event_is_emitted_before_anything_is_collected(self):
         ctx, work, rc, before = self.run_scenario()
@@ -1117,6 +1124,7 @@ DEFECTS = [
     ("an operation pending is converged", "observe.py", ' and app.get("operation") is None', ""),
     ("the wrong revision is converged", "observe.py", ' and s.get("sync", {}).get("revision") == revision', ""),
     ("the pods are not sorted", "observe.py", 'return ",".join(sorted(p["metadata"]["uid"] for p in items))', 'return ",".join(p["metadata"]["uid"] for p in items)'),
+    ("the validation output names the absolute path of the evidence", "scenarios.py", 'ctx.events_py("validate", "events.jsonl", "--complete", cwd=ctx.evid)', 'ctx.events_py("validate", ctx.events, "--complete")'),
     ("the pre-flight failure does not stop the run", "scenarios.py", '    if ctx.failed:\n        raise Refused("pre-flight failed: nothing was changed")', "    if False:\n        raise Refused"),
     ("the observation starts after the change", "scenarios.py", '    drv.begin(ctx)\n    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))', '    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))'),
     ("the abort does not revert the change", "scenarios.py", 'if st.get("CHANGE_SHA") and not st.get("REVERT_SHA")', 'if False and st.get("CHANGE_SHA")'),

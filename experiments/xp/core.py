@@ -185,8 +185,8 @@ class Ctx:
             raise RuntimeError(f"kubectl {' '.join(args[:3])} failed: {r.err.strip()[:200]}")
         return json.loads(r.out)
 
-    def events_py(self, *args, timeout=300):
-        return self.sh.run([sys.executable, os.path.join(REPO, "scripts", "events", "events.py"), *args], timeout=timeout)
+    def events_py(self, *args, timeout=300, cwd=None):
+        return self.sh.run([sys.executable, os.path.join(REPO, "scripts", "events", "events.py"), *args], cwd=cwd, timeout=timeout)
 
     def append_csv(self, name, line):
         with open(self.path(name), "a") as f:
