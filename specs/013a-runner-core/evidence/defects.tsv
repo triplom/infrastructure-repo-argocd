@@ -1,0 +1,96 @@
+suite	defect	result
+runner	two values that agree within the sum of the uncertainties differ	caught
+runner	a difference beyond the uncertainties is within	caught
+runner	the known cause is given for a value that is within	caught
+runner	a service that was not observed is reported kept	caught
+runner	the failed checks are counted as passed	caught
+runner	an interval the earlier run did not measure is compared	caught
+runner	the table of the document is not compared	caught
+runner	a scenario is left out of the generated table	caught
+runner	a reached change with a manual action is converged	caught
+runner	a reported success that was not reached is not a false success	caught
+runner	a failure with a lost service is contained	caught
+runner	a failure that changed the cluster is contained	caught
+runner	a malformed result is classified	caught
+runner	an unknown reported value is accepted	caught
+runner	a remote API server is accepted	caught
+runner	a kubeconfig without a server is accepted	caught
+runner	the host is quiet with little memory	caught
+runner	the host is quiet under any load	caught
+runner	a modified tree is clean	caught
+runner	a failed check is not counted	caught
+runner	an exception in a check stops the run	caught
+runner	a wait never gives up	caught
+runner	the revert is forced	caught
+runner	the revert is not rebased when main moved	caught
+runner	the revert does not fetch before it reverts	caught
+runner	the author of the commits is a person	caught
+runner	a change to an application without sources is made	caught
+runner	the overlay tag is read from the local checkout	caught
+runner	the gh calls are not retried	caught
+runner	the run of another event is taken	caught
+runner	a Deployment that is not Synced is converged	caught
+runner	an operation pending is converged	caught
+runner	the wrong revision is converged	caught
+runner	the pods are not sorted	caught
+runner	the pre-flight failure does not stop the run	caught
+runner	the observation starts after the change	caught
+runner	the abort does not revert the change	caught
+runner	the abort reverts a change that was reverted already	caught
+runner	the abort does not remove what the run created	caught
+runner	a restarted application is not noticed	caught
+runner	the count of commits is not checked	caught
+runner	the baseline tag is not checked after the revert	caught
+runner	the revert may build an image	caught
+runner	a run that did not succeed is accepted	caught
+runner	the change is not reverted	caught
+runner	the kubeconfig of the user is not compared	caught
+runner	the cluster is not removed at the end	caught
+runner	the push apply does not verify the registry	caught
+runner	the push apply runs outside the clone	caught
+runner	the kubeconfig is published before the baseline	caught
+runner	the push abort leaves the kubeconfig published	caught
+runner	the webhook does not wait for the name of the tunnel	caught
+runner	the polling variant is recorded as the webhook	caught
+runner	the recorded variant is not compared	caught
+runner	the pull abort leaves the webhook	caught
+runner	the watch is not stopped	caught
+runner	the watch ignores the explicit kubeconfig	caught
+runner	an operation that is running is a success	caught
+runner	the scripts run with the tools of the user	caught
+runner	the cluster is kept without --keep	caught
+runner	the runner name is not redacted	caught
+runner	the runner runs without --github	caught
+runner	a leak of the user name is not found	caught
+runner	the checksums leave a file out	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the runner forces a push	caught
+static checks	the runner changes the kubectl context	caught
+static checks	the runner masks a failure	caught
+static checks	the runner skips CI in a message	caught
+static checks	the runner runs a string through a shell	caught
+static checks	the runner reads KUBECONFIG	caught
+static checks	the runner calls kubectl without a kubeconfig	caught
+static checks	the runner names the user's kube directory	caught
+static checks	the user's kubeconfig is opened for writing	caught
+static checks	the runner approves a deployment	caught
+static checks	the runner runs without --github	caught
+static checks	the scenario names a treatment	caught
+static checks	the scenario names a driver	caught
+static checks	the message of the change skips CI	caught
+static checks	the message of the change imitates the bot's	caught
+static checks	the pull driver reads another workflow	caught
+static checks	the pull driver keeps the log of another job	caught
+static checks	the push driver reads another workflow	caught
+static checks	the push driver keeps the log of another job	caught
+static checks	the pull driver calls a script that does not exist	caught
+static checks	the push driver calls a script that does not exist	caught
+static checks	a treatment is not in the shared schema	caught
+static checks	the document's table differs from the matrix	caught
+static checks	a scenario of the runner is not in the matrix	caught
+static checks	an expectation cites a document that does not exist	caught
+static checks	an expectation has no source	caught
+static checks	a field of the result is not described	caught
+static checks	an outcome class is not defined	caught
+static checks	the workflow does not run the self-test	caught
+static checks	the workflow does not run the static checks	caught
