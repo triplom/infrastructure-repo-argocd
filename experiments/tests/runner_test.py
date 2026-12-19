@@ -1179,7 +1179,7 @@ class RunTests(unittest.TestCase):
 DEFECTS = [
     ("two values that agree within the sum of the uncertainties differ", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\" if abs(difference) <= u_a else \"differs\""),
     ("a difference beyond the uncertainties is within", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\""),
-    ("the known cause is given for a value that is within", "cell_tables.py", 'KNOWN_SPREAD.get((t, name), "-") if v == "differs" else "-"', 'KNOWN_SPREAD.get((t, name), "-")'),
+    ("the known cause is given for a value that is within", "cell_tables.py", 'known_cause(t, name) if v == "differs" else "-"', 'known_cause(t, name)'),
     ("the hosted pipeline is not named as the cause", "cell_tables.py", '    ("*", "change_pushed->build_started"): HOSTED,\n', ""),
     ("the timers are named as the cause for every treatment", "cell_tables.py", 'return KNOWN_SPREAD.get((treatment, name)) or KNOWN_SPREAD.get(("*", name)) or "-"', 'return KNOWN_SPREAD.get(("pull-polling", name)) or KNOWN_SPREAD.get((treatment, name)) or KNOWN_SPREAD.get(("*", name)) or "-"'),
     ("a service that was not observed is reported kept", "cell_tables.py", 'None: "not observed"', 'None: "yes"'),

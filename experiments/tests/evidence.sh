@@ -19,10 +19,10 @@ done
 if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
 mkdir -p "${OUT}"
 OUT="$(cd "${OUT}" && pwd)"
+python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${OUT}/env-manifest.json"
 rm -rf "${OUT}"/{raw,cases.tsv,cases-runner.tsv,defects.tsv,catalogue.md,tables.md,SHA256SUMS,evidence.log,exit-codes.tsv}
 rm -f "${OUT}"/screenshots/runner-tests-*.png
 mkdir -p "${OUT}/raw"
-python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${OUT}/env-manifest.json"
 
 printf 'suite\texit\n' >"${OUT}/exit-codes.tsv"
 run() { # NAME LOGFILE COMMAND...: the exit code is recorded, the log kept
