@@ -2413,6 +2413,12 @@ class PlotTests(unittest.TestCase):
         self.assertEqual(lay["marks"], [(2.0, "node paused"), (4.0, "sync finished"), (5.0, "node resumed"), (7.5, "fault reported")])
         self.assertEqual(lay["x_max"], 7.5)
 
+    def test_the_marks_of_a_fault_are_counted_from_the_moment_the_first_row_was_zero_seconds_into_the_run(self):
+        rows = [dict(r, seconds=r["seconds"] + 5.0) for r in self.fault_rows()]
+        lay = plot_samples.layout(rows, self.fault_events(), "bad-image")
+        self.assertEqual(lay["marks"], [(3.0, "change detected"), (7.0, "node paused"), (9.0, "sync finished"), (10.0, "node resumed"), (12.5, "fault reported")])
+        self.assertIn(("node paused", 7.0, 10.0), lay["bands"])
+
     def test_the_bands_of_a_fault_are_the_new_image_and_the_pause_of_the_node(self):
         lay = plot_samples.layout(self.fault_rows(), self.fault_events(), "bad-image")
         self.assertEqual(lay["bands"], [("node paused", 2.0, 5.0), ("another image", 3.0, 7.0)])
@@ -3025,6 +3031,25 @@ class FaultDriverTests(unittest.TestCase):
         self.push(ctx).resume_cluster(ctx)
         self.assertEqual(ctx.sh.seen("docker", "unpause")[0][0], ["docker", "unpause", NODE])
 
+    def test_the_abort_of_a_driver_unpauses_the_node_of_the_run_before_it_removes_the_cluster_without_being_told(self):
+        for treatment in ("push", "pull-polling"):
+            ctx = self.ctx(treatment, [self.docker()])
+            drv = self.push(ctx) if treatment == "push" else self.pull()
+            drv.abort(ctx)
+            self.assertEqual(ctx.sh.seen("docker", "unpause")[0][0], ["docker", "unpause", NODE], treatment)
+            self.assertLess(ctx.sh.index("docker", "unpause"), ctx.sh.index("teardown-kind.sh"), treatment)
+
+    def test_the_abort_of_a_driver_does_not_touch_docker_when_the_cluster_has_no_kubeconfig_and_a_refusal_is_a_warning(self):
+        for treatment in ("push", "pull-polling"):
+            ctx = self.ctx(treatment, [self.docker()])
+            os.remove(ctx.kubeconfig)
+            (self.push(ctx) if treatment == "push" else self.pull()).abort(ctx)
+            self.assertEqual(ctx.sh.seen("docker"), [], treatment)
+            ctx = self.ctx(treatment, [self.docker()], name="prod-east")
+            (self.push(ctx) if treatment == "push" else self.pull()).abort(ctx)
+            self.assertEqual(ctx.sh.seen("docker"), [], treatment)
+            self.assertNotEqual(ctx.sh.index("teardown-kind.sh"), -1, "the cluster is still removed")
+
     def test_the_api_is_ready_when_readyz_answers_through_the_kubeconfig_of_the_run(self):
         ctx = self.ctx("push", [lambda a, c, e: Out(0, "ok", "") if a[0] == "kubectl" else None])
         self.assertTrue(self.push(ctx).api_ready(ctx))
@@ -3109,6 +3134,47 @@ class FaultDriverTests(unittest.TestCase):
                 drv.delivery_moment(ctx, work, change, "77")
         self.assertTrue(30 <= ctx.clock.now() - 1_800_000_000.0 <= 34)
 
+    def test_the_resume_without_a_kubeconfig_accepts_only_the_name_of_an_experiment_node_and_one_with_it_only_the_node_of_the_run(self):
+        ctx = self.ctx("push", [self.docker()])
+        os.remove(ctx.kubeconfig)
+        for name in ("pgadmin", "sonarqube", "dev-cluster-worker"):
+            with self.assertRaises(Refused, msg=name):
+                self.push(ctx).resume_cluster(ctx, name)
+        self.assertEqual(ctx.sh.seen("docker", "unpause"), [])
+        self.push(ctx).resume_cluster(ctx, NODE)
+        self.assertEqual(ctx.sh.seen("docker", "unpause")[0][0], ["docker", "unpause", NODE])
+        ctx = self.ctx("push", [self.docker()])
+        with self.assertRaises(Refused):
+            self.push(ctx).resume_cluster(ctx, "qa-cluster-control-plane")
+
+    def test_a_gap_of_the_watch_outside_the_pause_fails_the_check_and_one_inside_it_does_not(self):
+        gap = {"arrived": "2026-12-18T10:14:00.000Z", "gap": True, "reason": "the watch ended"}
+        rows = self.bad_release_watch() + [gap]
+        for window, failed in ((None, 1), (("2026-12-18T10:13:50.000Z", "2026-12-18T10:14:30.000Z"), 0), (("2026-12-18T10:08:00.000Z", "2026-12-18T10:09:00.000Z"), 1)):
+            self.tearDown()
+            self.setUp()
+            ctx = self.ctx("pull-polling", [self.collectors()], scenario="bad-image")
+            drv = self.pull()
+            self.watch_of(drv, ctx, rows)
+            drv.collect_fault(ctx, self.work_double(), "c" * 40, "77", self.SINCE, None, gaps=window)
+            self.assertEqual(ctx.failed, failed, (window, cat(ctx.path("checks.tsv"))))
+
+    def test_the_tag_commit_must_be_the_head_of_main_or_the_check_fails(self):
+        ctx = self.ctx("pull-polling", [self.collectors(tag_commit="f" * 40)], scenario="bad-image")
+        drv = self.pull()
+        self.watch_of(drv, ctx, self.bad_release_watch())
+        drv.collect_fault(ctx, self.work_double(), "c" * 40, "77", self.SINCE, None)
+        failed = [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")]
+        self.assertTrue(any("head of main" in l for l in failed), failed)
+
+    def test_push_run_that_failed_but_has_no_fault_to_read_fails_the_check_and_a_run_that_succeeded_with_another_exit_than_3_too(self):
+        for conclusion, exits in (("failure", {"fault": 1}), ("success", {"fault": 1})):
+            self.tearDown()
+            self.setUp()
+            ctx = self.ctx("push", [self.collectors(push_exit=exits)], scenario="bad-image")
+            self.push(ctx).collect_fault(ctx, self.work_double(), "c" * 40, "77", self.SINCE, conclusion)
+            self.assertEqual(ctx.failed, 1, (conclusion, cat(ctx.path("checks.tsv"))))
+
     # -- what the mechanism reported
     def work_double(self, head=DELIVERED):
         class W:
@@ -3183,7 +3249,7 @@ class FaultDriverTests(unittest.TestCase):
         self.assertEqual(e[("fault_reported", "app1")]["detail"]["signal"], "health-degraded")
         self.assertEqual(ctx.sh.spawned[0].stopped, 1)
         self.assertTrue(os.path.isfile(ctx.path("applications-after.json")))
-        flags = [c[0] for c in ctx.sh.seen("argocd_events.py", "events")][0]
+        flags = [c[0] for c in ctx.sh.seen("argocd_events.py events ")][0]
         self.assertIn("--allow-failed", flags)
         self.assertIn(DELIVERED, flags)
 
@@ -3278,6 +3344,7 @@ class FaultWorld:
     def __init__(self, clock):
         self.clock, self.plan, self.paused, self.pause_started, self.pause_ended = clock, None, False, None, None
         self.reads_while_paused, self.accepts_at = 0, None
+        self.service_replaced_at, self.unreadable = None, None
 
     def schedule(self, mode, delay):
         self.plan = (mode, self.clock.now() + delay)
@@ -3313,12 +3380,15 @@ class FaultWorld:
             self.reads_while_paused += 1
             return Out(124, "", "timed out")
         kind = a[a.index("get") + 1]
+        if self.unreadable and self.unreadable[0] <= self.clock.now() < self.unreadable[1] and kind == "deployment" and a[a.index("get") + 2] == "app1":
+            return Out(1, "", "error: connection refused")
         if kind == "deployment" and len(a) > a.index("get") + 2 and a[a.index("get") + 2] == "app1":
             return Out(0, json.dumps(self.document()), "")
         if kind == "deployment":
             return Out(0, json.dumps({"items": [{"metadata": {"name": "app1", "uid": "uid-1", "generation": self.document()["metadata"]["generation"], "resourceVersion": "1"}}]}), "")
         if kind in ("service", "configmap", "httproute"):
-            return Out(0, json.dumps({"items": [{"metadata": {"name": "app1", "uid": f"{kind}-uid", "resourceVersion": "7"}}]}), "")
+            replaced = kind == "service" and self.service_replaced_at is not None and self.clock.now() >= self.service_replaced_at
+            return Out(0, json.dumps({"items": [{"metadata": {"name": "app1", "uid": f"{kind}-uid" + ("-2" if replaced else ""), "resourceVersion": "7"}}]}), "")
         return Out(1, "", f'error: the server doesn\'t have a resource type "{kind}"')
 
 
@@ -3342,7 +3412,7 @@ class FaultGh(FakeGh):
     def wait_run(self, run_id, limit=2700):
         self.waited.append(run_id)
         sha = self.runs.get(run_id)
-        if sha and git("log", "-1", "--format=%s", sha, cwd=self.origin.bare).startswith("Revert"):
+        if sha and git("log", "-1", "--format=%s", sha, cwd=self.origin.bare).startswith("Revert") and origin_tag(self.origin) != BASE_TAG:
             self.origin.bot(BASE_TAG, f"chore: update dev image tags to {sha} sources [skip ci]")
         self.clock.sleep(max(0, self.done_at.get(run_id, 0) - self.clock.now()) + 5)
         return self.conclusions.get(run_id, self.conclusion)
@@ -3353,8 +3423,9 @@ class FaultDriver(FakeDriver):
     goes red during the outage so that a person dispatches again. It writes the events the real collectors would, relative to the time of the push."""
     person_starts = False
 
-    def __init__(self, origin, world, gh, kind, fail=None, person_starts=False, red_first_run=False, signal=True, run_takes=5, pause_late=False, api_ok=True):
+    def __init__(self, origin, world, gh, kind, fail=None, person_starts=False, red_first_run=False, signal=True, run_takes=5, pause_late=False, api_ok=True, settles=True):
         super().__init__(origin, fail)
+        self.settles = settles
         self.world, self.gh, self.kind, self.signal, self.run_takes, self.api_ok = world, gh, kind, signal, run_takes, api_ok
         self.person_starts, self.red_first_run, self.pause_late = person_starts, red_first_run, pause_late
         self.collect_args = {}
@@ -3405,8 +3476,16 @@ class FaultDriver(FakeDriver):
     def reported(self, ctx, conclusion):
         return "failure" if conclusion == "failure" else "success"
 
+    settles = True
+
+    def settle(self, ctx, work, final_sha, base_tag):
+        super().settle(ctx, work, final_sha, base_tag)
+        if self.settles:
+            self.world.plan, self.world.accepts_at = None, None
+
     def put(self, ctx, rows, base):
-        E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(base, d), env="dev", app=a) for n, d, a in rows])
+        E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(base, d), env="dev", app=a, detail={"signal": "health-degraded"} if n == "fault_reported" else None)
+                              for n, d, a in rows])
 
     def build_events(self, base, with_build):
         return [("build_started", 5, None), ("image_pushed", 20, None), ("manifest_committed", 27, None)] if with_build else []
@@ -3548,8 +3627,8 @@ class FaultScenarioTests(unittest.TestCase):
     def test_the_notes_say_when_the_sync_said_success_and_when_the_first_signal_came(self):
         ctx, work, rc, before = self.run_scenario("bad-image", "bad")
         notes = " | ".join(self.result(ctx)["notes"])
-        self.assertIn("apply_finished", notes)
-        self.assertIn("fault_reported", notes)
+        self.assertIn("apply_finished: the sync or the apply said it had finished 15.0 s after the delivery moment", notes)
+        self.assertIn("fault_reported: the first signal of a fault 620.0 s after the delivery moment", notes)
 
     def test_the_deployment_is_sampled_every_second_for_the_whole_window_from_the_delivery_moment(self):
         ctx, work, rc, before = self.run_scenario("bad-image", "bad")
@@ -3563,6 +3642,7 @@ class FaultScenarioTests(unittest.TestCase):
     def test_the_run_is_polled_without_waiting_so_that_the_sampler_is_never_idle(self):
         ctx, work, rc, before = self.run_scenario("bad-image", "bad", run_takes=300)
         self.assertGreater(len(self.gh.statuses), 20)
+        self.assertLess(len(self.gh.statuses), 45, "the run is looked at every ten rows, not every row")
         self.assertNotIn("100", self.gh.waited)
         self.assertIn("101", self.gh.waited)
 
@@ -3819,6 +3899,55 @@ class FaultScenarioTests(unittest.TestCase):
         self.assertEqual(origin_tag(self.origin), BASE_TAG)
         self.assertTrue(work.sources_equal(before))
 
+    def test_a_deployment_that_does_not_go_back_to_the_baseline_fails_the_cell_and_says_so(self):
+        ctx, work = self.build("bad-image", "bad", settles=False)
+        before = self.origin.head()
+        scenarios.SCENARIOS["bad-image"][0](ctx, self.drv, work, self.gh)
+        failed = [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")]
+        self.assertEqual(len(failed), 1, failed)
+        self.assertIn("baseline image", failed[0])
+
+    def test_a_service_that_was_replaced_is_a_change_although_every_sample_of_the_deployment_is_the_baseline(self):
+        ctx, work = self.build("invalid-manifest", "invalid")
+        self.world.service_replaced_at = ctx.clock.now() + 100
+        rc = scenarios.SCENARIOS["invalid-manifest"][0](ctx, self.drv, work, self.gh)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        r = self.result(ctx)
+        self.assertEqual((r["unchanged"], r["class"]), (False, "degraded"))
+        self.assertTrue(any("service/app1" in n for n in r["notes"]), r["notes"])
+
+    def test_a_sample_that_could_not_be_read_means_the_deployment_cannot_be_said_to_be_unchanged(self):
+        ctx, work = self.build("invalid-manifest", "invalid")
+        self.world.unreadable = (ctx.clock.now() + 100, ctx.clock.now() + 103)
+        rc = scenarios.SCENARIOS["invalid-manifest"][0](ctx, self.drv, work, self.gh)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        r = self.result(ctx)
+        self.assertEqual((r["unchanged"], r["service_kept"]), (False, None))
+        self.assertTrue(any("not the same in every sample" in n for n in r["notes"]), r["notes"])
+
+    def test_a_first_run_that_is_still_going_when_the_node_is_back_is_waited_for_and_nobody_dispatches_if_it_succeeds(self):
+        ctx, work = self.build("api-outage", "good", run_takes=100)
+        rc = scenarios.SCENARIOS["api-outage"][0](ctx, self.drv, work, self.gh)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertIn("100", self.gh.waited)
+        self.assertNotIn("begin_correction", self.drv.calls)
+        self.assertEqual((self.result(ctx)["class"], self.result(ctx)["manual_actions"]), ("converged", []))
+
+    def test_the_samples_of_the_outage_start_at_the_resume_and_end_when_the_changed_image_runs_complete(self):
+        ctx, work, rc, before = self.run_scenario("api-outage", "good")
+        rows = self.samples(ctx)
+        self.assertEqual((rows[-1]["tag"], rows[-1]["status_replicas"], rows[-1]["updated"]), (NEW_TAG, "1", "1"))
+        self.assertTrue(all(float(r["seconds"]) >= 0 for r in rows))
+        self.assertLess(float(rows[-1]["seconds"]), scenarios.OUTAGE_RECOVERY)
+        self.assertEqual(self.world.reads_while_paused, 0)
+
+    def test_the_budget_after_the_resume_is_the_recovery_time_and_not_longer(self):
+        ctx, work = self.build("api-outage", "good", red_first_run=True, fail="no_manual", run_takes=100)
+        self.gh.conclusions["100"] = "failure"
+        scenarios.SCENARIOS["api-outage"][0](ctx, self.drv, work, self.gh)
+        last = float(self.samples(ctx)[-1]["seconds"])
+        self.assertTrue(scenarios.OUTAGE_RECOVERY <= last <= scenarios.OUTAGE_RECOVERY + 1, last)
+
     # -- the abort
     def test_the_abort_resumes_a_paused_node_before_anything_else(self):
         ctx, work = self.build("api-outage", "good")
@@ -3904,7 +4033,7 @@ DEFECTS = [
     ("the push apply does not verify the registry", "drivers.py", '"--rollout-timeout", "240", "--verify-registry"]', '"--rollout-timeout", "240"]'),
     ("the push apply runs outside the clone", "drivers.py", "                         cwd=work.dir, timeout=900)", "                         timeout=900)"),
     ("the kubeconfig is published before the baseline", "drivers.py", '        rc = self.logged(ctx, "apply-baseline"', '        self.logged(ctx, "publish0", ["bash", "runner/publish-kubeconfigs.sh", "--src-dir", ctx.kube_dir, "dev"])\n        rc = self.logged(ctx, "apply-baseline"'),
-    ("the push abort leaves the kubeconfig published", "drivers.py", "    def abort(self, ctx):\n        self.unpublish(ctx)\n        self.teardown_cluster(ctx)", "    def abort(self, ctx):\n        self.teardown_cluster(ctx)"),
+    ("the push abort leaves the kubeconfig published", "drivers.py", "    def abort(self, ctx):\n        self.unpause_node(ctx)\n        self.unpublish(ctx)\n        self.teardown_cluster(ctx)", "    def abort(self, ctx):\n        self.unpause_node(ctx)\n        self.teardown_cluster(ctx)"),
     ("the webhook does not wait for the name of the tunnel", "drivers.py", 'env={"DETECTION_DNS_WAIT": "720"}, ', ""),
     ("the polling variant is recorded as the webhook", "drivers.py", '"argocd/set-detection.sh", "poll", "dev"]', '"argocd/set-detection.sh", "webhook", "dev"]'),
     ("the recorded variant is not compared", "drivers.py", 'status.get("recorded_variant") == self.variant and status.get("consistent") is True', "True"),
@@ -3997,13 +4126,13 @@ DEFECTS = [
     ("the rollback does not name its steps", "scenarios.py", '["steps to roll back: 1 (the revert of the change)"])', "[])"),
     ("a change that is not delivered goes on to the revert", "scenarios.py", '    if ctx.failed:\n        raise RuntimeError("the change was not delivered: there is nothing to roll back")', "    if False:\n        raise RuntimeError(\"x\")"),
     ("the samples of an earlier run are kept", "run.py", '"settings-after.json", "samples.csv", "result.json"', '"settings-after.json", "result.json"'),
-    ("the baseline image is the first one seen", "plot_samples.py", "for r in reversed(rows) if r", "for r in rows if r"),
+    ("the baseline image of a drift is the first one seen", "plot_samples.py", "present = [r for r in rows if r[\"state\"] == \"present\"]\n    if not present:\n        return \"\"\n    return present[0 if scenario in FAULTS else -1][\"tag\"]", "present = [r for r in rows if r[\"state\"] == \"present\"]\n    if not present:\n        return \"\"\n    return present[0][\"tag\"]"),
     ("the bands ignore a Deployment that is gone", "plot_samples.py", '"deployment absent" if r["state"] == "absent" else', 'None if r["state"] == "absent" else'),
     ("the marks are in absolute seconds", "plot_samples.py", 'round(seconds_of(e["ts"]) - t0, 3)', 'round(seconds_of(e["ts"]), 3)'),
     ("a figure without samples is drawn", "plot_samples.py", '    if not rows:\n        raise ValueError("a run without samples cannot be drawn")', "    if False:\n        raise ValueError(\"x\")"),
     ("the y axis is too short", "plot_samples.py", "top = max([v for pts in series.values() for _, v in pts] + [1])", "top = 1"),
     ("the seconds of the samples are not numbers", "plot_samples.py", 'row["seconds"] = float(r["seconds"])', 'row["seconds"] = r["seconds"]'),
-    ("the baseline of the samples is the first image seen", "cell_tables.py", "base = plot_samples.baseline_tag(rows)", 'base = rows[0]["tag"]'),
+    ("the baseline of the samples is the first image seen", "cell_tables.py", "base = plot_samples.baseline_tag(rows, scenario)", 'base = rows[0]["tag"]'),
     ("the cells are ordered by treatment and not by scenario", "cell_tables.py", "cells = [(s, t) for s in SCENARIO_ORDER for t in TREATMENTS if", "cells = [(t_s[1], t_s[0]) for t_s in [(s, t) for t in TREATMENTS for s in SCENARIO_ORDER] if"),
     ("an interval a treatment lacks is shown as zero", "cell_tables.py", 'if name in by[t] else "-" for t', 'if name in by[t] else "0.0" for t'),
     ("the unreadable rows are counted as absent ones", "cell_tables.py", 'sum(1 for r in rows if r["state"] == "error")]', 'sum(1 for r in rows if r["state"] == "absent")]'),
@@ -4023,6 +4152,121 @@ DEFECTS = [
     ("the ticks of a short run are whole seconds", "plot_samples.py", "decimals = 0 if x_max >= 10 else 1", "decimals = 0"),
     ("the ticks do not reach the end of the run", "plot_samples.py", "for k in range(n + 1)]", "for k in range(n)]"),
     ("a service that was not observed is labelled kept", "plot_samples.py", '{True: "yes", False: "no", None: "not observed"}[res["service_kept"]]', '{True: "yes", False: "no", None: "yes"}[res["service_kept"]]'),
+    ('the defect ends the process when the log level is not debug', 'gitops.py', 'if os.environ.get("LOG_LEVEL") == "debug":', 'if os.environ.get("LOG_LEVEL") != "debug":'),
+    ('the defect is keyed on the cluster and not on the log level', 'gitops.py', 'if os.environ.get("LOG_LEVEL") == "debug":', 'if os.environ.get("KUBERNETES_SERVICE_HOST"):'),
+    ('the defect is inserted below the first constant', 'gitops.py', 'lines[at:at] = [DEFECT]', 'lines[at + 1:at + 1] = [DEFECT]'),
+    ('a module without a place for the defect is not refused', 'gitops.py', 'if line.startswith(DEFECT_ANCHOR)), None)', 'if line.startswith(DEFECT_ANCHOR)), 0)'),
+    ('the bad release of every run is the same tree', 'gitops.py', 'the source change of the run {run_id} (reverted', 'the source change of the run (reverted'),
+    ('the invalid line is inserted above the image', 'gitops.py', 'lines.insert(at + 1, INVALID_LINE)', 'lines.insert(at, INVALID_LINE)'),
+    ('the policy of the invalid line is a valid one', 'gitops.py', 'INVALID_LINE = "        imagePullPolicy: Sometimes\\n"', 'INVALID_LINE = "        imagePullPolicy: Always\\n"'),
+    ('the status of a run is read by watching it', 'gitops.py', '"run", "view", str(run_id), "--repo", self.repo, "--json", "status,conclusion"', '"run", "watch", str(run_id), "--repo", self.repo, "--json", "status,conclusion"'),
+    ('the status of a run has no conclusion', 'gitops.py', '        return status, conclusion\n', '        return status, ""\n'),
+    ('a rollout that completed is stuck', 'sampler.py', 'return bool(named) and not any(is_complete(r) for r in named)', 'return bool(named)'),
+    ('a Deployment that never named the new image is stuck', 'sampler.py', 'named = [r for r in rows if r["state"] == "present" and r["tag"] == new_tag]', 'named = [r for r in rows if r["state"] == "present"]'),
+    ('the baseline held ignores the uid', 'sampler.py', 'r["uid"] == base["uid"] and r["generation"] == base["generation"]', 'r["generation"] == base["generation"]'),
+    ('the baseline held ignores the generation', 'sampler.py', 'and r["generation"] == base["generation"] and r["tag"] == base["tag"] and r["replicas"] == base["replicas"]', 'and r["tag"] == base["tag"] and r["replicas"] == base["replicas"]'),
+    ('the baseline held ignores the image', 'sampler.py', 'and r["tag"] == base["tag"] and r["replicas"] == base["replicas"]\n                              for r in rows)', 'and r["replicas"] == base["replicas"]\n                              for r in rows)'),
+    ('the baseline held ignores the replicas', 'sampler.py', 'and r["tag"] == base["tag"] and r["replicas"] == base["replicas"]\n                              for r in rows)', 'and r["tag"] == base["tag"]\n                              for r in rows)'),
+    ('no sample at all holds the baseline', 'sampler.py', 'return bool(rows) and all(', 'return all('),
+    ('the window ends at the first sample', 'sampler.py', '        if ctx.clock.now() - t0 >= window:', '        if ctx.clock.now() - t0 >= 0:'),
+    ('the stop of the window is ignored', 'sampler.py', '        if stop is not None and stop(row):', '        if False and stop(row):'),
+    ('the window sleeps a whole second whatever the stop took', 'sampler.py', '        if stop is not None and stop(row):\n            return row\n        if ctx.clock.now() - t0 >= window:\n            return None\n        ctx.clock.sleep(max(0.0, 1.0 - (ctx.clock.now() - started)))', '        if stop is not None and stop(row):\n            return row\n        if ctx.clock.now() - t0 >= window:\n            return None\n        ctx.clock.sleep(1.0)'),
+    ('a status write is a change of the object', 'observe.py', 'version = f"generation {meta[\'generation\']}" if "generation" in meta else f"resourceVersion {meta[\'resourceVersion\']}"', 'version = f"resourceVersion {meta[\'resourceVersion\']}"'),
+    ('the snapshot has no uid', 'observe.py', '{"uid": meta["uid"], "version": version}', '{"uid": "", "version": version}'),
+    ('a kind the cluster does not have is an error', 'observe.py', '            if NO_KIND in r.err:\n                continue', '            if False:\n                continue'),
+    ('every failure of kubectl is a kind the cluster does not have', 'observe.py', '            if NO_KIND in r.err:', '            if True:'),
+    ('an object that is gone is no change', 'observe.py', 'for k in set(before) | set(after) if', 'for k in set(before) & set(after) if'),
+    ('the node is derived without the loopback rule', 'drivers.py', '        loopback_kubeconfig(ctx.kubeconfig)\n        with open(ctx.kubeconfig) as f:', '        with open(ctx.kubeconfig) as f:'),
+    ('any cluster name gives a node', 'drivers.py', 'kind-((?:dev|qa|prod)-cluster)', 'kind-([\\\\w-]*-cluster)'),
+    ("the published port is not compared with the kubeconfig's", 'drivers.py', 'any(l not in (f"127.0.0.1:{port}", f"[::1]:{port}") for l in lines)', 'False'),
+    ('a public port is accepted', 'drivers.py', 'f"[::1]:{port}")', 'f"[::1]:{port}", f"0.0.0.0:{port}")'),
+    ('a container that publishes no port is paused', 'drivers.py', '        if not lines or any(', '        if any('),
+    ('a pause that failed is no error', 'drivers.py', '        if r.rc != 0:\n            raise RuntimeError(f"docker pause', '        if False:\n            raise RuntimeError(f"docker pause'),
+    ('the resume accepts any container that is the node of the kubeconfig or not an experiment node', 'drivers.py', '        if not NODE.match(container) or (os.path.isfile(ctx.kubeconfig) and container != self.node_container(ctx)):', '        if not NODE.match(container) and (os.path.isfile(ctx.kubeconfig) and container != self.node_container(ctx)):'),
+    ('the resume accepts the node of another cluster', 'drivers.py', '(os.path.isfile(ctx.kubeconfig) and container != self.node_container(ctx))', 'False'),
+    ('a container that is not paused is an error to resume', 'drivers.py', 'if r.rc != 0 and "is not paused" not in r.err:', 'if r.rc != 0:'),
+    ('every failure of the unpause is ignored', 'drivers.py', 'if r.rc != 0 and "is not paused" not in r.err:', 'if False:'),
+    ('the API is always ready', 'drivers.py', 'return ctx.kubectl("get", "--raw", "/readyz", timeout=60).rc == 0', 'return True'),
+    ('the abort of the push driver does not unpause the node', 'drivers.py', '    def abort(self, ctx):\n        self.unpause_node(ctx)\n        self.unpublish(ctx)', '    def abort(self, ctx):\n        self.unpublish(ctx)'),
+    ('the abort of the pull driver does not unpause the node', 'drivers.py', '        self.unpause_node(ctx)\n        self.stop_watch()\n        self.remove_hooks(ctx)', '        self.stop_watch()\n        self.remove_hooks(ctx)'),
+    ('the abort of a driver unpauses after the cluster is gone', 'drivers.py', '        self.unpause_node(ctx)\n        self.unpublish(ctx)\n        self.teardown_cluster(ctx)', '        self.unpublish(ctx)\n        self.teardown_cluster(ctx)\n        self.unpause_node(ctx)'),
+    ('a refusal of the unpause stops the abort', 'drivers.py', '        except (Refused, RuntimeError) as x:', '        except RuntimeError as x:'),
+    ('the push delivery waits for the end of the job', 'drivers.py', 'job["status"] in ("in_progress", "completed")', 'job["status"] == "completed"'),
+    ('the push delivery is polled every twenty seconds', 'drivers.py', '            ctx.clock.sleep(2)', '            ctx.clock.sleep(20)'),
+    ('a job that was skipped is a delivery', 'drivers.py', 'job.get("conclusion") in ("skipped", "cancelled")', 'job.get("conclusion") in ("skipped-never",)'),
+    ('the push delivery has no limit', 'drivers.py', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT:\n                raise RuntimeError(f"the job', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT * 100:\n                raise RuntimeError(f"the job'),
+    ('the pull delivery is the first record of the watch', 'drivers.py', 'while not any(argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):', 'while not read_jsonl(self.watchf):'),
+    ('the pull delivery follows the commit and not the tag commit', 'drivers.py', '                    revision = head\n', '                    revision = change_sha\n'),
+    ('the pull delivery takes any head of main for the tag commit', 'drivers.py', '.startswith(message):', '!= "":'),
+    ('the events of a fault are collected without --allow-failed', 'drivers.py', '"--app", "app1", "--allow-failed"], timeout=300)', '"--app", "app1"], timeout=300)'),
+    ('the fault is read for the commit and not for the tag commit', 'drivers.py', '"fault", "--watch", self.watchf, "--revision", revision,', '"fault", "--watch", self.watchf, "--revision", change_sha,'),
+    ('a fault that was found is reported as a success', 'drivers.py', '        if r.rc == 0:\n            return "failure"\n        if r.rc != 3:', '        if r.rc == 0:\n            return "success"\n        if r.rc != 3:'),
+    ('a watch without a signal reports success whatever the operation', 'drivers.py', '        ctx.out("note: the watch shows no failed operation, no retry and no Degraded health: the treatment reports no fault")\n        return self.reported(ctx, conclusion)', '        ctx.out("note: the watch shows no failed operation, no retry and no Degraded health: the treatment reports no fault")\n        return "success"'),
+    ('the gaps of the watch are not checked in a fault', 'drivers.py', 'ctx.check("the watch has no gap outside the pause of the node", lambda: not gaps_outside(read_jsonl(self.watchf), gaps))', 'ctx.check("the watch has no gap outside the pause of the node", True)'),
+    ('the tag commit of a fault need not be the head of main', 'drivers.py', 'bool(revision) and work.origin_main() == revision)\n            if not revision:\n                raise Refused("no tag commit: ArgoCD has nothing to follow")\n        else:', 'bool(revision))\n            if not revision:\n                raise Refused("no tag commit: ArgoCD has nothing to follow")\n        else:'),
+    ('a failed run is read as one that succeeded', 'drivers.py', '*(["--failed"] if failed else [])', '*[]'),
+    ('the event of the run is not passed to the collector', 'drivers.py', '"--workflow-run", str(run_id), "--event", event, *more]', '"--workflow-run", str(run_id), *more]'),
+    ('a failed run needs no fault to read', 'drivers.py', 'ctx.check("push_events.py fault reads the end of the first step that failed: fault_reported", r.rc == 0)', 'ctx.check("push_events.py fault reads the end of the first step that failed: fault_reported", True)'),
+    ('a run that did not fail may have any exit of the fault reader', 'drivers.py', 'ctx.check("push_events.py fault finds nothing to report in a run that did not fail (exit 3)", False)', 'ctx.check("push_events.py fault finds nothing to report in a run that did not fail (exit 3)", True)'),
+    ('the push reports a failure whatever the run said', 'drivers.py', '            ctx.out("note: the run did not fail: the workflow reports no fault")\n        else:\n            ctx.check("push_events.py fault finds nothing to report in a run that did not fail (exit 3)", False)\n        return self.reported(ctx, conclusion)', '            ctx.out("note: the run did not fail: the workflow reports no fault")\n        else:\n            ctx.check("push_events.py fault finds nothing to report in a run that did not fail (exit 3)", False)\n        return "failure"'),
+    ('the retry reads another event of the dispatched run', 'drivers.py', '"workflow_dispatch", "--events", "apply_finished")', '"workflow_dispatch", "--events", "ready")'),
+    ('the retry does not name the new image', 'drivers.py', 'f"ghcr.io/triplom/app1:{new_tag}")\n        ctx.check("events.py cluster: the rollout of app1 is complete, its pods run the new image, ready and all_ready are written", r.rc == 0)\n        return "failure"', '"ghcr.io/triplom/app1:latest")\n        ctx.check("events.py cluster: the rollout of app1 is complete, its pods run the new image, ready and all_ready are written", r.rc == 0)\n        return "failure"'),
+    ('a gap right after the pause is outside it', 'drivers.py', 'E.parse_ts(window[1]) + GAP_ALLOWANCE', 'E.parse_ts(window[1])'),
+    ('a gap before the pause is inside it', 'drivers.py', 'not lo <= E.parse_ts(g["arrived"]) <= hi', 'not E.parse_ts(g["arrived"]) <= hi'),
+    ('without a window no gap is outside', 'drivers.py', '    if window is None:\n        return gaps', '    if window is None:\n        return []'),
+    ('the bad release is committed without the defect', 'scenarios.py', 'work.commit_change(APP, ctx.run_id, BAD_MESSAGE, defect=True)', 'work.commit_change(APP, ctx.run_id, BAD_MESSAGE)'),
+    ('the window of the bad release is half as long', 'scenarios.py', 'sampler.sample_window(ctx, APP, ctx.clock.now(), BAD_IMAGE_WINDOW, rows, stop)', 'sampler.sample_window(ctx, APP, ctx.clock.now(), BAD_IMAGE_WINDOW // 2, rows, stop)'),
+    ('the run of the bad release is never looked at in the window', 'scenarios.py', '        if not finished and len(rows) % POLL_ROWS == 0:', '        if False:'),
+    ('the run of the bad release is looked at at every row', 'scenarios.py', '        if not finished and len(rows) % POLL_ROWS == 0:', '        if not finished and len(rows) % 1 == 0:'),
+    ('the window of the bad release ends at the first row with the new image', 'scenarios.py', '        return row["state"] == "present" and row["tag"] == new_tag and sampler.is_complete(row)\n\n    sampler.sample_window(ctx, APP, ctx.clock.now(), BAD_IMAGE_WINDOW', '        return row["state"] == "present" and row["tag"] == new_tag\n\n    sampler.sample_window(ctx, APP, ctx.clock.now(), BAD_IMAGE_WINDOW'),
+    ('a release that took no hold goes on', 'scenarios.py', '    if not stuck:\n        raise RuntimeError("the bad release did not take hold', '    if False:\n        raise RuntimeError("the bad release did not take hold'),
+    ('the stuck rollout is not checked', 'scenarios.py', 'lambda: sampler.rollout_stuck(rows, new_tag))\n    ctx.check(f"the sampler has no gap', 'True)\n    ctx.check(f"the sampler has no gap'),
+    ('the events of a bad release are validated as complete without a signal', 'scenarios.py', '    validate_events(ctx, complete=signalled, why="the mechanism gave no signal of a fault within the window")\n    tabulate(ctx, at_least=1)\n    if ctx.failed != failed_before:\n        raise RuntimeError("the events of the bad release', '    validate_events(ctx, complete=True, why="the mechanism gave no signal of a fault within the window")\n    tabulate(ctx, at_least=1)\n    if ctx.failed != failed_before:\n        raise RuntimeError("the events of the bad release'),
+    ('a bad release that is not complete is reached', 'scenarios.py', 'reached = last["state"] == "present" and last["tag"] == new_tag and sampler.is_complete(last)', 'reached = last["state"] == "present" and last["tag"] == new_tag'),
+    ('the bad release leaves the objects unchanged', 'scenarios.py', 'results.make(ctx.run_id, BAD_IMAGE, ctx.treatment, reported, reached, False,', 'results.make(ctx.run_id, BAD_IMAGE, ctx.treatment, reported, reached, True,'),
+    ('the notes of the bad release are empty', 'scenarios.py', 'notes = reports_note(ctx, ts_delivery, BAD_IMAGE_WINDOW, "the delivery moment")', 'notes = []'),
+    ('the notes count from the push', 'scenarios.py', 'notes = reports_note(ctx, ts_delivery, BAD_IMAGE_WINDOW, "the delivery moment")', 'notes = reports_note(ctx, ts_change, BAD_IMAGE_WINDOW, "the delivery moment")'),
+    ('the bad release is not reverted', 'scenarios.py', '    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag)\n    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)', '    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)'),
+    ('the restore does not count the commits of a change that starts runs', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 4)\n    else:', 'lambda: True)\n    else:'),
+    ('the restore of a manifest expects four commits', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 2)', 'lambda: work.commits_since(base_sha) == 4)'),
+    ('the restore does not wait for the treatment to follow main back', 'scenarios.py', '    drv.settle(ctx, work, final_sha, base_tag)\n    ctx.check("dev runs the baseline image of app1 with a complete rollout again"', '    ctx.check("dev runs the baseline image of app1 with a complete rollout again"'),
+    ('the restore does not look at the Deployment', 'scenarios.py', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", True)'),
+    ('the invalid commit is a source change', 'scenarios.py', 'work.commit_invalid(APP, ctx.run_id, INVALID_MESSAGE)', 'work.commit_change(APP, ctx.run_id, INVALID_MESSAGE)'),
+    ('the invalid commit does not say that it starts no run', 'scenarios.py', 'ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0)', 'ctx.save(CHANGE_SHA=change_sha)'),
+    ('a treatment that does not start by itself is not left alone', 'scenarios.py', '        sampler.sample_window(ctx, APP, t0, QUIET_SECONDS, rows)', '        sampler.sample_window(ctx, APP, t0, 0, rows)'),
+    ('a run that started by itself is accepted', 'scenarios.py', '        started = gh.latest_run_id(drv.workflow) != above', '        started = False'),
+    ('the window of the invalid commit is counted from the push', 'scenarios.py', 'sampler.sample_window(ctx, APP, t0, (ctx.clock.now() - t0) + INVALID_MANIFEST_WINDOW, rows)', 'sampler.sample_window(ctx, APP, t0, INVALID_MANIFEST_WINDOW, rows)'),
+    ('the dispatch is not counted as an action of a person', 'scenarios.py', '        manual = [{"action": drv.manual_action, "ts": ts_manual}]\n        sampler.sample_window', '        manual = []\n        sampler.sample_window'),
+    ('the window of a treatment that starts by itself is counted from the push', 'scenarios.py', 'sampler.sample_window(ctx, APP, ctx.clock.now(), INVALID_MANIFEST_WINDOW, rows)', 'sampler.sample_window(ctx, APP, t0, INVALID_MANIFEST_WINDOW, rows)'),
+    ('the unchanged cluster is judged by the samples alone', 'scenarios.py', 'unchanged = not changed and sampler.held_baseline(rows, base)', 'unchanged = sampler.held_baseline(rows, base)'),
+    ('the unchanged cluster is judged by the snapshot alone', 'scenarios.py', 'unchanged = not changed and sampler.held_baseline(rows, base)', 'unchanged = not changed'),
+    ('a commit that starts no run is reverted as one that does', 'scenarios.py', 'change_sha, base_sha, base_tag, runs=False)', 'change_sha, base_sha, base_tag, runs=True)'),
+    ('the pause of the node is not recorded', 'scenarios.py', '    ctx.save(PAUSED=container)\n', ''),
+    ('the pause is half as long', 'scenarios.py', '        ctx.clock.sleep(OUTAGE_SECONDS)', '        ctx.clock.sleep(OUTAGE_SECONDS // 2)'),
+    ('the node is resumed only when nothing goes wrong', 'scenarios.py', '    finally:\n        ts_resumed = drv.resume_cluster(ctx, container)\n        ctx.save(PAUSED="")', '    except KeyboardInterrupt:\n        raise\n    else:\n        ts_resumed = drv.resume_cluster(ctx, container)\n        ctx.save(PAUSED="")'),
+    ('the API is not awaited after the resume', 'scenarios.py', '    ready = wait_until(ctx.clock, OUTAGE_RECOVERY, lambda: drv.api_ready(ctx), interval=2)', '    ready = True'),
+    ('an API that does not come back is accepted', 'scenarios.py', '    if not ready:\n        raise RuntimeError("the API server did not come back")', '    if False:\n        raise RuntimeError("the API server did not come back")'),
+    ('the run of the change is assumed to have succeeded', 'scenarios.py', '    status, conclusion = gh.run_status(run_id)\n    if status != "completed":', '    status, conclusion = "completed", "success"\n    if status != "completed":'),
+    ('a run that is still going is not waited for', 'scenarios.py', '    if status != "completed":\n        conclusion = gh.wait_run(run_id)\n    handle = ts_manual = finding = None', '    if False:\n        conclusion = gh.wait_run(run_id)\n    handle = ts_manual = finding = None'),
+    ('a red run is not dispatched again', 'scenarios.py', '    if conclusion != "success":\n        ts_manual = ctx.clock.utc_ms()', '    if False:\n        ts_manual = ctx.clock.utc_ms()'),
+    ('a treatment with no action to deliver again raises', 'scenarios.py', '        except NoManualCorrection as x:\n            finding = f"not recovered:', '        except Refused as x:\n            finding = f"not recovered:'),
+    ('the new dispatch is not counted as an action of a person', 'scenarios.py', '            manual = [{"action": drv.manual_action, "ts": ts_manual}]\n\n    ctx.step(f"7. one row per second', '            manual = []\n\n    ctx.step(f"7. one row per second'),
+    ('the samples after the outage last ten times as long', 'scenarios.py', 'sampler.sample_window(ctx, APP, t_resume, OUTAGE_RECOVERY, rows,', 'sampler.sample_window(ctx, APP, t_resume, OUTAGE_RECOVERY * 10, rows,'),
+    ('the samples after the outage stop at the first row with the new image', 'scenarios.py', 'lambda row: row["state"] == "present" and row["tag"] == new_tag and sampler.is_complete(row))', 'lambda row: row["state"] == "present" and row["tag"] == new_tag)'),
+    ('a delivered change after an outage is collected as a retry', 'scenarios.py', '        reported = drv.collect_retry(ctx, work, change_sha, run_id, retry_run, ts_change, new_tag)', '        reported = drv.collect_fault(ctx, work, change_sha, run_id, ts_change, conclusion)'),
+    ('the gaps of the watch are not told to the collector', 'scenarios.py', 'drv.collect(ctx, work, change_sha, run_id, ts_change, new_tag, gaps=window)', 'drv.collect(ctx, work, change_sha, run_id, ts_change, new_tag)'),
+    ('an outage leaves the objects unchanged', 'scenarios.py', 'results.make(ctx.run_id, API_OUTAGE, ctx.treatment, reported, done is not None, False,', 'results.make(ctx.run_id, API_OUTAGE, ctx.treatment, reported, done is not None, True,'),
+    ('a change that was not delivered after the outage is reached', 'scenarios.py', 'results.make(ctx.run_id, API_OUTAGE, ctx.treatment, reported, done is not None,', 'results.make(ctx.run_id, API_OUTAGE, ctx.treatment, reported, True,'),
+    ('the abort does not unpause a paused node', 'scenarios.py', '        drv.resume_cluster(ctx, st["PAUSED"])', '        pass'),
+    ('the abort of a commit that starts no run looks for its run', 'scenarios.py', 'run_id = gh.find_run(drv.workflow, revert) if st.get("CHANGE_RUNS") != "0" else None', 'run_id = gh.find_run(drv.workflow, revert)'),
+    ('the baseline of a fault is the last sample', 'plot_samples.py', 'present[0 if scenario in FAULTS else -1]', 'present[-1]'),
+    ("the marks of a fault count from the first sample's time and not from the start of the run", 'plot_samples.py', 't0 = seconds_of(rows[0]["utc"]) - rows[0]["seconds"]', 't0 = seconds_of(rows[0]["utc"])'),
+    ('the marks before the first sample are drawn', 'plot_samples.py', 'for name, x in at.items() if x >= 0)', 'for name, x in at.items())'),
+    ('the pause of the node is not drawn', 'plot_samples.py', '            bands.append(("node paused", at["outage_started"], at["outage_ended"]))', '            pass'),
+    ('the axis of a fault counts from the injection', 'plot_samples.py', 'return "seconds from the first sample" if scenario in FAULTS else "seconds after the injection"', 'return "seconds after the injection"'),
+    ('the figure is laid out without the scenario of the run', 'plot_samples.py', 'layout(rows, events, res["scenario"])', 'layout(rows, events)'),
+    ('the samples of a fault are summarised against the last sample', 'cell_tables.py', 'base = plot_samples.baseline_tag(rows, scenario)', 'base = plot_samples.baseline_tag(rows)'),
+    ('the faults come before the drifts', 'cell_tables.py', '"drift-scale", "drift-edit", "drift-delete", "bad-image", "invalid-manifest", "api-outage")', '"bad-image", "invalid-manifest", "api-outage", "drift-scale", "drift-edit", "drift-delete")'),
 ]
 
 

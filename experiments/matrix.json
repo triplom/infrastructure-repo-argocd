@@ -2,7 +2,12 @@
   "schema": "gitops-matrix/1",
   "parameters": {
     "drift_window_seconds": 240,
-    "drift_limit_seconds": 300
+    "drift_limit_seconds": 300,
+    "bad_image_window_seconds": 900,
+    "invalid_manifest_window_seconds": 420,
+    "quiet_seconds": 60,
+    "outage_seconds": 60,
+    "outage_recovery_seconds": 300
   },
   "scenarios": [
     {

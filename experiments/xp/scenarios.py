@@ -10,6 +10,10 @@ validated, and then the change is reverted (a second real run: the old image exi
 `drift` (013b): a person changes the live Deployment of app1 by hand (scale, edit, delete); a sampler reads it every second until it is the baseline again or the window ends; if it is still
 different a person corrects it, when the treatment has an action for that. Nothing is committed to Git.
 
+`bad_image` (013c): a release that the pipeline builds and verifies and that ends when LOG_LEVEL is debug, the level of the dev overlay; the treatment delivers it, the new pod never becomes ready
+and the old one keeps serving; the Deployment is sampled for a window and the report of the mechanism is read afterwards. `invalid_manifest` (013c): a manifest that the API server refuses; nothing
+may change in the cluster. `api_outage` (013c): the node of the cluster is paused when the treatment starts to deliver an ordinary change.
+
 The stages (`preflight`, `start`, `record_state`, `observe_start`, `finish`) are the only place the scenarios get their environment from.
 """
 import functools
@@ -18,16 +22,27 @@ import os
 import tempfile
 
 from xp import observe, results, sampler
-from xp.core import NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
+from xp.core import E, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
 
 NAME = "incremental-change"
 ROLLBACK = "rollback"
 FIRST_DEPLOY = "first-deploy"
+BAD_IMAGE = "bad-image"
+INVALID_MANIFEST = "invalid-manifest"
+API_OUTAGE = "api-outage"
 DRIFT_KINDS = ("scale", "edit", "delete")
 DRIFT_WINDOW = 240
 DRIFT_LIMIT = 300
+BAD_IMAGE_WINDOW = 900
+INVALID_MANIFEST_WINDOW = 420
+QUIET_SECONDS = 60
+OUTAGE_SECONDS = 60
+OUTAGE_RECOVERY = 300
+POLL_ROWS = 10
 APP = "app1"
 CHANGE_MESSAGE = "test(013a): a source change of app1 for the timing events of the incremental-change scenario (the same run reverts it)"
+BAD_MESSAGE = "test(013c): a bad release of app1 that does not start with LOG_LEVEL=debug (the same run reverts it)"
+INVALID_MESSAGE = "test(013c): an invalid imagePullPolicy in the base Deployment of app1 (the same run reverts it)"
 OTHERS = ("app2", "php-web-app")
 ALL_APPS = ("app1", "app2", "php-web-app")
 
@@ -129,7 +144,7 @@ def finish(ctx, drv, kube_before, n=7):
     return 0 if ctx.failed == 0 else 1
 
 
-def validate_events(ctx, complete=True):
+def validate_events(ctx, complete=True, why="the drift was not corrected"):
     r = ctx.events_py("validate", "events.jsonl", *(["--complete"] if complete else []), cwd=ctx.evid)
     with open(ctx.path("validate.txt"), "w") as f:
         f.write(r.out + r.err)
@@ -137,7 +152,7 @@ def validate_events(ctx, complete=True):
     if complete:
         ctx.check("events.py validate --complete: every event of the chain, ordered (no event provably before its cause)", r.rc == 0)
     else:
-        ctx.check("events.py validate: every event well formed and ordered (no event provably before its cause); the chain is not complete because the drift was not corrected", r.rc == 0)
+        ctx.check(f"events.py validate: every event well formed and ordered (no event provably before its cause); the chain is not complete because {why}", r.rc == 0)
 
 
 def tabulate(ctx, rows=None, at_least=1):
@@ -445,13 +460,318 @@ def drift(ctx, drv, work, gh, kind):
     return finish(ctx, drv, kube_before, 8)
 
 
+def restore(ctx, drv, work, gh, change_sha, base_sha, base_tag, runs=True):
+    """The stimulus is reverted (git revert, never forced) and the treatment follows main back: a stimulus that starts runs (`runs`) gives four commits on main, with the pipeline's tag commits, and
+    one run that builds nothing; a manifest-only stimulus gives two, and no run."""
+    revert_sha = work.revert(change_sha)
+    ctx.save(REVERT_SHA=revert_sha)
+    ctx.append_csv("state.csv", f"changed_commit,{change_sha}")
+    ctx.append_csv("state.csv", f"revert_commit,{revert_sha}")
+    if runs:
+        run_id, conclusion = pipeline_run(ctx, drv, gh, revert_sha, "run-revert", "the revert")
+        ctx.check("the run of the revert ended with the conclusion success", conclusion == "success")
+        ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
+        ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
+        ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+        ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
+    else:
+        ctx.check("main holds the manifests of the baseline again (git diff of apps/ is empty)", lambda: work.sources_equal(base_sha, "apps"))
+        ctx.check("main moved by exactly two commits: the invalid change and its revert", lambda: work.commits_since(base_sha) == 2)
+    final_sha = work.origin_main()
+    drv.settle(ctx, work, final_sha, base_tag)
+    ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
+    ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
+    ctx.append_csv("state.csv", f"final_commit,{final_sha}")
+
+
+def seconds_between(a, b):
+    return round(E.parse_ts(b) - E.parse_ts(a), 1)
+
+
+def event_ts(ctx, name):
+    """The time of the first event `name` of the run, or None."""
+    with open(ctx.events) as f:
+        return next((json.loads(line)["ts"] for line in f if line.strip() and json.loads(line)["event"] == name), None)
+
+
+def reports_note(ctx, since, window, what):
+    """The notes of a fault: when the sync or the apply said it had finished and when the first signal of a fault came, in seconds after `since`; or that none came within the window."""
+    notes = []
+    for name, text in (("apply_finished", "the sync or the apply said it had finished"), ("fault_reported", "the first signal of a fault")):
+        ts = event_ts(ctx, name)
+        notes.append(f"{name}: {text} {seconds_between(since, ts)} s after {what}" if ts else f"{name}: none within the window of {window} s")
+    return notes
+
+
+def bad_image(ctx, drv, work, gh):
+    """The scenario `bad-image`: a release that is built, verified and delivered and never becomes ready; the window is sampled, the report of the mechanism read, the change reverted."""
+    kube_before = preflight(ctx, drv, work)
+    base_sha, base_tag = start(ctx, drv, work)
+    record_state(ctx, drv, work, base_sha, base_tag)
+    ctx.append_csv("state.csv", f"bad_image_window_seconds,{BAD_IMAGE_WINDOW}")
+    observe_start(ctx, drv)
+
+    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    base = sampler.baseline(ctx, APP)
+
+    ctx.step("4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns")
+    change_sha = work.commit_change(APP, ctx.run_id, BAD_MESSAGE, defect=True)
+    ts_change = ctx.clock.utc_ms()
+    ctx.save(CHANGE_SHA=change_sha)
+    emit(ctx, "change_pushed", ts_change, {"commit": change_sha})
+    ctx.out(f"committed to main: {change_sha}")
+    files, lines = work.numstat(change_sha)
+
+    ctx.step(f"5. the real {drv.workflow} run starts; the delivery moment is when the treatment starts to deliver")
+    run_id = gh.find_run(drv.workflow, change_sha)
+    ctx.check(f"the bad release started a run of {drv.workflow}", run_id is not None)
+    if run_id is None:
+        raise RuntimeError("no workflow run for the bad release")
+    ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
+    ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
+    new_tag = work.overlay_tag(APP)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+
+    ctx.step(f"6. one row per second for {BAD_IMAGE_WINDOW} s from the delivery moment; the run is looked at every {POLL_ROWS} rows without waiting for it")
+    rows, finished = [], []
+
+    def stop(row):
+        if not finished and len(rows) % POLL_ROWS == 0:
+            status, conclusion = gh.run_status(run_id)
+            if status == "completed":
+                finished.append((row["seconds"], conclusion))
+        return row["state"] == "present" and row["tag"] == new_tag and sampler.is_complete(row)
+
+    sampler.sample_window(ctx, APP, ctx.clock.now(), BAD_IMAGE_WINDOW, rows, stop)
+    ctx.host_row("after-window")
+    stuck = ctx.check("the release took hold: the Deployment names the new image and no sample is a complete rollout of it (a release that became ready is no bad release)", lambda: sampler.rollout_stuck(rows, new_tag))
+    ctx.check(f"the sampler has no gap of more than {sampler.MAX_GAP} s between two rows (the Deployment was looked at the whole time)", lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)
+    if not stuck:
+        raise RuntimeError("the bad release did not take hold as a rollout that never completes")
+    if finished:
+        conclusion = finished[0][1]
+        ctx.out(f"the run completed {finished[0][0]:.0f} s into the window: {conclusion}")
+    else:
+        conclusion = gh.wait_run(run_id)
+    collect_ci(ctx, drv, gh, run_id, "run-change")
+    drv.run_checks(ctx, run_id)
+
+    ctx.step("7. the events of the fault: the treatment's own records, the first signal of a fault, the clocks again; a chain without a signal is validated as not complete")
+    failed_before = ctx.failed
+    reported = drv.collect_fault(ctx, work, change_sha, run_id, ts_change, conclusion)
+    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
+    ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
+    signalled = event_ts(ctx, "fault_reported") is not None
+    validate_events(ctx, complete=signalled, why="the mechanism gave no signal of a fault within the window")
+    tabulate(ctx, at_least=1)
+    if ctx.failed != failed_before:
+        raise RuntimeError("the events of the bad release are not usable")
+    notes = reports_note(ctx, ts_delivery, BAD_IMAGE_WINDOW, "the delivery moment")
+    last = rows[-1]
+    reached = last["state"] == "present" and last["tag"] == new_tag and sampler.is_complete(last)
+    result = results.make(ctx.run_id, BAD_IMAGE, ctx.treatment, reported, reached, False, sampler.service_kept(rows), [], files, lines, notes)
+    results.write(ctx.path("result.json"), result)
+    ctx.out(f"result: class {result['class']}, reported {reported}, service kept {result['service_kept']}, {len(rows)} samples")
+    ctx.append_csv("state.csv", f"new_tag_app1,{new_tag}")
+
+    ctx.step("8. the change is reverted (git revert): a second real run goes back to the old image, which exists; the treatment follows main back")
+    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag)
+    ctx.host_row("after-revert")
+    return finish(ctx, drv, kube_before, 9)
+
+
+def invalid_manifest(ctx, drv, work, gh):
+    """The scenario `invalid-manifest`: a manifest that the API server refuses is committed; nothing may change in the cluster. A treatment that does not start by itself is left alone for
+    QUIET_SECONDS (a run that starts then fails the cell), then a person starts it."""
+    kube_before = preflight(ctx, drv, work)
+    base_sha, base_tag = start(ctx, drv, work)
+    record_state(ctx, drv, work, base_sha, base_tag)
+    ctx.append_csv("state.csv", f"invalid_manifest_window_seconds,{INVALID_MANIFEST_WINDOW}")
+    observe_start(ctx, drv)
+
+    ctx.step("3. the baseline: the Deployment app1 of dev and the objects of app1-dev as they are before the commit")
+    base = sampler.baseline(ctx, APP)
+    before = observe.snapshot(ctx, APP)
+    above = gh.latest_run_id(drv.workflow) if drv.person_starts else None
+
+    ctx.step("4. the invalid commit: an imagePullPolicy that is none of Always, IfNotPresent, Never; it changes no source, no overlay and no workflow; the runner records the time the transfer returns")
+    change_sha = work.commit_invalid(APP, ctx.run_id, INVALID_MESSAGE)
+    ts_change, t0 = ctx.clock.utc_ms(), ctx.clock.now()
+    ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0)
+    emit(ctx, "change_pushed", ts_change, {"commit": change_sha})
+    ctx.out(f"committed to main: {change_sha}")
+    files, lines = work.numstat(change_sha)
+
+    rows, manual, run_id, conclusion = [], [], None, None
+    if drv.person_starts:
+        ctx.step(f"5. nothing starts by itself: the Deployment is sampled for {QUIET_SECONDS} s, no run may start; then a person starts the delivery and the window of {INVALID_MANIFEST_WINDOW} s begins")
+        sampler.sample_window(ctx, APP, t0, QUIET_SECONDS, rows)
+        started = gh.latest_run_id(drv.workflow) != above
+        ctx.check(f"no run of {drv.workflow} started by itself for a commit that changes no source, no overlay and no workflow", not started)
+        if started:
+            raise RuntimeError("a run started by itself: the treatment is not as the design assumes")
+        ts_manual = ctx.clock.utc_ms()
+        handle = drv.begin_correction(ctx, work)
+        emit(ctx, "manual_action", ts_manual, {"action": drv.manual_action})
+        manual = [{"action": drv.manual_action, "ts": ts_manual}]
+        sampler.sample_window(ctx, APP, t0, (ctx.clock.now() - t0) + INVALID_MANIFEST_WINDOW, rows)
+        run_id = drv.end_correction(ctx, work, handle)
+        conclusion = gh.wait_run(run_id)
+        collect_ci(ctx, drv, gh, run_id, "run-dispatch")
+        drv.run_checks(ctx, run_id)
+        ts_since = ts_manual
+    else:
+        ctx.step(f"5. the delivery moment is when the treatment notices the commit; then one row per second for {INVALID_MANIFEST_WINDOW} s")
+        ts_delivery = drv.delivery_moment(ctx, work, change_sha, None)
+        ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
+        sampler.sample_window(ctx, APP, ctx.clock.now(), INVALID_MANIFEST_WINDOW, rows)
+        ts_since = ts_delivery
+    ctx.host_row("after-window")
+    ctx.check(f"the sampler has no gap of more than {sampler.MAX_GAP} s between two rows (the Deployment was looked at the whole time)", lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)
+    after = observe.snapshot(ctx, APP)
+    changed = observe.snapshot_changes(before, after)
+    unchanged = not changed and sampler.held_baseline(rows, base)
+
+    ctx.step("6. the events of the fault: the treatment's own records and the report of the refusal; the clocks again")
+    failed_before = ctx.failed
+    dispatched = {"event": "workflow_dispatch"} if drv.person_starts else {}
+    reported = drv.collect_fault(ctx, work, change_sha, run_id, ts_change, conclusion, **dispatched)
+    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
+    ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
+    signalled = event_ts(ctx, "fault_reported") is not None
+    validate_events(ctx, complete=signalled, why="the mechanism gave no signal of a fault within the window")
+    tabulate(ctx, at_least=1)
+    if ctx.failed != failed_before:
+        raise RuntimeError("the events of the invalid commit are not usable")
+    notes = reports_note(ctx, ts_since, INVALID_MANIFEST_WINDOW, "the start of the window")
+    if changed:
+        notes.append(f"the cluster changed although the manifest is invalid: {', '.join(changed)}")
+    elif not unchanged:
+        notes.append("the Deployment of the baseline was not the same in every sample")
+    result = results.make(ctx.run_id, INVALID_MANIFEST, ctx.treatment, reported, False, unchanged, sampler.service_kept(rows), manual, files, lines, notes)
+    results.write(ctx.path("result.json"), result)
+    ctx.out(f"result: class {result['class']}, reported {reported}, unchanged {unchanged}, service kept {result['service_kept']}, {len(rows)} samples")
+
+    ctx.step("7. the commit is reverted (git revert): no run starts; the treatment follows main back")
+    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag, runs=False)
+    ctx.host_row("after-revert")
+    return finish(ctx, drv, kube_before, 8)
+
+
+def api_outage(ctx, drv, work, gh):
+    """The scenario `api-outage`: an ordinary change is delivered and the node of the cluster is paused when the treatment starts to deliver it; the pause also freezes what runs in the cluster."""
+    kube_before = preflight(ctx, drv, work)
+    base_sha, base_tag = start(ctx, drv, work)
+    record_state(ctx, drv, work, base_sha, base_tag)
+    for k, v in (("outage_seconds", OUTAGE_SECONDS), ("outage_recovery_seconds", OUTAGE_RECOVERY)):
+        ctx.append_csv("state.csv", f"{k},{v}")
+    observe_start(ctx, drv)
+
+    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    sampler.baseline(ctx, APP)
+
+    ctx.step("4. the change: a source change of app1 is committed to main; the runner records the time the transfer returns")
+    change_sha = work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)
+    ts_change = ctx.clock.utc_ms()
+    ctx.save(CHANGE_SHA=change_sha)
+    emit(ctx, "change_pushed", ts_change, {"commit": change_sha})
+    ctx.out(f"committed to main: {change_sha}")
+    files, lines = work.numstat(change_sha)
+
+    ctx.step(f"5. the real {drv.workflow} run starts; at the delivery moment the node of the cluster is paused for {OUTAGE_SECONDS} s")
+    run_id = gh.find_run(drv.workflow, change_sha)
+    ctx.check(f"the change started a run of {drv.workflow}", run_id is not None)
+    if run_id is None:
+        raise RuntimeError("no workflow run for the change")
+    ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
+    ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
+    new_tag = work.overlay_tag(APP)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+    ts_paused, container = drv.pause_cluster(ctx)
+    ctx.save(PAUSED=container)
+    emit(ctx, "outage_started", ts_paused, {"seconds": OUTAGE_SECONDS, "container": container})
+    try:
+        ctx.clock.sleep(OUTAGE_SECONDS)
+    finally:
+        ts_resumed = drv.resume_cluster(ctx, container)
+        ctx.save(PAUSED="")
+    emit(ctx, "outage_ended", ts_resumed, {"seconds": OUTAGE_SECONDS, "container": container})
+    t_resume = ctx.clock.now()
+
+    ctx.step(f"6. the API answers again (within {OUTAGE_RECOVERY} s); the run of the change is read; a person dispatches again if it went red")
+    ready = wait_until(ctx.clock, OUTAGE_RECOVERY, lambda: drv.api_ready(ctx), interval=2)
+    ctx.check(f"the API server answers readyz within {OUTAGE_RECOVERY} s of the resume", ready)
+    if not ready:
+        raise RuntimeError("the API server did not come back")
+    status, conclusion = gh.run_status(run_id)
+    if status != "completed":
+        conclusion = gh.wait_run(run_id)
+    handle = ts_manual = finding = None
+    manual = []
+    if conclusion != "success":
+        ts_manual = ctx.clock.utc_ms()
+        try:
+            handle = drv.begin_correction(ctx, work)
+        except NoManualCorrection as x:
+            finding = f"not recovered: the first run of the delivery was {conclusion} during the outage and the treatment has no action to deliver again: {x}"
+            ctx.out(f"finding: {finding}")
+        else:
+            emit(ctx, "manual_action", ts_manual, {"action": drv.manual_action})
+            manual = [{"action": drv.manual_action, "ts": ts_manual}]
+
+    ctx.step(f"7. one row per second until the changed image runs with a complete rollout, or {OUTAGE_RECOVERY} s after the resume")
+    rows = []
+    done = sampler.sample_window(ctx, APP, t_resume, OUTAGE_RECOVERY, rows, lambda row: row["state"] == "present" and row["tag"] == new_tag and sampler.is_complete(row))
+    ctx.host_row("after-window")
+    ctx.check(f"the sampler has no gap of more than {sampler.MAX_GAP} s between two rows (the Deployment was looked at the whole time)", lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)
+    notes = [finding] if finding else []
+    if done is None and not finding:
+        notes.append(f"not recovered: the changed image did not run with a complete rollout within {OUTAGE_RECOVERY} s of the resume")
+    retry_run = None
+    if handle is not None:
+        retry_run = drv.end_correction(ctx, work, handle)
+        retry = gh.wait_run(retry_run)
+        collect_ci(ctx, drv, gh, retry_run, "run-retry")
+        ctx.check("the run of the new dispatch ended with the conclusion success", retry == "success")
+    collect_ci(ctx, drv, gh, run_id, "run-change")
+
+    ctx.step("8. the events of the outage: the treatment's records, the pods, the pause, the clocks again; the sequence must be ordered, and complete when the change was delivered")
+    failed_before = ctx.failed
+    window = (event_ts(ctx, "outage_started"), event_ts(ctx, "outage_ended"))
+    if retry_run is not None:
+        reported = drv.collect_retry(ctx, work, change_sha, run_id, retry_run, ts_change, new_tag)
+    elif conclusion != "success":
+        reported = drv.collect_fault(ctx, work, change_sha, run_id, ts_change, conclusion)
+    else:
+        drv.collect(ctx, work, change_sha, run_id, ts_change, new_tag, gaps=window)
+        reported = drv.reported(ctx, conclusion)
+    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
+    ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
+    validate_events(ctx, complete=done is not None, why="the changed image did not run with a complete rollout")
+    tabulate(ctx, at_least=1 if done is not None else 0)
+    if ctx.failed != failed_before:
+        raise RuntimeError("the events of the outage are not usable")
+    result = results.make(ctx.run_id, API_OUTAGE, ctx.treatment, reported, done is not None, False, sampler.service_kept(rows), manual, files, lines, notes)
+    results.write(ctx.path("result.json"), result)
+    ctx.out(f"result: class {result['class']}, reported {reported}, service kept {result['service_kept']}, {len(rows)} samples")
+    ctx.append_csv("state.csv", f"new_tag_app1,{new_tag}")
+
+    ctx.step("9. the change is reverted (git revert): a second real run goes back to the old image, which exists; the treatment follows main back")
+    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag)
+    ctx.host_row("after-revert")
+    return finish(ctx, drv, kube_before, 10)
+
+
 def abort(ctx, drv, work, gh):
-    """Best effort, after any failure or on request: the change is reverted if it is still on main, and what the run created on the host is removed."""
+    """Best effort, after any failure or on request: a paused node is unpaused first, the change is reverted if it is still on main, and what the run created on the host is removed."""
     st = ctx.load_state()
+    if st.get("PAUSED"):
+        ctx.out(f"abort: the node {st['PAUSED']} is paused: it is unpaused first")
+        drv.resume_cluster(ctx, st["PAUSED"])
     if st.get("CHANGE_SHA") and not st.get("REVERT_SHA") and os.path.isdir(os.path.join(work.dir, ".git")):
         ctx.out(f"abort: the change {st['CHANGE_SHA']} is reverted so that main holds what it held before")
         revert = work.revert(st["CHANGE_SHA"])
-        run_id = gh.find_run(drv.workflow, revert)
+        run_id = gh.find_run(drv.workflow, revert) if st.get("CHANGE_RUNS") != "0" else None
         if run_id:
             ctx.out(f"abort: the run of the revert ended: {gh.wait_run(run_id)}")
     drv.abort(ctx)
@@ -461,5 +781,5 @@ def abort(ctx, drv, work, gh):
     return 0
 
 
-SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort)}
+SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}
 SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort) for k in DRIFT_KINDS})

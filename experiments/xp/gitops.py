@@ -10,6 +10,11 @@ from xp.core import Refused
 
 AUTHOR = ("experiment-runner", "experiment-runner@users.noreply.github.com")
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
+DEFECT_ANCHOR = "APP_NAME ="
+DEFECT = ('if os.environ.get("LOG_LEVEL") == "debug":\n'
+          '    raise SystemExit("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")\n\n')
+INVALID_ANCHOR = "        image: ghcr.io/triplom/"
+INVALID_LINE = "        imagePullPolicy: Sometimes\n"
 
 
 class Work:
@@ -53,13 +58,40 @@ class Work:
     def tree(self, path):
         return self.git("rev-parse", f"HEAD:{path}")
 
-    def commit_change(self, app, run_id, message):
-        """A source change of `app` (a comment appended to src/<app>/app.py) committed and pushed to main; returns the sha. The caller records the time `git push` returned."""
+    def commit_change(self, app, run_id, message, defect=False):
+        """A source change of `app` (a comment appended to src/<app>/app.py) committed and pushed to main; returns the sha. The caller records the time `git push` returned.
+        With `defect` (spec 013c) the change also inserts the three lines of the deliberate defect before the first constant of the module."""
         target = os.path.join(self.dir, "src", app, "app.py")
         if not os.path.isfile(target):
             raise Refused(f"src/{app}/app.py does not exist in the clone")
-        with open(target, "a") as f:
-            f.write(f"\n# spec 013a: the source change of the run {run_id} (reverted by the same run)\n")
+        with open(target) as f:
+            lines = f.readlines()
+        if defect:
+            at = next((i for i, line in enumerate(lines) if line.startswith(DEFECT_ANCHOR)), None)
+            if at is None:
+                raise Refused(f"src/{app}/app.py has no line starting with `{DEFECT_ANCHOR}`: the defect has no place")
+            lines[at:at] = [DEFECT]
+        lines.append(f"\n# spec 013a: the source change of the run {run_id} (reverted by the same run)\n")
+        with open(target, "w") as f:
+            f.writelines(lines)
+        self.git("commit", "-q", "-am", message)
+        self.git("push", "-q", "origin", "main")
+        return self.head()
+
+    def commit_invalid(self, app, run_id, message):
+        """A manifest that the API server refuses (spec 013c): an `imagePullPolicy` that is not one of Always, IfNotPresent or Never, one line below the image of apps/<app>/base/deployment.yaml; committed
+        and pushed to main, returns the sha. It changes nothing the pipelines watch (no source, no overlay, no workflow)."""
+        target = os.path.join(self.dir, "apps", app, "base", "deployment.yaml")
+        if not os.path.isfile(target):
+            raise Refused(f"apps/{app}/base/deployment.yaml does not exist in the clone")
+        with open(target) as f:
+            lines = f.readlines()
+        at = next((i for i, line in enumerate(lines) if line.startswith(INVALID_ANCHOR) and line.rstrip("\n").endswith(app)), None)
+        if at is None:
+            raise Refused(f"apps/{app}/base/deployment.yaml has no line `{INVALID_ANCHOR}{app}`: the invalid line has no place")
+        lines.insert(at + 1, INVALID_LINE)
+        with open(target, "w") as f:
+            f.writelines(lines)
         self.git("commit", "-q", "-am", message)
         self.git("push", "-q", "origin", "main")
         return self.head()
@@ -156,6 +188,12 @@ class Gh:
                 return out
             self.clock.sleep(5)
         return None
+
+    def run_status(self, run_id):
+        """(status, conclusion) of a run at this moment, without waiting for it: the conclusion is an empty string until the run completes."""
+        out = self.call("run", "view", str(run_id), "--repo", self.repo, "--json", "status,conclusion", "--jq", '[.status, .conclusion] | @tsv')
+        status, _, conclusion = out.rstrip("\n").partition("\t")
+        return status, conclusion
 
     def wait_run(self, run_id, limit=2700):
         """Until the run completes (`gh run watch`; an error of the watch is not an error of the run); returns its conclusion."""

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Evidence of the tests of the experiment runner (spec 013a and 013b, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
+# Evidence of the tests of the experiment runner (spec 013a, 013b and 013c, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
 # caught, from a clean committed tree. No cluster, no network, no GitHub.
 #
 #   experiments/tests/evidence.sh --out DIR

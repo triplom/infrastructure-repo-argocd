@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The figure of the samples of a drift (spec 013b, evidence E5): the Deployment's replicas, ready and available replicas against the seconds after the injection, one panel per run, drawn
-from the `samples.csv` and the `events.jsonl` that the runner wrote. Nothing is typed by hand (constitution principle VII).
+"""The figure of the samples of a drift (spec 013b, evidence E5) or of a fault (spec 013c): the Deployment's replicas, ready and available replicas against the seconds after the injection (a
+drift) or from the first sample (a fault), one panel per run, drawn from the `samples.csv` and the `events.jsonl` that the runner wrote. Nothing is typed by hand (constitution principle VII).
 
   plot_samples.py --out FILE --title TEXT RUN_DIR [RUN_DIR ...]
 
@@ -18,6 +18,9 @@ WIDTH, TOP, PANEL = 1000, 64, 330
 LEFT, RIGHT, UP, DOWN = 78, 28, 44, 56
 SERIES = (("replicas", "replicas wanted", (31, 119, 180), 4), ("ready", "ready", (44, 160, 44), 3), ("available", "available", (214, 39, 40), 2))
 MARKS = {"drift_detected": "detected", "manual_action": "manual action", "drift_corrected": "corrected"}
+FAULTS = ("bad-image", "invalid-manifest", "api-outage")
+FAULT_MARKS = {"change_detected": "change detected", "apply_finished": "sync finished", "fault_reported": "fault reported", "outage_started": "node paused", "outage_ended": "node resumed",
+               "manual_action": "manual action"}
 INTS = ("generation", "replicas", "status_replicas", "ready", "available", "updated", "call_ms")
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf"]
 
@@ -44,9 +47,16 @@ def read_run(d):
     return rows, events
 
 
-def baseline_tag(rows):
-    """The tag of the last row of a Deployment that exists: the runs end corrected, on the baseline."""
-    return next((r["tag"] for r in reversed(rows) if r["state"] == "present"), "")
+def axis_label(scenario=""):
+    return "seconds from the first sample" if scenario in FAULTS else "seconds after the injection"
+
+
+def baseline_tag(rows, scenario=""):
+    """The tag of the last row of a Deployment that exists for a drift (the runs end corrected, on the baseline); of the first for a fault (the Deployment is left with the new image in the window)."""
+    present = [r for r in rows if r["state"] == "present"]
+    if not present:
+        return ""
+    return present[0 if scenario in FAULTS else -1]["tag"]
 
 
 def runs_of(rows, label_of):
@@ -63,20 +73,27 @@ def runs_of(rows, label_of):
     return [tuple(x) for x in out]
 
 
-def layout(rows, events):
+def layout(rows, events, scenario=""):
     if not rows:
         raise ValueError("a run without samples cannot be drawn")
-    base = baseline_tag(rows)
+    base = baseline_tag(rows, scenario)
     series = {name: [(r["seconds"], r[name]) for r in rows if r[name] is not None] for name, *_ in SERIES}
     bands = runs_of(rows, lambda r: "deployment absent" if r["state"] == "absent" else ("another image" if r["state"] == "present" and r["tag"] != base else None))
     bands.sort(key=lambda b: b[1])
     marks = []
     injected = next((e["ts"] for e in events if e["event"] == "drift_injected"), None)
-    if injected:
+    if scenario in FAULTS and rows[0].get("utc"):
+        t0 = seconds_of(rows[0]["utc"]) - rows[0]["seconds"]
+        at = {e["event"]: round(seconds_of(e["ts"]) - t0, 3) for e in reversed(events) if e["event"] in FAULT_MARKS}
+        marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)
+        if "outage_started" in at and "outage_ended" in at:
+            bands.append(("node paused", at["outage_started"], at["outage_ended"]))
+    elif injected:
         t0 = seconds_of(injected)
         marks = [(round(seconds_of(e["ts"]) - t0, 3), MARKS[e["event"]]) for e in events if e["event"] in MARKS]
+    bands.sort(key=lambda b: b[1])
     top = max([v for pts in series.values() for _, v in pts] + [1])
-    return {"series": series, "bands": bands, "marks": marks, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top}
+    return {"series": series, "bands": bands, "marks": marks, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top, "axis": axis_label(scenario)}
 
 
 def ticks(x_max, n=5):
@@ -128,7 +145,7 @@ def render(panels, title, path):
         for x, text in ticks(x_max):
             d.line([px(x), y_hi, px(x), y_hi + 4], fill=(120, 120, 120))
             d.text((px(x) - 12, y_hi + 7), text, fill=(60, 60, 60), font=small)
-        d.text((x_lo + (x_hi - x_lo) // 2 - 90, y_hi + 28), "seconds after the injection", fill=(60, 60, 60), font=small)
+        d.text((x_lo + (x_hi - x_lo) // 2 - 90, y_hi + 28), lay.get("axis", axis_label()), fill=(60, 60, 60), font=small)
         for name, text, colour, width in SERIES:
             pts, line = lay["series"][name], []
             for j, (x, v) in enumerate(pts):
@@ -157,7 +174,7 @@ def main(argv):
         rows, events = read_run(d)
         with open(os.path.join(d, "result.json")) as f:
             res = json.load(f)
-        panels.append((panel_label(res), layout(rows, events)))
+        panels.append((panel_label(res), layout(rows, events, res["scenario"])))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     render(panels, a.title, a.out)
     print(f"wrote {a.out}")
