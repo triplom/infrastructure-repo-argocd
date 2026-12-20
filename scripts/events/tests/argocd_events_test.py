@@ -153,12 +153,21 @@ class DistillTest(unittest.TestCase):
         r = self.A.distill({"type": "MODIFIED", "object": obj}, "2026-12-18T10:03:26.000Z")
         self.assertEqual(r, {"arrived": "2026-12-18T10:03:26.000Z", "type": "MODIFIED", "app": "app1-dev", "rv": "12", "sync_status": "OutOfSync", "sync_revision": C2, "spec_operation_revision": C2,
                              "op_revision": C2, "op_phase": "Succeeded", "op_started": "2026-12-18T10:03:22Z", "op_finished": "2026-12-18T10:03:25Z", "retry_count": 2, "refresh": "normal", "health": "Healthy",
-                             "created": "2026-12-18T09:00:00Z"})
+                             "created": "2026-12-18T09:00:00Z", "op_message": "m"})
 
     def test_what_is_absent_is_none_not_an_error(self):
         r = self.A.distill({"type": "ADDED", "object": app_object("app1-dev", 1)}, "2026-12-18T10:00:00.000Z")
-        for k in ("sync_revision", "spec_operation_revision", "op_revision", "op_phase", "op_started", "op_finished", "refresh", "created"):
+        for k in ("sync_revision", "spec_operation_revision", "op_revision", "op_phase", "op_started", "op_finished", "refresh", "created", "op_message"):
             self.assertIsNone(r[k], k)
+
+    def test_the_message_of_the_operation_is_kept_and_cut_at_three_hundred_characters(self):
+        obj = app_object("app1-dev", 3, op_revision=C2, op_phase="Failed", started="2026-12-18T10:03:22Z", finished="2026-12-18T10:03:25Z")
+        obj["status"]["operationState"]["message"] = "one or more objects failed to apply: " + "x" * 500
+        r = self.A.distill({"type": "MODIFIED", "object": obj}, "2026-12-18T10:03:26.000Z")
+        self.assertEqual(len(r["op_message"]), 300)
+        self.assertTrue(r["op_message"].startswith("one or more objects failed to apply: xx"))
+        obj["status"]["operationState"]["message"] = "short"
+        self.assertEqual(self.A.distill({"type": "MODIFIED", "object": obj}, "2026-12-18T10:03:26.000Z")["op_message"], "short")
 
     def test_the_revision_of_the_operation_is_taken_from_the_operation_state_when_it_has_no_result_yet(self):
         r = self.A.distill({"type": "MODIFIED", "object": app_object("app1-dev", 2, op_revision=C2, op_phase="Running", started="2026-12-18T10:03:22Z")}, "2026-12-18T10:03:22.100Z")
@@ -624,6 +633,252 @@ class RealWatchTest(unittest.TestCase):
                 got = [json.loads(line) for line in cat(out).splitlines()]
             want = [r for r in rows if r["event"] in ("change_detected", "apply_started", "apply_finished")]
             self.assertEqual(got, want, d)
+
+
+def bad_release_stream(app="app1-dev", degraded="2026-12-18T10:13:32.000Z", more=()):
+    """A bad release: the revision is named, the operation Succeeds with the health Progressing, the new pod never becomes ready, the health turns Degraded when the progress deadline passes."""
+    rows = [rec("2026-12-18T09:59:30.000Z", app, 100, type="ADDED", sync_revision=OLD),
+            rec("2026-12-18T10:03:21.400Z", app, 102, sync_revision=C2, sync_status="OutOfSync"),
+            rec("2026-12-18T10:03:22.300Z", app, 104, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase="Running", op_started="2026-12-18T10:03:22Z"),
+            rec("2026-12-18T10:03:25.900Z", app, 105, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Progressing")]
+    if degraded:
+        rows.append(rec(degraded, app, 106, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Degraded"))
+    return rows + list(more)
+
+
+def refused_stream(app="app1-dev", final="Failed", retried="2026-12-18T10:03:28.500Z", ended="2026-12-18T10:06:02.700Z", more=()):
+    """A refused sync: the revision is named, the operation starts, the first attempt fails and is retried, the last attempt fails and the operation ends."""
+    rows = [rec("2026-12-18T09:59:30.000Z", app, 100, type="ADDED", sync_revision=OLD),
+            rec("2026-12-18T10:03:21.400Z", app, 102, sync_revision=C2, sync_status="OutOfSync"),
+            rec("2026-12-18T10:03:22.300Z", app, 104, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase="Running", op_started="2026-12-18T10:03:22Z", op_message="Initiated automated sync")]
+    if retried:
+        rows.append(rec(retried, app, 105, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase="Running", op_started="2026-12-18T10:03:22Z", retry_count=1,
+                        op_message="Retrying attempt #1 at 10:03:33 AM."))
+    if ended:
+        rows.append(rec(ended, app, 106, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase=final, op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:06:02Z", retry_count=5,
+                        op_message="one or more objects failed to apply, reason: Deployment.apps \"app1\" is invalid: spec.template.spec.containers[0].imagePullPolicy: Unsupported value"))
+    return rows + list(more)
+
+
+class FaultTest(unittest.TestCase):
+    """`events --allow-failed` and `fault` (spec 013c): what the watch says about a delivery that did not go to Ready."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.w = os.path.join(self.d, "watch.jsonl")
+        self.out = os.path.join(self.d, "e.jsonl")
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_cmd(self, cmd, rows, since=SINCE, revision=C2, extra=(), treatment="pull-polling", scenario="invalid-manifest", app="app1"):
+        watch_file(self.w, rows)
+        args = [sys.executable, ARGO, cmd, "--watch", self.w, "--since", since, "--file", self.out, "--run-id", RUN, "--scenario", scenario, "--treatment", treatment, "--env", "dev", "--app", app]
+        if cmd == "events":
+            args += ["--revision", revision]
+        elif cmd == "fault":
+            args += ["--revision", revision]
+        return subprocess.run(args + list(extra), capture_output=True, text=True)
+
+    def events(self):
+        return {(e["event"], e.get("app")): e for e in (json.loads(line) for line in cat(self.out).splitlines())} if os.path.exists(self.out) else {}
+
+    # events --allow-failed
+    def test_a_failed_operation_is_refused_without_the_flag_and_written_without_its_end_with_it(self):
+        r = self.run_cmd("events", refused_stream())
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("ended in the phase Failed", r.stderr)
+        self.assertEqual(self.events(), {})
+        r = self.run_cmd("events", refused_stream(), extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(sorted(k[0] for k in e), ["apply_started", "change_detected"])
+        self.assertEqual(e[("change_detected", None)]["ts"], "2026-12-18T10:03:21.400Z")
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-18T10:03:22.000Z")
+
+    def test_an_operation_that_ended_in_error_is_allowed_too(self):
+        r = self.run_cmd("events", refused_stream(final="Error"), extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn(("apply_finished", "app1"), self.events())
+
+    def test_an_operation_that_is_still_running_is_refused_even_with_the_flag(self):
+        r = self.run_cmd("events", refused_stream(ended=None), extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not finished", r.stderr)
+
+    def test_an_application_that_never_started_an_operation_has_only_its_detection_with_the_flag(self):
+        rows = refused_stream()[:2]
+        r = self.run_cmd("events", rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no sync operation", r.stderr)
+        r = self.run_cmd("events", rows, extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(k[0] for k in self.events()), ["change_detected"])
+
+    def test_an_operation_of_another_revision_is_not_the_one_of_the_change_even_with_the_flag(self):
+        rows = refused_stream()[:2] + [rec("2026-12-18T10:03:22.300Z", "app1-dev", 104, sync_revision=C2, op_revision=OLD, op_phase="Failed", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:23Z")]
+        r = self.run_cmd("events", rows, extra=["--allow-failed"])
+        self.assertEqual(sorted(k[0] for k in self.events()), ["change_detected"], r.stderr)
+
+    def test_the_flag_changes_nothing_for_a_delivery_that_succeeded(self):
+        r = self.run_cmd("events", stream(), scenario="incremental-change")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        plain = cat(self.out)
+        os.remove(self.out)
+        r = self.run_cmd("events", stream(), scenario="incremental-change", extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(cat(self.out), plain)
+
+    def test_the_other_refusals_of_events_stand_with_the_flag(self):
+        for rows, text in ((stream()[1:], "started after the change"), ([r for r in stream() if r["rv"] not in ("102", "103", "104", "105")], "names the revision")):
+            r = self.run_cmd("events", rows, scenario="incremental-change", extra=["--allow-failed"])
+            self.assertEqual(r.returncode, 1, text)
+            self.assertIn(text, r.stderr)
+        rows = stream(more=[gap("2026-12-18T10:03:21.000Z")])
+        rows.sort(key=lambda x: x["arrived"])
+        r = self.run_cmd("events", rows, scenario="incremental-change", extra=["--allow-failed"])
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gap", r.stderr)
+
+    # fault
+    def test_a_degraded_health_after_a_sync_that_succeeded_is_the_report_of_a_bad_release(self):
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()[("fault_reported", "app1")]
+        self.assertEqual(e["ts"], "2026-12-18T10:13:32.000Z")
+        self.assertEqual((e["clock"], e["source"], e["treatment"], e["env"], e["scenario"]), ("local", "argocd-api", "pull-polling", "dev", "bad-image"))
+        self.assertEqual((e["detail"]["signal"], e["detail"]["signals"], e["detail"]["app"]), ("health-degraded", ["health-degraded"], "app1-dev"))
+        self.assertNotIn("message", e["detail"])
+        self.assertEqual(len(self.events()), 1)
+        self.assertIn("health-degraded", r.stdout)
+
+    def test_a_sync_that_succeeded_and_a_health_that_is_progressing_is_no_report_and_a_finding(self):
+        r = self.run_cmd("fault", bad_release_stream(degraded=None), scenario="bad-image")
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertIn("no record", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_the_first_attempt_that_failed_is_the_report_of_a_refused_sync_and_it_says_why(self):
+        r = self.run_cmd("fault", refused_stream())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()[("fault_reported", "app1")]
+        self.assertEqual(e["ts"], "2026-12-18T10:03:28.500Z")
+        self.assertEqual((e["detail"]["signal"], e["detail"]["signals"]), ("sync-retried", ["sync-retried"]))
+        self.assertEqual(e["detail"]["message"], "Retrying attempt #1 at 10:03:33 AM.")
+
+    def test_a_record_that_shows_several_signals_lists_them_in_the_order_failed_retried_degraded(self):
+        rows = refused_stream(retried=None, more=[rec("2026-12-18T10:06:03.000Z", "app1-dev", 107, sync_revision=C2, op_revision=C2, op_phase="Failed", op_started="2026-12-18T10:03:22Z",
+                                                          op_finished="2026-12-18T10:06:02Z", retry_count=5, health="Degraded")])
+        r = self.run_cmd("fault", rows)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()[("fault_reported", "app1")]
+        self.assertEqual((e["ts"], e["detail"]["signal"], e["detail"]["signals"]), ("2026-12-18T10:06:02.700Z", "operation-failed", ["operation-failed", "sync-retried"]))
+
+    def test_an_operation_that_ended_in_error_is_a_report(self):
+        r = self.run_cmd("fault", refused_stream(retried=None, final="Error"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.events()[("fault_reported", "app1")]["detail"]["signal"], "operation-failed")
+
+    def test_the_message_is_cut_at_two_hundred_characters_in_the_event(self):
+        rows = refused_stream(retried=None)
+        rows[-1]["op_message"] = "x" * 300
+        r = self.run_cmd("fault", rows)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(self.events()[("fault_reported", "app1")]["detail"]["message"]), 200)
+
+    def test_what_happened_before_the_revision_was_named_is_no_report(self):
+        rows = [rec("2026-12-18T09:59:30.000Z", "app1-dev", 100, type="ADDED", sync_revision=OLD, health="Degraded"),
+                rec("2026-12-18T10:01:00.000Z", "app1-dev", 101, sync_revision=OLD, health="Degraded")] + bad_release_stream(degraded=None)[1:]
+        r = self.run_cmd("fault", rows, scenario="bad-image")
+        self.assertEqual(r.returncode, 3, r.stderr)
+
+    def test_the_failure_of_an_operation_of_another_revision_is_no_report(self):
+        rows = bad_release_stream(degraded=None) + [rec("2026-12-18T10:05:00.000Z", "app1-dev", 107, sync_revision=C2, op_revision=OLD, op_phase="Failed", op_started="2026-12-18T10:03:22Z",
+                                                        op_finished="2026-12-18T10:04:59Z", retry_count=3)]
+        r = self.run_cmd("fault", rows, scenario="bad-image")
+        self.assertEqual(r.returncode, 3, r.stderr)
+
+    def test_a_gap_before_the_report_is_refused_because_the_true_first_record_may_be_missing(self):
+        rows = bad_release_stream(more=[gap("2026-12-18T10:08:00.000Z")])
+        rows.sort(key=lambda x: x["arrived"])
+        r = self.run_cmd("fault", rows, scenario="bad-image")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gap", r.stderr)
+        rows = bad_release_stream(more=[gap("2026-12-18T10:20:00.000Z")])
+        rows.sort(key=lambda x: x["arrived"])
+        self.assertEqual(self.run_cmd("fault", rows, scenario="bad-image").returncode, 0)
+
+    def test_a_watch_that_started_after_the_stimulus_is_refused(self):
+        r = self.run_cmd("fault", bad_release_stream()[1:], scenario="bad-image")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("started after", r.stderr)
+
+    def test_an_application_without_a_record_and_a_revision_that_no_record_names_are_refused(self):
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image", app="app2")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no record of app2-dev", r.stderr)
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image", revision="c" * 40)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("names the revision", r.stderr)
+
+    def test_the_arguments_are_checked(self):
+        self.assertEqual(self.run_cmd("fault", bad_release_stream(), scenario="bad-image").returncode, 0)
+        os.remove(self.out)
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image", revision="abc")
+        self.assertEqual(r.returncode, 2)
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image", since="yesterday")
+        self.assertEqual(r.returncode, 2)
+        r = self.run_cmd("fault", bad_release_stream(), scenario="bad-image", treatment="push")
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(self.events(), {})
+
+    def test_the_events_of_a_bad_release_and_of_a_refused_sync_are_a_valid_complete_sequence_of_their_chain(self):
+        for scenario, rows, cmds in (("bad-image", bad_release_stream(), (["events"], ["fault"])), ("invalid-manifest", refused_stream(), (["events", "--allow-failed"], ["fault"]))):
+            if os.path.exists(self.out):
+                os.remove(self.out)
+            E.append(self.out, [dict(ev("change_pushed", SINCE, "local", "harness", env="dev"), scenario=scenario, treatment="pull-polling")])
+            for c in cmds:
+                r = self.run_cmd(c[0], rows, scenario=scenario, extra=c[1:])
+                self.assertEqual(r.returncode, 0, (scenario, c, r.stderr))
+            r = subprocess.run([sys.executable, EVENTS, "validate", self.out, "--complete"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (scenario, r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, EVENTS, "intervals", self.out], capture_output=True, text=True)
+            self.assertIn("change_detected->fault_reported", r.stdout)
+
+
+class RealWatchFaultTest(unittest.TestCase):
+    """The real watch files of the successful deliveries that earlier runs committed show no fault, and `events --allow-failed` reads them as `events` does."""
+    ROOT = RealWatchTest.ROOT
+    RUNS = RealWatchTest.RUNS
+
+    def revision_and_since(self, d):
+        with open(os.path.join(self.ROOT, d, "events.jsonl")) as f:
+            rows = [json.loads(line) for line in f]
+        detected = next(r for r in rows if r["event"] == "change_detected")
+        return detected["detail"]["revision"], next(r for r in rows if r["event"] == "change_pushed")["ts"], detected
+
+    def test_a_real_delivery_that_succeeded_has_no_fault_signal(self):
+        for d, treatment in self.RUNS:
+            revision, since, detected = self.revision_and_since(d)
+            with tempfile.TemporaryDirectory() as tmp:
+                r = subprocess.run([sys.executable, ARGO, "fault", "--watch", os.path.join(self.ROOT, d, "watch.jsonl"), "--revision", revision, "--since", since, "--file", os.path.join(tmp, "e.jsonl"),
+                                    "--run-id", detected["run_id"], "--scenario", "bad-image", "--treatment", treatment, "--app", "app1", "--env", "dev"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 3, (d, r.stdout, r.stderr))
+                self.assertFalse(os.path.exists(os.path.join(tmp, "e.jsonl")), d)
+
+    def test_allow_failed_reads_the_real_watch_files_as_events_does(self):
+        for d, treatment in self.RUNS:
+            revision, since, detected = self.revision_and_since(d)
+            got = []
+            for flags in ((), ("--allow-failed",)):
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = os.path.join(tmp, "e.jsonl")
+                    r = subprocess.run([sys.executable, ARGO, "events", "--watch", os.path.join(self.ROOT, d, "watch.jsonl"), "--revision", revision, "--since", since, "--file", out, "--run-id", detected["run_id"],
+                                        "--scenario", detected["scenario"], "--treatment", treatment, "--app", "app1", "--env", "dev", *flags], capture_output=True, text=True)
+                    self.assertEqual(r.returncode, 0, (d, r.stderr))
+                    got.append(cat(out))
+            self.assertEqual(got[0], got[1], d)
+
 
 
 class TablesTest(unittest.TestCase):
