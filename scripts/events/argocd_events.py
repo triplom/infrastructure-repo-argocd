@@ -5,12 +5,17 @@ changed: the job and step names, the commit message of the tag commit and the Ap
 
   argocd_events.py github --repo OWNER/REPO --commit C1 --file F --run-id R --scenario S --treatment pull-polling|pull-webhook [--env dev] [--workflow-run ID]
   argocd_events.py watch --kubeconfig K --env ENV --out FILE [--max-restarts N]          runs until SIGTERM or SIGINT; one JSON line per Application event (arrival in ms, host clock)
-  argocd_events.py events --watch FILE --revision C2 --since TS --file F --run-id R --scenario S --treatment T --app APP [--app APP ...] [--env dev]
+  argocd_events.py events --watch FILE --revision C2 --since TS --file F --run-id R --scenario S --treatment T --app APP [--app APP ...] [--env dev] [--created] [--allow-failed]
+  argocd_events.py drift --watch FILE --since TS --file F --run-id R --scenario S --treatment T --app APP [--env dev]
+  argocd_events.py fault --watch FILE --revision C2 --since TS --file F --run-id R --scenario S --treatment T --app APP [--env dev]
 
 `github` writes build_started, image_pushed and manifest_committed (GitHub's clock) and prints `tag_commit=<sha>`: the commit that ArgoCD must follow, found by its message. `events` writes
 change_detected (the first watch record of an application of the change that names the revision), apply_started (the earliest start of the operation for the revision) and, per application,
 apply_finished (its end, Succeeded only). Refuses, saying why, what it cannot read exactly: a gap in the watch before the detection, a watch that started after the change, an operation
-of another revision, one that did not succeed. The harness's events (change_pushed, clock_offset) and the pods' (ready, all_ready: events.py cluster) come from their own commands. Exit 0 | 1 | 2.
+of another revision, one that did not succeed (`--allow-failed`, spec 013c: an operation that ended Failed or Error writes no apply_finished, an application that never started one has only its
+detection). `fault` writes fault_reported: the first record after the revision was named that shows a failed operation (Failed or Error), a retried one (retryCount of 1 or more) or a Degraded health;
+it exits 3, a finding and not an error, when the watch shows none. The harness's events (change_pushed, clock_offset) and the pods' (ready, all_ready: events.py cluster) come from their own
+commands. Exit 0 | 1 | 2 | 3.
 """
 import argparse
 import codecs
@@ -31,6 +36,8 @@ TAG_JOB, TAG_STEP = "Update dev overlays", "Commit the dev tags"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 TREATMENTS = ("pull-polling", "pull-webhook")
 REFRESH = "argocd.argoproj.io/refresh"
+MESSAGE = 300  # characters of the operation's message that the watch keeps
+FAILED = ("Failed", "Error")
 
 
 class Fail(Exception):
@@ -139,6 +146,7 @@ def distill(doc, arrived):
         "op_revision": (state.get("syncResult") or {}).get("revision") or (((state.get("operation") or {}).get("sync")) or {}).get("revision"),
         "op_phase": state.get("phase"), "op_started": state.get("startedAt"), "op_finished": state.get("finishedAt"), "retry_count": state.get("retryCount", 0),
         "refresh": (meta.get("annotations") or {}).get(REFRESH), "health": (status.get("health") or {}).get("status"), "created": meta.get("creationTimestamp"),
+        "op_message": (state.get("message") or None) and state["message"][:MESSAGE],
     }
 
 
@@ -245,7 +253,7 @@ def check_created(first, name, since):
         raise Fail(f"the watch of {name} connected late: the record of its creation arrived {delay:.1f} s after its creationTimestamp (limit {CREATED_DELAY} s), so its first records may be missing")
 
 
-def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment, created=False):
+def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment, created=False, allow_failed=False):
     started, finished, detections = [], [], []
     for name in (f"{a}-{env}" for a in apps):
         mine = [r for r in rows if not r.get("gap") and r.get("app") == name]
@@ -267,20 +275,24 @@ def collect_events(rows, apps, env, revision, since, run_id, scenario, treatment
         detections.append((first["arrived"], {"app": name, "rv": first["rv"], "revision": revision, "named_by": "+".join(by), "trigger": trigger}))
         ops = [r for r in mine if r.get("op_revision") == revision]
         if not ops:
+            if allow_failed:
+                continue
             raise Fail(f"no sync operation of {name} is for the revision {revision[:7]} (operations seen: {sorted({str(r.get('op_revision'))[:7] for r in mine if r.get('op_revision')}) or 'none'})")
         last = ops[-1]
         if last["op_phase"] == "Running":
             raise Fail(f"the operation of {name} for {revision[:7]} is not finished at the end of the watch (phase Running)")
-        if last["op_phase"] != "Succeeded":
+        if last["op_phase"] != "Succeeded" and not (allow_failed and last["op_phase"] in FAILED):
             raise Fail(f"the operation of {name} for {revision[:7]} ended in the phase {last['op_phase']}, not Succeeded")
-        if not last.get("op_started") or not last.get("op_finished"):
+        if not last.get("op_started") or (last["op_phase"] == "Succeeded" and not last.get("op_finished")):
             raise Fail(f"the operation of {name} has no startedAt or finishedAt")
         started.append(E.from_github_ts(last["op_started"]))
+        if last["op_phase"] != "Succeeded":
+            continue
         finished.append((name, E.from_github_ts(last["op_finished"]), {"app": name, "revision": revision, "phase": last["op_phase"], "attempts": last["retry_count"] + 1, "started": last["op_started"]}))
     first_seen, detail = min(detections, key=lambda d: d[0])
     out = [E.make(run_id, scenario, treatment, "change_detected", "argocd-api", first_seen, env, None, detail)]
-    started = min(started)
-    out.append(E.make(run_id, scenario, treatment, "apply_started", "argocd-api", started, env, None, {"revision": revision}))
+    if started:
+        out.append(E.make(run_id, scenario, treatment, "apply_started", "argocd-api", min(started), env, None, {"revision": revision}))
     for name, ts, d in finished:
         out.append(E.make(run_id, scenario, treatment, "apply_finished", "argocd-api", ts, env, name.rsplit("-", 1)[0], d))
     return out
@@ -335,6 +347,43 @@ def collect_drift(rows, app, env, since, run_id, scenario, treatment):
     return out, f"{len(operations)} sync operation(s) after the injection"
 
 
+def signals_of(r, revision):
+    """What one record says is wrong, in the order failed, retried, degraded: the operation of the revision ended Failed or Error, its retryCount is at least 1, the health is Degraded."""
+    out = []
+    if r.get("op_revision") == revision:
+        if r.get("op_phase") in FAILED:
+            out.append("operation-failed")
+        if (r.get("retry_count") or 0) >= 1:
+            out.append("sync-retried")
+    if r.get("health") == "Degraded":
+        out.append("health-degraded")
+    return out
+
+
+def collect_fault(rows, app, env, revision, since, run_id, scenario, treatment):
+    """The first record of the Application, once it names the revision, that shows a signal. A sync that succeeded and a health that is Progressing are no signal: NotDetected, a finding."""
+    name = f"{app}-{env}"
+    mine = [r for r in rows if not r.get("gap") and r.get("app") == name]
+    if not mine:
+        raise Fail(f"the watch has no record of {name}")
+    if mine[0]["arrived"] > since:
+        raise Fail(f"the watch of {name} started after the stimulus ({mine[0]['arrived']} is later than {since}): the first sign of the fault may have been missed")
+    named = [r for r in mine if names(r, revision)]
+    if not named:
+        raise Fail(f"no record of {name} names the revision {revision[:7]}")
+    hit = next((r for r in mine if r["arrived"] >= named[0]["arrived"] and signals_of(r, revision)), None)
+    if hit is None:
+        raise NotDetected(f"no record of {name} after the revision {revision[:7]} was named shows a failed or retried sync operation or a Degraded health: ArgoCD did not report a fault in this watch")
+    for g in (r for r in rows if r.get("gap")):
+        if since <= g["arrived"] <= hit["arrived"]:
+            raise Fail(f"the watch has a gap at {g['arrived']} between the stimulus and the first record of {name} that shows a fault ({g.get('reason')}): the true first record may be missing")
+    found = signals_of(hit, revision)
+    detail = {"signal": found[0], "signals": found, "app": name, "rv": hit["rv"]}
+    if found[0] != "health-degraded" and hit.get("op_message"):
+        detail["message"] = hit["op_message"][:200]
+    return [E.make(run_id, scenario, treatment, "fault_reported", "argocd-api", hit["arrived"], env, app, detail)], found[0]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="argocd_events.py")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -352,13 +401,19 @@ def main(argv=None):
     p.add_argument("--since", required=True)
     p.add_argument("--app", action="append", required=True)
     p.add_argument("--created", action="store_true")
+    p.add_argument("--allow-failed", action="store_true")
     p = sub.add_parser("drift")
     p.add_argument("--watch", required=True)
     p.add_argument("--since", required=True)
     p.add_argument("--app", required=True)
-    for p in (sub.choices["github"], sub.choices["watch"], sub.choices["events"], sub.choices["drift"]):
+    p = sub.add_parser("fault")
+    p.add_argument("--watch", required=True)
+    p.add_argument("--revision", required=True)
+    p.add_argument("--since", required=True)
+    p.add_argument("--app", required=True)
+    for p in (sub.choices["github"], sub.choices["watch"], sub.choices["events"], sub.choices["drift"], sub.choices["fault"]):
         p.add_argument("--env", default="dev", choices=E.ENVS)
-    for p in (sub.choices["github"], sub.choices["events"], sub.choices["drift"]):
+    for p in (sub.choices["github"], sub.choices["events"], sub.choices["drift"], sub.choices["fault"]):
         p.add_argument("--file", required=True)
         p.add_argument("--run-id", required=True)
         p.add_argument("--scenario", required=True)
@@ -374,7 +429,7 @@ def main(argv=None):
             E.append(a.file, rows)
             print(f"collected {len(rows)} events of the run of {WORKFLOW} for {a.commit[:7]}; tag_commit={c2}")
             return 0
-        if a.cmd == "events" and not SHA_RE.match(a.revision):
+        if a.cmd in ("events", "fault") and not SHA_RE.match(a.revision):
             raise E.Refused("--revision must be a full 40-character sha (ArgoCD records the full sha)")
         if not E.TS_RE.match(a.since):
             raise E.Refused("--since must be a timestamp of the schema (UTC, milliseconds)")
@@ -383,7 +438,12 @@ def main(argv=None):
             E.append(a.file, rows)
             print(f"collected {len(rows)} events of ArgoCD for the drift of {a.app}-{a.env}: {note}")
             return 0
-        rows = collect_events(read_watch(a.watch), a.app, a.env, a.revision, a.since, a.run_id, a.scenario, a.treatment, a.created)
+        if a.cmd == "fault":
+            rows, signal = collect_fault(read_watch(a.watch), a.app, a.env, a.revision, a.since, a.run_id, a.scenario, a.treatment)
+            E.append(a.file, rows)
+            print(f"collected 1 event of ArgoCD for the fault of {a.app}-{a.env}: signal={signal}")
+            return 0
+        rows = collect_events(read_watch(a.watch), a.app, a.env, a.revision, a.since, a.run_id, a.scenario, a.treatment, a.created, a.allow_failed)
         E.append(a.file, rows)
         print(f"collected {len(rows)} events of ArgoCD for the revision {a.revision[:7]}")
         return 0

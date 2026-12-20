@@ -640,9 +640,9 @@ def bad_release_stream(app="app1-dev", degraded="2026-12-18T10:13:32.000Z", more
     rows = [rec("2026-12-18T09:59:30.000Z", app, 100, type="ADDED", sync_revision=OLD),
             rec("2026-12-18T10:03:21.400Z", app, 102, sync_revision=C2, sync_status="OutOfSync"),
             rec("2026-12-18T10:03:22.300Z", app, 104, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase="Running", op_started="2026-12-18T10:03:22Z"),
-            rec("2026-12-18T10:03:25.900Z", app, 105, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Progressing")]
+            rec("2026-12-18T10:03:25.900Z", app, 105, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Progressing", op_message="successfully synced (all tasks run)")]
     if degraded:
-        rows.append(rec(degraded, app, 106, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Degraded"))
+        rows.append(rec(degraded, app, 106, sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:03:22Z", op_finished="2026-12-18T10:03:25Z", health="Degraded", op_message="successfully synced (all tasks run)"))
     return rows + list(more)
 
 
@@ -705,6 +705,13 @@ class FaultTest(unittest.TestCase):
         r = self.run_cmd("events", refused_stream(ended=None), extra=["--allow-failed"])
         self.assertEqual(r.returncode, 1)
         self.assertIn("not finished", r.stderr)
+
+    def test_an_operation_that_ended_in_any_other_phase_is_refused_with_the_flag(self):
+        for phase in ("Terminating", "Unknown"):
+            r = self.run_cmd("events", refused_stream(final=phase), extra=["--allow-failed"])
+            self.assertEqual(r.returncode, 1, phase)
+            self.assertIn(f"ended in the phase {phase}", r.stderr)
+            self.assertEqual(self.events(), {})
 
     def test_an_application_that_never_started_an_operation_has_only_its_detection_with_the_flag(self):
         rows = refused_stream()[:2]
@@ -1224,6 +1231,27 @@ DEFECTS = [
     ("the correction starts at the latest operation", "argocd_events.py", "first_start = min(", "first_start = max("),
     ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("the correction ends at the earliest operation", "argocd_events.py", "last_finish = max(", "last_finish = min("),
+    ('the watch drops the message of the operation', 'argocd_events.py', '"op_message": (state.get("message") or None) and state["message"][:MESSAGE],', '"op_message": None,'),
+    ('the watch keeps the whole message', 'argocd_events.py', 'MESSAGE = 300', 'MESSAGE = 30000'),
+    ('--allow-failed does not skip an application with no operation', 'argocd_events.py', '            if allow_failed:\n                continue\n', '            if False:\n                continue\n'),
+    ('--allow-failed accepts an operation that ended in another phase', 'argocd_events.py', 'not (allow_failed and last["op_phase"] in FAILED)', 'not allow_failed'),
+    ('a failed operation is given an end', 'argocd_events.py', '        if last["op_phase"] != "Succeeded":\n            continue\n', '        if False:\n            continue\n'),
+    ('a failed operation of the revision is accepted without the flag', 'argocd_events.py', 'if last["op_phase"] != "Succeeded" and not (allow_failed', 'if last["op_phase"] not in ("Succeeded", "Failed", "Error") and not (allow_failed'),
+    ('an Error operation is no failed operation', 'argocd_events.py', 'FAILED = ("Failed", "Error")', 'FAILED = ("Failed",)'),
+    ('a retried sync is no signal', 'argocd_events.py', '(r.get("retry_count") or 0) >= 1', "(r.get('retry_count') or 0) >= 99"),
+    ('a Degraded health is no signal', 'argocd_events.py', 'if r.get("health") == "Degraded":', 'if False:'),
+    ("the signal of another revision's operation is a signal", 'argocd_events.py', '    if r.get("op_revision") == revision:\n        if r.get("op_phase") in FAILED:', '    if True:\n        if r.get("op_phase") in FAILED:'),
+    ('the first signal is the last one the record shows', 'argocd_events.py', '"signal": found[0],', '"signal": found[-1],'),
+    ('what happened before the revision was named is a report', 'argocd_events.py', 'r["arrived"] >= named[0]["arrived"] and signals_of(r, revision)', 'signals_of(r, revision)'),
+    ('the report is the last record with a signal', 'argocd_events.py', 'hit = next((r for r in mine if', 'hit = next((r for r in reversed(mine) if'),
+    ('a watch that started after the stimulus is read for a fault', 'argocd_events.py', '    if mine[0]["arrived"] > since:\n        raise Fail(f"the watch of {name} started after the stimulus', '    if False:\n        raise Fail(f"the watch of {name} started after the stimulus'),
+    ('a gap before the report is ignored', 'argocd_events.py', '        if since <= g["arrived"] <= hit["arrived"]:', '        if False:'),
+    ('no signal is an error and not a finding', 'argocd_events.py', 'raise NotDetected(f"no record of {name} after the revision {revision[:7]} was named shows', 'raise Fail(f"no record of {name} after the revision {revision[:7]} was named shows'),
+    ('the message of the event is not cut', 'argocd_events.py', 'detail["message"] = hit["op_message"][:200]', 'detail["message"] = hit["op_message"]'),
+    ('a degraded health carries the message of an earlier operation', 'argocd_events.py', 'if found[0] != "health-degraded" and hit.get("op_message"):', 'if hit.get("op_message"):'),
+    ('fault does not check the revision', 'argocd_events.py', 'if a.cmd in ("events", "fault") and not SHA_RE.match(a.revision):', 'if a.cmd in ("events",) and not SHA_RE.match(a.revision):'),
+    ('the report is not named for the application', 'argocd_events.py', 'env, app, detail)], found[0]', 'env, None, detail)], found[0]'),
+    ('the report is the time the operation started', 'argocd_events.py', '"fault_reported", "argocd-api", hit["arrived"]', '"fault_reported", "argocd-api", hit.get("op_started") or hit["arrived"]'),
 ]
 
 
