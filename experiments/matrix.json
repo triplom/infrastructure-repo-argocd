@@ -86,7 +86,7 @@
         "bad-image"
       ],
       "sub_spec": "013c",
-      "stimulus": "a **bad release**: a source change of `app1` that builds, passes the smoke test (which runs the image outside Kubernetes) and exits at start when `KUBERNETES_SERVICE_HOST` is set",
+      "stimulus": "a **bad release**: a source change of `app1` that builds, passes the smoke test and the pipeline's cluster pull (neither sets `LOG_LEVEL`) and exits at start when `LOG_LEVEL` is `debug`, which the Deployment of the dev overlay sets",
       "push": "the apply's rollout wait fails after its timeout, the job is red, the Deployment stays applied (`docs/cd.md`, push: \"A rollout that does not finish\")",
       "pull": "the sync reports success, the new pods crash-loop, the Application is Progressing and then Degraded; the previous ReplicaSet keeps serving (a hypothesis: no document of this repository states it yet; the run documents it)",
       "recorded": "`reported`, `reached`, `service_kept`, time to the report, manual actions (the revert)"

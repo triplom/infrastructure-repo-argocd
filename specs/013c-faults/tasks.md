@@ -23,7 +23,7 @@
 - [ ] T012 `experiments/tests/` for the figure (the fault panels: the marks, the pause band)
 ### Phase 5: Implementation
 - [ ] T013 `experiments/xp/` (the sampler functions, the three scenarios, the driver methods, `gitops.py`), `experiments/matrix.json` and `docs/validation-matrix.md` (the parameters, the expectations), `experiments/plot_samples.py`, `cell_tables.py scenarios`, `experiments/tests/evidence.sh`, `experiments/README.md`
-- [ ] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release and it exits at start in Kubernetes mode; the invalid commit renders, passes the client dry run and is refused by the server
+- [ ] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release, a pod without `LOG_LEVEL` is Ready in a kind cluster (the pipeline's cluster pull), a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server
 - [ ] T015 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
 - [ ] T016 Pull request; hosted CI
