@@ -24,6 +24,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ -n "${EVID}" ]; then
+  if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
+  rm -rf "${EVID}/raw" "${EVID}/stimuli.csv" "${EVID}/env-manifest.json"
+  python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${EVID}/env-manifest.json"
+fi
+
 for t in docker kind kubectl kustomize git python3 curl; do command -v "${t}" >/dev/null || { echo "ERROR: ${t} not found (scripts/ci/install-tools.sh all)" >&2; exit 2; }; done
 if ! SAFETY="$(bash "${REPO}/kind/tests/static-checks.sh" 2>&1)"; then
   echo "REFUSING to run: kind/tests/static-checks.sh fails, so the cluster scripts could touch ~/.kube/config:" >&2
@@ -81,6 +87,7 @@ cleanup() {
   if [ "${OWNED}" = 1 ]; then
     bash "${REPO}/kind/teardown-kind.sh" dev >"${TMP}/teardown.log" 2>&1 || { echo "WARNING: teardown failed, see ${TMP}/teardown.log" >&2; rc=1; }
   fi
+  docker rm -f stimuli-debug stimuli-baseline >/dev/null 2>&1 || echo "note: no container of the check to remove" >&2
   docker rmi -f "${IMAGE}:bad" "${IMAGE}:good" >/dev/null 2>&1 || echo "note: no image ${IMAGE} to remove" >&2
   if [ -n "${EVID}" ]; then
     mkdir -p "${EVID}/raw"
@@ -132,8 +139,9 @@ for name, make in (("good", None), ("bad", lambda w: w.commit_change("app1", "st
 PY
 (cd "${TMP}/bad" && git diff HEAD~1 HEAD -- src/app1/app.py) | clean >"${RAW}/bad-release.diff"
 (cd "${TMP}/invalid" && git diff HEAD~1 HEAD) | clean >"${RAW}/invalid-commit.diff"
-check bad-release "the commit changes one file, five lines" "$(grep -c '^[+-][^+-]' "${RAW}/bad-release.diff") changed lines" test "$(grep -c '^[+-][^+-]' "${RAW}/bad-release.diff")" = 5
-check invalid-commit "the commit changes one file, one line" "$(grep -c '^[+-][^+-]' "${RAW}/invalid-commit.diff") changed lines" test "$(grep -c '^[+-][^+-]' "${RAW}/invalid-commit.diff")" = 1
+numstat() { (cd "${TMP}/$1" && git diff --numstat HEAD~1 HEAD | awk '{files++; lines += $1 + $2} END {print files, lines}'); }
+check bad-release "the commit changes one file, six lines (the defect and the comment of the run)" "$(numstat bad) (files, lines)" test "$(numstat bad)" = "1 6"
+check invalid-commit "the commit changes one file, one line" "$(numstat invalid) (files, lines)" test "$(numstat invalid)" = "1 1"
 
 echo "-- 2. (a) the bad release: built from the changed source, smoke test, docker run"
 docker build -q -t "${IMAGE}:bad" "${TMP}/bad/src/app1" >"${RAW}/build-bad.txt" 2>&1
@@ -142,19 +150,25 @@ smoke_rc=0
 bash "${REPO}/scripts/images/smoke.sh" app app1 "${IMAGE}:bad" >"${TMP}/smoke.txt" 2>&1 || smoke_rc=$?
 clean <"${TMP}/smoke.txt" >"${RAW}/smoke-bad.txt"
 check bad-release "scripts/images/smoke.sh passes for the image built from the changed source (it does not set LOG_LEVEL)" "exit ${smoke_rc}" test "${smoke_rc}" = 0
-debug_rc=0
-docker run --rm -e LOG_LEVEL=debug "${IMAGE}:bad" >"${TMP}/run-debug.out" 2>"${TMP}/run-debug.err" || debug_rc=$?
-{ echo "docker run -e LOG_LEVEL=debug ${IMAGE}:bad -> exit ${debug_rc}"; echo "== stderr (last 5 lines)"; tail -n 5 "${TMP}/run-debug.err"; } | clean >"${RAW}/run-debug.txt"
-check bad-release "a container with LOG_LEVEL=debug exits at start with a non-zero code" "exit ${debug_rc}" test "${debug_rc}" -ne 0
+container_state() { docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$1"; }
+docker run -d --name stimuli-debug -e LOG_LEVEL=debug "${IMAGE}:bad" >/dev/null
+state="running 0"
+start="${SECONDS}"
+while [ $((SECONDS - start)) -lt 40 ]; do
+  state="$(container_state stimuli-debug)"
+  if [ "${state%% *}" != running ]; then break; fi
+  sleep 1
+done
+docker logs stimuli-debug >"${TMP}/run-debug.out" 2>"${TMP}/run-debug.err" || echo "note: no log of the container" >&2
+{ echo "docker run -e LOG_LEVEL=debug ${IMAGE}:bad -> ${state% *} after at most 40 s, exit code ${state#* }"; echo "== stderr (last 6 lines)"; tail -n 6 "${TMP}/run-debug.err"; } | clean >"${RAW}/run-debug.txt"
+check bad-release "a container with LOG_LEVEL=debug ends within 40 s (the whole container, not only a worker)" "${state% *}, exit code ${state#* }" test "${state%% *}" = exited
+check bad-release "its exit code is not 0" "exit code ${state#* }" test "${state#* }" -ne 0
 check bad-release "the reason is on stderr: it names the defect of spec 013c" "stderr" grep -q "spec 013c, deliberate defect" "${TMP}/run-debug.err"
-good_rc=0
-docker run --rm -e LOG_LEVEL=debug "${IMAGE}:good" >"${TMP}/good-debug.out" 2>&1 &
-GOOD_PID=$!
+docker run -d --name stimuli-baseline -e LOG_LEVEL=debug "${IMAGE}:good" >/dev/null
 sleep 6
-if kill -0 "${GOOD_PID}" 2>/dev/null; then good_rc=still-running; kill "${GOOD_PID}" 2>/dev/null || echo "note: the baseline container ended before it was stopped" >&2; fi
-if wait "${GOOD_PID}" 2>/dev/null; then :; fi
-echo "docker run -e LOG_LEVEL=debug ${IMAGE}:good (the baseline) after 6 s: ${good_rc}" >"${RAW}/run-debug-baseline.txt"
-check bad-release "the baseline image keeps running with LOG_LEVEL=debug (the defect, not the level, ends the process)" "${good_rc}" test "${good_rc}" = still-running
+good_state="$(container_state stimuli-baseline)"
+echo "docker run -e LOG_LEVEL=debug ${IMAGE}:good (the baseline) after 6 s: ${good_state% *}" >"${RAW}/run-debug-baseline.txt"
+check bad-release "the baseline image keeps running with LOG_LEVEL=debug (the defect, not the level, ends the process)" "${good_state% *}" test "${good_state%% *}" = running
 
 echo "-- 3. a throw-away cluster (spec 002 scripts); the images are loaded into it"
 OWNED=1

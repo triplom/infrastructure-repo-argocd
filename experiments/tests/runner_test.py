@@ -2641,9 +2641,9 @@ class FaultGitTests(unittest.TestCase):
     def show(self, path, rev="main"):
         return git("show", f"{rev}:{path}", cwd=self.origin.bare)
 
-    def test_the_bad_release_is_five_lines_of_one_file(self):
+    def test_the_bad_release_is_six_lines_of_one_file(self):
         sha = self.work.commit_change("app1", "run-9", BAD_MESSAGE, defect=True)
-        self.assertEqual(self.work.numstat(sha), (1, 5))
+        self.assertEqual(self.work.numstat(sha), (1, 6))
         self.assertEqual(git("show", "--name-only", "--format=", sha, cwd=self.origin.bare), "src/app1/app.py")
         self.assertEqual(self.origin.head(), sha)
 
@@ -2656,22 +2656,26 @@ class FaultGitTests(unittest.TestCase):
         self.assertLess(last_import, at)
         self.assertLess(at, first_constant)
 
-    def test_the_defect_ends_the_process_when_the_log_level_is_debug_and_only_then(self):
+    def test_the_defect_ends_the_process_with_the_exit_code_of_a_worker_that_failed_to_boot_when_the_log_level_is_debug_and_only_then(self):
+        """Exit code 3 is the one gunicorn's master stops for ("Worker failed to boot"); with any other code it starts the worker again and again, the container keeps running and the pod never crash-loops (found by experiments/tests/stimuli_check.sh)."""
         import ast
+        import logging
         import unittest.mock
         self.work.commit_change("app1", "run-9", BAD_MESSAGE, defect=True)
         tree = ast.parse(self.show("src/app1/app.py"))
         node = next(n for n in tree.body if isinstance(n, ast.If))
         code = compile(ast.Module(body=[node], type_ignores=[]), "app.py", "exec")
         with unittest.mock.patch.dict(os.environ, {"LOG_LEVEL": "debug"}):
-            with self.assertRaises(SystemExit) as caught:
-                exec(code, {"os": os})
-        self.assertIn("013c", str(caught.exception.code))
+            with self.assertLogs(level="CRITICAL") as logged:
+                with self.assertRaises(SystemExit) as caught:
+                    exec(code, {"os": os, "logging": logging})
+        self.assertEqual(caught.exception.code, 3)
+        self.assertIn("spec 013c, deliberate defect", logged.output[0])
         for level in ("info", "INFO", "debugging", ""):
             with unittest.mock.patch.dict(os.environ, {"LOG_LEVEL": level}):
-                exec(code, {"os": os})
+                exec(code, {"os": os, "logging": logging})
         with unittest.mock.patch.dict(os.environ, clear=True):
-            exec(code, {"os": os})
+            exec(code, {"os": os, "logging": logging})
 
     def test_the_release_that_the_pipeline_verifies_is_the_one_without_a_log_level(self):
         text = real_text("scripts", "images", "smoke.sh") + real_text("scripts", "images", "tests", "cluster-pull.sh")
@@ -3606,7 +3610,7 @@ class FaultScenarioTests(unittest.TestCase):
         self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
         r = self.result(ctx)
         self.assertEqual((r["scenario"], r["class"], r["reported"], r["reached"], r["unchanged"], r["service_kept"], r["manual_actions"], r["files_touched"], r["lines_changed"]),
-                         ("bad-image", "degraded", "failure", False, False, True, [], 1, 5))
+                         ("bad-image", "degraded", "failure", False, False, True, [], 1, 6))
 
     def test_a_bad_release_that_nothing_reports_within_the_window_is_a_false_success(self):
         ctx, work, rc, before = self.run_scenario("bad-image", "bad", signal=False)
@@ -4267,6 +4271,8 @@ DEFECTS = [
     ('the figure is laid out without the scenario of the run', 'plot_samples.py', 'layout(rows, events, res["scenario"])', 'layout(rows, events)'),
     ('the samples of a fault are summarised against the last sample', 'cell_tables.py', 'base = plot_samples.baseline_tag(rows, scenario)', 'base = plot_samples.baseline_tag(rows)'),
     ('the faults come before the drifts', 'cell_tables.py', '"drift-scale", "drift-edit", "drift-delete", "bad-image", "invalid-manifest", "api-outage")', '"bad-image", "invalid-manifest", "api-outage", "drift-scale", "drift-edit", "drift-delete")'),
+    ("the defect ends the process with an exit code that gunicorn answers by starting the worker again", "gitops.py", "raise SystemExit(3)", "raise SystemExit(1)"),
+    ("the defect gives no reason", "gitops.py", "logging.critical(", "logging.debug("),
 ]
 
 

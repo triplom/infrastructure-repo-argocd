@@ -12,7 +12,8 @@ AUTHOR = ("experiment-runner", "experiment-runner@users.noreply.github.com")
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
 DEFECT_ANCHOR = "APP_NAME ="
 DEFECT = ('if os.environ.get("LOG_LEVEL") == "debug":\n'
-          '    raise SystemExit("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")\n\n')
+          '    logging.critical("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")\n'
+          '    raise SystemExit(3)\n\n')
 INVALID_ANCHOR = "        image: ghcr.io/triplom/"
 INVALID_LINE = "        imagePullPolicy: Sometimes\n"
 
@@ -60,7 +61,7 @@ class Work:
 
     def commit_change(self, app, run_id, message, defect=False):
         """A source change of `app` (a comment appended to src/<app>/app.py) committed and pushed to main; returns the sha. The caller records the time `git push` returned.
-        With `defect` (spec 013c) the change also inserts the three lines of the deliberate defect before the first constant of the module."""
+        With `defect` (spec 013c) the change also inserts the four lines of the deliberate defect (exit code 3 is the one gunicorn's master stops for: any other code and it starts the worker again, the container keeps running and the pod never crash-loops) before the first constant of the module."""
         target = os.path.join(self.dir, "src", app, "app.py")
         if not os.path.isfile(target):
             raise Refused(f"src/{app}/app.py does not exist in the clone")
