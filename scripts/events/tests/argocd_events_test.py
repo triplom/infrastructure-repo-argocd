@@ -598,6 +598,18 @@ class RealWatchTest(unittest.TestCase):
         for d, _ in self.RUNS:
             self.assertTrue(os.path.isfile(os.path.join(self.ROOT, d, "watch.jsonl")), d)
 
+    SEQUENCES = ["specs/009-pull-instrumentation/evidence/real-polling", "specs/009-pull-instrumentation/evidence/real-webhook", "specs/013a-runner-core/evidence/real/push",
+                 "specs/013a-runner-core/evidence/real/pull-polling", "specs/013a-runner-core/evidence/real/pull-webhook"]
+
+    def test_the_real_sequences_are_still_valid_and_complete_and_their_intervals_are_the_ones_committed(self):
+        for d in self.SEQUENCES:
+            path = os.path.join(self.ROOT, d)
+            r = subprocess.run([sys.executable, EVENTS, "validate", "events.jsonl", "--complete"], cwd=path, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (d, r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, EVENTS, "intervals", "events.jsonl"], cwd=path, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (d, r.stderr))
+            self.assertEqual(r.stdout, cat(os.path.join(path, "intervals.csv")), d)
+
     def test_the_events_of_the_real_runs_are_reproduced_from_their_watch_files(self):
         for d, treatment in self.RUNS:
             with open(os.path.join(self.ROOT, d, "events.jsonl")) as f:
@@ -955,6 +967,7 @@ DEFECTS = [
     ("a failed correction is accepted", "argocd_events.py", 'if last["op_phase"] != "Succeeded":\n            raise Fail(f"the operation of {name} started at', 'if False:\n            raise Fail(f"the operation of {name} started at'),
     ("a correction that is still running is accepted", "argocd_events.py", 'if last["op_phase"] == "Running":\n            raise Fail(f"the operation of {name} started at', 'if False:\n            raise Fail(f"the operation of {name} started at'),
     ("the correction starts at the latest operation", "argocd_events.py", "first_start = min(", "first_start = max("),
+    ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("the correction ends at the earliest operation", "argocd_events.py", "last_finish = max(", "last_finish = min("),
 ]
 
