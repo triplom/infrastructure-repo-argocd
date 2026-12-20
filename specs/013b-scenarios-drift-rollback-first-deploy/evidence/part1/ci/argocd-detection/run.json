@@ -1,0 +1,70 @@
+{
+    "branch": "013b-drift-rollback-first-deploy",
+    "commit": "8712b13fa5afc369fa47c72d806c815cd53eee9e",
+    "conclusion": "success",
+    "created_utc": "2026-12-20T00:24:36Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-20T00:34:55Z",
+            "conclusion": "success",
+            "name": "argocd-detection",
+            "started_utc": "2026-12-20T00:24:54Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of the secret handling (fake tools log every argument and all input)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Acceptance test on a throw-away dev-cluster, without GitHub (creates it, installs ArgoCD, switches the variants, removes both)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50559095047/job/156005287972"
+        }
+    ],
+    "run_id": 50559095047,
+    "status": "completed",
+    "updated_utc": "2026-12-20T00:34:56Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50559095047"
+}

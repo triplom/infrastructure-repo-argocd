@@ -114,6 +114,18 @@ def check_events(root, res):
     res.check(gen.returncode == 0 and m is not None and m.group(1).strip() == gen.stdout.strip(), "the vocabulary table of docs/events.md is the one events.py generates",
               "the table between the vocabulary markers of docs/events.md differs from `scripts/events/events.py vocabulary`: regenerate it, do not edit it by hand")
 
+    # the chain table of the document is the one the validator uses (spec 013b)
+    genc = subprocess.run([sys.executable, os.path.join(root, "scripts/events/events.py"), "chains"], capture_output=True, text=True)
+    mc = re.search(r"<!-- chains:start -->\n(.*?)\n<!-- chains:end -->", doc, re.S)
+    res.check(genc.returncode == 0 and mc is not None and mc.group(1).strip() == genc.stdout.strip(), "the chain table of docs/events.md is the one events.py generates",
+              "the table between the chains markers of docs/events.md differs from `scripts/events/events.py chains`: regenerate it, do not edit it by hand")
+    # the collector's commands of spec 013b are documented with their rules
+    words = ("argocd_events.py events --created", "argocd_events.py drift", "metadata.creationTimestamp", "Exit 3", "2.5 s")
+    gone = [w for w in words if w not in doc]
+    res.check(not gone, "docs/events.md documents `events --created`, `drift`, the creation time and exit 3", f"docs/events.md must name {gone}")
+    for word in ('add_parser("drift")', '"--created"', "NotDetected", "creationTimestamp"):
+        res.check(word in code, f"the collector has {word}", f"argocd_events.py must contain {word}")
+
     check_real_run(root, res)
     ci = read(root, WORKFLOW_FILE) if exists(root, WORKFLOW_FILE) else ""
     res.check(all(w in ci for w in ("scripts/events/tests/argocd_events_test.py\n", "argocd_events_test.py --self-test", "argocd/tests/static-checks.sh\n", "static-checks.sh --self-test")),
@@ -200,5 +212,9 @@ def mutations(sub, append, create):
         ("the workflow does not run the self-test of the collector's tests", sub(WORKFLOW_FILE, r"python3 scripts/events/tests/argocd_events_test.py --self-test", "true")),
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"^          argocd/tests/static-checks.sh$", "          true")),
         ("the vocabulary table is edited by hand", sub(DOC, r"ArgoCD's sync operation for the revision starts", "ArgoCD syncs")),
+        ("the chain table is edited by hand", sub(DOC, r"`drift_detected` \(optional\), `manual_action` \(optional\)", "`drift_detected`, `manual_action` (optional)")),
+        ("the document forgets exit 3 of the drift command", sub(DOC, r"\*\*Exit 3\*\*", "Exit three")),
+        ("the document forgets the creation time of the watch", sub(DOC, r"`metadata\.creationTimestamp`", "the creation time", 0)),
+        ("the collector loses the drift command", sub(COLLECTOR, r'add_parser\("drift"\)', 'add_parser("drifts")')),
         ("the document drops the scrape interval argument", sub(DOC, r"scrape interval", "interval", 0)),
     ]

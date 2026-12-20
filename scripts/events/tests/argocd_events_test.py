@@ -81,9 +81,11 @@ def github_records(d, run=None, jobs=None, commits=None, compare=None):
         dump(os.path.join(d, f"compare-{sha}.json"), compare if compare is not None else {"status": "ahead", "ahead_by": 1, "behind_by": 0})
 
 
-def app_object(name, rv, sync_revision=None, sync_status="Synced", spec_op=None, op_revision=None, op_phase=None, started=None, finished=None, retry=0, refresh=None, health="Healthy"):
+def app_object(name, rv, sync_revision=None, sync_status="Synced", spec_op=None, op_revision=None, op_phase=None, started=None, finished=None, retry=0, refresh=None, health="Healthy", created=None):
     """A watch event body as kubectl prints it with --output-watch-events (only the fields the collector reads, and a few it must ignore)."""
     meta = {"name": name, "namespace": "argocd", "resourceVersion": str(rv), "annotations": {"argocd.argoproj.io/refresh": refresh} if refresh else {}}
+    if created:
+        meta["creationTimestamp"] = created
     obj = {"apiVersion": "argoproj.io/v1alpha1", "kind": "Application", "metadata": meta, "spec": {"project": "apps", "source": {"path": f"apps/{name.rsplit('-', 1)[0]}", "targetRevision": "main"}},
            "status": {"health": {"status": health}, "sync": {"status": sync_status}, "resources": [{"kind": "Deployment", "name": "x"}]}}
     if sync_revision:
@@ -109,7 +111,7 @@ def watch_doc(kind, obj):
 def rec(arrived, app, rv, **kw):
     """A distilled record of the watch file (the format the collector writes)."""
     d = {"arrived": arrived, "type": "MODIFIED", "app": app, "rv": str(rv), "sync_status": "Synced", "sync_revision": None, "spec_operation_revision": None, "op_revision": None, "op_phase": None,
-         "op_started": None, "op_finished": None, "retry_count": 0, "refresh": None, "health": "Healthy"}
+         "op_started": None, "op_finished": None, "retry_count": 0, "refresh": None, "health": "Healthy", "created": None}
     d.update(kw)
     return d
 
@@ -146,14 +148,16 @@ class DistillTest(unittest.TestCase):
         self.A = A
 
     def test_the_fields_of_a_watch_event_are_reduced_to_the_ones_the_collector_reads(self):
-        obj = app_object("app1-dev", 12, sync_revision=C2, sync_status="OutOfSync", spec_op=C2, op_revision=C2, op_phase="Succeeded", started="2026-12-18T10:03:22Z", finished="2026-12-18T10:03:25Z", retry=2, refresh="normal")
+        obj = app_object("app1-dev", 12, sync_revision=C2, sync_status="OutOfSync", spec_op=C2, op_revision=C2, op_phase="Succeeded", started="2026-12-18T10:03:22Z", finished="2026-12-18T10:03:25Z", retry=2, refresh="normal",
+                         created="2026-12-18T09:00:00Z")
         r = self.A.distill({"type": "MODIFIED", "object": obj}, "2026-12-18T10:03:26.000Z")
         self.assertEqual(r, {"arrived": "2026-12-18T10:03:26.000Z", "type": "MODIFIED", "app": "app1-dev", "rv": "12", "sync_status": "OutOfSync", "sync_revision": C2, "spec_operation_revision": C2,
-                             "op_revision": C2, "op_phase": "Succeeded", "op_started": "2026-12-18T10:03:22Z", "op_finished": "2026-12-18T10:03:25Z", "retry_count": 2, "refresh": "normal", "health": "Healthy"})
+                             "op_revision": C2, "op_phase": "Succeeded", "op_started": "2026-12-18T10:03:22Z", "op_finished": "2026-12-18T10:03:25Z", "retry_count": 2, "refresh": "normal", "health": "Healthy",
+                             "created": "2026-12-18T09:00:00Z"})
 
     def test_what_is_absent_is_none_not_an_error(self):
         r = self.A.distill({"type": "ADDED", "object": app_object("app1-dev", 1)}, "2026-12-18T10:00:00.000Z")
-        for k in ("sync_revision", "spec_operation_revision", "op_revision", "op_phase", "op_started", "op_finished", "refresh"):
+        for k in ("sync_revision", "spec_operation_revision", "op_revision", "op_phase", "op_started", "op_finished", "refresh", "created"):
             self.assertIsNone(r[k], k)
 
     def test_the_revision_of_the_operation_is_taken_from_the_operation_state_when_it_has_no_result_yet(self):
@@ -332,6 +336,330 @@ class EventsTest(unittest.TestCase):
     def test_the_revision_must_be_a_full_sha(self):
         r = self.run_events(stream(), revision="abc1234")
         self.assertEqual(r.returncode, 2)
+
+
+FIRST_SINCE = "2026-12-18T10:00:00.000Z"  # manual_action of a first deploy: the person starts the root script; no Application exists yet
+OLD_OP = "2026-12-18T09:58:00Z"
+
+
+def created_stream(app="app1-dev", created="2026-12-18T10:00:04Z", added="2026-12-18T10:00:04.300Z", started="2026-12-18T10:00:10Z", finished="2026-12-18T10:00:14Z", phase="Succeeded"):
+    """The records of an Application that is created by the stimulus: ADDED, the first comparison names the revision, the first sync runs and finishes."""
+    return [rec(added, app, 1, type="ADDED", sync_status="Unknown", created=created, health="Missing"),
+            rec("2026-12-18T10:00:06.100Z", app, 2, sync_revision=C2, sync_status="OutOfSync", created=created, health="Missing"),
+            rec("2026-12-18T10:00:10.300Z", app, 3, sync_revision=C2, sync_status="OutOfSync", op_revision=C2, op_phase="Running", op_started=started, created=created, health="Missing"),
+            rec("2026-12-18T10:00:14.900Z", app, 4, sync_revision=C2, sync_status="Synced", op_revision=C2, op_phase=phase, op_started=started, op_finished=finished, created=created, health="Progressing")]
+
+
+def drift_stream(app="app1-dev", detect="status", started="2026-12-18T10:00:04Z", finished="2026-12-18T10:00:06Z", phase="Succeeded", more=()):
+    """The records of an Application that follows its revision, whose live object is changed at DRIFT_SINCE: the controller sees the difference, self-heal syncs, the Application is Synced again."""
+    old = dict(sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started=OLD_OP, op_finished="2026-12-18T09:58:03Z")
+    rows = [rec("2026-12-18T09:59:00.000Z", app, 100, type="ADDED", created="2026-12-18T09:00:00Z", **old)]
+    if detect == "status":
+        rows.append(rec("2026-12-18T10:00:02.200Z", app, 101, sync_status="OutOfSync", created="2026-12-18T09:00:00Z", **old))
+        rows.append(rec("2026-12-18T10:00:02.500Z", app, 102, sync_status="OutOfSync", spec_operation_revision=C2, created="2026-12-18T09:00:00Z", **old))
+    elif detect == "operation":
+        rows.append(rec("2026-12-18T10:00:02.500Z", app, 102, sync_status="Synced", spec_operation_revision=C2, created="2026-12-18T09:00:00Z", **old))
+    elif detect == "status-only":
+        rows.append(rec("2026-12-18T10:00:02.200Z", app, 101, sync_status="OutOfSync", created="2026-12-18T09:00:00Z", **old))
+        return rows + list(more)
+    elif detect == "never":
+        rows.append(rec("2026-12-18T10:01:00.000Z", app, 101, sync_status="Synced", created="2026-12-18T09:00:00Z", **old))
+        return rows + list(more)
+    rows.append(rec("2026-12-18T10:00:04.300Z", app, 103, sync_status="OutOfSync", sync_revision=C2, op_revision=C2, op_phase="Running", op_started=started, created="2026-12-18T09:00:00Z"))
+    rows.append(rec("2026-12-18T10:00:06.800Z", app, 104, sync_status="Synced", sync_revision=C2, op_revision=C2, op_phase=phase, op_started=started, op_finished=finished, created="2026-12-18T09:00:00Z"))
+    return rows + list(more)
+
+
+class CreatedTest(unittest.TestCase):
+    """`events --created` (spec 013b): the Applications did not exist before the stimulus, so no record can precede it; the watch is proved to have been connected by the creation itself."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.w = os.path.join(self.d, "watch.jsonl")
+        self.out = os.path.join(self.d, "e.jsonl")
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_events(self, rows, apps=("app1",), created=True, since=FIRST_SINCE):
+        watch_file(self.w, rows)
+        args = [sys.executable, ARGO, "events", "--watch", self.w, "--revision", C2, "--since", since, "--file", self.out, "--run-id", RUN, "--scenario", "first-deploy", "--treatment", "pull-polling", "--env", "dev"]
+        for a in apps:
+            args += ["--app", a]
+        return subprocess.run(args + (["--created"] if created else []), capture_output=True, text=True)
+
+    def events(self):
+        return {(e["event"], e.get("app")): e for e in (json.loads(line) for line in cat(self.out).splitlines())} if os.path.exists(self.out) else {}
+
+    def test_the_events_of_a_created_application_come_from_its_first_records(self):
+        r = self.run_events(created_stream())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(e[("change_detected", None)]["ts"], "2026-12-18T10:00:06.100Z")
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-18T10:00:10.000Z")
+        self.assertEqual(e[("apply_finished", "app1")]["ts"], "2026-12-18T10:00:14.000Z")
+        self.assertEqual(len(e), 3)
+
+    def test_every_application_is_checked(self):
+        rows = created_stream("app1-dev") + created_stream("app2-dev", created="2026-12-18T10:00:05Z", added="2026-12-18T10:00:05.200Z")
+        self.assertEqual(self.run_events(rows, apps=("app1", "app2")).returncode, 0)
+        late = created_stream("app2-dev", created="2026-12-18T10:00:05Z", added="2026-12-18T10:00:09.000Z")
+        r = self.run_events(created_stream("app1-dev") + late, apps=("app1", "app2"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("app2-dev", r.stderr)
+
+    def test_a_first_record_that_is_not_the_creation_is_refused(self):
+        rows = created_stream()
+        rows[0] = dict(rows[0], type="MODIFIED")
+        r = self.run_events(rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("ADDED", r.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_a_watch_that_connected_late_is_refused(self):
+        r = self.run_events(created_stream(added="2026-12-18T10:00:07.000Z"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("late", r.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_the_bound_of_the_delivery_is_two_and_a_half_seconds_after_the_creation_second(self):
+        self.assertEqual(self.run_events(created_stream(added="2026-12-18T10:00:06.400Z")).returncode, 0)
+        os.remove(self.out)
+        self.assertEqual(self.run_events(created_stream(added="2026-12-18T10:00:06.600Z")).returncode, 1)
+
+    def test_an_application_that_existed_before_the_stimulus_is_refused(self):
+        r = self.run_events(created_stream(created="2026-12-18T09:50:00Z", added="2026-12-18T09:50:00.200Z"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("before", r.stderr)
+
+    def test_a_record_without_the_creation_time_is_refused_in_this_mode(self):
+        rows = [dict(x, created=None) for x in created_stream()]
+        r = self.run_events(rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("creationTimestamp", r.stderr)
+
+    def test_without_the_flag_a_watch_that_started_after_the_stimulus_is_still_refused(self):
+        r = self.run_events(created_stream(), created=False)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("started after", r.stderr)
+
+    def test_a_gap_between_the_stimulus_and_the_detection_is_refused_in_this_mode_too(self):
+        rows = created_stream()
+        rows.insert(1, gap("2026-12-18T10:00:05.000Z"))
+        r = self.run_events(rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gap", r.stderr)
+
+    def test_an_operation_that_failed_is_refused_in_this_mode_too(self):
+        self.assertEqual(self.run_events(created_stream(phase="Failed")).returncode, 1)
+
+
+class DriftTest(unittest.TestCase):
+    """`drift` (spec 013b): what the watch says about a live object that was changed by hand."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.w = os.path.join(self.d, "watch.jsonl")
+        self.out = os.path.join(self.d, "e.jsonl")
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_drift(self, rows, app="app1", since=FIRST_SINCE, treatment="pull-polling"):
+        watch_file(self.w, rows)
+        args = [sys.executable, ARGO, "drift", "--watch", self.w, "--since", since, "--file", self.out, "--run-id", RUN, "--scenario", "drift-scale", "--treatment", treatment, "--env", "dev", "--app", app]
+        return subprocess.run(args, capture_output=True, text=True)
+
+    def events(self):
+        return {(e["event"], e.get("app")): e for e in (json.loads(line) for line in cat(self.out).splitlines())} if os.path.exists(self.out) else {}
+
+    def test_the_three_events_come_from_the_first_record_that_reports_the_drift_and_the_new_operation(self):
+        r = self.run_drift(drift_stream())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(e[("drift_detected", "app1")]["ts"], "2026-12-18T10:00:02.200Z")
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-18T10:00:04.000Z")
+        self.assertEqual(e[("apply_finished", "app1")]["ts"], "2026-12-18T10:00:06.000Z")
+        for k, ev_ in e.items():
+            self.assertEqual((ev_["clock"], ev_["source"], ev_["treatment"], ev_["env"]), ("local", "argocd-api", "pull-polling", "dev"), k)
+        self.assertEqual(e[("drift_detected", "app1")]["detail"]["named_by"], "sync-status")
+        self.assertEqual(len(e), 3)
+
+    def test_the_operation_request_detects_a_drift_that_never_showed_out_of_sync(self):
+        r = self.run_drift(drift_stream(detect="operation"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = self.events()[("drift_detected", "app1")]
+        self.assertEqual((d["ts"], d["detail"]["named_by"]), ("2026-12-18T10:00:02.500Z", "operation-request"))
+
+    def test_the_operation_state_detects_it_when_nothing_else_does(self):
+        rows = [r for r in drift_stream() if r["rv"] not in ("101", "102")]
+        rows[1] = dict(rows[1], sync_status="Synced")
+        r = self.run_drift(rows)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = self.events()[("drift_detected", "app1")]
+        self.assertEqual((d["ts"], d["detail"]["named_by"]), ("2026-12-18T10:00:04.300Z", "operation-state"))
+
+    def test_an_operation_seen_before_the_injection_is_not_the_correction(self):
+        r = self.run_drift(drift_stream(detect="status-only"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(set(e), {("drift_detected", "app1")})
+        self.assertIn("no sync operation", r.stdout)
+
+    def test_a_drift_that_the_watch_never_reports_is_exit_three_and_writes_nothing(self):
+        r = self.run_drift(drift_stream(detect="never"))
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertIn("no record", r.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_a_record_before_the_injection_is_not_the_detection(self):
+        rows = drift_stream()
+        rows.insert(1, rec("2026-12-18T09:59:50.000Z", "app1-dev", 99, sync_status="OutOfSync", sync_revision=C2))
+        self.assertEqual(self.run_drift(rows).returncode, 0)
+        self.assertEqual(self.events()[("drift_detected", "app1")]["ts"], "2026-12-18T10:00:02.200Z")
+
+    def test_the_records_of_another_application_are_not_the_detection(self):
+        rows = drift_stream() + [rec("2026-12-18T10:00:01.000Z", "app2-dev", 7, sync_status="OutOfSync", sync_revision=C2)]
+        self.assertEqual(self.run_drift(rows).returncode, 0)
+        self.assertEqual(self.events()[("drift_detected", "app1")]["ts"], "2026-12-18T10:00:02.200Z")
+
+    def test_two_operations_after_the_injection_are_one_correction(self):
+        more = [rec("2026-12-18T10:00:08.300Z", "app1-dev", 105, sync_status="OutOfSync", sync_revision=C2, op_revision=C2, op_phase="Running", op_started="2026-12-18T10:00:08Z"),
+                rec("2026-12-18T10:00:09.800Z", "app1-dev", 106, sync_status="Synced", sync_revision=C2, op_revision=C2, op_phase="Succeeded", op_started="2026-12-18T10:00:08Z", op_finished="2026-12-18T10:00:09Z")]
+        self.assertEqual(self.run_drift(drift_stream(more=more)).returncode, 0)
+        e = self.events()
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-18T10:00:04.000Z")
+        self.assertEqual(e[("apply_finished", "app1")]["ts"], "2026-12-18T10:00:09.000Z")
+        self.assertEqual(e[("apply_finished", "app1")]["detail"]["operations"], 2)
+
+    def test_an_operation_that_did_not_succeed_is_refused_and_nothing_is_written(self):
+        r = self.run_drift(drift_stream(phase="Failed"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Failed", r.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_an_operation_that_is_still_running_is_refused(self):
+        rows = drift_stream()[:-1]
+        r = self.run_drift(rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not finished", r.stderr)
+
+    def test_a_gap_between_the_injection_and_the_detection_is_refused(self):
+        rows = drift_stream()
+        rows.insert(1, gap("2026-12-18T10:00:01.000Z"))
+        r = self.run_drift(rows)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gap", r.stderr)
+
+    def test_a_gap_before_the_injection_or_after_the_detection_is_harmless(self):
+        rows = drift_stream()
+        rows.insert(1, gap("2026-12-17T08:00:00.000Z"))
+        rows.append(gap("2026-12-18T10:09:00.000Z"))
+        self.assertEqual(self.run_drift(rows).returncode, 0)
+
+    def test_a_watch_that_started_after_the_injection_is_refused(self):
+        rows = [r for r in drift_stream() if r["rv"] != "100"]
+        r = self.run_drift(rows, since="2026-12-18T09:59:59.000Z")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("started after", r.stderr)
+
+    def test_an_application_with_no_record_is_an_error_naming_it(self):
+        r = self.run_drift(drift_stream(), app="app9")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("app9-dev", r.stderr)
+
+    def test_the_treatment_must_be_a_pull_treatment_and_the_time_one_of_the_schema(self):
+        self.assertNotEqual(self.run_drift(drift_stream(), treatment="push").returncode, 0)
+        self.assertEqual(self.run_drift(drift_stream(), since="yesterday").returncode, 2)
+
+    def test_the_events_of_a_drift_form_a_complete_valid_sequence_with_the_harness_ones(self):
+        self.assertEqual(self.run_drift(drift_stream()).returncode, 0)
+        base = ["--file", self.out, "--run-id", RUN, "--scenario", "drift-scale", "--treatment", "pull-polling"]
+        steps = [[sys.executable, EVENTS, "emit", *base, "--event", "drift_injected", "--source", "harness", "--ts", FIRST_SINCE, "--env", "dev", "--app", "app1",
+                  "--detail", json.dumps({"kind": "scale", "object": "deployment/app1"})],
+                 [sys.executable, EVENTS, "emit", *base, "--event", "drift_corrected", "--source", "kubernetes-api", "--ts", "2026-12-18T10:00:08.000Z", "--env", "dev", "--app", "app1"]]
+        for s_ in steps:
+            r = subprocess.run(s_, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([sys.executable, EVENTS, "validate", self.out, "--complete"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, EVENTS, "intervals", self.out], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("drift_injected->drift_detected", r.stdout)
+
+
+class RealWatchTest(unittest.TestCase):
+    """The events command, extended by 013b, still gives what it gave on the four real watch files that earlier runs committed (spec 009 and 013a): the same three events, to the millisecond."""
+    ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+    RUNS = [("specs/009-pull-instrumentation/evidence/real-polling", "pull-polling"), ("specs/009-pull-instrumentation/evidence/real-webhook", "pull-webhook"),
+            ("specs/013a-runner-core/evidence/real/pull-polling", "pull-polling"), ("specs/013a-runner-core/evidence/real/pull-webhook", "pull-webhook")]
+
+    def test_the_real_runs_are_there(self):
+        for d, _ in self.RUNS:
+            self.assertTrue(os.path.isfile(os.path.join(self.ROOT, d, "watch.jsonl")), d)
+
+    SEQUENCES = ["specs/009-pull-instrumentation/evidence/real-polling", "specs/009-pull-instrumentation/evidence/real-webhook", "specs/013a-runner-core/evidence/real/push",
+                 "specs/013a-runner-core/evidence/real/pull-polling", "specs/013a-runner-core/evidence/real/pull-webhook"]
+
+    def test_the_real_sequences_are_still_valid_and_complete_and_their_intervals_are_the_ones_committed(self):
+        for d in self.SEQUENCES:
+            path = os.path.join(self.ROOT, d)
+            r = subprocess.run([sys.executable, EVENTS, "validate", "events.jsonl", "--complete"], cwd=path, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (d, r.stdout, r.stderr))
+            r = subprocess.run([sys.executable, EVENTS, "intervals", "events.jsonl"], cwd=path, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (d, r.stderr))
+            self.assertEqual(r.stdout, cat(os.path.join(path, "intervals.csv")), d)
+
+    def test_the_events_of_the_real_runs_are_reproduced_from_their_watch_files(self):
+        for d, treatment in self.RUNS:
+            with open(os.path.join(self.ROOT, d, "events.jsonl")) as f:
+                rows = [json.loads(line) for line in f]
+            detected = next(r for r in rows if r["event"] == "change_detected")
+            since = next(r for r in rows if r["event"] == "change_pushed")["ts"]
+            with tempfile.TemporaryDirectory() as tmp:
+                out = os.path.join(tmp, "e.jsonl")
+                r = subprocess.run([sys.executable, ARGO, "events", "--watch", os.path.join(self.ROOT, d, "watch.jsonl"), "--revision", detected["detail"]["revision"], "--since", since, "--file", out,
+                                    "--run-id", detected["run_id"], "--scenario", detected["scenario"], "--treatment", treatment, "--app", "app1", "--env", "dev"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, (d, r.stderr))
+                got = [json.loads(line) for line in cat(out).splitlines()]
+            want = [r for r in rows if r["event"] in ("change_detected", "apply_started", "apply_finished")]
+            self.assertEqual(got, want, d)
+
+
+class TablesTest(unittest.TestCase):
+    """The table generator of the pull real runs (argocd/tests/events_tables.py) reads the chain of the scenario: the events of a first deploy and of a drift are in its tables."""
+    GEN = os.path.join(RealWatchTest.ROOT, "argocd", "tests", "events_tables.py")
+
+    def render(self, rows, watch=None):
+        with tempfile.TemporaryDirectory() as d:
+            write(os.path.join(d, "events.jsonl"), rows)
+            with open(os.path.join(d, "intervals.csv"), "w") as f:
+                f.write("interval,seconds,plus_minus_seconds\n")
+                for r in E.intervals(rows):
+                    f.write(f"{r['event']},{r['seconds']},{r['plus_minus']}\n")
+            if watch:
+                watch_file(os.path.join(d, "watch.jsonl"), watch)
+            r = subprocess.run([sys.executable, self.GEN, d], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return cat(os.path.join(d, "tables.md"))
+
+    def test_a_first_deploy_has_every_event_and_the_action_in_its_tables(self):
+        rows = T.first_deploy_pull()
+        text = self.render(rows)
+        for name in {r["event"] for r in rows}:
+            self.assertIn(f"`{name}`", text, name)
+        self.assertIn("the person's action: argocd/root.sh", text)
+        self.assertIn("a first deploy: from the person's action to Ready pods of every application", text)
+
+    def test_a_drift_has_every_event_and_no_table_of_a_change(self):
+        rows = T.drift_pull()
+        text = self.render(rows, watch=drift_stream())
+        for name in {r["event"] for r in rows}:
+            self.assertIn(f"`{name}`", text, name)
+        self.assertIn("deployment/app1", text)
+        self.assertIn("reports the drift", text)
+        self.assertIn("how long the live state differed from Git", text)
+        self.assertNotIn("tag commit", text)
 
 
 class WatchTest(unittest.TestCase):
@@ -621,6 +949,26 @@ DEFECTS = [
     ("any step is taken for the named one", "argocd_events.py", 's["name"].startswith(step_prefix)', "True"),
     ("a job without times is accepted", "argocd_events.py", "if not job.get(k) or not step.get(k):", "if False:"),
     ("the revision is not required to be a full sha", "argocd_events.py", "SHA_RE.match(a.revision)", "True"),
+    ("a first record that is not a creation is accepted", "argocd_events.py", 'if first["type"] != "ADDED":', "if False:"),
+    ("a record without the creation time is accepted", "argocd_events.py", 'if not first.get("created"):', "if False:"),
+    ("an Application that existed before the stimulus is accepted", "argocd_events.py", "if created + 1.0 <= E.parse_ts(since):", "if False:"),
+    ("a watch that connected late is accepted", "argocd_events.py", "if delay > CREATED_DELAY:", "if False:"),
+    ("the delay of the delivery is ten times too long", "argocd_events.py", "CREATED_DELAY = 2.5", "CREATED_DELAY = 25.0"),
+    ("the creation time is not read from the object", "argocd_events.py", '"created": meta.get("creationTimestamp")', '"created": None'),
+    ("the flag --created is not passed on", "argocd_events.py", "a.treatment, a.created)", "a.treatment, False)"),
+    ("the drift command asks for a revision", "argocd_events.py", 'if a.cmd == "events" and not SHA_RE.match(a.revision):', 'if not SHA_RE.match(getattr(a, "revision", "")):'),
+    ("a record before the injection is a detection", "argocd_events.py", 'after = [r for r in mine if r["arrived"] >= since]', "after = mine"),
+    ("OutOfSync is not a sign of a drift", "argocd_events.py", 'if r.get("sync_status") == "OutOfSync":', "if False:"),
+    ("an operation request is not a sign of a drift", "argocd_events.py", 'if r.get("spec_operation_revision"):', "if False:"),
+    ("an operation seen before the injection is the correction", "argocd_events.py", 'before = {r["op_started"] for r in mine if r["arrived"] < since and r.get("op_started")}', "before = set()"),
+    ("a drift that is never reported is an error of the data", "argocd_events.py", 'except NotDetected as e:\n        print(f"ERROR: {e}", file=sys.stderr)\n        return 3', 'except NotDetected as e:\n        print(f"ERROR: {e}", file=sys.stderr)\n        return 1'),
+    ("a gap between the injection and the detection is accepted", "argocd_events.py", 'if since <= g["arrived"] <= first["arrived"]:', "if False:"),
+    ("a watch that started after the injection is accepted", "argocd_events.py", 'if mine[0]["arrived"] > since:\n        raise Fail(f"the watch of {name} started after the injection', 'if False:\n        raise Fail(f"the watch of {name} started after the injection'),
+    ("a failed correction is accepted", "argocd_events.py", 'if last["op_phase"] != "Succeeded":\n            raise Fail(f"the operation of {name} started at', 'if False:\n            raise Fail(f"the operation of {name} started at'),
+    ("a correction that is still running is accepted", "argocd_events.py", 'if last["op_phase"] == "Running":\n            raise Fail(f"the operation of {name} started at', 'if False:\n            raise Fail(f"the operation of {name} started at'),
+    ("the correction starts at the latest operation", "argocd_events.py", "first_start = min(", "first_start = max("),
+    ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
+    ("the correction ends at the earliest operation", "argocd_events.py", "last_finish = max(", "last_finish = min("),
 ]
 
 

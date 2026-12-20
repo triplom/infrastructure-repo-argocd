@@ -28,6 +28,12 @@ MEANING = {
     "apply_started->apply_finished": "ArgoCD's sync operation: the resources are applied (not yet Ready)",
     "apply_finished->all_ready": "from the end of the operation to the last pod Ready (the rollout)",
     "manifest_committed->all_ready": "the deploy latency: from the tag commit to Ready pods (the interval comparable with the push scenario)",
+    "manual_action->change_detected": "from the person's action to the first record of the Application that names the revision (the Application is created, resolved, rendered and compared)",
+    "manual_action->all_ready": "a first deploy: from the person's action to Ready pods of every application",
+    "drift_injected->drift_detected": "from the change by hand to the first record of the Application that reports it (OutOfSync, an operation request or a new operation)",
+    "drift_detected->apply_started": "from that record to the start of the sync operation that corrects the object (the controller's own start time, whole seconds)",
+    "apply_finished->drift_corrected": "from the end of the operation to the first sample at which the live object equals the baseline and is Ready",
+    "drift_injected->drift_corrected": "how long the live state differed from Git",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
 
@@ -78,17 +84,26 @@ def main(d):
     rows = []
     if (d / "events.jsonl").exists():
         rows = [json.loads(line) for line in (d / "events.jsonl").read_text().splitlines()]
-        order = {n: i for i, n in enumerate(E.CHAIN + E.META)}
-        seq = sorted([r for r in rows if r["event"] in E.CHAIN], key=lambda r: (order[r["event"]], r.get("app", "")))
+        names = [n for n, _ in E.chain_of(rows[0]["scenario"])]
+        order = {n: i for i, n in enumerate(names + E.META)}
+        seq = sorted([r for r in rows if r["event"] in names], key=lambda r: (order[r["event"]], r.get("app", "")))
         body = []
         for r in seq:
             det = r.get("detail", {})
             if "job" in det:
                 src = f"job `{det['job']}`" + (f", step `{det['step'][:40]}`" if det.get("step") else "")
-            elif "named_by" in det:
+            elif "named_by" in det and "revision" in det:
                 src = f"first record naming `{short(det['revision'])}` (by {det['named_by']}; trigger {det['trigger']})"
+            elif "named_by" in det:
+                src = f"first record of `{det['app']}` that reports the drift (by {det['named_by']})"
+            elif "operations" in det:
+                src = f"{det['operations']} sync operation(s) after the injection: {det['phase']}"
             elif "phase" in det:
                 src = f"operation for `{short(det['revision'])}`: {det['phase']}, {det['attempts']} attempt(s), started {det['started']}"
+            elif "action" in det:
+                src = f"the person's action: {det['action']}"
+            elif "kind" in det:
+                src = f"{det['kind']} of `{det['object']}`"
             elif "revision" in det:
                 src = f"operation for `{short(det['revision'])}`"
             elif "pods" in det:
@@ -116,7 +131,7 @@ def main(d):
     if (d / "watch.jsonl").exists():
         watch = [json.loads(line) for line in (d / "watch.jsonl").read_text().splitlines() if line.strip()]
     state = {r["what"]: r["value"] for r in read_csv(d / "state.csv")}
-    if watch and rows:
+    if watch and rows and state.get("tag_commit"):
         c2 = state.get("tag_commit", "")
         pushed = next((r["ts"] for r in rows if r["event"] == "change_pushed"), "")
         per = collections.OrderedDict()
