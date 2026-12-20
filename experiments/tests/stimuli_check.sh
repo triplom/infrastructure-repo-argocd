@@ -26,7 +26,7 @@ done
 
 if [ -n "${EVID}" ]; then
   if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
-  rm -rf "${EVID}/raw" "${EVID}/stimuli.csv" "${EVID}/env-manifest.json"
+  rm -rf "${EVID}/raw" "${EVID}/screenshots" "${EVID}/stimuli.tsv" "${EVID}/stimuli.log" "${EVID}/env-manifest.json"
   python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${EVID}/env-manifest.json"
 fi
 
@@ -74,8 +74,10 @@ CHECKS=0
 FAILED=0
 RAW="${TMP}/raw"
 mkdir -p "${RAW}"
-TABLE="${TMP}/stimuli.csv"
-echo 'stimulus,check,result,detail' >"${TABLE}"
+TABLE="${TMP}/stimuli.tsv"
+TRANSCRIPT="${TMP}/stimuli.log"
+printf 'stimulus\tcheck\tresult\tdetail\n' >"${TABLE}"
+say() { echo "$*"; echo "$*" >>"${TRANSCRIPT}"; }
 IMAGE="stimuli-check/app1"
 
 clean() { # stdin -> stdout: no path of this machine in the evidence
@@ -91,7 +93,11 @@ cleanup() {
   docker rmi -f "${IMAGE}:bad" "${IMAGE}:good" >/dev/null 2>&1 || echo "note: no image ${IMAGE} to remove" >&2
   if [ -n "${EVID}" ]; then
     mkdir -p "${EVID}/raw"
-    cp "${TABLE}" "${EVID}/stimuli.csv" || rc=1
+    cp "${TABLE}" "${EVID}/stimuli.tsv" || rc=1
+    cp "${TRANSCRIPT}" "${EVID}/stimuli.log" || rc=1
+    if python3 -c 'import PIL' 2>/dev/null; then
+      python3 "${REPO}/scripts/evidence/term_shot.py" "${EVID}/stimuli.log" "${EVID}/screenshots/stimuli" --title "experiments/tests/stimuli_check.sh (${REPO##*/})" || rc=1
+    fi
     cp "${RAW}"/* "${EVID}/raw/" || rc=1
   fi
   if [ "${rc}" -eq 0 ]; then rm -rf "${TMP}"; else echo "logs kept in ${TMP}" >&2; fi
@@ -104,22 +110,22 @@ check() { # STIMULUS DESCRIPTION DETAIL CMD...
   shift 3
   CHECKS=$((CHECKS + 1))
   if "$@" >/dev/null 2>&1; then
-    echo "ok   ${stim}: ${desc}"
-    printf '%s,%s,ok,%s\n' "${stim}" "${desc}" "${detail}" >>"${TABLE}"
+    say "ok   ${stim}: ${desc}"
+    printf '%s\t%s\tok\t%s\n' "${stim}" "${desc}" "${detail}" >>"${TABLE}"
   else
-    echo "FAIL ${stim}: ${desc}"
-    printf '%s,%s,FAIL,%s\n' "${stim}" "${desc}" "${detail}" >>"${TABLE}"
+    say "FAIL ${stim}: ${desc}"
+    printf '%s\t%s\tFAIL\t%s\n' "${stim}" "${desc}" "${detail}" >>"${TABLE}"
     FAILED=$((FAILED + 1))
   fi
 }
 kc() { echo "${KIND_KUBECONFIG_DIR}/dev-cluster.kubeconfig"; }
 k() { kubectl --kubeconfig "$(kc)" "$@"; }
 
-echo "== stimuli check (spec 013c, E3)"
-echo "-- 1. the stimuli, made by the runner's own code on a local origin of this checkout's HEAD"
+say "== stimuli check (spec 013c, E3)"
+say "-- 1. the stimuli, made by the runner's own code on a local origin of this checkout's HEAD"
 git init -q --bare -b main "${TMP}/origin.git"
 git -C "${REPO}" push -q "${TMP}/origin.git" HEAD:refs/heads/main
-python3 - "${REPO}" "${TMP}" <<'PY'
+python3 - "${REPO}" "${TMP}" <<'PY' | while IFS= read -r line; do say "${line}"; done
 import os, sys
 repo, tmp = sys.argv[1:3]
 sys.path.insert(0, os.path.join(repo, "experiments"))
@@ -143,7 +149,7 @@ numstat() { (cd "${TMP}/$1" && git diff --numstat HEAD~1 HEAD | awk '{files++; l
 check bad-release "the commit changes one file, six lines (the defect and the comment of the run)" "$(numstat bad) (files, lines)" test "$(numstat bad)" = "1 6"
 check invalid-commit "the commit changes one file, one line" "$(numstat invalid) (files, lines)" test "$(numstat invalid)" = "1 1"
 
-echo "-- 2. (a) the bad release: built from the changed source, smoke test, docker run"
+say "-- 2. (a) the bad release: built from the changed source, smoke test, docker run"
 docker build -q -t "${IMAGE}:bad" "${TMP}/bad/src/app1" >"${RAW}/build-bad.txt" 2>&1
 docker build -q -t "${IMAGE}:good" "${TMP}/good/src/app1" >"${RAW}/build-good.txt" 2>&1
 smoke_rc=0
@@ -170,9 +176,9 @@ good_state="$(container_state stimuli-baseline)"
 echo "docker run -e LOG_LEVEL=debug ${IMAGE}:good (the baseline) after 6 s: ${good_state% *}" >"${RAW}/run-debug-baseline.txt"
 check bad-release "the baseline image keeps running with LOG_LEVEL=debug (the defect, not the level, ends the process)" "${good_state% *}" test "${good_state%% *}" = running
 
-echo "-- 3. a throw-away cluster (spec 002 scripts); the images are loaded into it"
+say "-- 3. a throw-away cluster (spec 002 scripts); the images are loaded into it"
 OWNED=1
-if bash "${REPO}/kind/setup-kind.sh" dev >"${TMP}/setup.log" 2>&1; then echo "ok   cluster created"; else echo "FAIL cluster created"; tail -20 "${TMP}/setup.log"; exit 1; fi
+if bash "${REPO}/kind/setup-kind.sh" dev >"${TMP}/setup.log" 2>&1; then say "ok   cluster created"; else say "FAIL cluster created"; tail -20 "${TMP}/setup.log"; exit 1; fi
 kind load docker-image "${IMAGE}:bad" --name dev-cluster >"${TMP}/load.log" 2>&1
 k create namespace stimuli-check >/dev/null
 pod() { # NAME [ENV_YAML]
@@ -194,7 +200,7 @@ spec:
     securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
 EOF
 }
-echo "-- 4. (a) a pod without LOG_LEVEL becomes Ready; a pod with LOG_LEVEL=debug crash-loops"
+say "-- 4. (a) a pod without LOG_LEVEL becomes Ready; a pod with LOG_LEVEL=debug crash-loops"
 pod without-log-level 'env: [{name: ENVIRONMENT, value: smoke}]'
 pod with-log-level-debug 'env: [{name: ENVIRONMENT, value: development}, {name: LOG_LEVEL, value: debug}]'
 ready=FAIL
@@ -224,7 +230,7 @@ if [ "${podready:-False}" != True ] && [ "${exit_code:-0}" -ne 0 ]; then never_r
 check bad-release "it never became Ready and its last exit code is not 0" "ready ${podready:-False}, exit ${exit_code}" test "${never_ready}" = yes
 check bad-release "the reason of the crash is in its log" "log" grep -q "spec 013c, deliberate defect" "${TMP}/debug-previous.log"
 
-echo "-- 5. (b) the invalid commit: render and client dry run accept it, the API server refuses it, the cluster is unchanged"
+say "-- 5. (b) the invalid commit: render and client dry run accept it, the API server refuses it, the cluster is unchanged"
 render() { kustomize build "${TMP}/$1/apps/app1/overlays/dev"; }
 deployment_of() { python3 -c '
 import sys
@@ -255,12 +261,12 @@ unchanged=no
 if [ "${before}" = "${after}" ] && [ "${after}" = 0 ]; then unchanged=yes; fi
 check invalid-commit "the cluster is unchanged: no object of app1-dev exists before or after" "before ${before}, after ${after}" test "${unchanged}" = yes
 
-echo "-- 6. tear down and check the user's kubeconfig"
+say "-- 6. tear down and check the user's kubeconfig"
 bash "${REPO}/kind/teardown-kind.sh" dev >"${TMP}/teardown.log" 2>&1 && OWNED=0
 check cleanup "the cluster is deleted" "dev-cluster" test "${OWNED}" = 0
 check cleanup "the real ~/.kube/config is byte-identical" "sha256" test "${REAL_SHA_BEFORE}" = "$(
   if [ -f "${REAL_KUBECONFIG}" ]; then sha256sum "${REAL_KUBECONFIG}" | cut -d' ' -f1; else echo absent; fi
 )"
 
-echo "== stimuli check: ${CHECKS} checks, ${FAILED} failed"
+say "== stimuli check: ${CHECKS} checks, ${FAILED} failed"
 [ "${FAILED}" -eq 0 ]
