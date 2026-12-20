@@ -1,0 +1,20 @@
+{
+  "class": "needs-action",
+  "files_touched": 0,
+  "lines_changed": 0,
+  "manual_actions": [
+    {
+      "action": "dispatch of deploy-apps on main",
+      "ts": "2026-12-20T15:06:56.325Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261220T150540Z",
+  "scenario": "first-deploy",
+  "schema": "gitops-result/1",
+  "service_kept": null,
+  "treatment": "push",
+  "unchanged": false
+}

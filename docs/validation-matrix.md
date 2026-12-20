@@ -65,4 +65,13 @@ A cell that is not run is not a result: the reason is the hypothesis that no run
 | `drift-delete` | `pull-webhook` | hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); a drift is a change in the cluster, not a push, so pull-webhook would behave as pull-polling |
 <!-- not-run:end -->
 
+### What the real runs of 013b showed
+Eleven cells were run once each (`specs/013b-scenarios-drift-rollback-first-deploy/evidence/real/`, the tables in `real/tables.md`, the figures in `real/figures/`): the three rollbacks, and the first deploy and the three drifts in push and in pull-polling. Every check of every cell passed and every event sequence was valid and complete. **No expectation of the table above was disproved.**
+- **rollback**: converged in the three treatments, nothing built (the revert changes the source, its tree hash is the old tag, the images exist); the spread of the detection in pull-polling is the one of specs 009 and 013a, the webhook variant does not have it.
+- **first-deploy**: needs-action in both treatments, by construction (a person starts it); push builds nothing and commits no tag, as the table said.
+- **drifts**: push does nothing for the whole window of the observation and corrects the drift only when a person dispatches `deploy-apps` (needs-action); pull-polling notices it and corrects it by self-heal without a person (converged). The deletion of the Deployment loses the service in both treatments, for different times (`real/tables.md`, Table 7).
+- **One design assumption was wrong, without consequence for the results**: the window of the drifts was sized for the refresh timers of ArgoCD (`drift_window_seconds` above). Self-heal is not timer-driven: the controller watches the live objects, so the pull treatment noticed every drift within about a second and corrected it within seconds (`real/tables.md`, Tables 4 to 6); the window only decides when a person acts in push.
+- **The instrument was changed by the first real contact** (plan.md b25): the sampler of the Deployment must go on while the manual action runs, or the correction is dated by the end of the workflow run and not by the Deployment.
+- Not tested, as before: the webhook variant of the first deploy and the drifts (the table of the cells that are not run); the variance from run to run (spec 010).
+
 The `scale-N` scenarios and the repetition (n of at least 30) belong to spec 010 for their statistics; here each cell is run once to show that it works and what it does.

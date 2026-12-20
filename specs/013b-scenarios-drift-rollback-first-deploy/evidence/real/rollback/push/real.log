@@ -1,0 +1,57 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   the stub of the ServiceMonitor CRD is applied
+ok   the pinned Gateway API CRDs are applied
+ok   apply-env.sh applies the baseline (main as it is) to dev: exit 0
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+-- 2. the change that is rolled back: committed to main, built, delivered and verified Ready; nothing of it is measured
+committed to main: c72c123cb4210c70e856d1bde33f8861f0b20897
+ok   the change started a run of deploy-apps.yaml
+ok   the run ended with the conclusion success
+ok   the apply job ran on the self-hosted runner
+ok   the build made a new image of app1 (state built, not an existing tag)
+ok   main holds a new dev tag for app1 (sha-9d2ac38 -> sha-43a11b8) written by the pipeline
+ok   main moved by exactly two commits: the change and the pipeline's tag commit
+ok   dev runs the changed image of app1 (sha-43a11b8) with a complete rollout
+-- 3. the observation of the treatment is started BEFORE the revert, and the clocks: GitHub's minus the host's, measured before the revert
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 4. the rollback: the change is reverted (git revert), pushed; the runner records the time the transfer returns
+ok   the change_pushed event is written
+reverted on main: ed4eaf9b676235dd39c9e9407f8040fcc2998e8a
+-- 5. the real deploy-apps.yaml run of the revert: the old image exists, so nothing is built; the tag commit, the treatment's delivery
+ok   the revert started a run of deploy-apps.yaml
+ok   the run of the revert ended with the conclusion success
+ok   the apply job ran on the self-hosted runner
+ok   the run of the revert built nothing: the image of app1 is reused (state reused)
+ok   main holds the sources of the baseline again (git diff of src/ is empty)
+ok   main names the baseline dev tag of app1 again (sha-9d2ac38)
+ok   main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit
+-- 6. the events of the revert: the pipeline's records, the treatment's, the pods, the clocks again; the sequence must be complete and ordered
+collected 6 events of the run of deploy-apps.yaml for ed4eaf9
+ok   push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run
+ok   events.py cluster: the rollout of app1 is complete, its pods run the new image (--expect-image), ready and all_ready are written
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty (nine rows)
+ok   the applications that did not change were not restarted (the pods of app2 and php-web-app are the same)
+ok   result.json is written and its class is converged (reached, no manual action)
+ok   dev runs the baseline image of app1
+-- 7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 44 checks, 0 failed

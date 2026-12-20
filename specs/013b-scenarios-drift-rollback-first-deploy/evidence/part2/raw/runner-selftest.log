@@ -1,0 +1,183 @@
+ok   self-test: 'two values that agree within the sum of the uncertainties differ' is caught
+ok   self-test: 'a difference beyond the uncertainties is within' is caught
+ok   self-test: 'the known cause is given for a value that is within' is caught
+ok   self-test: 'the hosted pipeline is not named as the cause' is caught
+ok   self-test: 'the timers are named as the cause for every treatment' is caught
+ok   self-test: 'a service that was not observed is reported kept' is caught
+ok   self-test: 'the failed checks are counted as passed' is caught
+ok   self-test: 'an interval the earlier run did not measure is compared' is caught
+ok   self-test: 'the table of the document is not compared' is caught
+ok   self-test: 'the parameters of the document are not compared' is caught
+ok   self-test: 'the cells that are not run in the document are not compared' is caught
+ok   self-test: 'the parameters table shows the value of another parameter' is caught
+ok   self-test: 'a cell that is not run is listed once for every scenario' is caught
+ok   self-test: 'the check does not say which table differs' is caught
+ok   self-test: 'the check passes when only the parameters differ' is caught
+ok   self-test: 'the write leaves the parameters as they were' is caught
+ok   self-test: 'a scenario is left out of the generated table' is caught
+ok   self-test: 'a reached change with a manual action is converged' is caught
+ok   self-test: 'a reported success that was not reached is not a false success' is caught
+ok   self-test: 'a failure with a lost service is contained' is caught
+ok   self-test: 'a failure that changed the cluster is contained' is caught
+ok   self-test: 'a malformed result is classified' is caught
+ok   self-test: 'an unknown reported value is accepted' is caught
+ok   self-test: 'a remote API server is accepted' is caught
+ok   self-test: 'a kubeconfig without a server is accepted' is caught
+ok   self-test: 'the host is quiet with little memory' is caught
+ok   self-test: 'the host is quiet under any load' is caught
+ok   self-test: 'a modified tree is clean' is caught
+ok   self-test: 'a failed check is not counted' is caught
+ok   self-test: 'an exception in a check stops the run' is caught
+ok   self-test: 'a wait never gives up' is caught
+ok   self-test: 'the revert is forced' is caught
+ok   self-test: 'the revert is not rebased when main moved' is caught
+ok   self-test: 'the revert does not fetch before it reverts' is caught
+ok   self-test: 'the author of the commits is a person' is caught
+ok   self-test: 'a change to an application without sources is made' is caught
+ok   self-test: 'the overlay tag is read from the local checkout' is caught
+ok   self-test: 'the gh calls are not retried' is caught
+ok   self-test: 'the run of another event is taken' is caught
+ok   self-test: 'a Deployment that is not Synced is converged' is caught
+ok   self-test: 'an operation pending is converged' is caught
+ok   self-test: 'the wrong revision is converged' is caught
+ok   self-test: 'the pods are not sorted' is caught
+ok   self-test: 'the validation output names the absolute path of the evidence' is caught
+ok   self-test: 'the push collector is given a treatment' is caught
+ok   self-test: 'the pull collector is given a flag it does not know' is caught
+ok   self-test: 'the pull collector is not given a treatment' is caught
+ok   self-test: 'the pre-flight failure does not stop the run' is caught
+ok   self-test: 'the observation of the treatment is never started' is caught
+ok   self-test: 'the abort does not revert the change' is caught
+ok   self-test: 'the abort reverts a change that was reverted already' is caught
+ok   self-test: 'the abort does not remove what the run created' is caught
+ok   self-test: 'a restarted application is not noticed' is caught
+ok   self-test: 'the count of commits is not checked' is caught
+ok   self-test: 'the baseline tag is not checked after the revert' is caught
+ok   self-test: 'the revert may build an image' is caught
+ok   self-test: 'a run that did not succeed is accepted' is caught
+ok   self-test: 'the change is not reverted' is caught
+ok   self-test: 'the kubeconfig of the user is not compared' is caught
+ok   self-test: 'a cluster that is left is not noticed' is caught
+ok   self-test: 'a kept cluster is looked for' is caught
+ok   self-test: 'the cluster is not removed at the end' is caught
+ok   self-test: 'the push apply does not verify the registry' is caught
+ok   self-test: 'the push apply runs outside the clone' is caught
+ok   self-test: 'the kubeconfig is published before the baseline' is caught
+ok   self-test: 'the push abort leaves the kubeconfig published' is caught
+ok   self-test: 'the webhook does not wait for the name of the tunnel' is caught
+ok   self-test: 'the polling variant is recorded as the webhook' is caught
+ok   self-test: 'the recorded variant is not compared' is caught
+ok   self-test: 'the pull abort leaves the webhook' is caught
+ok   self-test: 'the watch is not stopped' is caught
+ok   self-test: 'the watch ignores the explicit kubeconfig' is caught
+ok   self-test: 'an operation that is running is a success' is caught
+ok   self-test: 'the scripts run with the tools of the user' is caught
+ok   self-test: 'the cluster is kept without --keep' is caught
+ok   self-test: 'the runner name is not redacted' is caught
+ok   self-test: 'the runner runs without --github' is caught
+ok   self-test: 'a leak of the user name is not found' is caught
+ok   self-test: 'the checksums leave a file out' is caught
+ok   self-test: 'a rollout is complete without its counts' is caught
+ok   self-test: 'a generation that is not observed is a complete rollout' is caught
+ok   self-test: 'the baseline ignores the image' is caught
+ok   self-test: 'the baseline ignores the replicas' is caught
+ok   self-test: 'a drift held without a sign' is caught
+ok   self-test: 'a new generation is not a hold' is caught
+ok   self-test: 'another uid is not a hold' is caught
+ok   self-test: 'an absent Deployment is a kept service' is caught
+ok   self-test: 'an unreadable row is a lost service' is caught
+ok   self-test: 'an unreadable row does not make the service unobserved' is caught
+ok   self-test: 'the sampler sleeps a whole second after a slow call' is caught
+ok   self-test: 'the sampler never gives up' is caught
+ok   self-test: 'the first sample is not checked for a hold' is caught
+ok   self-test: 'an answer of NotFound is an error' is caught
+ok   self-test: 'any failure is an absent Deployment' is caught
+ok   self-test: 'a missing count is an error' is caught
+ok   self-test: 'a baseline that is not ready is accepted' is caught
+ok   self-test: 'every phase writes a header' is caught
+ok   self-test: 'the time of a sample is not since the injection' is caught
+ok   self-test: 'the dispatch is retried' is caught
+ok   self-test: 'a failed dispatch is not noticed' is caught
+ok   self-test: 'the dispatched run may be an earlier one' is caught
+ok   self-test: 'the dispatched run is one of the event push' is caught
+ok   self-test: 'the highest dispatched run is taken' is caught
+ok   self-test: 'the history of the tags repeats a tag' is caught
+ok   self-test: 'the history of the tags is the oldest first' is caught
+ok   self-test: 'the push bring-up publishes the kubeconfig' is caught
+ok   self-test: 'the dispatch is not compared with the run before' is caught
+ok   self-test: 'the dispatch is made on another ref' is caught
+ok   self-test: 'a dispatch without a run is not a failed check' is caught
+ok   self-test: 'a dispatch without a run is not an error' is caught
+ok   self-test: 'the push collector of a first deploy reads one application' is caught
+ok   self-test: 'the push collector of a first deploy reads a push run' is caught
+ok   self-test: 'the push collector of a first deploy does not expect the baseline image' is caught
+ok   self-test: 'the push collector of a drift reads every application' is caught
+ok   self-test: 'a push drift without a run reads one' is caught
+ok   self-test: 'the push report ignores the conclusion' is caught
+ok   self-test: 'a run that does not exist is a failure' is caught
+ok   self-test: 'the pull bring-up starts the root application' is caught
+ok   self-test: 'the pull first deploy does not start the root application' is caught
+ok   self-test: 'a root application that did not converge is not an error in a first deploy' is caught
+ok   self-test: 'a treatment can correct a drift by hand without saying how' is caught
+ok   self-test: 'the watch of a first deploy waits for Applications that do not exist' is caught
+ok   self-test: 'the pull first deploy reads Applications that existed before' is caught
+ok   self-test: 'the pull first deploy reads one application' is caught
+ok   self-test: 'the pull first deploy does not expect the baseline image' is caught
+ok   self-test: 'the pull first deploy accepts any revision' is caught
+ok   self-test: 'the pull drift is read for another application' is caught
+ok   self-test: 'a drift that ArgoCD did not notice is a failed check' is caught
+ok   self-test: 'a drift reported but not corrected is a success' is caught
+ok   self-test: 'the watch is not stopped when the drift is collected' is caught
+ok   self-test: 'the pull delivery is not awaited' is caught
+ok   self-test: 'the first deploy observes Applications that do not exist yet' is caught
+ok   self-test: 'the first deploy starts from the baseline' is caught
+ok   self-test: 'the manual action of a first deploy is recorded after the request' is caught
+ok   self-test: 'a first deploy may commit' is caught
+ok   self-test: 'a first deploy may build' is caught
+ok   self-test: 'a first deploy has no manual action in its result' is caught
+ok   self-test: 'a first deploy keeps a service' is caught
+ok   self-test: 'the injection is not made' is caught
+ok   self-test: 'the drift window is shorter' is caught
+ok   self-test: 'the manual action is made before the window is over' is caught
+ok   self-test: 'the correction after the manual action is not sampled' is caught
+ok   self-test: 'a treatment with no action to correct a drift fails the cell' is caught
+ok   self-test: 'the finding is not in the notes' is caught
+ok   self-test: 'an uncorrected drift is called unchanged' is caught
+ok   self-test: 'the service is always kept' is caught
+ok   self-test: 'a drift that was not corrected needs a complete chain' is caught
+ok   self-test: 'the drift commits to Git' is caught
+ok   self-test: 'a drift that did not take hold goes on' is caught
+ok   self-test: 'the run of the manual action need not succeed' is caught
+ok   self-test: 'the manual action may build' is caught
+ok   self-test: 'the rollback does not wait for the change to be delivered' is caught
+ok   self-test: 'the rollback measures the change and not the revert' is caught
+ok   self-test: 'the rollback collects against the changed tag' is caught
+ok   self-test: 'the rollback does not name its steps' is caught
+ok   self-test: 'a change that is not delivered goes on to the revert' is caught
+ok   self-test: 'the samples of an earlier run are kept' is caught
+ok   self-test: 'the baseline image is the first one seen' is caught
+ok   self-test: 'the bands ignore a Deployment that is gone' is caught
+ok   self-test: 'the marks are in absolute seconds' is caught
+ok   self-test: 'a figure without samples is drawn' is caught
+ok   self-test: 'the y axis is too short' is caught
+ok   self-test: 'the seconds of the samples are not numbers' is caught
+ok   self-test: 'the baseline of the samples is the first image seen' is caught
+ok   self-test: 'the cells are ordered by treatment and not by scenario' is caught
+ok   self-test: 'an interval a treatment lacks is shown as zero' is caught
+ok   self-test: 'the unreadable rows are counted as absent ones' is caught
+ok   self-test: 'the peak of the replicas is the last number' is caught
+ok   self-test: 'the checks of a cell are those of the push cell' is caught
+ok   self-test: 'the intervals of a scenario are those of its first treatment' is caught
+ok   self-test: 'the run of the manual action is waited for before the Deployment is sampled again' is caught
+ok   self-test: 'the gap of the samples is not checked' is caught
+ok   self-test: 'a gap of any size is accepted' is caught
+ok   self-test: 'the largest gap is the first one' is caught
+ok   self-test: 'the gap is the whole span of the rows' is caught
+ok   self-test: 'the push correction looks for its run when it starts it' is caught
+ok   self-test: 'the push correction is dispatched twice' is caught
+ok   self-test: 'the run of the push correction may be an earlier one' is caught
+ok   self-test: 'the push correction loses the id before the dispatch' is caught
+ok   self-test: 'the run of the manual action is the handle itself' is caught
+ok   self-test: 'the ticks of a short run are whole seconds' is caught
+ok   self-test: 'the ticks do not reach the end of the run' is caught
+ok   self-test: 'a service that was not observed is labelled kept' is caught

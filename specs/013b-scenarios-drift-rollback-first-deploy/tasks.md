@@ -23,7 +23,7 @@
 - [x] T011 `experiments/xp/` (stages, sampler, five scenarios, driver methods), `experiments/matrix.json` and `docs/validation-matrix.md` (window, cells, the webhook hypothesis), `experiments/plot_samples.py`, `experiments/tests/evidence.sh`, `experiments/README.md`
 - [x] T012 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
-- [ ] T013 Pull request; hosted CI
-- [ ] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T013 Pull request; hosted CI
+- [x] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
 - [ ] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T016 The owner's go-ahead to merge

@@ -1,0 +1,15 @@
+{
+  "class": "converged",
+  "files_touched": 0,
+  "lines_changed": 0,
+  "manual_actions": [],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261220T145647Z",
+  "scenario": "drift-delete",
+  "schema": "gitops-result/1",
+  "service_kept": false,
+  "treatment": "pull-polling",
+  "unchanged": true
+}

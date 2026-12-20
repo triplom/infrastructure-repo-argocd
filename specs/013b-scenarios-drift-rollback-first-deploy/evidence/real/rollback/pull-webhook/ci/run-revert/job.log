@@ -1,0 +1,259 @@
+2026-12-20T16:16:40.1318280Z Current runner version: '2.338.2'
+2026-12-20T16:16:40.1336711Z ##[group]Runner Image Provisioner
+2026-12-20T16:16:40.1337246Z Hosted Compute Agent
+2026-12-20T16:16:40.1337621Z Version: 20261207.648
+2026-12-20T16:16:40.1338031Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-20T16:16:40.1338471Z Build Date: 2026-12-07T12:11:09Z
+2026-12-20T16:16:40.1338906Z Worker ID: {fc6436b5-dca5-4ce2-a1ac-51bc9851fb84}
+2026-12-20T16:16:40.1339359Z Region: northcentralus
+2026-12-20T16:16:40.1339696Z Cloud: Azure
+2026-12-20T16:16:40.1340431Z ##[endgroup]
+2026-12-20T16:16:40.1341386Z ##[group]Operating System
+2026-12-20T16:16:40.1341889Z Ubuntu
+2026-12-20T16:16:40.1342331Z 26.04.1
+2026-12-20T16:16:40.1342629Z LTS
+2026-12-20T16:16:40.1342960Z ##[endgroup]
+2026-12-20T16:16:40.1343285Z ##[group]Runner Image
+2026-12-20T16:16:40.1343645Z Image: ubuntu-26.04
+2026-12-20T16:16:40.1344095Z Version: 20261214.36.1
+2026-12-20T16:16:40.1344807Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-20T16:16:40.1345663Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-20T16:16:40.1346178Z ##[endgroup]
+2026-12-20T16:16:40.1346939Z ##[group]GITHUB_TOKEN Permissions
+2026-12-20T16:16:40.1348350Z Contents: read
+2026-12-20T16:16:40.1348762Z Metadata: read
+2026-12-20T16:16:40.1349085Z Packages: write
+2026-12-20T16:16:40.1349441Z ##[endgroup]
+2026-12-20T16:16:40.1350800Z Secret source: Actions
+2026-12-20T16:16:40.1351387Z Cache mode: write
+2026-12-20T16:16:40.1351934Z Prepare workflow directory
+2026-12-20T16:16:40.2345191Z Prepare all required actions
+2026-12-20T16:16:40.2390037Z Getting action download info
+2026-12-20T16:16:40.5485060Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-20T16:16:40.6569926Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-20T16:16:40.9517761Z Uses: triplom/infrastructure-repo-argocd/.github/workflows/build-images.yaml@refs/heads/main (789213fa6828a7572772e1196993b917bd5b166f)
+2026-12-20T16:16:40.9521629Z ##[group] Inputs
+2026-12-20T16:16:40.9522377Z   publish: true
+2026-12-20T16:16:40.9522729Z ##[endgroup]
+2026-12-20T16:16:40.9523150Z Complete job name: Build images / build-images
+2026-12-20T16:16:41.0140170Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-20T16:16:41.0140975Z with:
+2026-12-20T16:16:41.0141296Z   persist-credentials: false
+2026-12-20T16:16:41.0141920Z   repository: triplom/infrastructure-repo-argocd
+2026-12-20T16:16:41.0146639Z   token: ***
+2026-12-20T16:16:41.0146944Z   ssh-strict: true
+2026-12-20T16:16:41.0147269Z   ssh-user: git
+2026-12-20T16:16:41.0147580Z   clean: true
+2026-12-20T16:16:41.0147929Z   sparse-checkout-cone-mode: true
+2026-12-20T16:16:41.0148374Z   fetch-depth: 1
+2026-12-20T16:16:41.0148719Z   fetch-tags: false
+2026-12-20T16:16:41.0149086Z   show-progress: true
+2026-12-20T16:16:41.0149426Z   lfs: false
+2026-12-20T16:16:41.0149727Z   submodules: false
+2026-12-20T16:16:41.0150083Z   set-safe-directory: true
+2026-12-20T16:16:41.0150493Z   allow-unsafe-pr-checkout: false
+2026-12-20T16:16:41.0151002Z ##[endgroup]
+2026-12-20T16:16:41.0862973Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-20T16:16:41.0865314Z ##[group]Getting Git version info
+2026-12-20T16:16:41.0866685Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-20T16:16:41.0868601Z [command]/usr/bin/git version
+2026-12-20T16:16:41.0869225Z git version 2.56.1
+2026-12-20T16:16:41.0877740Z ##[endgroup]
+2026-12-20T16:16:41.0886612Z Temporarily overriding HOME='/home/runner/work/_temp/6d347a0a-6f23-48d1-9562-dc2a91a94765' before making global git config changes
+2026-12-20T16:16:41.0888850Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T16:16:41.0891117Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-20T16:16:41.0952762Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-20T16:16:41.0954975Z ##[group]Determining repository object format
+2026-12-20T16:16:41.0956488Z ##[endgroup]
+2026-12-20T16:16:41.0957418Z ##[group]Initializing the repository
+2026-12-20T16:16:41.0960657Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-20T16:16:41.1056489Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-20T16:16:41.1058457Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-20T16:16:41.1060177Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-20T16:16:41.1061465Z hint: call:
+2026-12-20T16:16:41.1062154Z hint:
+2026-12-20T16:16:41.1062943Z hint: 	git config --global init.defaultBranch <name>
+2026-12-20T16:16:41.1064013Z hint:
+2026-12-20T16:16:41.1064929Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-20T16:16:41.1066483Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-20T16:16:41.1067714Z hint:
+2026-12-20T16:16:41.1068319Z hint: 	git branch -m <name>
+2026-12-20T16:16:41.1069045Z hint:
+2026-12-20T16:16:41.1070071Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-20T16:16:41.1072550Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-20T16:16:41.1081409Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-20T16:16:41.1153421Z ##[endgroup]
+2026-12-20T16:16:41.1154431Z ##[group]Disabling automatic garbage collection
+2026-12-20T16:16:41.1155521Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-20T16:16:41.1212983Z ##[endgroup]
+2026-12-20T16:16:41.1214093Z ##[group]Setting up auth
+2026-12-20T16:16:41.1214945Z Removing SSH command configuration
+2026-12-20T16:16:41.1216142Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T16:16:41.1245518Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T16:16:41.1608040Z Removing HTTP extra header
+2026-12-20T16:16:41.1613182Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T16:16:41.1654061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T16:16:41.1942446Z Removing includeIf entries pointing to credentials config files
+2026-12-20T16:16:41.1943945Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T16:16:41.1966574Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T16:16:41.2204907Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-20T16:16:41.2242013Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:41.2274451Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:41.2310410Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:41.2342989Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:41.2373016Z ##[endgroup]
+2026-12-20T16:16:41.2373595Z ##[group]Fetching the repository
+2026-12-20T16:16:41.2378859Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +789213fa6828a7572772e1196993b917bd5b166f:refs/remotes/origin/main
+2026-12-20T16:16:42.4480677Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-20T16:16:42.4482662Z  * [new ref]         789213fa6828a7572772e1196993b917bd5b166f -> origin/main
+2026-12-20T16:16:42.4487807Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-20T16:16:42.4512935Z   origin/main
+2026-12-20T16:16:42.4518934Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-20T16:16:42.4540576Z 789213fa6828a7572772e1196993b917bd5b166f
+2026-12-20T16:16:42.4544579Z ##[endgroup]
+2026-12-20T16:16:42.4545548Z ##[group]Determining the checkout info
+2026-12-20T16:16:42.4546586Z ##[endgroup]
+2026-12-20T16:16:42.4547303Z [command]/usr/bin/git sparse-checkout disable
+2026-12-20T16:16:42.4592418Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-20T16:16:42.4620149Z ##[group]Checking out the ref
+2026-12-20T16:16:42.4622569Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-20T16:16:42.5612200Z Switched to a new branch 'main'
+2026-12-20T16:16:42.5615492Z branch 'main' set up to track 'origin/main'.
+2026-12-20T16:16:42.5626190Z ##[endgroup]
+2026-12-20T16:16:42.5667110Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T16:16:42.5689390Z 789213fa6828a7572772e1196993b917bd5b166f
+2026-12-20T16:16:42.5696933Z ##[group]Removing auth
+2026-12-20T16:16:42.5697915Z Removing SSH command configuration
+2026-12-20T16:16:42.5699028Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T16:16:42.5724479Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T16:16:42.5941386Z Removing HTTP extra header
+2026-12-20T16:16:42.5943480Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T16:16:42.5970737Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T16:16:42.6197124Z Removing includeIf entries pointing to credentials config files
+2026-12-20T16:16:42.6198091Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T16:16:42.6219867Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-20T16:16:42.6221510Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-20T16:16:42.6222973Z includeif.gitdir:/github/workspace/.git.path
+2026-12-20T16:16:42.6223975Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T16:16:42.6228446Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-20T16:16:42.6248838Z /home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:42.6257055Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8c9f436b\-dd98\-409c\-ad33\-f90f70ad5634\.config
+2026-12-20T16:16:42.6285419Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-20T16:16:42.6306034Z /home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:42.6311948Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8c9f436b\-dd98\-409c\-ad33\-f90f70ad5634\.config
+2026-12-20T16:16:42.6340964Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-20T16:16:42.6362014Z /github/runner_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:42.6367331Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8c9f436b\-dd98\-409c\-ad33\-f90f70ad5634\.config
+2026-12-20T16:16:42.6408042Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T16:16:42.6427279Z /github/runner_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config
+2026-12-20T16:16:42.6432465Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8c9f436b\-dd98\-409c\-ad33\-f90f70ad5634\.config
+2026-12-20T16:16:42.6459187Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T16:16:42.6669780Z Removing credentials config '/home/runner/work/_temp/git-credentials-8c9f436b-dd98-409c-ad33-f90f70ad5634.config'
+2026-12-20T16:16:42.6678216Z ##[endgroup]
+2026-12-20T16:16:42.6856328Z ##[group]Run publish=false
+2026-12-20T16:16:42.6856929Z [36;1mpublish=false[0m
+2026-12-20T16:16:42.6857436Z [36;1mcase "${EVENT}" in[0m
+2026-12-20T16:16:42.6857955Z [36;1m  push) publish=true ;;[0m
+2026-12-20T16:16:42.6858607Z [36;1m  workflow_dispatch) if [ "${INPUT_PUBLISH}" = true ]; then publish=true; fi ;;[0m
+2026-12-20T16:16:42.6859273Z [36;1m  pull_request)[0m
+2026-12-20T16:16:42.6859776Z [36;1m    case ",${LABELS}," in[0m
+2026-12-20T16:16:42.6860420Z [36;1m      *,publish-images,*) if [ "${HEAD_REPO}" = "${THIS_REPO}" ]; then publish=true; fi ;;[0m
+2026-12-20T16:16:42.6861066Z [36;1m    esac ;;[0m
+2026-12-20T16:16:42.6861542Z [36;1mesac[0m
+2026-12-20T16:16:42.6862315Z [36;1mecho "publish=${publish}" >> "${GITHUB_OUTPUT}"[0m
+2026-12-20T16:16:42.6862910Z [36;1mecho "publish=${publish} (event ${EVENT})"[0m
+2026-12-20T16:16:42.6898513Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T16:16:42.6899110Z env:
+2026-12-20T16:16:42.6899603Z   EVENT: push
+2026-12-20T16:16:42.6900075Z   INPUT_PUBLISH: true
+2026-12-20T16:16:42.6900547Z   HEAD_REPO: 
+2026-12-20T16:16:42.6901052Z   THIS_REPO: triplom/infrastructure-repo-argocd
+2026-12-20T16:16:42.6901589Z   LABELS: 
+2026-12-20T16:16:42.6902303Z ##[endgroup]
+2026-12-20T16:16:42.7010447Z publish=true (event push)
+2026-12-20T16:16:42.7142411Z ##[group]Run printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+2026-12-20T16:16:42.7143291Z [36;1mprintf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin[0m
+2026-12-20T16:16:42.7176330Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T16:16:42.7176889Z env:
+2026-12-20T16:16:42.7179105Z   REGISTRY_TOKEN: ***
+2026-12-20T16:16:42.7179586Z ##[endgroup]
+2026-12-20T16:16:44.5758538Z 
+2026-12-20T16:16:44.5759283Z WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
+2026-12-20T16:16:44.5759621Z Configure a credential helper to remove this warning. See
+2026-12-20T16:16:44.5759874Z https://docs.docker.com/go/credential-store/
+2026-12-20T16:16:44.5759999Z 
+2026-12-20T16:16:44.5760055Z Login Succeeded
+2026-12-20T16:16:44.5812128Z ##[group]Run args=(--out images-out)
+2026-12-20T16:16:44.5812353Z [36;1margs=(--out images-out)[0m
+2026-12-20T16:16:44.5812540Z [36;1mif [ "${PUBLISH}" = true ]; then args+=(--publish); fi[0m
+2026-12-20T16:16:44.5812899Z [36;1mscripts/images/build.sh "${args[@]}" | tee images-out.txt[0m
+2026-12-20T16:16:44.5843010Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T16:16:44.5843195Z env:
+2026-12-20T16:16:44.5843313Z   PUBLISH: true
+2026-12-20T16:16:44.5844715Z   REGISTRY_TOKEN: ***
+2026-12-20T16:16:44.5844851Z   REGISTRY_USER: triplom
+2026-12-20T16:16:44.5844983Z ##[endgroup]
+2026-12-20T16:16:48.0228861Z PLAN app1 sha-9d2ac38 reused
+2026-12-20T16:16:48.5229524Z PLAN app2 sha-2b010fa reused
+2026-12-20T16:16:49.0630396Z PLAN php-web-app-fpm sha-74e7a95 reused
+2026-12-20T16:16:49.6093768Z PLAN php-web-app-nginx sha-97e3d6d reused
+2026-12-20T16:16:49.6333490Z IMAGE app1 sha-9d2ac38 reused sha256:70d63cac6ef544a25ee0869f894d1396107a722b973e5bb865b487dcc119c17b
+2026-12-20T16:16:49.6333950Z IMAGE app2 sha-2b010fa reused sha256:c8c8c88ec3149255ef77d474cb427372049b12664c68eefa45b9dc47a08c318d
+2026-12-20T16:16:49.6334355Z IMAGE php-web-app-fpm sha-74e7a95 reused sha256:2407c5bd32e931bb0ef4468370f2f2af7b789202e44952464aac179f304ff18a
+2026-12-20T16:16:49.6334777Z IMAGE php-web-app-nginx sha-97e3d6d reused sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc
+2026-12-20T16:16:49.6366166Z ##[group]Run if [ -f images-out/images.json ]; then
+2026-12-20T16:16:49.6366404Z [36;1mif [ -f images-out/images.json ]; then[0m
+2026-12-20T16:16:49.6366591Z [36;1m  compact="$(jq -c . images-out/images.json)"[0m
+2026-12-20T16:16:49.6366789Z [36;1m  echo "images=${compact}" >> "${GITHUB_OUTPUT}"[0m
+2026-12-20T16:16:49.6366990Z [36;1m  python3 - <<'PY' >> "${GITHUB_STEP_SUMMARY}"[0m
+2026-12-20T16:16:49.6367166Z [36;1mimport json[0m
+2026-12-20T16:16:49.6367320Z [36;1mrows = json.load(open("images-out/images.json"))[0m
+2026-12-20T16:16:49.6367516Z [36;1mprint("| Image | Tag | State | Digest |")[0m
+2026-12-20T16:16:49.6367684Z [36;1mprint("|---|---|---|---|")[0m
+2026-12-20T16:16:49.6367829Z [36;1mfor r in rows:[0m
+2026-12-20T16:16:49.6368023Z [36;1m    print(f"| `{r['name']}` | `{r['tag']}` | {r['state']} | `{(r['digest'] or '-')[:19]}` |")[0m
+2026-12-20T16:16:49.6368239Z [36;1mPY[0m
+2026-12-20T16:16:49.6368350Z [36;1mfi[0m
+2026-12-20T16:16:49.6397913Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T16:16:49.6398100Z ##[endgroup]
+2026-12-20T16:16:49.6646635Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-20T16:16:49.6646864Z with:
+2026-12-20T16:16:49.6646984Z   name: images-out
+2026-12-20T16:16:49.6647127Z   path: images-out
+2026-12-20T16:16:49.6647252Z   if-no-files-found: warn
+2026-12-20T16:16:49.6647387Z   compression-level: 6
+2026-12-20T16:16:49.6647511Z   overwrite: false
+2026-12-20T16:16:49.6647634Z   include-hidden-files: false
+2026-12-20T16:16:49.6647770Z   archive: true
+2026-12-20T16:16:49.6647886Z ##[endgroup]
+2026-12-20T16:16:49.7653050Z With the provided path, there will be 3 files uploaded
+2026-12-20T16:16:49.7654130Z Artifact name is valid!
+2026-12-20T16:16:49.7654362Z Root directory input is valid!
+2026-12-20T16:16:49.9827044Z Uploading artifact: images-out.zip
+2026-12-20T16:16:49.9853006Z Beginning upload of artifact content to blob storage
+2026-12-20T16:16:50.1122730Z Uploaded bytes 1061
+2026-12-20T16:16:50.1388635Z Finished uploading artifact content to blob storage!
+2026-12-20T16:16:50.1389280Z SHA256 digest of uploaded artifact is e8360e3f08d18badfeb74782137bd1fdd5aaf54673da20eb2615ee2b116354bc
+2026-12-20T16:16:50.1389735Z Finalizing artifact upload
+2026-12-20T16:16:50.5235711Z Artifact images-out successfully finalized. Artifact ID 17375626442
+2026-12-20T16:16:50.5236234Z Artifact images-out has been successfully uploaded! Final size is 1061 bytes. Artifact ID is 17375626442
+2026-12-20T16:16:50.5239343Z Artifact download URL: https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50649098674/artifacts/17375626442
+2026-12-20T16:16:50.5397840Z Post job cleanup.
+2026-12-20T16:16:50.5968620Z [command]/usr/bin/git version
+2026-12-20T16:16:50.6009566Z git version 2.56.1
+2026-12-20T16:16:50.6035444Z Temporarily overriding HOME='/home/runner/work/_temp/70ef5314-25d5-4667-89eb-5c104e4a1c6a' before making global git config changes
+2026-12-20T16:16:50.6036125Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T16:16:50.6039545Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-20T16:16:50.6078674Z Removing SSH command configuration
+2026-12-20T16:16:50.6083609Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T16:16:50.6141174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T16:16:50.6413681Z Removing HTTP extra header
+2026-12-20T16:16:50.6422707Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T16:16:50.6453151Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T16:16:50.6714886Z Removing includeIf entries pointing to credentials config files
+2026-12-20T16:16:50.6720056Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T16:16:50.6749272Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T16:16:50.7094687Z Evaluate and set job outputs
+2026-12-20T16:16:50.7101491Z Set output 'images'
+2026-12-20T16:16:50.7103021Z Set output 'publish'
+2026-12-20T16:16:50.7103680Z Cleaning up orphan processes
