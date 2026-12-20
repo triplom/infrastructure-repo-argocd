@@ -46,6 +46,8 @@ REAL_KUBECONFIG="${HOME}/.kube/config"
 REAL_HOME="${HOME}"
 real_sha() { if [ -f "${REAL_KUBECONFIG}" ]; then sha256sum "${REAL_KUBECONFIG}" | cut -d' ' -f1; else echo absent; fi; }
 REAL_SHA_BEFORE="$(real_sha)"
+HAVE_PIL=no
+if python3 -c 'import PIL' 2>/dev/null; then HAVE_PIL=yes; fi
 export DOCKER_CONFIG="${DOCKER_CONFIG:-${HOME}/.docker}"
 export HOME="${TMP}/home"
 unset KUBECONFIG
@@ -95,7 +97,7 @@ cleanup() {
     mkdir -p "${EVID}/raw"
     cp "${TABLE}" "${EVID}/stimuli.tsv" || rc=1
     cp "${TRANSCRIPT}" "${EVID}/stimuli.log" || rc=1
-    if python3 -c 'import PIL' 2>/dev/null; then
+    if [ "${HAVE_PIL}" = yes ]; then
       python3 "${REPO}/scripts/evidence/term_shot.py" "${EVID}/stimuli.log" "${EVID}/screenshots/stimuli" --title "experiments/tests/stimuli_check.sh (${REPO##*/})" || rc=1
     fi
     cp "${RAW}"/* "${EVID}/raw/" || rc=1
