@@ -4,15 +4,15 @@
 
 ## Part 1: the events (this repository and the push repository)
 ### Phase 1: Checks first
-- [ ] T001 `scripts/events/tests/events_test.py` (shared): the four events in the vocabulary; `chain_of`; the chain of `first-deploy` and of the drifts (order, optional and required events, `ready` refused in a drift, `manual_action` refused in `incremental-change`); `intervals` per chain; the default chain unchanged; each rule with a deliberate defect
-- [ ] T002 `scripts/events/tests/argocd_events_test.py`: `drift` (OutOfSync; an operation not seen before; gap; late watch; failed operation), `events --created` (ADDED within 2.5 s of `created`; an app that existed before; a late watch), `created` in the watch record; the four real watch files of 009 and 013a give the same events as before (regression, P1-E3); the table generators of both repositories read the chain of the scenario
-- [ ] T003 `argocd/tests/events_checks.py` and `scripts/events/tests/static_checks.py`: `docs/events.md` equals the generated vocabulary and chain tables; the collector names the fields it reads; with their deliberate drifts
+- [x] T001 `scripts/events/tests/events_test.py` (shared): the four events in the vocabulary; `chain_of`; the chain of `first-deploy` and of the drifts (order, optional and required events, `ready` refused in a drift, `manual_action` refused in `incremental-change`); `intervals` per chain; the default chain unchanged; each rule with a deliberate defect
+- [x] T002 `scripts/events/tests/argocd_events_test.py`: `drift` (OutOfSync; an operation not seen before; gap; late watch; failed operation), `events --created` (ADDED within 2.5 s of `created`; an app that existed before; a late watch), `created` in the watch record; the four real watch files of 009 and 013a give the same events as before (regression, P1-E3); the table generators of both repositories read the chain of the scenario
+- [x] T003 `argocd/tests/events_checks.py` and `scripts/events/tests/static_checks.py`: `docs/events.md` equals the generated vocabulary and chain tables; the collector names the fields it reads; with their deliberate drifts
 ### Phase 2: Implementation
-- [ ] T004 `scripts/events/events.py` (vocabulary, `SCENARIO_CHAINS`, `chain_of`, `validate`, `intervals`, `chains` subcommand), `docs/events.md`
-- [ ] T005 `scripts/events/argocd_events.py` (`drift`, `events --created`, `created`), `argocd/tests/events_tables.py` (pull), `scripts/cd/tests/events_tables.py` (push)
-- [ ] T006 Issue and pull request in the push repository (the shared files, `events_tables.py`); parity identical after both merges
+- [x] T004 `scripts/events/events.py` (vocabulary, `SCENARIO_CHAINS`, `chain_of`, `validate`, `intervals`, `chains` subcommand), `docs/events.md`
+- [x] T005 `scripts/events/argocd_events.py` (`drift`, `events --created`, `created`), `argocd/tests/events_tables.py` (pull), `scripts/cd/tests/events_tables.py` (push)
+- [x] T006 Issue and pull request in the push repository (the shared files, `events_tables.py`); parity identical after both merges
 ### Phase 3: Evidence and merge
-- [ ] T007 P1-E1 to P1-E4 from a clean committed tree in both repositories; hosted CI green; PR bodies; the owner's go-ahead to merge both; `parity-check --other`
+- [ ] T007 P1-E1 to P1-E4 from a clean committed tree in both repositories (done: `evidence/part1/`, hosted CI in `evidence/part1/ci/`); the owner's go-ahead to merge both (pull #80, push #53); `parity-check --other` on both mains
 
 ## Part 2: the scenarios (after part 1 is merged in both repositories)
 ### Phase 4: Checks first

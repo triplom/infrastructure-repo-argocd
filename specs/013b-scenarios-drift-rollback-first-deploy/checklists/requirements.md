@@ -9,11 +9,12 @@
 - [ ] Design reviewed by the owner (at the pull request of part 1)
 
 ## Part 1
-- [ ] The four events and the chain per scenario are in the shared files, identical in both repositories (`parity-check --other`)
-- [ ] The default chain and the three real watch files of 013a give what they gave (P1-E3)
-- [ ] `docs/events.md` equals the generated tables
-- [ ] Every new rule has a deliberate defect that its test catches
-- [ ] Hosted CI green in both repositories; the owner approved both merges
+- [x] The four events and the chain per scenario are in the shared files, identical in both repositories (`parity-check --other`)
+- [x] The four real watch files and the real event sequences of 008, 009 and 013a give what they gave (P1-E3)
+- [x] `docs/events.md` equals the generated tables
+- [x] Every new rule has a deliberate defect that its test catches
+- [x] Hosted CI green in both repositories (`evidence/part1/ci/`, push `evidence/ci/`)
+- [ ] The owner approved both merges
 
 ## Part 2
 - [ ] Eleven real runs, each with 0 failed checks and a sequence that `validate` accepts (`--complete` for the chains that have required events)
