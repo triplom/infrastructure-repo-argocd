@@ -20,7 +20,7 @@ WORKFLOW_FILE = ".github/workflows/argocd-events.yaml"
 TEST_TABLES = "argocd/tests/events_test_tables.py"
 FILES = (COLLECTOR, TESTS, "argocd/tests/events_checks.py", DOC, REAL, TABLES, EVIDENCE, TEST_TABLES, WORKFLOW_FILE, "docs/decisions/009-pull-events.md", "scripts/images/update-dev-overlay.sh", ".github/workflows/ci-pipeline.yaml", ".github/workflows/build-images.yaml")
 FIELDS = ("status.operationState.startedAt", "status.operationState.finishedAt", "status.operationState.phase", "status.operationState.retryCount", "status.sync.revision", "operation.sync.revision",
-          "argocd.argoproj.io/refresh")
+          "argocd.argoproj.io/refresh", "status.operationState.message", "status.health.status")
 LEGACY = ("thesis-chapter6", "offset 1d", "deployment_duration_seconds", "pipeline_duration_seconds", "recovery_duration_seconds", "deployment_status_total", "argocd_app_synchronisation_total", "deployment_method")
 LEGACY_ALLOWED = ("docs/events.md", "docs/decisions/", "specs/", "argocd/tests/events_checks.py", "scripts/events/tests/", "scripts/ci/", ".specify/")
 REAL_METRICS = {"argocd_app_info", "argocd_app_sync_total", "argocd_app_reconcile", "argocd_app_reconcile_bucket", "argocd_app_reconcile_sum", "argocd_app_reconcile_count",
@@ -125,6 +125,13 @@ def check_events(root, res):
     res.check(not gone, "docs/events.md documents `events --created`, `drift`, the creation time and exit 3", f"docs/events.md must name {gone}")
     for word in ('add_parser("drift")', '"--created"', "NotDetected", "creationTimestamp"):
         res.check(word in code, f"the collector has {word}", f"argocd_events.py must contain {word}")
+    # the commands of spec 013c are documented with their signals, and the collector has them
+    words = ("argocd_events.py events --allow-failed", "argocd_events.py fault", "push_events.py github --failed", "push_events.py fault", "operation-failed", "sync-retried", "health-degraded",
+             "progressDeadlineSeconds", "outage_started")
+    gone = [w for w in words if w not in doc]
+    res.check(not gone, "docs/events.md documents `events --allow-failed`, `fault`, the three signals, the progress deadline and the pause", f"docs/events.md must name {gone}")
+    for word in ('add_parser("fault")', '"--allow-failed"', "operation-failed", "sync-retried", "health-degraded"):
+        res.check(word in code, f"the collector has {word}", f"argocd_events.py must contain {word}")
 
     check_real_run(root, res)
     ci = read(root, WORKFLOW_FILE) if exists(root, WORKFLOW_FILE) else ""
@@ -216,5 +223,14 @@ def mutations(sub, append, create):
         ("the document forgets exit 3 of the drift command", sub(DOC, r"\*\*Exit 3\*\*", "Exit three")),
         ("the document forgets the creation time of the watch", sub(DOC, r"`metadata\.creationTimestamp`", "the creation time", 0)),
         ("the collector loses the drift command", sub(COLLECTOR, r'add_parser\("drift"\)', 'add_parser("drifts")')),
+        ("the collector loses the fault command", sub(COLLECTOR, r'add_parser\("fault"\)', 'add_parser("faults")')),
+        ("the collector loses the flag that allows a failed operation", sub(COLLECTOR, r'"--allow-failed"', '"--allow-fail"')),
+        ("the collector stops telling the three signals", sub(COLLECTOR, r'"sync-retried"', '"sync-retry"', 0)),
+        ("the document forgets the progress deadline", sub(DOC, r"`progressDeadlineSeconds`", "the deadline", 0)),
+        ("the document forgets the signals", sub(DOC, r"`health-degraded`", "the health signal", 0)),
+        ("the document forgets the pause of the node", sub(DOC, r"`outage_started`", "the start", 0)),
+        ("the document forgets the push command that reads a failed run", sub(DOC, r"push_events\.py github --failed", "push_events.py github", 0)),
+        ("the document forgets the message of the operation", sub(DOC, r"`status\.operationState\.message`", "the message", 0)),
+        ("the document forgets the health field", sub(DOC, r"`status\.health\.status`", "the health", 0)),
         ("the document drops the scrape interval argument", sub(DOC, r"scrape interval", "interval", 0)),
     ]
