@@ -5,7 +5,10 @@ every failure path that must end in the abort phase. No network, no cluster, no 
 
 usage: runner_test.py [--report FILE] | --self-test   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
 """
+import concurrent.futures
+import contextlib
 import datetime
+import io
 import json
 import os
 import shutil
@@ -509,6 +512,7 @@ class FakeDriver:
         self.calls.append("run_checks")
 
     manual_action = "the action of a person"
+    empty_step = "1. an empty environment"
     cluster, detects, first_run, events_seen = None, True, "900", None
 
     def bring_up(self, ctx, work):
@@ -531,6 +535,7 @@ class FakeDriver:
 
     def first_deploy(self, ctx, work, base_sha):
         self.calls.append("first_deploy")
+        self.acted_at = ctx.clock.utc_ms()
         ctx.clock.sleep(40)
         return self.first_run
 
@@ -544,6 +549,7 @@ class FakeDriver:
 
     def correct_by_hand(self, ctx, work):
         self.calls.append("correct_by_hand")
+        self.acted_at = ctx.clock.utc_ms()
         if self.fail == "no_manual":
             raise NoManualCorrection("this treatment has nothing to correct a drift by hand")
         self.cluster.heal()
@@ -570,7 +576,7 @@ class FakeDriver:
         if self.fail == "collect":
             ctx.check("the events are collected", False)
             return
-        self.deployed = new_tag
+        self.deployed = self.collected_tag = new_tag
         c = ctx.clock
         rows = []
         for name, delta, app in (("build_started", 10, None), ("image_pushed", 30, None), ("manifest_committed", 40, None), ("change_detected", 45, None), ("apply_started", 46, None),
@@ -1179,7 +1185,7 @@ class DriverTests(unittest.TestCase):
 
 
 def result_file(path, **kw):
-    r = results.make("run-1", "incremental-change", kw.pop("treatment", "pull-polling"), kw.pop("reported", "success"), kw.pop("reached", True), kw.pop("unchanged", False), kw.pop("service_kept", True),
+    r = results.make("run-1", kw.pop("scenario", "incremental-change"), kw.pop("treatment", "pull-polling"), kw.pop("reported", "success"), kw.pop("reached", True), kw.pop("unchanged", False), kw.pop("service_kept", True),
                      kw.pop("manual_actions", []), kw.pop("files_touched", 1), kw.pop("lines_changed", 2))
     write(path, json.dumps(r))
 
@@ -1253,6 +1259,56 @@ class TableTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(SystemExit):
                 cell_tables.compare_tables(d)
+
+    def test_the_parameters_and_the_cells_that_are_not_run_are_tables_of_the_json(self):
+        data = matrix_tables.load()
+        params = matrix_tables.parameters_table(data)
+        self.assertIn("| `drift_window_seconds` | 240 |", params)
+        self.assertIn("| `drift_limit_seconds` | 300 |", params)
+        data["parameters"]["drift_window_seconds"] = 111
+        self.assertIn("| `drift_window_seconds` | 111 |", matrix_tables.parameters_table(data))
+        self.assertIn("| `drift_limit_seconds` | 300 |", matrix_tables.parameters_table(data))
+        data = matrix_tables.load()
+        not_run = matrix_tables.not_run_table(data)
+        self.assertEqual(len(not_run.splitlines()), 2 + sum(len(s.get("not_run", [])) for s in data["scenarios"]))
+        self.assertIn("| `first-deploy` | `pull-webhook` | hypothesis", not_run)
+        self.assertNotIn("incremental-change", not_run)
+        data["scenarios"][0]["not_run"] = ["push"]
+        self.assertIn("`push`", matrix_tables.not_run_table(data))
+
+    def test_the_markers_of_each_table_are_required_and_each_block_is_read_back(self):
+        data = matrix_tables.load()
+        doc = "\n".join([matrix_tables.BEGIN, matrix_tables.table(data), matrix_tables.END, matrix_tables.P_BEGIN, matrix_tables.parameters_table(data), matrix_tables.P_END, matrix_tables.N_BEGIN,
+                          matrix_tables.not_run_table(data), matrix_tables.N_END])
+        self.assertEqual(matrix_tables.document_parameters(doc), matrix_tables.parameters_table(data))
+        self.assertEqual(matrix_tables.document_not_run(doc), matrix_tables.not_run_table(data))
+        with self.assertRaises(ValueError):
+            matrix_tables.document_parameters(doc.replace(matrix_tables.P_BEGIN, ""))
+        with self.assertRaises(ValueError):
+            matrix_tables.document_not_run(doc.replace(matrix_tables.N_END, ""))
+
+    def test_the_check_names_the_table_that_differs_and_the_write_repairs_all_of_them(self):
+        keep = matrix_tables.DOC
+        with tempfile.TemporaryDirectory() as d:
+            copy = os.path.join(d, "doc.md")
+            write(copy, cat(keep))
+            matrix_tables.DOC = copy
+            try:
+                self.assertEqual(matrix_tables.main(["--check"]), 0)
+                write(copy, cat(copy).replace("| 240 |", "| 241 |", 1).replace("`pull-webhook` | hypothesis", "`pull-webhook` | guess", 1))
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(matrix_tables.main(["--check"]), 1)
+                self.assertIn("parameters", err.getvalue())
+                self.assertIn("not-run", err.getvalue())
+                self.assertNotIn("table,", err.getvalue())
+                self.assertEqual(matrix_tables.main(["--write"]), 0)
+                self.assertEqual(matrix_tables.main(["--check"]), 0)
+                self.assertEqual(cat(copy), cat(keep))
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(matrix_tables.main(["--nothing"]), 2)
+            finally:
+                matrix_tables.DOC = keep
 
     def test_the_catalogue_table_is_generated_and_its_document_is_compared(self):
         data = matrix_tables.load()
@@ -1486,7 +1542,8 @@ class GhDispatchTests(unittest.TestCase):
         call = " ".join(sh.calls[0][0])
         self.assertIn("workflow_dispatch", call)
         self.assertNotIn("--event push", call)
-        self.assertIn("200", call)
+        self.assertIn("> 200)", call)
+        self.assertIn("| min //", call)
         self.assertEqual(len(sh.calls), 3)
 
     def test_no_dispatched_run_within_the_tries_is_none(self):
@@ -1617,7 +1674,7 @@ class XpDriverTests(unittest.TestCase):
         self.assertEqual(drv.first_deploy(ctx, self.work(), "b" * 40), "101")
         kinds = [" ".join(c[0][:3]) for c in ctx.sh.calls if c[0][0] == "gh"]
         self.assertEqual(kinds, ["gh run list", "gh workflow run", "gh run list"])
-        dispatch = ctx.sh.seen("workflow", "run")[0][0]
+        dispatch = ctx.sh.seen("gh workflow run")[0][0]
         for part in ("deploy-apps.yaml", "--ref", "main", "--repo", "triplom/infrastructure-repo"):
             self.assertIn(part, dispatch)
         self.assertIn("100", " ".join(ctx.sh.calls[-1][0]))
@@ -1626,7 +1683,7 @@ class XpDriverTests(unittest.TestCase):
     def test_push_corrects_a_drift_by_the_same_dispatch(self):
         ctx = self.ctx("push", [self.push_routes("100", "101")], scenario="drift-scale")
         self.assertEqual(self.push(ctx).correct_by_hand(ctx, self.work()), "101")
-        self.assertEqual(len(ctx.sh.seen("workflow", "run", "deploy-apps.yaml")), 1)
+        self.assertEqual(len(ctx.sh.seen("gh workflow run deploy-apps.yaml")), 1)
 
     def test_a_dispatch_that_starts_no_run_is_a_failed_check_and_an_error(self):
         ctx = self.ctx("push", [self.push_routes("100", "")])
@@ -1679,6 +1736,7 @@ class XpDriverTests(unittest.TestCase):
         self.assertEqual([call[i + 1] for i, x in enumerate(call) if x == "--app"], ["app1", "app2", "php-web-app"])
         cluster = ctx.sh.seen("events.py", "cluster")[0][0]
         self.assertEqual([cluster[i + 1] for i, x in enumerate(cluster) if x == "--app"], ["app1", "app2", "php-web-app"])
+        self.assertEqual(cluster[cluster.index("--expect-image") + 1], f"ghcr.io/triplom/app1:{BASE_TAG}")
         self.assertEqual(ctx.failed, 0)
 
     def test_push_reads_the_run_of_the_manual_action_for_the_one_application_and_reports_its_conclusion(self):
@@ -1753,8 +1811,26 @@ class XpDriverTests(unittest.TestCase):
         call = ctx.sh.seen("argocd_events.py", "events")[0][0]
         self.assertIn("--created", call)
         self.assertEqual([call[i + 1] for i, x in enumerate(call) if x == "--app"], ["app1", "app2", "php-web-app"])
-        self.assertEqual(ctx.sh.seen("events.py", "cluster")[0][0].count("--app"), 3)
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual(cluster.count("--app"), 3)
+        self.assertEqual(cluster[cluster.index("--expect-image") + 1], f"ghcr.io/triplom/app1:{BASE_TAG}")
         self.assertTrue(os.path.isfile(ctx.path("applications-after.json")))
+        self.assertEqual(ctx.sh.spawned, [])
+
+    def test_applications_that_do_not_follow_the_revision_fail_the_first_deploy(self):
+        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps(application(rev="other")), "") if "application" in a else None])
+        drv = self.pull(ctx)
+        self.watch_file(drv, ctx, [])
+        drv.collect_first_deploy(ctx, self.work(), "d" * 40, None, "2026-01-01T00:00:00.000Z")
+        self.assertGreaterEqual(ctx.failed, 1)
+
+    def test_collecting_a_drift_stops_the_watch(self):
+        ctx = self.ctx("pull-polling", [self.collector_route()], scenario="drift-scale")
+        drv = self.pull(ctx)
+        drv.begin(ctx, existing=False)
+        self.drift_watch(drv, ctx)
+        drv.collect_drift(ctx, self.work(), "app1", "2026-01-01T00:00:01.000Z", None, None)
+        self.assertEqual(ctx.sh.spawned[0].stopped, 1)
 
     def test_a_watch_that_connected_late_fails_the_first_deploy(self):
         ctx = self.ctx("pull-polling", [self.collector_route()])
@@ -1765,11 +1841,12 @@ class XpDriverTests(unittest.TestCase):
         drv.collect_first_deploy(ctx, self.work(), rev, None, "2026-01-01T00:00:00.000Z")
         self.assertGreaterEqual(ctx.failed, 1)
 
-    def drift_watch(self, drv, ctx, signs=True, phase="Succeeded"):
+    def drift_watch(self, drv, ctx, signs=True, phase="Succeeded", operation=True):
         rows = [self.record("app1-dev", "2026-01-01T00:00:00.100Z", type="ADDED", sync_status="Synced", op_phase="Succeeded", op_started="2025-12-31T23:59:00Z", op_finished="2025-12-31T23:59:02Z")]
         if signs:
-            rows += [self.record("app1-dev", "2026-01-01T00:00:03.000Z", sync_status="OutOfSync", op_phase="Succeeded", op_started="2025-12-31T23:59:00Z", op_finished="2025-12-31T23:59:02Z"),
-                     self.record("app1-dev", "2026-01-01T00:00:05.000Z", sync_status="Synced", op_phase=phase, op_started="2026-01-01T00:00:04Z", op_finished="2026-01-01T00:00:05Z")]
+            rows += [self.record("app1-dev", "2026-01-01T00:00:03.000Z", sync_status="OutOfSync", op_phase="Succeeded", op_started="2025-12-31T23:59:00Z", op_finished="2025-12-31T23:59:02Z")]
+        if signs and operation:
+            rows += [self.record("app1-dev", "2026-01-01T00:00:05.000Z", sync_status="Synced", op_phase=phase, op_started="2026-01-01T00:00:04Z", op_finished="2026-01-01T00:00:05Z")]
         self.watch_file(drv, ctx, rows)
 
     def test_pull_reads_a_selfheal_through_the_real_collector_and_reports_the_phase_of_its_operation(self):
@@ -1789,6 +1866,14 @@ class XpDriverTests(unittest.TestCase):
         self.assertEqual(drv.collect_drift(ctx, self.work(), "app1", "2026-01-01T00:00:01.000Z", None, None), "none")
         self.assertEqual(ctx.failed, 0)
         self.assertFalse(os.path.isfile(ctx.events) and cat(ctx.events).strip())
+
+    def test_pull_says_none_when_the_drift_was_reported_but_no_operation_corrected_it(self):
+        ctx = self.ctx("pull-polling", [self.collector_route()], scenario="drift-scale")
+        drv = self.pull(ctx)
+        self.drift_watch(drv, ctx, operation=False)
+        self.assertEqual(drv.collect_drift(ctx, self.work(), "app1", "2026-01-01T00:00:01.000Z", None, None), "none")
+        self.assertEqual(ctx.failed, 0)
+        self.assertEqual([r["event"] for r in read_rows(ctx.events)], ["drift_detected"])
 
     def test_a_selfheal_that_failed_is_a_failed_check_because_the_collector_refuses_it(self):
         ctx = self.ctx("pull-polling", [self.collector_route()], scenario="drift-scale")
@@ -1893,7 +1978,7 @@ class XpScenarioTests(unittest.TestCase):
     def test_the_events_of_a_drift_are_valid_complete_and_in_the_chain_of_the_scenario(self):
         ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=6)
         self.assertEqual(self.names(ctx).count("drift_injected"), 1)
-        self.assertEqual([n for n in self.names(ctx) if n in ("drift_detected", "drift_corrected", "ready", "all_ready")], ["drift_detected", "drift_corrected"])
+        self.assertEqual(sorted(n for n in self.names(ctx) if n in ("drift_detected", "drift_corrected", "ready", "all_ready")), ["drift_corrected", "drift_detected"])
         injected = [r for r in self.events(ctx) if r["event"] == "drift_injected"][0]
         self.assertEqual((injected["source"], injected["detail"]["kind"], injected["detail"]["object"]), ("harness", "scale", "deployment/app1"))
         corrected = [r for r in self.events(ctx) if r["event"] == "drift_corrected"][0]
@@ -2049,23 +2134,43 @@ class XpScenarioTests(unittest.TestCase):
         action = [r for r in self.events(ctx) if r["event"] == "manual_action"][0]
         detected = [r for r in self.events(ctx) if r["event"] == "change_detected"][0]
         self.assertLess(E.parse_ts(action["ts"]), E.parse_ts(detected["ts"]))
+        self.assertLessEqual(E.parse_ts(action["ts"]), E.parse_ts(self.drv.acted_at))
+
+    def test_the_manual_action_of_a_drift_is_recorded_before_the_request_is_sent(self):
+        ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=None, detects=False)
+        action = [r for r in self.events(ctx) if r["event"] == "manual_action"][0]
+        self.assertLessEqual(E.parse_ts(action["ts"]), E.parse_ts(self.drv.acted_at))
+
+    def test_a_manual_action_that_builds_an_image_fails_the_cell(self):
+        ctx, work = self.build("drift-scale", heals_after=None, images_state="built")
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["drift-scale"][0](ctx, self.drv, work, self.gh)
+        self.assertTrue([r for r in cat(ctx.path("checks.tsv")).splitlines() if r.endswith("FAIL")][0].count("built nothing"))
 
     def test_a_run_that_builds_nothing_and_commits_nothing_is_what_a_dispatch_must_be(self):
         ctx, work, rc, before = self.run_scenario("first-deploy")
         self.assertEqual(self.gh.waited, ["900"])
         self.assertTrue(os.path.isfile(ctx.path("ci", "run-first-deploy", "images.json")))
+
+    def test_a_treatment_whose_first_deploy_starts_no_run_collects_no_ci(self):
         ctx, work, rc, before = self.run_scenario("first-deploy", first_run=None)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertEqual(self.gh.waited, [])
         self.assertFalse(os.path.isdir(ctx.path("ci", "run-first-deploy")))
 
     def test_a_dispatch_that_builds_an_image_fails_the_cell(self):
-        ctx, work, rc, before = self.run_scenario("first-deploy", images_state="built")
-        self.assertEqual(rc, 1)
-        self.assertGreaterEqual(ctx.failed, 1)
+        ctx, work = self.build("first-deploy", images_state="built")
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["first-deploy"][0](ctx, self.drv, work, self.gh)
+        self.assertTrue([r for r in cat(ctx.path("checks.tsv")).splitlines() if r.endswith("FAIL")][0].count("built nothing"))
+        self.assertNotIn("collect_first_deploy", self.drv.calls)
 
     def test_a_dispatch_that_commits_a_tag_fails_the_cell(self):
-        ctx, work, rc, before = self.run_scenario("first-deploy", commits_tag=True)
-        self.assertEqual(rc, 1)
-        self.assertGreaterEqual(ctx.failed, 1)
+        ctx, work = self.build("first-deploy", commits_tag=True)
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["first-deploy"][0](ctx, self.drv, work, self.gh)
+        self.assertTrue([r for r in cat(ctx.path("checks.tsv")).splitlines() if r.endswith("FAIL")][0].count("commits nothing"))
+        self.assertNotIn("collect_first_deploy", self.drv.calls)
 
     def test_a_first_deploy_run_that_fails_fails_the_cell_before_the_events(self):
         ctx, work = self.build("first-deploy")
@@ -2090,7 +2195,7 @@ class XpScenarioTests(unittest.TestCase):
         self.assertEqual(self.names(ctx).count("change_pushed"), 1)
         pushed = [r for r in self.events(ctx) if r["event"] == "change_pushed"][0]
         self.assertEqual(pushed["detail"]["commit"], ctx.load_state()["REVERT_SHA"])
-        self.assertEqual(self.drv.deployed, BASE_TAG)
+        self.assertEqual(self.drv.collected_tag, BASE_TAG)
         self.assertIn("valid and complete", cat(ctx.path("validate.txt")))
         self.assertEqual(len(cat(ctx.path("intervals.csv")).strip().splitlines()), 10)
 
@@ -2180,7 +2285,117 @@ class PlotTests(unittest.TestCase):
             plot_samples.render([("push", lay), ("pull-polling", lay)], "drift-scale", out)
             img = Image.open(out)
             self.assertEqual(img.size, (plot_samples.WIDTH, plot_samples.TOP + 2 * plot_samples.PANEL))
-            self.assertGreater(len(set(img.convert("L").getdata())), 8)
+            self.assertGreater(len(img.convert("L").getcolors(1 << 16)), 8)
+
+
+class ScenarioTableTests(unittest.TestCase):
+    """The tables of the real runs of spec 013b (E4): `real/<scenario>/<treatment>/`, the treatments of one stimulus side by side, all generated from the files of the runs."""
+
+    def cell(self, d, scenario, treatment, intervals=(), samples=None, checks="step\tcheck\tresult\na\tb\tok\n", **kw):
+        base = os.path.join(d, scenario, treatment)
+        result_file(os.path.join(base, "result.json"), scenario=scenario, treatment=treatment, **kw)
+        write(os.path.join(base, "checks.tsv"), checks)
+        intervals_file(os.path.join(base, "intervals.csv"), intervals)
+        if samples is not None:
+            names = ("seconds", "replicas", "ready", "available", "tag", "state")
+            write(os.path.join(base, "samples.csv"), ",".join(sampler.FIELDS) + "\n" + "".join(",".join(str(dict(zip(names, r)).get(k, "")) for k in sampler.FIELDS) + "\n" for r in samples))
+
+    def samples(self):
+        return [(0.0, 5, 1, 1, "sha-3", "present"), (1.0, 5, 3, 3, "sha-3", "present"), (2.0, 5, 5, 5, "sha-3", "present"), (3.0, 1, 5, 5, BASE_TAG, "present"), (4.0, 0, 0, 0, "-", "absent"),
+                (5.0, 1, 1, 1, BASE_TAG, "present"), (6.0, 1, 1, 1, BASE_TAG, "present"), (7.0, 1, 1, 1, BASE_TAG, "present")]
+
+    def build(self, d):
+        self.cell(d, "drift-scale", "pull-polling", (("drift_injected->drift_detected", 3.1, 1.0), ("drift_injected->drift_corrected", 12.4, 1.2)), samples=self.samples())
+        self.cell(d, "drift-scale", "push", (("drift_injected->drift_corrected", 60.0, 1.5),), samples=[(0.0, 5, 3, 3, BASE_TAG, "present"), (1.0, 5, 5, 5, BASE_TAG, "present"), (2.0, 1, 5, 5, BASE_TAG, "present")])
+        self.cell(d, "rollback", "push", (("change_pushed->all_ready", 40.0, 1.25),))
+        self.cell(d, "rollback", "pull-polling", (("change_pushed->all_ready", 200.0, 1.3), ("manifest_committed->change_detected", 150.0, 1.3)), checks="step\tcheck\tresult\na\tb\tok\na\tc\tFAIL\na\td\tok\n")
+        self.cell(d, "first-deploy", "push", (("manual_action->all_ready", 90.0, 1.25),))
+
+    def text(self, d):
+        return cat(cell_tables.scenario_tables(d))
+
+    def test_the_results_are_one_row_per_cell_in_the_order_of_the_matrix_and_of_the_treatments(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        rows = [l for l in text.splitlines() if l.startswith("| push | ") or l.startswith("| pull-polling | ")]
+        order = [(r.split("|")[2].strip(), r.split("|")[1].strip()) for r in rows[:5]]
+        self.assertEqual(order, [("rollback", "push"), ("rollback", "pull-polling"), ("first-deploy", "push"), ("drift-scale", "push"), ("drift-scale", "pull-polling")])
+
+    def test_the_checks_are_counted_for_each_cell(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("| rollback | pull-polling | 3 | 2 | 1 |", text)
+        self.assertIn("| rollback | push | 1 | 1 | 0 |", text)
+
+    def test_the_intervals_of_a_scenario_are_side_by_side_and_what_a_treatment_lacks_is_a_dash(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("| Interval | push | pull-polling |", text)
+        self.assertIn("| change_pushed->all_ready | 40.0 ± 1.2 | 200.0 ± 1.3 |", text)
+        self.assertIn("| manifest_committed->change_detected | - | 150.0 ± 1.3 |", text)
+        self.assertIn("| drift_injected->drift_detected | - | 3.1 ± 1.0 |", text)
+        self.assertIn("| drift_injected->drift_corrected | 60.0 ± 1.5 | 12.4 ± 1.2 |", text)
+
+    def test_a_scenario_with_one_treatment_has_a_table_of_that_treatment_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("| Interval | push |\n", text)
+        self.assertIn("| manual_action->all_ready | 90.0 ± 1.2 |", text)
+
+    def test_the_uncertainty_is_the_clock_offset_and_not_the_variance_from_run_to_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("not the variance from run to run", text)
+        self.assertIn("one run of each cell", text)
+
+    def test_the_samples_of_a_drift_are_summarised_and_other_scenarios_have_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("| Scenario | Treatment | Samples | Seconds sampled | Peak replicas wanted | Rows with another image | Rows without the Deployment | Rows unreadable |", text)
+        self.assertIn("| drift-scale | pull-polling | 8 | 7.0 | 5 | 3 | 1 | 0 |", text)
+        self.assertIn("| drift-scale | push | 3 | 2.0 | 5 | 0 | 0 | 0 |", text)
+        self.assertNotIn("| rollback | push | 1 |", text.split("Rows unreadable")[1])
+
+    def test_an_unreadable_row_is_counted_as_such(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            rows = self.samples() + [(8.0, "", "", "", "", "error")]
+            self.cell(d, "drift-delete", "push", (), samples=rows)
+            text = self.text(d)
+        self.assertIn("| drift-delete | push | 9 | 8.0 | 5 | 3 | 1 | 1 |", text)
+
+    def test_a_cell_without_a_result_is_left_out_and_no_cell_at_all_is_an_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            os.remove(os.path.join(d, "rollback", "pull-polling", "result.json"))
+            text = self.text(d)
+            self.assertNotIn("| rollback | pull-polling |", text)
+            self.assertNotIn("| pull-polling | rollback |", text)
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                cell_tables.scenario_tables(d)
+
+    def test_the_command_writes_the_file_and_refuses_another_argument(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            self.assertEqual(cell_tables.main(["scenarios", d]), 0)
+            self.assertTrue(os.path.isfile(os.path.join(d, "tables.md")))
+        self.assertEqual(cell_tables.main(["scenarios"]), 2)
+        self.assertEqual(cell_tables.main(["all", "x"]), 2)
+
+    def test_the_tables_say_that_they_are_generated_and_name_their_sources(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            text = self.text(d)
+        self.assertIn("Do not edit by hand", text)
+        self.assertIn("`<scenario>/<treatment>/samples.csv`", text)
+        self.assertIn("`<scenario>/<treatment>/intervals.csv`", text)
 
 
 class RunnerScenarioTests(unittest.TestCase):
@@ -2212,7 +2427,14 @@ DEFECTS = [
     ("a service that was not observed is reported kept", "cell_tables.py", 'None: "not observed"', 'None: "yes"'),
     ("the failed checks are counted as passed", "cell_tables.py", "return [len(rows), ok, len(rows) - ok]", "return [len(rows), len(rows), 0]"),
     ("an interval the earlier run did not measure is compared", "cell_tables.py", "            if name not in before:", "            if False:"),
-    ("the table of the document is not compared", "matrix_tables.py", "return text.split(BEGIN, 1)[1].split(END, 1)[0].strip(\"\\n\")", "return table(load())"),
+    ("the table of the document is not compared", "matrix_tables.py", 'return block(text, BEGIN, END, "table")', "return table(load())"),
+    ("the parameters of the document are not compared", "matrix_tables.py", 'return block(text, P_BEGIN, P_END, "parameters table")', "return parameters_table(load())"),
+    ("the cells that are not run in the document are not compared", "matrix_tables.py", 'return block(text, N_BEGIN, N_END, "table of the cells that are not run")', "return not_run_table(load())"),
+    ("the parameters table shows the value of another parameter", "matrix_tables.py", "{data['parameters'][name]}", "{data['parameters']['drift_window_seconds']}"),
+    ("a cell that is not run is listed once for every scenario", "matrix_tables.py", 'for t in s.get("not_run", []):', 'for t in ["pull-webhook"]:'),
+    ("the check does not say which table differs", "matrix_tables.py", "differs from experiments/matrix.json in: {', '.join(bad)}", "differs from experiments/matrix.json"),
+    ("the check passes when only the parameters differ", "matrix_tables.py", 'bad = [k for k in want if have[k] != want[k]]', 'bad = [k for k in ("table", "not-run") if have[k] != want[k]]'),
+    ("the write leaves the parameters as they were", "matrix_tables.py", '(("table", (BEGIN, END)), ("parameters", (P_BEGIN, P_END)), ("not-run", (N_BEGIN, N_END)))', '(("table", (BEGIN, END)), ("not-run", (N_BEGIN, N_END)))'),
     ("a scenario is left out of the generated table", "matrix_tables.py", '    for s in data["scenarios"]:\n        ids', '    for s in data["scenarios"][:-1]:\n        ids'),
     ("a reached change with a manual action is converged", "results.py", 'return "needs-action" if r["manual_actions"] else "converged"', 'return "converged"'),
     ("a reported success that was not reached is not a false success", "results.py", 'if r["reported"] == "success":\n        return "false-success"', 'if False:\n        return "false-success"'),
@@ -2240,12 +2462,12 @@ DEFECTS = [
     ("an operation pending is converged", "observe.py", ' and app.get("operation") is None', ""),
     ("the wrong revision is converged", "observe.py", ' and s.get("sync", {}).get("revision") == revision', ""),
     ("the pods are not sorted", "observe.py", 'return ",".join(sorted(p["metadata"]["uid"] for p in items))', 'return ",".join(p["metadata"]["uid"] for p in items)'),
-    ("the validation output names the absolute path of the evidence", "scenarios.py", 'ctx.events_py("validate", "events.jsonl", "--complete", cwd=ctx.evid)', 'ctx.events_py("validate", ctx.events, "--complete")'),
+    ("the validation output names the absolute path of the evidence", "scenarios.py", 'ctx.events_py("validate", "events.jsonl", *(["--complete"] if complete else []), cwd=ctx.evid)', 'ctx.events_py("validate", ctx.events, *(["--complete"] if complete else []))'),
     ("the push collector is given a treatment", "drivers.py", '"--commit", change_sha, *ctx.base_args, "--app", "app1"', '"--commit", change_sha, *ctx.args, "--app", "app1"'),
     ("the pull collector is given a flag it does not know", "drivers.py", '"--since", ts_push, *ctx.args, "--app", "app1"', '"--sincee", ts_push, *ctx.args, "--app", "app1"'),
     ("the pull collector is not given a treatment", "drivers.py", '"--commit", change_sha, *ctx.args, "--workflow-run"', '"--commit", change_sha, *ctx.base_args, "--workflow-run"'),
     ("the pre-flight failure does not stop the run", "scenarios.py", '    if ctx.failed:\n        raise Refused("pre-flight failed: nothing was changed")', "    if False:\n        raise Refused"),
-    ("the observation starts after the change", "scenarios.py", '    drv.begin(ctx)\n    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))', '    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))'),
+    ("the observation of the treatment is never started", "scenarios.py", "    drv.begin(ctx, **kw)\n", ""),
     ("the abort does not revert the change", "scenarios.py", 'if st.get("CHANGE_SHA") and not st.get("REVERT_SHA")', 'if False and st.get("CHANGE_SHA")'),
     ("the abort reverts a change that was reverted already", "scenarios.py", 'and not st.get("REVERT_SHA")', ""),
     ("the abort does not remove what the run created", "scenarios.py", "    drv.abort(ctx)\n    if os.path.isfile(ctx.state_file):", "    if os.path.isfile(ctx.state_file):"),
@@ -2276,41 +2498,136 @@ DEFECTS = [
     ("the runner runs without --github", "run.py", "    if not a.github:", "    if False:"),
     ("a leak of the user name is not found", "run.py", "            if any(x.encode() in data for x in needles if x):", "            if False:"),
     ("the checksums leave a file out", "run.py", '            if n != "SHA256SUMS":\n                with open(p, "rb") as h:', '            if n != "SHA256SUMS" and not n.endswith(".dat"):\n                with open(p, "rb") as h:'),
+    # spec 013b, part 2
+    ("a rollout is complete without its counts", "sampler.py", 'return row["observed"] >= row["generation"] and all(row[k] == n for k in ("status_replicas", "ready", "available", "updated"))', "return True"),
+    ("a generation that is not observed is a complete rollout", "sampler.py", 'return row["observed"] >= row["generation"] and all(', "return all("),
+    ("the baseline ignores the image", "sampler.py", ' and row["tag"] == baseline["tag"] and is_complete(row)', " and is_complete(row)"),
+    ("the baseline ignores the replicas", "sampler.py", 'row["replicas"] == baseline["replicas"] and row["tag"]', 'row["tag"]'),
+    ("a drift held without a sign", "sampler.py", "            return True\n    return False\n\n\ndef service_kept", "            return True\n    return True\n\n\ndef service_kept"),
+    ("a new generation is not a hold", "sampler.py", 'if r["generation"] != baseline["generation"] or r["uid"] != baseline["uid"]:', "if False:"),
+    ("another uid is not a hold", "sampler.py", ' or r["uid"] != baseline["uid"]:', ":"),
+    ("an absent Deployment is a kept service", "sampler.py", 'if any(r["state"] != "error" and not r["available"] for r in rows):', 'if any(r["state"] == "present" and not r["available"] for r in rows):'),
+    ("an unreadable row is a lost service", "sampler.py", 'if any(r["state"] != "error" and not r["available"] for r in rows):', 'if any(not r["available"] for r in rows):'),
+    ("an unreadable row does not make the service unobserved", "sampler.py", 'return None if any(r["state"] == "error" for r in rows) else True', "return True"),
+    ("the sampler sleeps a whole second after a slow call", "sampler.py", "ctx.clock.sleep(max(0.0, 1.0 - (ctx.clock.now() - started)))", "ctx.clock.sleep(1.0)"),
+    ("the sampler never gives up", "sampler.py", "if ctx.clock.now() - t0 >= limit:", "if ctx.clock.now() - t0 >= limit * 1000:"),
+    ("the first sample is not checked for a hold", "sampler.py", "if len(rows) == 1 and not took_hold(rows, base):", "if False:"),
+    ("an answer of NotFound is an error", "sampler.py", "row = absent_row() if NOT_FOUND in r.err else error_row()", "row = error_row()"),
+    ("any failure is an absent Deployment", "sampler.py", "row = absent_row() if NOT_FOUND in r.err else error_row()", "row = absent_row()"),
+    ("a missing count is an error", "sampler.py", 'status.get("readyReplicas", 0)', 'status["readyReplicas"]'),
+    ("a baseline that is not ready is accepted", "sampler.py", "    if not is_complete(row):\n        raise Refused", "    if False:\n        raise Refused"),
+    ("every phase writes a header", "sampler.py", "new = not os.path.isfile(path)", "new = True"),
+    ("the time of a sample is not since the injection", "sampler.py", 'row["seconds"] = round(ctx.clock.now() - t0, 3)', 'row["seconds"] = round(ctx.clock.now(), 3)'),
+    ("the dispatch is retried", "gitops.py", '        r = self.sh.run(["gh", "workflow", "run", workflow, "--repo", self.repo, "--ref", ref], env=self.env, timeout=120)\n        if r.rc != 0:\n            raise RuntimeError(f"gh workflow run {workflow} failed: {r.err.strip()[:200]}")', '        self.call("workflow", "run", workflow, "--repo", self.repo, "--ref", ref)'),
+    ("a failed dispatch is not noticed", "gitops.py", "        if r.rc != 0:\n            raise RuntimeError(f\"gh workflow run", "        if False:\n            raise RuntimeError(f\"gh workflow run"),
+    ("the dispatched run may be an earlier one", "gitops.py", 'select(.databaseId > {int(above)})', "select(.databaseId > 0)"),
+    ("the dispatched run is one of the event push", "gitops.py", '"--event", "workflow_dispatch", "--limit", "10"', '"--event", "push", "--limit", "10"'),
+    ("the highest dispatched run is taken", "gitops.py", "| min // empty", "| max // empty"),
+    ("the history of the tags repeats a tag", "gitops.py", "            if m and m.group(1) not in tags:", "            if m:"),
+    ("the history of the tags is the oldest first", "gitops.py", '"--format=%H", "origin/main", "--", path', '"--format=%H", "--reverse", "origin/main", "--", path'),
+    ("the push bring-up publishes the kubeconfig", "drivers.py", '        ctx.check("the pinned Gateway API CRDs are applied", rc == 0)\n\n    def deploy_baseline', '        ctx.check("the pinned Gateway API CRDs are applied", rc == 0)\n        self.connect(ctx)\n\n    def deploy_baseline'),
+    ("the dispatch is not compared with the run before", "drivers.py", "above = self.gh.latest_run_id(self.workflow)", "above = 0"),
+    ("the dispatch is made on another ref", "drivers.py", 'self.gh.dispatch(self.workflow, "main")', 'self.gh.dispatch(self.workflow, "HEAD")'),
+    ("a dispatch without a run is not a failed check", "drivers.py", 'ctx.check(f"the dispatch of {self.workflow} on main started a run", run_id is not None)', 'ctx.check(f"the dispatch of {self.workflow} on main started a run", True)'),
+    ("a dispatch without a run is not an error", "drivers.py", '        if run_id is None:\n            raise RuntimeError("the dispatch started no run")', '        if False:\n            raise RuntimeError("the dispatch started no run")'),
+    ("the push collector of a first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n        r = ctx.sh.run([sys.executable, pe,', '        apps = ["--app", "app1"]\n        r = ctx.sh.run([sys.executable, pe,'),
+    ("the push collector of a first deploy reads a push run", "drivers.py", '"--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started', '"--workflow-run", str(run_id), "--event", "push"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started'),
+    ("the push collector of a first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}")\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready', '*apps)\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready'),
+    ("the push collector of a drift reads every application", "drivers.py", '"--commit", work.origin_main(), *ctx.base_args, "--app", app,', '"--commit", work.origin_main(), *ctx.base_args, "--app", "app1", "--app", "app2",'),
+    ("a push drift without a run reads one", "drivers.py", '        if run_id is None:\n            return "none"\n        pe =', '        if False:\n            return "none"\n        pe ='),
+    ("the push report ignores the conclusion", "drivers.py", '        return "success" if conclusion == "success" else "failure"\n', '        return "success"\n'),
+    ("a run that does not exist is a failure", "drivers.py", '        if conclusion is None:\n            return "none"', "        if False:\n            return \"none\""),
+    ("the pull bring-up starts the root application", "drivers.py", '            raise Refused("the cluster, ArgoCD or the fixture failed")\n\n    def root', '            raise Refused("the cluster, ArgoCD or the fixture failed")\n        self.root(ctx)\n\n    def root'),
+    ("the pull first deploy does not start the root application", "drivers.py", '        if self.root(ctx) != 0:\n            raise RuntimeError("the root application did not converge")\n        self.detection(ctx)\n        return None', '        self.detection(ctx)\n        return None'),
+    ("a root application that did not converge is not an error in a first deploy", "drivers.py", '        if self.root(ctx) != 0:\n            raise RuntimeError("the root application did not converge")\n        self.detection(ctx)\n        return None', '        self.root(ctx)\n        self.detection(ctx)\n        return None'),
+    ("a treatment can correct a drift by hand without saying how", "drivers.py", 'raise NoManualCorrection(f"the treatment {self.treatment} has no action that corrects a drift by hand")', "return None"),
+    ("the watch of a first deploy waits for Applications that do not exist", "drivers.py", "        if not existing:\n            ctx.clock.sleep(5)\n            return\n", ""),
+    ("the pull first deploy reads Applications that existed before", "drivers.py", '"--since", ts_action, "--created", *ctx.args, *apps]', '"--since", ts_action, *ctx.args, *apps]'),
+    ("the pull first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n\n        def cluster():', '        apps = ["--app", "app1"]\n\n        def cluster():'),
+    ("the pull first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}").rc == 0\n        ctx.check("every rollout', '*apps).rc == 0\n        ctx.check("every rollout'),
+    ("the pull first deploy accepts any revision", "drivers.py", "all(observe.converged(observe.application(ctx, f\"{a}-dev\"), revision) for a in self.apps)", "all(True for a in self.apps)"),
+    ("the pull drift is read for another application", "drivers.py", '"--since", ts_injected, "--app", app, *ctx.args]', '"--since", ts_injected, "--app", "app2", *ctx.args]'),
+    ("a drift that ArgoCD did not notice is a failed check", "drivers.py", '        if r.rc == 3:\n            ctx.out("note: the watch reports no sign of the drift: ArgoCD did not notice it")\n            return "none"', '        if False:\n            return "none"'),
+    ("a drift reported but not corrected is a success", "drivers.py", 'return "none" if r.rc != 0 or "no sync operation" in r.out else "success"', 'return "success"'),
+    ("the watch is not stopped when the drift is collected", "drivers.py", "        ctx.clock.sleep(5)\n        self.stop_watch()\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, f\"{app}-dev\")), f, indent=2)", "        ctx.clock.sleep(5)\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, f\"{app}-dev\")), f, indent=2)"),
+    ("the pull delivery is not awaited", "drivers.py", 'lambda: observe.converged(observe.application(ctx, "app1-dev"), revision)', "lambda: True"),
+    ("the first deploy observes Applications that do not exist yet", "scenarios.py", 'observe_start(ctx, drv, what="the first deploy", existing=False)', 'observe_start(ctx, drv, what="the first deploy")'),
+    ("the first deploy starts from the baseline", "scenarios.py", "start(ctx, drv, work, baseline=False)", "start(ctx, drv, work)"),
+    ("the manual action of a first deploy is recorded after the request", "scenarios.py", "    ts_action = ctx.clock.utc_ms()\n    run_id = drv.first_deploy(ctx, work, base_sha)", "    run_id = drv.first_deploy(ctx, work, base_sha)\n    ts_action = ctx.clock.utc_ms()"),
+    ("a first deploy may commit", "scenarios.py", 'ctx.check("main is where it was: the first deploy commits nothing", lambda: work.commits_since(base_sha) == 0)', 'ctx.check("main is where it was: the first deploy commits nothing", True)'),
+    ("a first deploy may build", "scenarios.py", 'all(i["state"] == "reused" for i in all_images(ctx, "run-first-deploy"))', "True"),
+    ("a first deploy has no manual action in its result", "scenarios.py", 'reached, False, None, [{"action": drv.manual_action, "ts": ts_action}], 0, 0)', "reached, False, None, [], 0, 0)"),
+    ("a first deploy keeps a service", "scenarios.py", 'reached, False, None, [{"action": drv.manual_action', 'reached, False, True, [{"action": drv.manual_action'),
+    ("the injection is not made", "scenarios.py", "    r = ctx.kubectl(*command)\n", '    r = ctx.kubectl("-n", f"{APP}-dev", "get", "deployment", APP)\n'),
+    ("the drift window is shorter", "scenarios.py", "DRIFT_WINDOW = 240", "DRIFT_WINDOW = 24"),
+    ("the manual action is made before the window is over", "scenarios.py", "sampler.sample_until(ctx, APP, base, t0, DRIFT_WINDOW, rows)", "sampler.sample_until(ctx, APP, base, t0, 5, rows)"),
+    ("the correction after the manual action is not sampled", "scenarios.py", "corrected = sampler.sample_until(ctx, APP, base, t0, (ctx.clock.now() - t0) + DRIFT_LIMIT, rows)", "corrected = rows[-1]"),
+    ("a treatment with no action to correct a drift fails the cell", "scenarios.py", "        except NoManualCorrection as x:", "        except ZeroDivisionError as x:"),
+    ("the finding is not in the notes", "scenarios.py", "manual, 0, 0, [finding] if finding else [])", "manual, 0, 0, [])"),
+    ("an uncorrected drift is called unchanged", "scenarios.py", "ctx.treatment, reported, reached, reached, sampler.service_kept(rows)", "ctx.treatment, reported, reached, True, sampler.service_kept(rows)"),
+    ("the service is always kept", "scenarios.py", "reached, reached, sampler.service_kept(rows), manual, 0, 0", "reached, reached, True, manual, 0, 0"),
+    ("a drift that was not corrected needs a complete chain", "scenarios.py", "validate_events(ctx, complete=corrected is not None)", "validate_events(ctx, complete=True)"),
+    ("the drift commits to Git", "scenarios.py", '    ctx.host_row("after-drift")', '    work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)\n    ctx.host_row("after-drift")'),
+    ("a drift that did not take hold goes on", "scenarios.py", "        raise RuntimeError(str(x))\n", "        pass\n"),
+    ("the run of the manual action need not succeed", "scenarios.py", 'ctx.check("the run of the manual action ended with the conclusion success", conclusion == "success")', 'ctx.check("the run of the manual action ended with the conclusion success", True)'),
+    ("the manual action may build", "scenarios.py", 'all(i["state"] == "reused" for i in all_images(ctx, "run-manual-action"))', "True"),
+    ("the rollback does not wait for the change to be delivered", "scenarios.py", "    drv.await_delivered(ctx, work, work.origin_main(), new_tag)\n", ""),
+    ("the rollback measures the change and not the revert", "scenarios.py", 'emit(ctx, "change_pushed", ts_revert, {"commit": revert_sha})', 'emit(ctx, "change_pushed", ts_revert, {"commit": change_sha})'),
+    ("the rollback collects against the changed tag", "scenarios.py", "drv.collect(ctx, work, revert_sha, run_id, ts_revert, base_tag)", "drv.collect(ctx, work, revert_sha, run_id, ts_revert, new_tag)"),
+    ("the rollback does not name its steps", "scenarios.py", '["steps to roll back: 1 (the revert of the change)"])', "[])"),
+    ("a change that is not delivered goes on to the revert", "scenarios.py", '    if ctx.failed:\n        raise RuntimeError("the change was not delivered: there is nothing to roll back")', "    if False:\n        raise RuntimeError(\"x\")"),
+    ("the samples of an earlier run are kept", "run.py", '"settings-after.json", "samples.csv", "result.json"', '"settings-after.json", "result.json"'),
+    ("the baseline image is the first one seen", "plot_samples.py", "for r in reversed(rows) if r", "for r in rows if r"),
+    ("the bands ignore a Deployment that is gone", "plot_samples.py", '"deployment absent" if r["state"] == "absent" else', 'None if r["state"] == "absent" else'),
+    ("the marks are in absolute seconds", "plot_samples.py", 'round(seconds_of(e["ts"]) - t0, 3)', 'round(seconds_of(e["ts"]), 3)'),
+    ("a figure without samples is drawn", "plot_samples.py", '    if not rows:\n        raise ValueError("a run without samples cannot be drawn")', "    if False:\n        raise ValueError(\"x\")"),
+    ("the y axis is too short", "plot_samples.py", "top = max([v for pts in series.values() for _, v in pts] + [1])", "top = 1"),
+    ("the seconds of the samples are not numbers", "plot_samples.py", 'row["seconds"] = float(r["seconds"])', 'row["seconds"] = r["seconds"]'),
+    ("the baseline of the samples is the first image seen", "cell_tables.py", "base = plot_samples.baseline_tag(rows)", 'base = rows[0]["tag"]'),
+    ("the cells are ordered by treatment and not by scenario", "cell_tables.py", "cells = [(s, t) for s in SCENARIO_ORDER for t in TREATMENTS if", "cells = [(t_s[1], t_s[0]) for t_s in [(s, t) for t in TREATMENTS for s in SCENARIO_ORDER] if"),
+    ("an interval a treatment lacks is shown as zero", "cell_tables.py", 'if name in by[t] else "-" for t', 'if name in by[t] else "0.0" for t'),
+    ("the unreadable rows are counted as absent ones", "cell_tables.py", 'sum(1 for r in rows if r["state"] == "error")]', 'sum(1 for r in rows if r["state"] == "absent")]'),
+    ("the peak of the replicas is the last number", "cell_tables.py", "max(wanted) if wanted else 0", "wanted[-1] if wanted else 0"),
+    ("the checks of a cell are those of the push cell", "cell_tables.py", 'checks_row(cell(s, t, "checks.tsv"))', 'checks_row(cell(s, "push", "checks.tsv"))'),
+    ("the intervals of a scenario are those of its first treatment", "cell_tables.py", 'by = {t: intervals(cell(s, t, "intervals.csv")) for t in present}', 'by = {t: intervals(cell(s, present[0], "intervals.csv")) for t in present}'),
 ]
 
 
+def try_defect(case):
+    """One deliberate defect in its own copy of the code: (message, ok)."""
+    name, fname, old, new = case
+    d = tempfile.mkdtemp()
+    try:
+        shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        for link in ("scripts", "argocd", "docs"):
+            os.symlink(os.path.join(SRC_ROOT, link), os.path.join(d, link))
+        path = os.path.join(d, "experiments", fname if fname in ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py") else os.path.join("xp", fname))
+        src = cat(path)
+        if src.count(old) < 1:
+            return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False
+        write(path, src.replace(old, new, 1))
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "-f"], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=600)
+        if r.returncode == 0:
+            return f"FAIL self-test: the tests did not catch '{name}'", False
+        if any(x in r.stderr for x in ("ModuleNotFoundError", "ImportError", "SyntaxError", "IndentationError")):
+            return f"FAIL self-test: the defect '{name}' breaks the code instead of failing a test", False
+        return f"ok   self-test: '{name}' is caught", True
+    finally:
+        shutil.rmtree(d)
+
+
 def run_self_test():
-    ok = True
+    """Every defect on its own copy, a few at a time (XP_JOBS, at most the CPUs), each run stopping at its first failing test; the lines come out in the order of DEFECTS."""
     base = subprocess.run([sys.executable, os.path.abspath(__file__)], capture_output=True, text=True, env=dict(os.environ))
     if base.returncode != 0:
         print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-800:])
         return 1
-    for name, fname, old, new in DEFECTS:
-        d = tempfile.mkdtemp()
-        try:
-            shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
-            os.symlink(os.path.join(SRC_ROOT, "scripts"), os.path.join(d, "scripts"))
-            os.symlink(os.path.join(SRC_ROOT, "argocd"), os.path.join(d, "argocd"))
-            os.symlink(os.path.join(SRC_ROOT, "docs"), os.path.join(d, "docs"))
-            path = os.path.join(d, "experiments", fname if fname in ("run.py", "cell_tables.py", "matrix_tables.py") else os.path.join("xp", fname))
-            src = cat(path)
-            if src.count(old) < 1:
-                print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
-                ok = False
-                continue
-            write(path, src.replace(old, new, 1))
-            r = subprocess.run([sys.executable, os.path.abspath(__file__)], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=600)
-            if r.returncode == 0:
-                print(f"FAIL self-test: the tests did not catch '{name}'")
-                ok = False
-            elif any(x in r.stderr for x in ("ModuleNotFoundError", "ImportError", "SyntaxError", "IndentationError")):
-                print(f"FAIL self-test: the defect '{name}' breaks the code instead of failing a test")
-                ok = False
-            else:
-                print(f"ok   self-test: '{name}' is caught")
-        finally:
-            shutil.rmtree(d)
-    return 0 if ok else 1
+    jobs = int(os.environ.get("XP_JOBS", min(4, os.cpu_count() or 1)))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        outcomes = list(pool.map(try_defect, DEFECTS))
+    for message, _ in outcomes:
+        print(message)
+    return 0 if all(ok for _, ok in outcomes) else 1
 
 
 def report(path):

@@ -85,6 +85,17 @@ class Work:
         self.git("fetch", "-q", "origin", "main")
         return self.run("diff", "--quiet", base, "origin/main", "--", path).rc == 0
 
+    def dev_tag_history(self, app, env="dev"):
+        """The tags the overlay of `app` in `env` named in the history of origin/main, the newest first, each once."""
+        self.git("fetch", "-q", "origin", "main")
+        path = f"apps/{app}/overlays/{env}/kustomization.yaml"
+        tags = []
+        for sha in self.git("log", "--format=%H", "origin/main", "--", path).split():
+            m = re.search(r"newTag:\s*(\S+)", self.git("show", f"{sha}:{path}"))
+            if m and m.group(1) not in tags:
+                tags.append(m.group(1))
+        return tags
+
     def numstat(self, sha):
         """(files touched, lines changed) of one commit."""
         out = self.git("show", "--numstat", "--format=", sha)
@@ -120,6 +131,27 @@ class Gh:
         """The run of `workflow` that the push of `sha` started; None when none appears within about five minutes."""
         for _ in range(tries):
             out = self.call("run", "list", "--repo", self.repo, "--workflow", workflow, "--event", "push", "--commit", sha, "--limit", "5", "--json", "databaseId", "--jq", ".[0].databaseId // empty").strip()
+            if out:
+                return out
+            self.clock.sleep(5)
+        return None
+
+    def latest_run_id(self, workflow):
+        """The highest run id of `workflow` (0 without a run): what a dispatch is compared with."""
+        out = self.call("run", "list", "--repo", self.repo, "--workflow", workflow, "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId // 0").strip()
+        return int(out or 0)
+
+    def dispatch(self, workflow, ref):
+        """One `workflow_dispatch` request, never retried: a request that failed after it was sent would dispatch twice."""
+        r = self.sh.run(["gh", "workflow", "run", workflow, "--repo", self.repo, "--ref", ref], env=self.env, timeout=120)
+        if r.rc != 0:
+            raise RuntimeError(f"gh workflow run {workflow} failed: {r.err.strip()[:200]}")
+
+    def find_dispatched(self, workflow, above, tries=60):
+        """The run of a dispatch: the lowest run id of `workflow` above `above` (the highest before the dispatch), event workflow_dispatch; None when none appears within about five minutes."""
+        for _ in range(tries):
+            out = self.call("run", "list", "--repo", self.repo, "--workflow", workflow, "--event", "workflow_dispatch", "--limit", "10", "--json", "databaseId",
+                            "--jq", f"[.[] | select(.databaseId > {int(above)}) | .databaseId] | min // empty").strip()
             if out:
                 return out
             self.clock.sleep(5)

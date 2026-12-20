@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The experiment runner (spec 013a): one scenario of the validation matrix against one treatment, on a throw-away cluster, with evidence.
+"""The experiment runner (spec 013a, scenarios of 013b): one scenario of the validation matrix against one treatment, on a throw-away cluster, with evidence.
 
-  experiments/run.py --treatment push|pull-polling|pull-webhook --scenario incremental-change --github --evidence DIR [--push-repo DIR] [--keep]
+  experiments/run.py --treatment push|pull-polling|pull-webhook --scenario incremental-change|rollback|first-deploy|drift-scale|drift-edit|drift-delete --github --evidence DIR [--push-repo DIR] [--keep]
   experiments/run.py --treatment T --scenario S --github --evidence DIR --phase abort [--push-repo DIR]       best effort: revert the change if it is still on main, remove what the run created
 
 Every real run changes a public repository (a source change and its revert, and the tag commits of the pipeline's bot) and the host (one cluster), so it refuses without --github and needs
@@ -29,7 +29,7 @@ from xp.gitops import Gh, Work  # noqa: E402
 
 TOOLS = ("gh", "git", "python3", "jq", "kind", "kubectl", "kustomize", "helm")
 STALE = ("real.log", "checks.tsv", "events.jsonl", "watch.jsonl", "watch.err", "intervals.csv", "clock.csv", "validate.txt", "state.csv", "host.csv", "detection-status.json", "applications-before.json",
-         "applications-after.json", "settings-before.json", "settings-after.json", "result.json", "result.md", "tables.md", "SHA256SUMS", "ci")
+         "applications-after.json", "settings-before.json", "settings-after.json", "samples.csv", "result.json", "result.md", "tables.md", "SHA256SUMS", "ci")
 
 
 def parse(argv):
@@ -194,7 +194,7 @@ def child(a):
     gh = Gh(sh, clock, drv_cls.github_repo, env)
     drv = drv_cls(gh, REPO, push_repo)
     work = Work(sh, drv.url, os.path.join(work_root, "clone"))
-    run_id = f"e2e-013a-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+    run_id = f"xp-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
     ctx = Ctx(sh, clock, a.treatment, a.scenario, os.path.abspath(a.evidence), work_root, REPO, push_repo, run_id, keep=a.keep)
     run_fn, abort_fn = scenarios.SCENARIOS[a.scenario]
     if a.phase == "abort":

@@ -1,5 +1,9 @@
 {
   "schema": "gitops-matrix/1",
+  "parameters": {
+    "drift_window_seconds": 240,
+    "drift_limit_seconds": 300
+  },
   "scenarios": [
     {
       "ids": [
@@ -9,7 +13,11 @@
       "stimulus": "an empty dev cluster with the delivery mechanism installed; the three applications appear from Git",
       "push": "a dispatch of `deploy-apps` builds (nothing new: the images exist), commits no new tag and applies `--all` (`docs/cd.md`, push)",
       "pull": "the root application renders and syncs the three Applications (`docs/argocd.md`, \"The root application\")",
-      "recorded": "the events of the chain, the manual actions (push: the dispatch; pull: `root.sh`)"
+      "recorded": "the events of the chain, the manual actions (push: the dispatch; pull: `root.sh`)",
+      "not_run": [
+        "pull-webhook"
+      ],
+      "not_run_reason": "hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); the first deploy has no push, so pull-webhook would behave as pull-polling"
     },
     {
       "ids": [
@@ -39,7 +47,11 @@
       "stimulus": "`kubectl scale` of a Deployment of dev to 5 replicas",
       "push": "stays until the next apply; not detected (`docs/cd.md`, push: \"No continuous reconciliation\")",
       "pull": "detected (OutOfSync) and reverted by self-heal (`root-app/templates/_helpers.tpl`; tested in `argocd/tests/root.sh`)",
-      "recorded": "`drift_injected`, `drift_detected` (pull), `drift_corrected`; for push also the manual dispatch that corrects it"
+      "recorded": "`drift_injected`, `drift_detected` (pull), `drift_corrected`; for push also the manual dispatch that corrects it",
+      "not_run": [
+        "pull-webhook"
+      ],
+      "not_run_reason": "hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); a drift is a change in the cluster, not a push, so pull-webhook would behave as pull-polling"
     },
     {
       "ids": [
@@ -49,7 +61,11 @@
       "stimulus": "`kubectl set image` of a Deployment to another existing immutable tag",
       "push": "same as `drift-scale`",
       "pull": "same as `drift-scale`",
-      "recorded": "same"
+      "recorded": "same",
+      "not_run": [
+        "pull-webhook"
+      ],
+      "not_run_reason": "hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); a drift is a change in the cluster, not a push, so pull-webhook would behave as pull-polling"
     },
     {
       "ids": [
@@ -59,7 +75,11 @@
       "stimulus": "`kubectl delete` of a Deployment",
       "push": "stays missing until the next apply (`docs/cd.md`, push)",
       "pull": "recreated by self-heal (`argocd/tests/root.sh`)",
-      "recorded": "same"
+      "recorded": "same",
+      "not_run": [
+        "pull-webhook"
+      ],
+      "not_run_reason": "hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); a drift is a change in the cluster, not a push, so pull-webhook would behave as pull-polling"
     },
     {
       "ids": [

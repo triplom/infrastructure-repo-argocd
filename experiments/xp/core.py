@@ -26,6 +26,10 @@ class Refused(Exception):
     """A precondition that the run refuses to start without: nothing has been changed (exit 2 or 1)."""
 
 
+class NoManualCorrection(Exception):
+    """The treatment has nothing a person could do to correct a drift (spec 013b): the scenario records it as a finding, not as a failed check."""
+
+
 class Sh:
     """The real commands. `run` captures; `spawn` starts a background process whose output goes to files and which `stop` ends."""
 
