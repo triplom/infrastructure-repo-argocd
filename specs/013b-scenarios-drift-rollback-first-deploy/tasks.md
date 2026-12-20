@@ -12,7 +12,7 @@
 - [x] T005 `scripts/events/argocd_events.py` (`drift`, `events --created`, `created`), `argocd/tests/events_tables.py` (pull), `scripts/cd/tests/events_tables.py` (push)
 - [x] T006 Issue and pull request in the push repository (the shared files, `events_tables.py`); parity identical after both merges
 ### Phase 3: Evidence and merge
-- [ ] T007 P1-E1 to P1-E4 from a clean committed tree in both repositories (done: `evidence/part1/`, hosted CI in `evidence/part1/ci/`); the owner's go-ahead to merge both (pull #80, push #53); `parity-check --other` on both mains
+- [x] T007 P1-E1 to P1-E4 from a clean committed tree in both repositories (done: `evidence/part1/`, hosted CI in `evidence/part1/ci/`); the owner's go-ahead to merge both (pull #80, push #53); `parity-check --other` on both mains
 
 ## Part 2: the scenarios (after part 1 is merged in both repositories)
 ### Phase 4: Checks first
@@ -26,4 +26,4 @@
 - [x] T013 Pull request; hosted CI
 - [x] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
 - [x] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
-- [ ] T016 The owner's go-ahead to merge
+- [x] T016 The owner's go-ahead to merge

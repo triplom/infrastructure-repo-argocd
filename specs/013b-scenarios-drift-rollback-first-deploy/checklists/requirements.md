@@ -6,7 +6,7 @@
 - [x] Scope bounded: faults (013c), scale (013d), promotion and bootstrap (013e), the repetition (010); the webhook variant of `first-deploy` and the drifts is not run and says why
 - [x] The decisions b1 to b16 are written for the owner's review before the implementation
 - [x] Tests before code (tasks.md names the checks first)
-- [ ] Design reviewed by the owner (at the pull request of part 1)
+- [x] Design reviewed by the owner (at the pull request of part 1)
 
 ## Part 1
 - [x] The four events and the chain per scenario are in the shared files, identical in both repositories (`parity-check --other`)
@@ -14,7 +14,7 @@
 - [x] `docs/events.md` equals the generated tables
 - [x] Every new rule has a deliberate defect that its test catches
 - [x] Hosted CI green in both repositories (`evidence/part1/ci/`, push `evidence/ci/`)
-- [ ] The owner approved both merges
+- [x] The owner approved both merges
 
 ## Part 2
 - [x] Eleven real runs, each with 0 failed checks and a sequence that `validate` accepts (`--complete` for the chains that have required events)
