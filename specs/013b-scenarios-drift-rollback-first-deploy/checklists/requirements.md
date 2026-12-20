@@ -17,7 +17,7 @@
 - [ ] The owner approved both merges
 
 ## Part 2
-- [ ] Eleven real runs, each with 0 failed checks and a sequence that `validate` accepts (`--complete` for the chains that have required events)
-- [ ] Each cell's class is explained by its fields; every expectation that a run disproves is corrected in the document that made it (both repositories)
-- [ ] No cluster, published kubeconfig or webhook left; `main` of both repositories as before (net-zero for rollback; untouched for the others); `~/.kube/config` unchanged
-- [ ] Evidence from a clean committed tree and the final code; nothing of the host or the user in it; superseded evidence deleted
+- [x] Eleven real runs, each with 0 failed checks and a sequence that `validate` accepts (`--complete` for the chains that have required events)
+- [x] Each cell's class is explained by its fields; every expectation that a run disproves is corrected in the document that made it (both repositories)
+- [x] No cluster, published kubeconfig or webhook left; `main` of both repositories as before (net-zero for rollback; untouched for the others); `~/.kube/config` unchanged
+- [x] Evidence from a clean committed tree and the final code; nothing of the host or the user in it; superseded evidence deleted

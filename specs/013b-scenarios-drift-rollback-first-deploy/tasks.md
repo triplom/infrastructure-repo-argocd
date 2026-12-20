@@ -25,5 +25,5 @@
 ### Phase 6: Real runs and evidence
 - [x] T013 Pull request; hosted CI
 - [x] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
+- [x] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T016 The owner's go-ahead to merge

@@ -1,0 +1,70 @@
+{
+    "branch": "013b-scenarios",
+    "commit": "e4da6836704cb86a566eeba9aa76886b836a1bb9",
+    "conclusion": "success",
+    "created_utc": "2026-12-20T16:40:45Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-20T16:47:30Z",
+            "conclusion": "success",
+            "name": "promotion-checks",
+            "started_utc": "2026-12-20T16:40:52Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Unit tests of promote.py and proof that they fail when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50651711651/job/156294536073"
+        }
+    ],
+    "run_id": 50651711651,
+    "status": "completed",
+    "updated_utc": "2026-12-20T16:47:31Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/50651711651"
+}
