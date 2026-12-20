@@ -1,0 +1,228 @@
+suite	defect	result
+runner	two values that agree within the sum of the uncertainties differ	caught
+runner	a difference beyond the uncertainties is within	caught
+runner	the known cause is given for a value that is within	caught
+runner	the hosted pipeline is not named as the cause	caught
+runner	the timers are named as the cause for every treatment	caught
+runner	a service that was not observed is reported kept	caught
+runner	the failed checks are counted as passed	caught
+runner	an interval the earlier run did not measure is compared	caught
+runner	the table of the document is not compared	caught
+runner	the parameters of the document are not compared	caught
+runner	the cells that are not run in the document are not compared	caught
+runner	the parameters table shows the value of another parameter	caught
+runner	a cell that is not run is listed once for every scenario	caught
+runner	the check does not say which table differs	caught
+runner	the check passes when only the parameters differ	caught
+runner	the write leaves the parameters as they were	caught
+runner	a scenario is left out of the generated table	caught
+runner	a reached change with a manual action is converged	caught
+runner	a reported success that was not reached is not a false success	caught
+runner	a failure with a lost service is contained	caught
+runner	a failure that changed the cluster is contained	caught
+runner	a malformed result is classified	caught
+runner	an unknown reported value is accepted	caught
+runner	a remote API server is accepted	caught
+runner	a kubeconfig without a server is accepted	caught
+runner	the host is quiet with little memory	caught
+runner	the host is quiet under any load	caught
+runner	a modified tree is clean	caught
+runner	a failed check is not counted	caught
+runner	an exception in a check stops the run	caught
+runner	a wait never gives up	caught
+runner	the revert is forced	caught
+runner	the revert is not rebased when main moved	caught
+runner	the revert does not fetch before it reverts	caught
+runner	the author of the commits is a person	caught
+runner	a change to an application without sources is made	caught
+runner	the overlay tag is read from the local checkout	caught
+runner	the gh calls are not retried	caught
+runner	the run of another event is taken	caught
+runner	a Deployment that is not Synced is converged	caught
+runner	an operation pending is converged	caught
+runner	the wrong revision is converged	caught
+runner	the pods are not sorted	caught
+runner	the validation output names the absolute path of the evidence	caught
+runner	the push collector is given a treatment	caught
+runner	the pull collector is given a flag it does not know	caught
+runner	the pull collector is not given a treatment	caught
+runner	the pre-flight failure does not stop the run	caught
+runner	the observation of the treatment is never started	caught
+runner	the abort does not revert the change	caught
+runner	the abort reverts a change that was reverted already	caught
+runner	the abort does not remove what the run created	caught
+runner	a restarted application is not noticed	caught
+runner	the count of commits is not checked	caught
+runner	the baseline tag is not checked after the revert	caught
+runner	the revert may build an image	caught
+runner	a run that did not succeed is accepted	caught
+runner	the change is not reverted	caught
+runner	the kubeconfig of the user is not compared	caught
+runner	a cluster that is left is not noticed	caught
+runner	a kept cluster is looked for	caught
+runner	the cluster is not removed at the end	caught
+runner	the push apply does not verify the registry	caught
+runner	the push apply runs outside the clone	caught
+runner	the kubeconfig is published before the baseline	caught
+runner	the push abort leaves the kubeconfig published	caught
+runner	the webhook does not wait for the name of the tunnel	caught
+runner	the polling variant is recorded as the webhook	caught
+runner	the recorded variant is not compared	caught
+runner	the pull abort leaves the webhook	caught
+runner	the watch is not stopped	caught
+runner	the watch ignores the explicit kubeconfig	caught
+runner	an operation that is running is a success	caught
+runner	the scripts run with the tools of the user	caught
+runner	the cluster is kept without --keep	caught
+runner	the runner name is not redacted	caught
+runner	the runner runs without --github	caught
+runner	a leak of the user name is not found	caught
+runner	the checksums leave a file out	caught
+runner	a rollout is complete without its counts	caught
+runner	a generation that is not observed is a complete rollout	caught
+runner	the baseline ignores the image	caught
+runner	the baseline ignores the replicas	caught
+runner	a drift held without a sign	caught
+runner	a new generation is not a hold	caught
+runner	another uid is not a hold	caught
+runner	an absent Deployment is a kept service	caught
+runner	an unreadable row is a lost service	caught
+runner	an unreadable row does not make the service unobserved	caught
+runner	the sampler sleeps a whole second after a slow call	caught
+runner	the sampler never gives up	caught
+runner	the first sample is not checked for a hold	caught
+runner	an answer of NotFound is an error	caught
+runner	any failure is an absent Deployment	caught
+runner	a missing count is an error	caught
+runner	a baseline that is not ready is accepted	caught
+runner	every phase writes a header	caught
+runner	the time of a sample is not since the injection	caught
+runner	the dispatch is retried	caught
+runner	a failed dispatch is not noticed	caught
+runner	the dispatched run may be an earlier one	caught
+runner	the dispatched run is one of the event push	caught
+runner	the highest dispatched run is taken	caught
+runner	the history of the tags repeats a tag	caught
+runner	the history of the tags is the oldest first	caught
+runner	the push bring-up publishes the kubeconfig	caught
+runner	the dispatch is not compared with the run before	caught
+runner	the dispatch is made on another ref	caught
+runner	a dispatch without a run is not a failed check	caught
+runner	a dispatch without a run is not an error	caught
+runner	the push collector of a first deploy reads one application	caught
+runner	the push collector of a first deploy reads a push run	caught
+runner	the push collector of a first deploy does not expect the baseline image	caught
+runner	the push collector of a drift reads every application	caught
+runner	a push drift without a run reads one	caught
+runner	the push report ignores the conclusion	caught
+runner	a run that does not exist is a failure	caught
+runner	the pull bring-up starts the root application	caught
+runner	the pull first deploy does not start the root application	caught
+runner	a root application that did not converge is not an error in a first deploy	caught
+runner	a treatment can correct a drift by hand without saying how	caught
+runner	the watch of a first deploy waits for Applications that do not exist	caught
+runner	the pull first deploy reads Applications that existed before	caught
+runner	the pull first deploy reads one application	caught
+runner	the pull first deploy does not expect the baseline image	caught
+runner	the pull first deploy accepts any revision	caught
+runner	the pull drift is read for another application	caught
+runner	a drift that ArgoCD did not notice is a failed check	caught
+runner	a drift reported but not corrected is a success	caught
+runner	the watch is not stopped when the drift is collected	caught
+runner	the pull delivery is not awaited	caught
+runner	the first deploy observes Applications that do not exist yet	caught
+runner	the first deploy starts from the baseline	caught
+runner	the manual action of a first deploy is recorded after the request	caught
+runner	a first deploy may commit	caught
+runner	a first deploy may build	caught
+runner	a first deploy has no manual action in its result	caught
+runner	a first deploy keeps a service	caught
+runner	the injection is not made	caught
+runner	the drift window is shorter	caught
+runner	the manual action is made before the window is over	caught
+runner	the correction after the manual action is not sampled	caught
+runner	a treatment with no action to correct a drift fails the cell	caught
+runner	the finding is not in the notes	caught
+runner	an uncorrected drift is called unchanged	caught
+runner	the service is always kept	caught
+runner	a drift that was not corrected needs a complete chain	caught
+runner	the drift commits to Git	caught
+runner	a drift that did not take hold goes on	caught
+runner	the run of the manual action need not succeed	caught
+runner	the manual action may build	caught
+runner	the rollback does not wait for the change to be delivered	caught
+runner	the rollback measures the change and not the revert	caught
+runner	the rollback collects against the changed tag	caught
+runner	the rollback does not name its steps	caught
+runner	a change that is not delivered goes on to the revert	caught
+runner	the samples of an earlier run are kept	caught
+runner	the baseline image is the first one seen	caught
+runner	the bands ignore a Deployment that is gone	caught
+runner	the marks are in absolute seconds	caught
+runner	a figure without samples is drawn	caught
+runner	the y axis is too short	caught
+runner	the seconds of the samples are not numbers	caught
+runner	the baseline of the samples is the first image seen	caught
+runner	the cells are ordered by treatment and not by scenario	caught
+runner	an interval a treatment lacks is shown as zero	caught
+runner	the unreadable rows are counted as absent ones	caught
+runner	the peak of the replicas is the last number	caught
+runner	the checks of a cell are those of the push cell	caught
+runner	the intervals of a scenario are those of its first treatment	caught
+runner	the run of the manual action is waited for before the Deployment is sampled again	caught
+runner	the gap of the samples is not checked	caught
+runner	a gap of any size is accepted	caught
+runner	the largest gap is the first one	caught
+runner	the gap is the whole span of the rows	caught
+runner	the push correction looks for its run when it starts it	caught
+runner	the push correction is dispatched twice	caught
+runner	the run of the push correction may be an earlier one	caught
+runner	the push correction loses the id before the dispatch	caught
+runner	the run of the manual action is the handle itself	caught
+runner	the ticks of a short run are whole seconds	caught
+runner	the ticks do not reach the end of the run	caught
+runner	a service that was not observed is labelled kept	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the runner forces a push	caught
+static checks	the runner changes the kubectl context	caught
+static checks	the runner masks a failure	caught
+static checks	the runner skips CI in a message	caught
+static checks	the runner runs a string through a shell	caught
+static checks	the runner reads KUBECONFIG	caught
+static checks	the runner calls kubectl without a kubeconfig	caught
+static checks	the runner names the user's kube directory	caught
+static checks	the user's kubeconfig is opened for writing	caught
+static checks	the runner approves a deployment	caught
+static checks	the runner runs without --github	caught
+static checks	the scenario names a treatment	caught
+static checks	the scenario names a driver	caught
+static checks	the message of the change skips CI	caught
+static checks	the message of the change imitates the bot's	caught
+static checks	the pull driver reads another workflow	caught
+static checks	the pull driver keeps the log of another job	caught
+static checks	the push driver reads another workflow	caught
+static checks	the push driver keeps the log of another job	caught
+static checks	the pull driver calls a script that does not exist	caught
+static checks	the push driver calls a script that does not exist	caught
+static checks	a treatment is not in the shared schema	caught
+static checks	the document's table differs from the matrix	caught
+static checks	a scenario of the runner is not in the matrix	caught
+static checks	an expectation cites a document that does not exist	caught
+static checks	an expectation has no source	caught
+static checks	a field of the result is not described	caught
+static checks	an outcome class is not defined	caught
+static checks	the workflow does not run the self-test	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the sampler names a treatment	caught
+static checks	the sampler calls kubectl without a kubeconfig	caught
+static checks	a scenario brings the environment up itself	caught
+static checks	the drift scenario commits	caught
+static checks	the window of the runner differs from the matrix	caught
+static checks	the limit of the runner differs from the matrix	caught
+static checks	the window of the matrix differs from the runner	caught
+static checks	the parameters table of the document differs	caught
+static checks	a cell that is not run has no reason	caught
+static checks	a cell that is not run names no treatment	caught
+static checks	the readme does not name the sampler	caught
+static checks	the registry lacks a drift	caught
+static checks	the rollback is not in the registry	caught

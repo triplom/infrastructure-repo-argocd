@@ -16,14 +16,14 @@
 
 ## Part 2: the scenarios (after part 1 is merged in both repositories)
 ### Phase 4: Checks first
-- [ ] T008 `experiments/tests/runner_test.py`: `rollback`, `first_deploy` and the three drifts with fake commands (a cluster that heals itself, one that does not, one that never takes the drift, a Deployment deleted and recreated); the driver methods (`first_deploy`, `correct_by_hand`, the dispatch and the run lookup by id); the result fields of each; the sampler; each with a deliberate defect
-- [ ] T009 `argocd/tests/experiments_checks.py`: the stages are the only place the scenarios get their environment from; no treatment name in the scenario module; the drifts commit nothing (no `git commit` or `git push` in the drift scenario); `matrix.json` and the document agree (window, cells); with deliberate drifts
-- [ ] T010 `experiments/tests/` for `plot_samples.py` (a figure from a canned `samples.csv`: size, axes, the legend text)
+- [x] T008 `experiments/tests/runner_test.py`: `rollback`, `first_deploy` and the three drifts with fake commands (a cluster that heals itself, one that does not, one that never takes the drift, a Deployment deleted and recreated); the driver methods (`first_deploy`, `correct_by_hand`, the dispatch and the run lookup by id); the result fields of each; the sampler; each with a deliberate defect
+- [x] T009 `argocd/tests/experiments_checks.py`: the stages are the only place the scenarios get their environment from; no treatment name in the scenario module; the drifts commit nothing (no `git commit` or `git push` in the drift scenario); `matrix.json` and the document agree (window, cells); with deliberate drifts
+- [x] T010 `experiments/tests/` for `plot_samples.py` (a figure from a canned `samples.csv`: size, axes, the legend text)
 ### Phase 5: Implementation
-- [ ] T011 `experiments/xp/` (stages, sampler, five scenarios, driver methods), `experiments/matrix.json` and `docs/validation-matrix.md` (window, cells, the webhook hypothesis), `experiments/plot_samples.py`, `experiments/tests/evidence.sh`, `experiments/README.md`
-- [ ] T012 Local: every CI step, parity, the tests with their defects
+- [x] T011 `experiments/xp/` (stages, sampler, five scenarios, driver methods), `experiments/matrix.json` and `docs/validation-matrix.md` (window, cells, the webhook hypothesis), `experiments/plot_samples.py`, `experiments/tests/evidence.sh`, `experiments/README.md`
+- [x] T012 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
-- [ ] T013 Pull request; hosted CI
-- [ ] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
+- [x] T013 Pull request; hosted CI
+- [x] T014 The owner's go-ahead for the list of eleven real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T015 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T016 The owner's go-ahead to merge

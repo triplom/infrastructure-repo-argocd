@@ -2,6 +2,9 @@
 kubeconfig never named, `--github` required), the contract with the pipelines and scripts the drivers call, no treatment name in the scenarios, the matrix and its document in agreement,
 every expectation sourced, the fields of the result documented.
 
+Spec 013b adds: the scenario module and the sampler name no treatment, the stages are the only place a scenario gets its environment from, the drifts commit nothing, the window and the limit of
+the drifts are one value in the runner, the matrix and its document, and the cells that are not run say why (a hypothesis).
+
 Called by static_checks.py (run_checks); `mutations()` gives the deliberate drifts of its self-test. No cluster and no network needed.
 """
 import json
@@ -13,13 +16,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "experiments")))
 
 RUN = "experiments/run.py"
-XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py")
+XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/sampler.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py")
+PLOT = "experiments/plot_samples.py"
+IMPLEMENTED = ("013a", "013b")
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "drift")
+ENVIRONMENT_CALLS = re.compile(r"\bdrv\.(up|bring_up|deploy_baseline|connect|down|post_checks|preflight|begin)\(")
+COMMITS = re.compile(r"commit_change|\.revert\(|work\.git\(|\"push\"|\"commit\"")
 MATRIX = "experiments/matrix.json"
 TABLES = "experiments/matrix_tables.py"
 DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
-FILES = (RUN, *XP, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md")
+FILES = (RUN, *XP, PLOT, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
+         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
                 "argocd/tests/events_tables.py")
@@ -61,6 +70,25 @@ def constant(code, name):
 
 def strip_comment_lines(text):
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
+def code_only(text):
+    return re.sub(r'''""".*?"""''', "", strip_comment_lines(text), flags=re.S)
+
+
+def function_source(code, name):
+    """The source of the top-level function `name` up to the next top-level definition."""
+    m = re.search(rf"^def {name}\(.*?(?=^def |^[A-Z_]+ = |\Z)", code, re.M | re.S)
+    return m.group(0) if m else ""
+
+
+def implemented_scenarios(code):
+    """The scenarios the registry of scenarios.py names, read from its text: the constants, the kinds of drift and the registry lines."""
+    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY) = "([^"]+)"', code, re.M)}
+    kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
+    names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
+    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)'))
+    return names, registry
 
 
 def check_sources(root, res, data):
@@ -113,10 +141,14 @@ def check_experiments(root, res):
     res.check("loopback_kubeconfig" in code["experiments/xp/core.py"] and re.search(r"127\\.0\\.0\\.1", code["experiments/xp/core.py"]) is not None, "the loopback rule of principle IX is in the runner", "core.py must hold loopback_kubeconfig")
 
     # 2. the scenarios do not know the treatments
-    scen = strip_comment_lines(code["experiments/xp/scenarios.py"])
-    scen = re.sub(r'""".*?"""', "", scen, flags=re.S)
-    names = TREATMENT_NAMES.findall(scen)
-    res.check(not names, "the scenario module names no treatment (the differences are in the drivers)", f"found {names}")
+    names = {f: TREATMENT_NAMES.findall(code_only(code[f])) for f in ("experiments/xp/scenarios.py", "experiments/xp/sampler.py")}
+    res.check(not any(names.values()), "the scenario module and the sampler name no treatment (the differences are in the drivers)", f"found {names}")
+    scen_code = code["experiments/xp/scenarios.py"]
+    stray = [f"{fn} calls {m.group(0)}" for fn in SCENARIO_FUNCTIONS for m in ENVIRONMENT_CALLS.finditer(function_source(scen_code, fn))]
+    res.check(not stray and all(function_source(scen_code, fn) for fn in SCENARIO_FUNCTIONS), "the stages are the only place a scenario gets its environment from: no scenario calls the driver's up, bring_up, deploy_baseline, connect, down, post_checks, preflight or begin itself",
+              f"{stray or 'a scenario function is missing'}")
+    drift_src = function_source(scen_code, "drift")
+    res.check(bool(drift_src) and not COMMITS.search(drift_src), "the drifts commit nothing: the drift scenario never commits, reverts or pushes (FR-005)", f"drift() has {COMMITS.findall(drift_src)}")
     msg = constant(code["experiments/xp/scenarios.py"], "CHANGE_MESSAGE")
     res.check(bool(msg) and "skip ci" not in msg and "update dev image tags" not in msg, "the message of the change neither skips CI nor imitates the tag commit of the pipeline's bot", f"CHANGE_MESSAGE is {msg}")
 
@@ -171,8 +203,24 @@ def check_experiments(root, res):
         in_doc = str(e)
     res.check(in_doc == M.table(data), "the table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
     ids = {i for s in data["scenarios"] for i in s["ids"]}
-    name = re.search(r'^NAME = "([^"]+)"', code["experiments/xp/scenarios.py"], re.M)
-    res.check(bool(name) and name.group(1) in ids and 'SCENARIOS = {NAME:' in code["experiments/xp/scenarios.py"], "every scenario the runner implements is a row of the matrix", f"scenarios.py NAME {name.group(1) if name else None} is not in {sorted(ids)}")
+    implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
+    rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
+    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the merged sub-specs (013a, 013b), each in the registry",
+              f"registry {registry}; implemented {sorted(implemented)}; rows of {IMPLEMENTED}: {sorted(rows)}")
+    params = data.get("parameters", {})
+    window, limit = constant(code["experiments/xp/scenarios.py"], "DRIFT_WINDOW"), constant(code["experiments/xp/scenarios.py"], "DRIFT_LIMIT")
+    res.check(window == str(params.get("drift_window_seconds")) and limit == str(params.get("drift_limit_seconds")), "the window and the limit of the drifts are the values of matrix.json (one value, in the runner and in the matrix)",
+              f"scenarios.py DRIFT_WINDOW {window}, DRIFT_LIMIT {limit}; matrix.json {params}")
+    try:
+        params_in_doc = M.document_parameters(doc)
+    except ValueError as e:
+        params_in_doc = str(e)
+    res.check(params_in_doc == M.parameters_table(data), "the parameters table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
+    unexplained = [s["ids"][0] for s in data["scenarios"] if s.get("not_run") and (not set(s["not_run"]) <= {"push", "pull-polling", "pull-webhook"} or "hypothesis" not in s.get("not_run_reason", ""))]
+    res.check(not unexplained and any(s.get("not_run") for s in data["scenarios"]), "a cell that is not run names a treatment and says why, as a hypothesis that no run tests", f"scenarios with a bad or unexplained not_run: {unexplained}")
+    readme = read(root, "experiments/README.md")
+    unnamed = [os.path.basename(f) for f in (*XP, PLOT) if os.path.basename(f) not in readme]
+    res.check(not unnamed, "experiments/README.md names every module of the runner and the figure generator", f"not named: {unnamed}")
     check_sources(root, res, data)
     from xp import results as R
     undocumented = [k for k in R.FIELDS if f"`{k}`" not in doc]
@@ -209,7 +257,7 @@ def mutations(sub, append, create):
         ("the pull driver calls a script that does not exist", sub("experiments/xp/drivers.py", r"argocd/set-detection\.sh", "argocd/detect.sh", 0)),
         ("the push driver calls a script that does not exist", sub("experiments/xp/drivers.py", r"runner/publish-kubeconfigs\.sh", "runner/publish.sh", 0)),
         ("a treatment is not in the shared schema", sub("experiments/xp/drivers.py", r'    treatment = "pull-webhook"', '    treatment = "pull-hook"')),
-        ("the document's table differs from the matrix", sub(DOC, r"`first-deploy`", "`first-deployment`", 1)),
+        ("the document's table differs from the matrix", sub(DOC, r"^\| `first-deploy` \| 013b", "| `first-deployment` | 013b", 1)),
         ("a scenario of the runner is not in the matrix", sub("experiments/xp/scenarios.py", r'^NAME = "incremental-change"', 'NAME = "incremental-changes"')),
         ("an expectation cites a document that does not exist", sub(MATRIX, r"docs/argocd\.md", "docs/nope.md", 1)),
         ("an expectation has no source", sub(MATRIX, r"stays missing until the next apply \(`docs/cd.md`, push\)", "stays missing until the next apply")),
@@ -217,4 +265,17 @@ def mutations(sub, append, create):
         ("an outcome class is not defined", sub(DOC, r"false-success", "false-win", 0)),
         ("the workflow does not run the self-test", sub(WORKFLOW_FILE, r"--self-test", "--list", 0)),
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"argocd/tests/static-checks\.sh", "argocd/tests/none.sh", 0)),
+        ("the sampler names a treatment", append("experiments/xp/sampler.py", '\nT = "push"\n')),
+        ("the sampler calls kubectl without a kubeconfig", append("experiments/xp/sampler.py", '\nBARE = ["kubectl", "get", "pods"]\n')),
+        ("a scenario brings the environment up itself", sub("experiments/xp/scenarios.py", r'^    ctx\.step\("2\. the change that is rolled back', '    drv.up(ctx, work, base_sha)\n    ctx.step("2. the change that is rolled back')),
+        ("the drift scenario commits", sub("experiments/xp/scenarios.py", r'^    ctx\.host_row\("after-drift"\)', '    work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)\n    ctx.host_row("after-drift")')),
+        ("the window of the runner differs from the matrix", sub("experiments/xp/scenarios.py", r"^DRIFT_WINDOW = 240", "DRIFT_WINDOW = 241")),
+        ("the limit of the runner differs from the matrix", sub("experiments/xp/scenarios.py", r"^DRIFT_LIMIT = 300", "DRIFT_LIMIT = 301")),
+        ("the window of the matrix differs from the runner", sub(MATRIX, r'"drift_window_seconds": 240', '"drift_window_seconds": 250')),
+        ("the parameters table of the document differs", sub(DOC, r"drift_window_seconds", "drift_window", 1)),
+        ("a cell that is not run has no reason", sub(MATRIX, r'"not_run_reason": "[^"]*hypothesis[^"]*"', '"not_run_reason": "the relay is a Git hook"')),
+        ("a cell that is not run names no treatment", sub(MATRIX, r'"not_run": \[\s*"pull-webhook"\s*\]', '"not_run": ["pull-hook"]')),
+        ("the readme does not name the sampler", sub("experiments/README.md", r"sampler\.py", "sampling.py", 0)),
+        ("the registry lacks a drift", sub("experiments/xp/scenarios.py", r'^DRIFT_KINDS = \("scale", "edit", "delete"\)', 'DRIFT_KINDS = ("scale", "edit")')),
+        ("the rollback is not in the registry", sub("experiments/xp/scenarios.py", r"ROLLBACK: \(rollback, abort\), ", "")),
     ]

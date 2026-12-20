@@ -1,0 +1,9 @@
+what,value
+base_commit,f19753139aba16c55c149e9b3eaba06d3b7d2d6d
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+new_tag_app1,sha-43a11b8
+changed_commit,c72c123cb4210c70e856d1bde33f8861f0b20897
+revert_commit,ed4eaf9b676235dd39c9e9407f8040fcc2998e8a
+final_tag_app1,sha-9d2ac38
+final_commit,fbec08b1c7f27dd87d2bf6127bff492c3bf30798
