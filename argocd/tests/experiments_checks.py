@@ -5,6 +5,10 @@ every expectation sourced, the fields of the result documented.
 Spec 013b adds: the scenario module and the sampler name no treatment, the stages are the only place a scenario gets its environment from, the drifts commit nothing, the window and the limit of
 the drifts are one value in the runner, the matrix and its document, and the cells that are not run say why (a hypothesis).
 
+Spec 013c adds: the parameters of the faults are one value in the runner and in the matrix; the fault scenarios commit only their stimulus and undo it through the one helper; the only docker
+commands are the three of the pause of the node (`port`, `pause`, `unpause`), `pause` is behind the port check, the node is never named by a literal, every pause is resumed in a `finally` and
+in the abort.
+
 Called by static_checks.py (run_checks); `mutations()` gives the deliberate drifts of its self-test. No cluster and no network needed.
 """
 import json
@@ -18,8 +22,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "experiments")
 RUN = "experiments/run.py"
 XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/sampler.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py")
 PLOT = "experiments/plot_samples.py"
-IMPLEMENTED = ("013a", "013b")
-SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "drift")
+IMPLEMENTED = ("013a", "013b", "013c")
+FAULTS = ("bad_image", "invalid_manifest", "api_outage")
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "drift", *FAULTS)
+PARAMETERS = {"DRIFT_WINDOW": "drift_window_seconds", "DRIFT_LIMIT": "drift_limit_seconds", "BAD_IMAGE_WINDOW": "bad_image_window_seconds", "INVALID_MANIFEST_WINDOW": "invalid_manifest_window_seconds",
+              "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds"}
+STIMULUS = re.compile(r"\bwork\.commit_(?:change|invalid)\(")
+GIT_BY_HAND = re.compile(r"work\.git\(|\"push\"|\"commit\"|\.revert\(")
+DOCKER_COMMANDS = {"port", "pause", "unpause"}
 ENVIRONMENT_CALLS = re.compile(r"\bdrv\.(up|bring_up|deploy_baseline|connect|down|post_checks|preflight|begin)\(")
 COMMITS = re.compile(r"commit_change|\.revert\(|work\.git\(|\"push\"|\"commit\"")
 MATRIX = "experiments/matrix.json"
@@ -82,12 +92,18 @@ def function_source(code, name):
     return m.group(0) if m else ""
 
 
+def method_source(code, name):
+    """The source of the method `name` of a class, up to the next method, class or top-level definition."""
+    m = re.search(rf"^    def {name}\(.*?(?=^    def |^class |^def |\Z)", code, re.M | re.S)
+    return m.group(0) if m else ""
+
+
 def implemented_scenarios(code):
     """The scenarios the registry of scenarios.py names, read from its text: the constants, the kinds of drift and the registry lines."""
-    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY) = "([^"]+)"', code, re.M)}
+    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE) = "([^"]+)"', code, re.M)}
     kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
     names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
-    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)'))
+    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)'))
     return names, registry
 
 
@@ -152,8 +168,31 @@ def check_experiments(root, res):
     msg = constant(code["experiments/xp/scenarios.py"], "CHANGE_MESSAGE")
     res.check(bool(msg) and "skip ci" not in msg and "update dev image tags" not in msg, "the message of the change neither skips CI nor imitates the tag commit of the pipeline's bot", f"CHANGE_MESSAGE is {msg}")
 
-    # 3. the contract with the pipelines and the scripts
+    fault_src = {fn: function_source(scen_code, fn) for fn in FAULTS}
+    bad = [f"{fn}: {len(STIMULUS.findall(src))} stimulus commits" for fn, src in fault_src.items() if len(STIMULUS.findall(src)) != 1]
+    bad += [f"{fn} commits, pushes or reverts by hand" for fn, src in fault_src.items() if GIT_BY_HAND.search(src)]
+    bad += [f"{fn} does not undo its stimulus through restore()" for fn, src in fault_src.items() if "restore(" not in src]
+    res.check(all(fault_src.values()) and not bad, "a fault scenario commits its one stimulus and nothing else: no commit, push or revert by hand, and the stimulus is undone through restore()", "; ".join(bad) or "a fault scenario is missing")
+    restore = function_source(scen_code, "restore")
+    res.check(restore.count(".revert(") >= 1 and "commits_since" in restore and "sources_equal" in restore, "restore() reverts the stimulus and proves that main holds what it held (commits counted, sources equal)", "restore() must revert, count the commits and compare the sources")
+
+    # 2b. the pause of the node: the only docker commands of the runner, behind the port check, never by a literal name, always resumed
     drv = code["experiments/xp/drivers.py"]
+    docker = sorted({m for f in code for m in re.findall(r'\["docker",\s*"(\w+)"', code[f])})
+    pause, resume = method_source(drv, "pause_cluster"), method_source(drv, "resume_cluster")
+    port_first = '"port"' in pause and '"pause"' in pause and pause.index('"port"') < pause.index('"pause"')
+    res.check(set(docker) <= DOCKER_COMMANDS and drv.count('"pause"') == 1 and drv.count('"unpause"') == 1 and port_first and '"unpause"' in resume,
+              "the only docker commands of the runner are port, pause and unpause, each once; the pause comes after the check of the published port", f"docker commands {docker}; pause after port {port_first}")
+    named = [f for f, text in code.items() if re.search(r"(?:dev|qa|prod)-cluster-control-plane", text)]
+    res.check(not named and "node_container" in drv, "no runner code names the node container: it is derived from the kubeconfig of the run", f"names the node: {named}")
+    outage = fault_src["api_outage"]
+    abort_src = function_source(scen_code, "abort")
+    resumed = re.search(r"pause_cluster\(.*?try:.*?finally:.*?resume_cluster\(", outage, re.S) is not None
+    in_abort = "PAUSED" in abort_src and "resume_cluster(" in abort_src and abort_src.index("resume_cluster(") < abort_src.index("drv.abort(")
+    res.check(resumed and in_abort and len(re.findall(r"pause_cluster\(", code_only(scen_code))) == 1,
+              "the node is paused in one place and resumed in a finally, and the abort resumes a paused node before it removes anything", f"finally {resumed}; abort {in_abort}")
+
+    # 3. the contract with the pipelines and the scripts
     wf_pull = constant(drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else "", "workflow")
     res.check(wf_pull == '"ci-pipeline.yaml"' and exists(root, ".github/workflows/ci-pipeline.yaml"), "the pull driver reads the runs of .github/workflows/ci-pipeline.yaml", "drivers.py PullDriver.workflow must name an existing workflow file: ci-pipeline.yaml")
     pull_log = constant(drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else "", "log_job")
@@ -205,12 +244,14 @@ def check_experiments(root, res):
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
-    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the merged sub-specs (013a, 013b), each in the registry",
+    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a, 013b, 013c), each in the registry",
               f"registry {registry}; implemented {sorted(implemented)}; rows of {IMPLEMENTED}: {sorted(rows)}")
     params = data.get("parameters", {})
     window, limit = constant(code["experiments/xp/scenarios.py"], "DRIFT_WINDOW"), constant(code["experiments/xp/scenarios.py"], "DRIFT_LIMIT")
     res.check(window == str(params.get("drift_window_seconds")) and limit == str(params.get("drift_limit_seconds")), "the window and the limit of the drifts are the values of matrix.json (one value, in the runner and in the matrix)",
               f"scenarios.py DRIFT_WINDOW {window}, DRIFT_LIMIT {limit}; matrix.json {params}")
+    wrong = {c: (constant(code["experiments/xp/scenarios.py"], c), params.get(k)) for c, k in PARAMETERS.items() if constant(code["experiments/xp/scenarios.py"], c) != str(params.get(k))}
+    res.check(not wrong, "every window, quiet time and outage time of the runner is the value of matrix.json (one value, in the runner and in the matrix)", f"(runner, matrix): {wrong}")
     try:
         params_in_doc = M.document_parameters(doc)
     except ValueError as e:
@@ -278,4 +319,24 @@ def mutations(sub, append, create):
         ("the readme does not name the sampler", sub("experiments/README.md", r"sampler\.py", "sampling.py", 0)),
         ("the registry lacks a drift", sub("experiments/xp/scenarios.py", r'^DRIFT_KINDS = \("scale", "edit", "delete"\)', 'DRIFT_KINDS = ("scale", "edit")')),
         ("the rollback is not in the registry", sub("experiments/xp/scenarios.py", r"ROLLBACK: \(rollback, abort\), ", "")),
+        ("the outage is not in the registry", sub("experiments/xp/scenarios.py", r", API_OUTAGE: \(api_outage, abort\)", "")),
+        ("a fault of the runner is not in the matrix", sub("experiments/xp/scenarios.py", r'^BAD_IMAGE = "bad-image"', 'BAD_IMAGE = "bad-images"')),
+        ("the window of the bad image differs from the matrix", sub("experiments/xp/scenarios.py", r"^BAD_IMAGE_WINDOW = 900", "BAD_IMAGE_WINDOW = 901")),
+        ("the window of the invalid manifest differs from the matrix", sub("experiments/xp/scenarios.py", r"^INVALID_MANIFEST_WINDOW = 420", "INVALID_MANIFEST_WINDOW = 421")),
+        ("the quiet time differs from the matrix", sub("experiments/xp/scenarios.py", r"^QUIET_SECONDS = 60", "QUIET_SECONDS = 61")),
+        ("the outage of the runner differs from the matrix", sub("experiments/xp/scenarios.py", r"^OUTAGE_SECONDS = 60", "OUTAGE_SECONDS = 61")),
+        ("the recovery limit of the matrix differs from the runner", sub(MATRIX, r'"outage_recovery_seconds": 300', '"outage_recovery_seconds": 310')),
+        ("the parameters table of the document lacks the outage", sub(DOC, r"outage_seconds", "outage", 1)),
+        ("a fault scenario commits a second time", sub("experiments/xp/scenarios.py", r"(?s)(def bad_image\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r"\1    work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)\n")),
+        ("a fault scenario pushes by itself", sub("experiments/xp/scenarios.py", r"(?s)(def invalid_manifest\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r'\1    work.git("push", "origin", "main")\n')),
+        ("a fault scenario brings the environment up itself", sub("experiments/xp/scenarios.py", r"(?s)(def api_outage\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r"\1    drv.up(ctx, work, None)\n")),
+        ("a fault scenario does not restore through the helper", sub("experiments/xp/scenarios.py", r"(?s)(def invalid_manifest\(.*?)restore\(", r"\1restored(")),
+        ("the restore does not count the commits", sub("experiments/xp/scenarios.py", r"(?s)(def restore\(.*?)commits_since", r"\1commit_count")),
+        ("the runner stops a container", append("experiments/xp/drivers.py", '\nSTOP = ["docker", "stop", "x"]\n')),
+        ("the runner pauses a container a second time", append("experiments/xp/drivers.py", '\nPAUSE_AGAIN = ["docker", "pause", "x"]\n')),
+        ("the runner names the node container", append("experiments/xp/drivers.py", '\nNODE = "dev-cluster-control-plane"\n')),
+        ("the node is paused before the port is checked", sub("experiments/xp/drivers.py", r'\["docker", "port", ', '["docker", "inspect", ')),
+        ("the outage is resumed outside a finally", sub("experiments/xp/scenarios.py", r"(?s)(pause_cluster\(ctx\).*?)finally:", r"\1except RuntimeError:")),
+        ("the abort does not resume a paused node", sub("experiments/xp/scenarios.py", r'drv\.resume_cluster\(ctx, st\["PAUSED"\]\)', "pass")),
+        ("the outage is paused twice", append("experiments/xp/scenarios.py", "\n# drv.pause_cluster(ctx)\nTWICE = lambda ctx, drv: drv.pause_cluster(ctx)\n")),
     ]
