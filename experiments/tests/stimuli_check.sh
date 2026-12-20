@@ -98,7 +98,7 @@ cleanup() {
     cp "${TABLE}" "${EVID}/stimuli.tsv" || rc=1
     cp "${TRANSCRIPT}" "${EVID}/stimuli.log" || rc=1
     if [ "${HAVE_PIL}" = yes ]; then
-      python3 "${REPO}/scripts/evidence/term_shot.py" "${EVID}/stimuli.log" "${EVID}/screenshots/stimuli" --title "experiments/tests/stimuli_check.sh (${REPO##*/})" || rc=1
+      HOME="${REAL_HOME}" python3 "${REPO}/scripts/evidence/term_shot.py" "${EVID}/stimuli.log" "${EVID}/screenshots/stimuli" --title "experiments/tests/stimuli_check.sh (${REPO##*/})" || rc=1
     fi
     cp "${RAW}"/* "${EVID}/raw/" || rc=1
   fi
