@@ -2352,6 +2352,18 @@ class PlotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plot_samples.layout([], [])
 
+    def test_the_ticks_of_the_time_axis_are_whole_seconds_for_a_long_run_and_tenths_for_a_short_one(self):
+        self.assertEqual([t for _, t in plot_samples.ticks(419.0)], ["0", "84", "168", "251", "335", "419"])
+        self.assertEqual([t for _, t in plot_samples.ticks(1.6)], ["0.0", "0.3", "0.6", "1.0", "1.3", "1.6"])
+        self.assertEqual([round(x, 2) for x, _ in plot_samples.ticks(10.0)], [0.0, 2.0, 4.0, 6.0, 8.0, 10.0])
+        self.assertEqual([t for _, t in plot_samples.ticks(10.0)], ["0", "2", "4", "6", "8", "10"])
+
+    def test_the_label_of_a_panel_names_the_treatment_the_class_and_whether_the_service_was_kept(self):
+        res = {"treatment": "push", "class": "needs-action", "service_kept": True}
+        self.assertEqual(plot_samples.panel_label(res), "push: needs-action, service kept: yes")
+        self.assertEqual(plot_samples.panel_label(dict(res, service_kept=False)), "push: needs-action, service kept: no")
+        self.assertEqual(plot_samples.panel_label(dict(res, service_kept=None)), "push: needs-action, service kept: not observed")
+
     def test_the_samples_and_the_events_of_a_run_directory_are_read_back(self):
         with tempfile.TemporaryDirectory() as d:
             write(os.path.join(d, "samples.csv"), ",".join(sampler.FIELDS) + "\n" + "\n".join(
@@ -2689,6 +2701,9 @@ DEFECTS = [
     ("the run of the push correction may be an earlier one", "drivers.py", "run_id = self.gh.find_dispatched(self.workflow, above)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch", "run_id = self.gh.find_dispatched(self.workflow, 0)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch"),
     ("the push correction loses the id before the dispatch", "drivers.py", '        self.gh.dispatch(self.workflow, "main")\n        return above', '        self.gh.dispatch(self.workflow, "main")\n        return None'),
     ("the run of the manual action is the handle itself", "scenarios.py", "            run_id = drv.end_correction(ctx, work, handle)\n", "            run_id = handle\n"),
+    ("the ticks of a short run are whole seconds", "plot_samples.py", "decimals = 0 if x_max >= 10 else 1", "decimals = 0"),
+    ("the ticks do not reach the end of the run", "plot_samples.py", "for k in range(n + 1)]", "for k in range(n)]"),
+    ("a service that was not observed is labelled kept", "plot_samples.py", '{True: "yes", False: "no", None: "not observed"}[res["service_kept"]]', '{True: "yes", False: "no", None: "yes"}[res["service_kept"]]'),
 ]
 
 

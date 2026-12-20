@@ -79,6 +79,17 @@ def layout(rows, events):
     return {"series": series, "bands": bands, "marks": marks, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top}
 
 
+def ticks(x_max, n=5):
+    """The ticks of the time axis: (seconds, label); whole seconds for a run of ten seconds or more, tenths for a shorter one."""
+    decimals = 0 if x_max >= 10 else 1
+    return [(x_max * k / n, f"{x_max * k / n:.{decimals}f}") for k in range(n + 1)]
+
+
+def panel_label(res):
+    kept = {True: "yes", False: "no", None: "not observed"}[res["service_kept"]]
+    return f"{res['treatment']}: {res['class']}, service kept: {kept}"
+
+
 def font(size):
     from PIL import ImageFont
     for f in FONTS:
@@ -114,10 +125,9 @@ def render(panels, title, path):
         for v in range(0, int(y_max) + 1):
             d.line([x_lo - 4, py(v), x_lo, py(v)], fill=(120, 120, 120))
             d.text((x_lo - 24, py(v) - 7), str(v), fill=(60, 60, 60), font=small)
-        for k in range(6):
-            x = x_max * k / 5
+        for x, text in ticks(x_max):
             d.line([px(x), y_hi, px(x), y_hi + 4], fill=(120, 120, 120))
-            d.text((px(x) - 12, y_hi + 7), f"{x:.0f}", fill=(60, 60, 60), font=small)
+            d.text((px(x) - 12, y_hi + 7), text, fill=(60, 60, 60), font=small)
         d.text((x_lo + (x_hi - x_lo) // 2 - 90, y_hi + 28), "seconds after the injection", fill=(60, 60, 60), font=small)
         for name, text, colour, width in SERIES:
             pts, line = lay["series"][name], []
@@ -147,7 +157,7 @@ def main(argv):
         rows, events = read_run(d)
         with open(os.path.join(d, "result.json")) as f:
             res = json.load(f)
-        panels.append((f"{res['treatment']}: {res['class']}, service kept {res['service_kept']}", layout(rows, events)))
+        panels.append((panel_label(res), layout(rows, events)))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     render(panels, a.title, a.out)
     print(f"wrote {a.out}")
