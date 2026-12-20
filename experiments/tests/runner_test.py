@@ -48,6 +48,12 @@ def read_json(path):
         return json.load(f)
 
 
+def read_csv_rows(path):
+    import csv
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def read_rows(path):
     return [json.loads(line) for line in cat(path).splitlines()]
 
@@ -547,12 +553,23 @@ class FakeDriver:
             names = [("build_started", 5, None), ("image_pushed", 9, None), ("manifest_committed", 10, None)] + names
         E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d), env="dev", app=a) for n, d, a in names])
 
-    def correct_by_hand(self, ctx, work):
-        self.calls.append("correct_by_hand")
+    begin_takes, heal_in = 0, 14
+
+    def begin_correction(self, ctx, work):
+        self.calls.append("begin_correction")
         self.acted_at = ctx.clock.utc_ms()
         if self.fail == "no_manual":
             raise NoManualCorrection("this treatment has nothing to correct a drift by hand")
-        self.cluster.heal()
+        ctx.clock.sleep(self.begin_takes)
+        self.cluster.schedule_heal(self.heal_in)
+        return "above-700"
+
+    def end_correction(self, ctx, work, handle):
+        self.calls.append("end_correction")
+        self.handle = handle
+        rows = read_csv_rows(ctx.path("samples.csv"))
+        self.samples_at_end = (len(rows), rows[-1]["replicas"], rows[-1]["tag"])
+        ctx.clock.sleep(40)
         return "700"
 
     def collect_drift(self, ctx, work, app, ts_injected, run_id, conclusion):
@@ -621,7 +638,7 @@ class FakeCluster:
         self.clock, self.heals_after, self.holds, self.settle = clock, heals_after, holds, settle
         self.base = {"replicas": 1, "tag": BASE_TAG}
         self.live, self.present, self.generation, self.uid, self.fresh = dict(self.base), True, 1, "uid-1", False
-        self.drifted_at, self.changed_at, self.commands = None, clock.now() - 1000, []
+        self.drifted_at, self.changed_at, self.commands, self.heal_at = None, clock.now() - 1000, [], None
 
     def drift(self, kind, tag=None):
         now = self.clock.now()
@@ -635,6 +652,10 @@ class FakeCluster:
             self.present = False
         self.generation += 1
         self.drifted_at = self.changed_at = now
+
+    def schedule_heal(self, delay):
+        """A person's action that corrects the drift when its apply runs, `delay` seconds from now."""
+        self.heal_at = self.clock.now() + delay
 
     def heal(self):
         if self.drifted_at is None:
@@ -662,6 +683,9 @@ class FakeCluster:
         if rest[0] not in ("get", "scale", "set", "delete") or "deployment" not in " ".join(rest):
             return None
         if self.drifted_at is not None and self.heals_after is not None and self.clock.now() - self.drifted_at >= self.heals_after:
+            self.heal()
+        if self.heal_at is not None and self.clock.now() >= self.heal_at:
+            self.heal_at = None
             self.heal()
         if rest[0] == "get":
             if not self.present:
@@ -1379,6 +1403,14 @@ class SamplerTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_the_largest_gap_between_two_rows_is_a_number_and_a_run_of_one_row_has_none(self):
+        rows = lambda *t: [{"seconds": x} for x in t]
+        self.assertEqual(sampler.max_gap(rows(0.6, 1.6, 8.0, 9.0)), 6.4)
+        self.assertEqual(sampler.max_gap(rows(0.6, 1.6, 2.6)), 1.0)
+        self.assertEqual(sampler.max_gap(rows(0.6)), 0.0)
+        self.assertEqual(sampler.max_gap([]), 0.0)
+        self.assertEqual(sampler.max_gap(rows(5.0, 3.0)), 0.0)
+
     def world(self, **kw):
         ctx = make_ctx(self.tmp, FakeSh(), scenario="drift-scale")
         cluster = FakeCluster(ctx.clock, **kw)
@@ -1680,10 +1712,17 @@ class XpDriverTests(unittest.TestCase):
         self.assertIn("100", " ".join(ctx.sh.calls[-1][0]))
         self.assertEqual(ctx.failed, 0)
 
-    def test_push_corrects_a_drift_by_the_same_dispatch(self):
+    def test_push_corrects_a_drift_by_the_same_dispatch_in_two_steps_so_that_the_sampler_can_run_between(self):
         ctx = self.ctx("push", [self.push_routes("100", "101")], scenario="drift-scale")
-        self.assertEqual(self.push(ctx).correct_by_hand(ctx, self.work()), "101")
+        drv = self.push(ctx)
+        handle = drv.begin_correction(ctx, self.work())
+        self.assertEqual(handle, 100)
         self.assertEqual(len(ctx.sh.seen("gh workflow run deploy-apps.yaml")), 1)
+        self.assertEqual([" ".join(c[0][:3]) for c in ctx.sh.calls if c[0][0] == "gh"], ["gh run list", "gh workflow run"])
+        self.assertEqual(drv.end_correction(ctx, self.work(), handle), "101")
+        self.assertIn("100", " ".join(ctx.sh.calls[-1][0]))
+        self.assertEqual(len(ctx.sh.seen("gh workflow run deploy-apps.yaml")), 1)
+        self.assertEqual(ctx.failed, 0)
 
     def test_a_dispatch_that_starts_no_run_is_a_failed_check_and_an_error(self):
         ctx = self.ctx("push", [self.push_routes("100", "")])
@@ -1692,6 +1731,23 @@ class XpDriverTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             drv.first_deploy(ctx, self.work(), "b" * 40)
         self.assertEqual(ctx.failed, 1)
+
+    def test_a_correction_whose_run_is_not_found_is_a_failed_check_and_an_error_and_the_dispatch_waits_for_nothing(self):
+        ctx = self.ctx("push", [self.push_routes("100", "")], scenario="drift-scale")
+        drv = self.push(ctx)
+        started = ctx.clock.now()
+        handle = drv.begin_correction(ctx, self.work())
+        self.assertLess(ctx.clock.now() - started, 5)
+        drv.gh.find_dispatched = lambda workflow, above, tries=60: None
+        with self.assertRaises(RuntimeError):
+            drv.end_correction(ctx, self.work(), handle)
+        self.assertEqual(ctx.failed, 1)
+
+    def test_a_failed_dispatch_of_a_correction_is_an_error_and_is_not_retried(self):
+        ctx = self.ctx("push", [lambda a, c, e: Out(1, "", "HTTP 500") if a[:3] == ["gh", "workflow", "run"] else self.push_routes("100", "101")(a, c, e)], scenario="drift-scale")
+        with self.assertRaises(RuntimeError):
+            self.push(ctx).begin_correction(ctx, self.work())
+        self.assertEqual(len(ctx.sh.seen("gh workflow run")), 1)
 
     def test_pull_first_deploy_starts_the_root_application_with_the_arguments_of_the_baseline_and_returns_no_run(self):
         ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else None])
@@ -1710,7 +1766,7 @@ class XpDriverTests(unittest.TestCase):
     def test_pull_has_no_way_to_correct_a_drift_by_hand(self):
         ctx = self.ctx("pull-polling", scenario="drift-scale")
         with self.assertRaises(NoManualCorrection):
-            self.pull(ctx).correct_by_hand(ctx, self.work())
+            self.pull(ctx).begin_correction(ctx, self.work())
         self.assertEqual(ctx.sh.calls, [])
 
     def test_the_action_of_a_person_is_named_by_the_treatment(self):
@@ -1972,7 +2028,7 @@ class XpScenarioTests(unittest.TestCase):
         self.assertEqual((r["class"], r["reported"], r["reached"], r["unchanged"], r["service_kept"], r["manual_actions"], r["files_touched"], r["lines_changed"]),
                          ("converged", "success", True, True, True, [], 0, 0))
         self.assertEqual(self.origin.head(), before)
-        self.assertNotIn("correct_by_hand", self.drv.calls)
+        self.assertNotIn("begin_correction", self.drv.calls)
         self.assertEqual(self.gh.runs, {})
 
     def test_the_events_of_a_drift_are_valid_complete_and_in_the_chain_of_the_scenario(self):
@@ -2064,7 +2120,7 @@ class XpScenarioTests(unittest.TestCase):
             scenarios.SCENARIOS["drift-scale"][0](ctx, self.drv, work, self.gh)
         self.assertGreaterEqual(ctx.failed, 1)
         self.assertLess(ctx.clock.now() - t0, 60)
-        self.assertNotIn("correct_by_hand", self.drv.calls)
+        self.assertNotIn("begin_correction", self.drv.calls)
 
     def test_a_baseline_that_is_not_ready_is_refused_before_the_injection(self):
         ctx, work = self.build("drift-scale", heals_after=6)
@@ -2084,6 +2140,39 @@ class XpScenarioTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             scenarios.SCENARIOS["drift-scale"][0](ctx, self.drv, work, self.gh)
         self.assertGreaterEqual(ctx.failed, 1)
+
+    def test_the_deployment_is_sampled_while_the_manual_action_runs_so_that_the_correction_is_dated_by_the_sampler(self):
+        ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=None, detects=False)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertLess(self.drv.calls.index("begin_correction"), self.drv.calls.index("end_correction"))
+        manual = [r for r in self.events(ctx) if r["event"] == "manual_action"][0]
+        corrected = [r for r in self.events(ctx) if r["event"] == "drift_corrected"][0]
+        seconds = E.parse_ts(corrected["ts"]) - E.parse_ts(manual["ts"])
+        self.assertTrue(14 < seconds < 20, seconds)
+        rows = read_csv_rows(ctx.path("samples.csv"))
+        self.assertLess(sampler.max_gap([{"seconds": float(r["seconds"])} for r in rows]), 2.0)
+
+    def test_the_run_of_the_manual_action_is_looked_up_after_the_deployment_is_the_baseline_again(self):
+        ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=None, detects=False)
+        self.assertEqual(self.drv.handle, "above-700")
+        count, replicas, tag = self.drv.samples_at_end
+        self.assertEqual((replicas, tag), ("1", BASE_TAG))
+        self.assertGreater(count, scenarios.DRIFT_WINDOW)
+        self.assertEqual(self.gh.waited, ["700"])
+        self.assertTrue(os.path.isdir(ctx.path("ci", "run-manual-action")))
+
+    def test_a_slow_dispatch_is_a_gap_in_the_samples_and_fails_the_cell_beyond_the_limit(self):
+        ctx, work = self.build("drift-scale", heals_after=None, detects=False, begin_takes=sampler.MAX_GAP + 10)
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["drift-scale"][0](ctx, self.drv, work, self.gh)
+        failed = [r for r in cat(ctx.path("checks.tsv")).splitlines() if r.endswith("FAIL")]
+        self.assertEqual(len(failed), 1, failed)
+        self.assertIn(f"no gap of more than {sampler.MAX_GAP} s between two rows", failed[0])
+
+    def test_a_dispatch_within_the_limit_is_not_a_failed_check(self):
+        ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=None, detects=False, begin_takes=3)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertIn(f"no gap of more than {sampler.MAX_GAP} s between two rows", cat(ctx.path("checks.tsv")))
 
     def test_a_drift_run_ends_with_the_cluster_removed_and_the_user_kubeconfig_checked(self):
         ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=6)
@@ -2590,6 +2679,16 @@ DEFECTS = [
     ("the peak of the replicas is the last number", "cell_tables.py", "max(wanted) if wanted else 0", "wanted[-1] if wanted else 0"),
     ("the checks of a cell are those of the push cell", "cell_tables.py", 'checks_row(cell(s, t, "checks.tsv"))', 'checks_row(cell(s, "push", "checks.tsv"))'),
     ("the intervals of a scenario are those of its first treatment", "cell_tables.py", 'by = {t: intervals(cell(s, t, "intervals.csv")) for t in present}', 'by = {t: intervals(cell(s, present[0], "intervals.csv")) for t in present}'),
+    ("the run of the manual action is waited for before the Deployment is sampled again", "scenarios.py", "            corrected = sampler.sample_until(ctx, APP, base, t0, (ctx.clock.now() - t0) + DRIFT_LIMIT, rows)\n            ctx.check(f\"the Deployment is the baseline again", "            gh.wait_run(drv.end_correction(ctx, work, handle))\n            corrected = sampler.sample_until(ctx, APP, base, t0, (ctx.clock.now() - t0) + DRIFT_LIMIT, rows)\n            ctx.check(f\"the Deployment is the baseline again"),
+    ("the gap of the samples is not checked", "scenarios.py", "lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)", "True)"),
+    ("a gap of any size is accepted", "scenarios.py", "lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)", "lambda: sampler.max_gap(rows) <= sampler.MAX_GAP * 100)"),
+    ("the largest gap is the first one", "sampler.py", 'return max([b["seconds"] - a["seconds"] for a, b in zip(rows, rows[1:])] + [0.0])', 'return (rows[1]["seconds"] - rows[0]["seconds"]) if len(rows) > 1 else 0.0'),
+    ("the gap is the whole span of the rows", "sampler.py", 'return max([b["seconds"] - a["seconds"] for a, b in zip(rows, rows[1:])] + [0.0])', 'return (rows[-1]["seconds"] - rows[0]["seconds"]) if len(rows) > 1 else 0.0'),
+    ("the push correction looks for its run when it starts it", "drivers.py", '        self.gh.dispatch(self.workflow, "main")\n        return above', '        self.gh.dispatch(self.workflow, "main")\n        self.gh.find_dispatched(self.workflow, above)\n        return above'),
+    ("the push correction is dispatched twice", "drivers.py", '        self.gh.dispatch(self.workflow, "main")\n        return above', '        self.gh.dispatch(self.workflow, "main")\n        self.gh.dispatch(self.workflow, "main")\n        return above'),
+    ("the run of the push correction may be an earlier one", "drivers.py", "run_id = self.gh.find_dispatched(self.workflow, above)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch", "run_id = self.gh.find_dispatched(self.workflow, 0)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch"),
+    ("the push correction loses the id before the dispatch", "drivers.py", '        self.gh.dispatch(self.workflow, "main")\n        return above', '        self.gh.dispatch(self.workflow, "main")\n        return None'),
+    ("the run of the manual action is the handle itself", "scenarios.py", "            run_id = drv.end_correction(ctx, work, handle)\n", "            run_id = handle\n"),
 ]
 
 

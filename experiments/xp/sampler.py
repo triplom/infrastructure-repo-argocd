@@ -8,6 +8,7 @@ import os
 
 from xp.core import Refused
 
+MAX_GAP = 5
 FIELDS = ["seconds", "utc", "state", "generation", "uid", "replicas", "status_replicas", "ready", "available", "updated", "tag", "call_ms"]
 NOT_FOUND = "NotFound"
 
@@ -100,6 +101,11 @@ def take(ctx, app, t0, rows, env="dev"):
             f.write(",".join(FIELDS) + "\n")
         f.write(",".join("" if row.get(k) is None else str(row[k]) for k in FIELDS) + "\n")
     return row
+
+
+def max_gap(rows):
+    """The largest number of seconds between two consecutive rows (0 for fewer than two): a gap is a time in which the Deployment was not looked at."""
+    return max([b["seconds"] - a["seconds"] for a, b in zip(rows, rows[1:])] + [0.0])
 
 
 def sample_until(ctx, app, base, t0, limit, rows, env="dev"):

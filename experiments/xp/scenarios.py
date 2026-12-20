@@ -404,13 +404,18 @@ def drift(ctx, drv, work, gh, kind):
         ctx.step(f"6. the drift is still there after {DRIFT_WINDOW} s: a person corrects it, if the treatment has an action for that")
         ts_manual = ctx.clock.utc_ms()
         try:
-            run_id = drv.correct_by_hand(ctx, work)
+            handle = drv.begin_correction(ctx, work)
         except NoManualCorrection as x:
             finding = f"the drift was not corrected within {DRIFT_WINDOW} s and the treatment has no action to correct it by hand: {x}"
             ctx.out(f"finding: {finding}")
             ts_manual = None
         else:
             emit(ctx, "manual_action", ts_manual, {"action": drv.manual_action})
+            corrected = sampler.sample_until(ctx, APP, base, t0, (ctx.clock.now() - t0) + DRIFT_LIMIT, rows)
+            ctx.check(f"the Deployment is the baseline again after the manual action (within {DRIFT_LIMIT} s)", corrected is not None)
+            if corrected is None:
+                raise RuntimeError("the manual action did not correct the drift")
+            run_id = drv.end_correction(ctx, work, handle)
             conclusion = gh.wait_run(run_id)
             collect_ci(ctx, drv, gh, run_id, "run-manual-action")
             ctx.check("the run of the manual action ended with the conclusion success", conclusion == "success")
@@ -418,11 +423,8 @@ def drift(ctx, drv, work, gh, kind):
             ctx.check("the run built nothing: every image is reused", lambda: all(i["state"] == "reused" for i in all_images(ctx, "run-manual-action")))
             if ctx.failed:
                 raise RuntimeError("the manual action did not go through")
-            corrected = sampler.sample_until(ctx, APP, base, t0, (ctx.clock.now() - t0) + DRIFT_LIMIT, rows)
-            ctx.check(f"the Deployment is the baseline again after the manual action (within {DRIFT_LIMIT} s)", corrected is not None)
-            if corrected is None:
-                raise RuntimeError("the manual action did not correct the drift")
     ctx.host_row("after-drift")
+    ctx.check(f"the sampler has no gap of more than {sampler.MAX_GAP} s between two rows (the Deployment was looked at the whole time)", lambda: sampler.max_gap(rows) <= sampler.MAX_GAP)
     if corrected is not None:
         emit(ctx, "drift_corrected", corrected["utc"], {"call_ms": corrected["call_ms"], "seconds": corrected["seconds"]}, "kubernetes-api", APP)
 

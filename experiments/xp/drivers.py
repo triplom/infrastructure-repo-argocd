@@ -106,9 +106,14 @@ class Driver:
         """The action of a person that deploys the applications on an empty environment; returns the id of the workflow run it started, or None."""
         raise NotImplementedError
 
-    def correct_by_hand(self, ctx, work):
-        """What a person does to correct a drift; returns the id of the workflow run it started. NoManualCorrection when the treatment has no such action."""
+    def begin_correction(self, ctx, work):
+        """What a person does to correct a drift, started and not waited for (the sampler goes on looking at the Deployment meanwhile); returns what `end_correction` needs. NoManualCorrection when
+        the treatment has no such action."""
         raise NoManualCorrection(f"the treatment {self.treatment} has no action that corrects a drift by hand")
+
+    def end_correction(self, ctx, work, handle):
+        """The id of the workflow run that the action of `begin_correction` started."""
+        raise NotImplementedError
 
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):
         raise NotImplementedError
@@ -200,20 +205,24 @@ class PushDriver(Driver):
         rc = self.logged(ctx, "publish", ["bash", "runner/publish-kubeconfigs.sh", "--src-dir", ctx.kube_dir, "dev"])
         ctx.check("runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)", lambda: rc == 0 and oct(os.stat(os.path.join(PUBLISHED, "dev-cluster.kubeconfig")).st_mode & 0o777) == "0o640")
 
-    def dispatch(self, ctx):
-        """The action of a person: `deploy-apps` is run on main by hand. The run is the first one above the highest id before the request (the workflow was idle: the pre-flight checked)."""
+    def begin_correction(self, ctx, work):
+        """The action of a person: `deploy-apps` is run on main by hand, once. What is kept is the highest run id before the request."""
         above = self.gh.latest_run_id(self.workflow)
         self.gh.dispatch(self.workflow, "main")
+        return above
+
+    def end_correction(self, ctx, work, above):
+        """The run the dispatch started is the first one above the highest id before it (the workflow was idle: the pre-flight checked)."""
         run_id = self.gh.find_dispatched(self.workflow, above)
         ctx.check(f"the dispatch of {self.workflow} on main started a run", run_id is not None)
         if run_id is None:
             raise RuntimeError("the dispatch started no run")
         return run_id
 
-    def first_deploy(self, ctx, work, base_sha):
-        return self.dispatch(ctx)
+    def dispatch(self, ctx):
+        return self.end_correction(ctx, None, self.begin_correction(ctx, None))
 
-    def correct_by_hand(self, ctx, work):
+    def first_deploy(self, ctx, work, base_sha):
         return self.dispatch(ctx)
 
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):

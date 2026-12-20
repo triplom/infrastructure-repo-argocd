@@ -32,7 +32,8 @@ MEANING = {
     "manual_action->all_ready": "a first deploy: from the person's action to Ready pods of every application",
     "drift_injected->drift_detected": "from the change by hand to the first record of the Application that reports it (OutOfSync, an operation request or a new operation)",
     "drift_detected->apply_started": "from that record to the start of the sync operation that corrects the object (the controller's own start time, whole seconds)",
-    "apply_finished->drift_corrected": "from the end of the operation to the first sample at which the live object equals the baseline and is Ready",
+    "apply_started->drift_corrected": "from the start of the sync operation to the first sample at which the live object equals the baseline and the rollout is complete: the correction as the sampler sees it",
+    "apply_finished->drift_corrected": "from the end of the operation, as the operation reports it (whole seconds), to that sample; negative when the sampler saw the correction before the operation reported its end (the two are not ordered)",
     "drift_injected->drift_corrected": "how long the live state differed from Git",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
