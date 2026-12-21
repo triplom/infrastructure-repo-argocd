@@ -1,0 +1,69 @@
+# SLR protocol (re-run, issue #16)
+
+Guidelines: Kitchenham and Charters (EBSE-2007-01); reporting: PRISMA 2020.
+
+## Research questions
+- RQ1: How do push-based and pull-based GitOps deployment differ in the literature (latency, reliability, operational effort)?
+- RQ2: How is configuration drift detected and corrected (self-healing) in GitOps?
+- RQ3: What security properties and risks are reported for push vs pull GitOps?
+- RQ4: What scalability evidence exists (clusters, applications, repositories)?
+- RQ5: Which metrics and evaluation methods do prior studies use?
+
+## Protocol decisions (fixes applied before searching)
+| Item | Decision |
+|------|----------|
+| Date range | **2019-01-01 to 2026-12-31** (single range; the 2019/2021 contradiction is removed) |
+| Languages | English; Portuguese strings listed in `search-strings.md` (PT-PT) and run on Scopus and Google Scholar only |
+| Databases | Scopus, IEEE Xplore, ACM Digital Library, Web of Science Core Collection (SpringerLink not searched in this iteration) |
+| Supplement | Google Scholar (first 200 hits per string, sorted by relevance) + backward/forward snowballing of key papers |
+| ResearchGate | Not a database; retrieval source for full texts only |
+| Grey literature | Separate stream (see below) |
+| Access | Iscte VPN (GlobalProtect, `vpn.iscte-iul.pt`) so publishers see the institutional IP |
+
+## Inclusion criteria
+- IC1: Addresses GitOps (pull- or push-based), Argo CD, Flux, or an equivalent declarative Git-driven delivery model.
+- IC2: Published 2019-2026.
+- IC3: Peer-reviewed (journal, conference, workshop) or, in the grey stream, meets the quality criteria below.
+- IC4: Reports design, evaluation, case study, or empirical measurement.
+
+## Exclusion criteria
+- EC1: Not about delivery/deployment automation (e.g. "Git" used only as VCS).
+- EC2: No full text accessible after VPN and library request.
+- EC3: Duplicate or superseded version of an included study (keep the most complete).
+- EC4: Slides, posters, abstracts only, or non-English/non-Portuguese full text.
+
+## Grey-literature policy
+Included only as a labelled secondary stream (blogs, vendor docs, preprints, BSc/MSc theses, CNCF reports).
+A grey item needs score >= 3 of 4: (1) author/organisation identifiable and credible,
+(2) method or data described, (3) dated and versioned, (4) not purely marketing.
+Grey items are never counted in the PRISMA peer-reviewed totals; they get their own row.
+
+## Screening process
+1. Export from each database to `search-log.csv` (one row per database x string) and the raw RIS/CSV to `exports/`.
+2. Import all RIS into Zotero (collection `SLR-GitOps-2026`), deduplicate, record the count.
+3. Title/abstract screening in `screening.csv` (decision: include / exclude / maybe + reason code).
+4. Full-text screening; record reason for each exclusion (EC1-EC4).
+5. Quality assessment in `quality-assessment.csv` (Q1-Q6, each 0 / 0.5 / 1).
+6. Data extraction into `included-studies.csv`.
+7. PRISMA 2020 flow counts in `prisma-counts.csv`.
+
+## Quality criteria (0 / 0.5 / 1 each)
+- Q1: Clear research question or objective.
+- Q2: Method described well enough to replicate.
+- Q3: Evaluation uses data (measurements), not only opinion.
+- Q4: Threats to validity discussed.
+- Q5: Compares against a baseline or alternative (e.g. push vs pull).
+- Q6: Artefacts or data available.
+Threshold: include in synthesis at >= 3 of 6.
+
+## Reproducibility
+Record for every search: date, database, exact string, filters, hit count, exporter. Do not edit strings after the first run
+without logging a new row.
+
+## Amendments after the first run (2026-12-21)
+- **IC7 (research focus):** the study applies GitOps delivery to Kubernetes/cloud-native workloads (Argo CD or an equivalent pull-based reconciliation approach) AND addresses delivery efficiency (deployment speed, performance/latency, scalability/multi-cluster, drift correction/self-healing/rollback/recovery, operational effort), or explicitly compares push-based and pull-based delivery.
+- **EC6:** GitOps present but efficiency with Argo CD / pull-based GitOps is not the focus (domain application, security-only, tool list).
+- **ACM DL:** the search interface corrupts combined queries, so it was searched manually with the GitOps terms only (Title and Abstract fields, 2019-2026). Two 2018 records were removed by the date filter.
+- **Screening stages:** identification -> cross-database deduplication -> document type (EC4) -> GitOps focus (IC1/EC1) -> research focus (IC7/EC6) -> full-text assessment and quality scoring (pending).
+- **Result:** 267 records retrieved, 148 unique, 109 peer-reviewed items, 81 meeting IC1, 20 meeting IC7 (see `prisma-counts.csv`, `screening.csv`, `included-studies.csv`).
+- Relevance screening was performed on titles and abstracts by an assistant and must be verified by the owner.

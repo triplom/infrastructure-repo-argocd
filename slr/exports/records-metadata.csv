@@ -1,0 +1,150 @@
+record_id,title,year,venue,doi,found_in,stage
+R001,"GitOps and Kubernetes: Continuous Deployment with Argo CD, Jenkins X, and Flux",2021,,,IEEE Xplore,excluded_type
+R002,Argo CD in Practice: The GitOps way of managing cloud-native applications,2022,,,IEEE Xplore,excluded_type
+R003,Effortless Cloud-Native App Development Using Skaffold: Simplify the development and deployment of cloud-native Spring Boot applications on Kubernetes with Skaffold,2021,,,IEEE Xplore,excluded_type
+R004,Analysis on the Use of Declarative and Pull-based Deployment Models on GitOps Using Argo CD,2021,2021 4th International Conference on Information and Communications Technology (ICOIACT),10.1109/ICOIACT53268.2021.9563984,IEEE Xplore; Scopus,included
+R005,Cloud Native Spring in Action: With Spring Boot and Kubernetes,2022,,,IEEE Xplore,excluded_type
+R006,Streamlining Kubernetes Deployments through GitOps Methodologies,2025,"2025 IEEE International Students' Conference on Electrical, Electronics and Computer Science (SCEECS)",10.1109/SCEECS64059.2025.10941164,IEEE Xplore; Scopus,included
+R007,Becoming KCNA Certified: Build a strong foundation in cloud native and Kubernetes and pass the KCNA exam with ease,2023,,,IEEE Xplore,excluded_type
+R008,"The Cloud DevOps Engineer's Guide: Build, automate, secure, and scale cloud-native CI/CD pipelines with DevOps best practices",2026,,,IEEE Xplore,excluded_type
+R009,"Edge Computing Systems with Kubernetes: A use case guide for building edge systems using K3s, k3OS, and open source cloud native technologies",2022,,,IEEE Xplore,excluded_type
+R010,AI-Driven Deployment of E-Commerce Microservices: CI/CD with Terraform & Argo CD,2025,2025 International Conference on Sustainable Computing and Optimized Practices for Excellence (SCOPE),10.1109/SCOPE65541.2025.11793994,IEEE Xplore,included
+R011,Declarative PostgreSQL Management in Kubernetes: GitOps for Secure User Provisioning and Database Configuration,2025,2025 25th Asia-Pacific Network Operations and Management Symposium (APNOMS),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R012,Configuration Management in Kubernetes Environments: A GitOps Approach,2024,2024 IEEE/ACM 17th International Conference on Utility and Cloud Computing (UCC),10.1109/UCC63386.2024.00077,IEEE Xplore; Scopus; Web of Science,included
+R013,Automating Multi-Cloud Deployments at Scale Using an Advanced GitOps Framework,2026,2026 IEEE 5th International Conference on AI in Cybersecurity (ICAIC),10.1109/ICAIC67076.2026.11395682,IEEE Xplore; Scopus,included
+R014,Demo: GitOps-Based Automation for Distributed NFs Reconfiguration in Cloud-Native O-RAN,2025,2025 IEEE 33rd International Conference on Network Protocols (ICNP),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R015,"GitOps-Driven Adaptive Closed-Loop Multi-Cloud Governance Framework for Drift Correction, Policy Enforcement, and Self-Healing Operations",2026,2026 IEEE Cloud Summit,10.1109/CloudSummit68932.2026.00047,IEEE Xplore; Scopus,included
+R016,Cracking the Kubernetes Interview: Discover expert tips and best practices to ace your Kubernetes technical interviews,2025,,,IEEE Xplore,excluded_type
+R017,GitOps and Kubernetes Operator-based Network Function Configuration,2023,NOMS 2023-2023 IEEE/IFIP Network Operations and Management Symposium,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R018,"Mastering Elastic Kubernetes Service on AWS: Build, Secure, Scale, and Operate Production Kubernetes and GenAI Workloads",2026,,,IEEE Xplore,excluded_type
+R019,Scalable Cloud-Native Architecture for High-Concurrency Smart Learning Ecosystems: A Hybrid Routing Approach,2026,2026 8th International Symposium on Computational and Business Intelligence (ISCBI),,IEEE Xplore; Scopus,excluded_EC6
+R020,"Architecting Resilient Cloud-Native Financial Systems: SLA-Driven Multi-Cluster Orchestration, GitOps Automation, and Observability at Scale",2026,2026 IEEE Conference on Generative AI for Secure Systems (GAISS),10.1109/GAISS66401.2026.11779595,IEEE Xplore; Scopus,included
+R021,Infrastructure-as-Code Framework for Resilient Kubernetes on AWS with Terraform,2025,2025 International Conference on Computer and Applications (ICCA),,IEEE Xplore; Scopus,excluded_EC6
+R022,Cloud-Native Hybrid Deployment Technology Under Narrowband Communication Conditions,2025,"2025 21st International Conference on Natural Computation, Fuzzy Systems and Knowledge Discovery (ICNC-FSKD)",,IEEE Xplore; Scopus,excluded_EC6
+R023,Implementing Zero Trust Network Security in Kubernetes Clusters,2026,2026 International Conference on Next-Gen Intelligent Computing and Applications (ICONICA),,IEEE Xplore; Scopus,excluded_EC1
+R024,Cloud-Native Over-the-Air (OTA) Update Architectures for Cross-Domain Transferability in Regulated and Safety-Critical Domains,2025,"2025 6th International Conference on Information Science, Parallel and Distributed Systems (ISPDS)",,IEEE Xplore; Scopus,excluded_EC6
+R025,Declarative Multi-Cluster Kubernetes Deployment Architecture Using GitOps,2026,"2026 International Symposium of Systems, Advanced Technologies and Knowledge (ISSATK)",10.1109/ISSATK69667.2026.11566757,IEEE Xplore; Scopus,included
+R026,Design of network setup automation using gitops operation,2025,2025 International Conference on Information Networking (ICOIN),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R027,Enterprise Agentic AI Infrastructure: An Autonomous AI Operations Framework for Cloud-Native Platform Engineering,2026,2026 IEEE Conference on Generative AI for Secure Systems (GAISS),,IEEE Xplore; Scopus,excluded_EC6
+R028,Design of Dependency-Aware Package Orchestration Framework for Cloud-Native Network Functions,2026,IEEE Access,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R029,"Runtime Orchestration of Distributed Control System Services with TOSCA, Kubernetes, and GitOps",2024,2024 IEEE 21st International Conference on Software Architecture Companion (ICSA-C),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R030,Cloud-Native CDN Monitoring Using CI/CD,2024,2024 15th International Conference on Computing Communication and Networking Technologies (ICCCNT),,IEEE Xplore; Scopus,excluded_EC1
+R031,Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach,2025,2025 IEEE Conference on Standards for Communications and Networking (CSCN),10.1109/CSCN67557.2025.11230760,IEEE Xplore; Scopus; Web of Science,included
+R032,"Learn OpenShift: Master container orchestration with OpenShift 4 – architecture, deployment, and operations",2026,,,IEEE Xplore,excluded_type
+R033,Production-Scale Cloud Deployments and Operations on AWS Using EKS,2026,2026 IEEE Cloud Summit,,IEEE Xplore; Scopus,excluded_EC6
+R034,"Prevalence of GitOps, DevOps in Fast CI/CD Cycles",2022,"2022 International Conference on Machine Learning, Big Data, Cloud and Parallel Computing (COM-IT-CON)",10.1109/COM-IT-CON54601.2022.9850786,IEEE Xplore; Scopus,included
+R035,Streamlined Deployment and Monitoring of Cloud-Native Applications on AWS with Kubernetes Prometheus Grafana,2023,"2023 International Conference on Advances in Computation, Communication and Information Technology (ICAICCIT)",,IEEE Xplore; Scopus,excluded_EC1
+R036,Cloud-Native CI/CD platform,2022,"NCIT 2022; Proceedings of International Conference on Networks, Communications and Information Technology",,IEEE Xplore; Scopus,excluded_EC6
+R037,Cracking the Kubernetes Interview,2026,,,IEEE Xplore,excluded_type
+R038,Agentic GitOps: Multi-Step Operational Coordination for Intent-Driven 5G Networks,2026,NOMS 2026-2026 IEEE Network Operations and Management Symposium,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R039,A Cloud-Native Internal Developer Platform for Autonomous Robot Fleets,2025,2025 International Conference on Computer and Applications (ICCA),,IEEE Xplore; Scopus,excluded_EC6
+R040,"Repeatability, Reliability, and Scalability through GitOps: Continuous delivery and deployment codified",2021,,,IEEE Xplore,excluded_type
+R041,Continuous Deployment in IoT Edge Computing : A GitOps implementation,2022,2022 17th Iberian Conference on Information Systems and Technologies (CISTI),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R042,Crossplane: A Unified Framework for Multi-Cloud Infrastructure Management,2025,2025 6th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV),,IEEE Xplore; Scopus,excluded_EC1
+R043,Exploring GitOps: An Approach to Cloud Cluster System Deployment,2023,2023 21st International Conference on Emerging eLearning Technologies and Applications (ICETA),10.1109/ICETA61311.2023.10344182,IEEE Xplore; Scopus,included
+R044,Platform Engineering on Kubernetes,2023,,,IEEE Xplore,excluded_type
+R045,OpenShift Multi-Cluster Management Handbook: Go from architecture to pipelines using GitOps,2022,,,IEEE Xplore,excluded_type
+R046,Lessons Learned from Setting Up Kubernetes for Operations on Temporal Graph Neural Networks,2025,"2025 10th South-East Europe Design Automation, Computer Engineering, Computer Networks and Social Media Conference (SEEDA-CECNSM)",,IEEE Xplore; Scopus,excluded_EC1
+R047,"Kubernetes – An Enterprise Guide: Effectively containerize applications, integrate enterprise systems, and scale applications in your enterprise",2021,,,IEEE Xplore,excluded_type
+R048,Beyond Monoliths: An In-Depth Analysis of Microservices Adoption in the Era of Kubernetes,2024,2024 1st International Conference on Advanced Computing and Emerging Technologies (ACET),,IEEE Xplore; Scopus,excluded_EC6
+R049,Cloud-Native Distributed Data Layer for the Computing Continuum with Integrated Location-Aware Workflows,2026,"2026 IEEE 26th International Symposium on Cluster, Cloud and Internet Computing Workshops (CCGridW)",,IEEE Xplore; Scopus,excluded_EC6
+R050,Performance of ApiServer Extension for Network Function Configuration in Kubernetes Environment,2025,2025 IEEE 11th International Conference on Network Softwarization (NetSoft),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R051,Streamlining Application Deployment: A CI/CD Pipeline for Kubernetes,2024,2024 IEEE International Conference on Cloud Engineering (IC2E),10.1109/IC2E61754.2024.00038,IEEE Xplore; Scopus; Web of Science,included
+R052,Demo: Private Cloud Elasticity: Two-Level Autoscaling Across Virtual and Physical Infrastructure,2026,2026 IEEE International Conference on Cloud Engineering (IC2E),,IEEE Xplore,excluded_EC1
+R053,GitOps Driven Automation for Federated Learning Infrastructure,2026,"2026 International Conference on Artificial Intelligence, Systems, and Emerging Technologies (ICAISET)",,IEEE Xplore; Scopus,excluded_EC6
+R054,AICOM: A Novel LLM-based Autonomous Configuration Management in Cloud-Native 5GC,2026,2026 IFIP Networking Conference (IFIP Networking),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R055,"Bootstrapping Service Mesh Implementations with Istio: Build reliable, scalable, and secure microservices on Kubernetes with Service Mesh",2023,,,IEEE Xplore,excluded_type
+R056,Beyond Container CVE Analysis: A GitOps-Based Attestation and Sandbox Framework for Container Supply Chains,2025,"2025 10th South-East Europe Design Automation, Computer Engineering, Computer Networks and Social Media Conference (SEEDA-CECNSM)",,IEEE Xplore; Scopus,excluded_EC6
+R057,LLM-Assisted Semantic Security Analysis in CI/CD Pipelines: Empirical Study,2026,2026 12th International Conference on Optimization and Applications (ICOA),,IEEE Xplore,excluded_EC1
+R058,Drift Detection and Self-Healing Infrastructure with Ansible and GitOps,2025,2025 International Conference on Computer and Applications (ICCA),10.1109/ICCA66035.2025.11430977,IEEE Xplore; Scopus,included
+R059,Crater Machine Learning-Enhanced Cloud Ransomware Response Platform With Automated GitOps Recovery,2025,2025 IEEE 9th International Conference on Information and Communication Technology (CICT),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R060,On Continuous Integration / Continuous Delivery for Automated Deployment of Machine Learning Models using MLOps,2021,2021 IEEE Fourth International Conference on Artificial Intelligence and Knowledge Engineering (AIKE),10.1109/AIKE52691.2021.00010,IEEE Xplore; Scopus; Web of Science,included
+R061,On-Demand Network Management with NMaaS: Network Management as a Service,2022,NOMS 2022-2022 IEEE/IFIP Network Operations and Management Symposium,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R062,Kube5GC: Kubernetes-Native Orchestration for 5G Core Network,2025,2025 IEEE 13th International Conference on Intelligent Data Acquisition and Advanced Computing Systems: Technology and Applications (IDAACS),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R063,"The DevOps Solutions Handbook: Launch your DevOps career with 90 days of hands-on projects in automation, cloud, and CI/CD",2026,,,IEEE Xplore,excluded_type
+R064,EWOK: A Flexible Agent-Based Disaster Recovery Orchestration System for Stateful Cloud Services,2026,2026 IEEE Cloud Summit,,IEEE Xplore; Scopus,excluded_EC6
+R065,Building Resilient CICD Pipelines: A DevOps Security-First Framework,2025,"2025 International Conference on Computational, Communication and Information Technology (ICCCIT)",,IEEE Xplore; Scopus,excluded_EC6
+R066,"Modern DevOps Practices: Implement and secure DevOps in the public cloud with cutting-edge tools, tips, tricks, and techniques",2021,,,IEEE Xplore,excluded_type
+R067,"Llama-Recipe — Fine-Tuned Meta's Llama LLM, PBOM and NFT Enabled 5G Network-Slice Orchestration and End-to-End Supply-Chain Verification Platform",2025,2025 IEEE 22nd Consumer Communications & Networking Conference (CCNC),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R068,"Agentic AI for Platform Engineering: Rethinking developer platforms with agentic AI, RAG, MCP, and governed autonomous operations",2026,,,IEEE Xplore,excluded_type
+R069,Modern Cloud Security and Automation: A DevSecOps Approach Leveraging AI/ML and Containerization,2025,"2025 9th International Conference on Electronics, Communication and Aerospace Technology (ICECA)",,IEEE Xplore; Scopus,excluded_EC6
+R070,Development of a System for Predicting Continuous Integration Build Failures Using Deep Learning and MLOps,2025,2025 RIVF International Conference on Computing and Communication Technologies (RIVF),,IEEE Xplore; Scopus,excluded_EC1
+R071,Performance Analysis of DevOps Processes in Modern Cloud Platforms,2026,2026 10th International Young Engineers Forum on Electrical and Computer Engineering (YEF-ECE),10.1109/YEF-ECE70590.2026.11614619,IEEE Xplore; Scopus,included
+R072,Event-Driven and Scalable Digital Twin System for Real-Time Non-Destructive Testing in Industrial Computational Systems,2025,2025 IEEE International Conference on Pervasive Computing and Communications Workshops and other Affiliated Events (PerCom Workshops),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R073,"Becoming a Rockstar SRE: Electrify your site reliability engineering mindset to build reliable, resilient, and efficient systems",2023,,,IEEE Xplore,excluded_type
+R074,Achieving Digital Transformation Using Hybrid Cloud: Design standardized next-generation applications for any infrastructure,2023,,,IEEE Xplore,excluded_type
+R075,Enhancing Devops Infrastructure For Efficient Management Of Microservice Applications,2023,2023 IEEE International Conference on e-Business Engineering (ICEBE),,IEEE Xplore; Scopus,excluded_EC1
+R076,Carbon-Aware AI Control Plane for DevOps Automation: A Reference Architecture and Next-Generation Sustainability Framework,2026,IEEE Access,,IEEE Xplore; Scopus; Web of Science,excluded_EC1
+R077,Implementing Hybrid Cloud with Azure Arc: Explore the new-generation hybrid cloud and learn how to build Azure Arc-enabled solutions,2021,,,IEEE Xplore,excluded_type
+R078,5G-CT: Automated Deployment and Over-the-Air Testing of End-to-End Open Radio Access Networks,2025,IEEE Communications Magazine,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R079,A Service Mesh-Driven Continuous Delivery Strategy for Microservices with Intelligent Decision Models,2025,"2025 2nd International Conference on Machine Learning, Pattern Recognition and Automation Engineering (MLPRAE)",,IEEE Xplore; Scopus,excluded_EC6
+R080,Software Configuration Management in Evolutionary Processes: Tools and Best Practices,2025,2025 16th International Conference on Information and Communication Systems (ICICS),,IEEE Xplore; Scopus,excluded_EC6
+R081,"AI-Powered Cloud Architecture, Agile Analytics, and Enterprise DevOps -Enabled Framework for Healthcare and Insurance Ecosystem Optimisation",2025,2025 Tenth International Conference on Science Technology Engineering and Mathematics (ICONSTEM),,IEEE Xplore; Scopus,excluded_EC6
+R082,Kubeflow for Healthcare: Zero-Touch Model Retraining in HIPAA-Compliant Clouds,2026,2026 IEEE International Conference for Convergence in Computing Technology (I3CTCON),,IEEE Xplore; Scopus,excluded_EC6
+R083,Efficient Application Deployment: GitOps for Faster and Secure CI/CD Cycles,2024,2024 International Conference on Advances in Modern Age Technologies for Health and Engineering Science (AMATHE),10.1109/AMATHE61652.2024.10582118,IEEE Xplore; Scopus,included
+R084,Implementing DevOps Practices in CPPS Using Microservices and GitOps,2023,2023 IEEE 28th International Conference on Emerging Technologies and Factory Automation (ETFA),10.1109/ETFA54631.2023.10275433,IEEE Xplore; Scopus,included
+R085,GitOps: The Evolution of DevOps?,2022,IEEE Software,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R086,DevOps Practices in Aviation Communications: CICD-Driven Aircraft Ground Server Updates and Security Assurance,2025,2025 5th International Conference on Mechatronics Technology and Aerospace Engineering (ICMTAE),10.1109/ICMTAE66890.2025.11428083,IEEE Xplore; Scopus,included
+R087,"Zero-Touch DevOps: GitOps, IaC, and API-Driven Automation for Networked Systems",2026,2026 5th International Conference on Innovative Practices in Technology and Management (ICIPTM),,IEEE Xplore; Scopus,excluded_EC6
+R088,Preliminary Experiences of Using the Azure DevOps Platform in Software Development Automation,2024,2024 28th International Conference on Information Technology (IT),,IEEE Xplore; Scopus,excluded_EC6
+R089,"A Knowledge Engineering Framework for AI-Driven Software Development: Harness, Guardrail, and AI-Native Knowledge DevOps",2026,"2026 17th International Conference on Information, Intelligence, Systems & Applications (IISA)",,IEEE Xplore; Scopus,excluded_EC1
+R090,ML-ROD: An MLOps Rolling Deployment Approach for Discriminative Models Using DevOps Principles,2026,2026 IEEE International Conference on Data and Software Engineering (ICoDSE),,IEEE Xplore,excluded_EC1
+R091,LLM-Powered ChatOps Approach to Microservice Deployment Pipeline Automation and Monitoring,2025,2025 IEEE International Conference on E-Business Engineering (ICEBE),,IEEE Xplore; Scopus,excluded_EC6
+R092,A GitOps-Driven Annotation Catalog for Fully Automatic Railway Operations,2026,2026 16th International Conference on Advanced Computer Information Technologies (ACIT),,IEEE Xplore; Scopus,excluded_EC6
+R093,Towards Continuous Consistency Checking of DevOps Artefacts,2021,2021 ACM/IEEE International Conference on Model Driven Engineering Languages and Systems Companion (MODELS-C),,IEEE Xplore; Scopus; Web of Science,excluded_EC1
+R094,"Unified AI and ML Framework in DevSecOps Practices, Solving Real-World Problems",2025,SoutheastCon 2025,,IEEE Xplore; Scopus; Web of Science,excluded_EC1
+R095,Telcoformrix: An AI-Augmented Framework for Declarative and Scalable Provisioning of Real-Time Communication Infrastructure (Work in Progress),2025,2025 IEEE International Conference and Expo on Real Time Communications at IIT (RTC),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R096,An Innovative Comparison of NetDevOps Configuration Management Solutions for Automation of Data Center Networks,2025,"2025 60th International Scientific Conference on Information, Communication and Energy Systems and Technologies (ICEST)",,IEEE Xplore; Scopus; Web of Science,excluded_EC1
+R097,Enhancing Cloud Marketplace Operations with Infrastructure as Code: DOME - A Case Study,2024,2024 IEEE Globecom Workshops (GC Wkshps),,IEEE Xplore; Web of Science,excluded_EC6
+R098,Open Disaggregated Optical Network Control with Network Management as Code,2023,2023 Optical Fiber Communications Conference and Exhibition (OFC),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R099,Architecture Microservice With Automation Pipeline And Canary Deployment To Optimize Digital Transformation At XYZ Company,2026,2026 13th International Conference on ICT for Smart Society (ICISS),,IEEE Xplore; Scopus,excluded_EC1
+R100,Multi-Domain Modeling for Change Management in Cyber-Physical Production Systems Engineering,2024,2024 IEEE 29th International Conference on Emerging Technologies and Factory Automation (ETFA),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R101,Architectural Design Decisions for CI/CD Across the Cloud–Edge Continuum,2026,IEEE Software,,IEEE Xplore,excluded_EC6
+R102,UCSAM: A UAV Ground Control System Architecture Supporting Cooperative Control Among Multi-form Stations based on MDA and Container Cloud Platform,2022,2022 IEEE International Conference on Unmanned Systems (ICUS),,IEEE Xplore; Scopus,excluded_EC6
+R103,Automating telecom software deployment with GitOps,2023,Ericsson Technology Review,,IEEE Xplore,excluded_type
+R104,A Secure Framework for Continuous Compliance across Heterogeneous Policy Validation Points,2024,2024 IEEE 17th International Conference on Cloud Computing (CLOUD),,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R105,A Dynamic Lifecycle-Aware Disaster Recovery Framework for Stateful IoT Applications in Edge Environments,2026,IEEE Access,,IEEE Xplore; Scopus; Web of Science,excluded_EC6
+R106,Measuring a Jenkins Estate Migration to Declarative Configuration,2026,IEEE Software,10.1109/MS.2026.3750034,IEEE Xplore,included
+R107,RBAC-ESCAPE: Bounded SMT Verification of Kubernetes RBAC Escalations with Replayable Witnesses and Large-Scale Artifact Evaluation,2026,Journal of Grid Computing,,Scopus; Web of Science,excluded_EC1
+R108,Engineering Digital Process Twins: Towards a Methodology Based on MDE and DevOps,2026,Proceedings of the ACM/IEEE 29th International Conference on Model Driven Engineering Languages and Systems,,ACM Digital Library; Scopus,excluded_EC6
+R109,GitOps-Managed Distributed Data Storage System on Top of dCache for the JUNO Neutrino Experiment within the JINR Computing Infrastructure,2026,Physics of Particles and Nuclei,,Scopus; Web of Science,excluded_EC6
+R110,Methods for Monitoring Network Infrastructure Using the Kubernetes Orchestration System,2026,Journal of Communications Technology and Electronics,,Scopus; Web of Science,excluded_EC6
+R111,EPIK8S: a kubernetes-based framework for scalable EPICS control system deployment in accelerator facilities,2026,Journal of Instrumentation,,Scopus; Web of Science,excluded_EC6
+R112,Cloud-Native Platform Engineering for Microservices: An End-To-End Devops Approach with GitOps and Infrastructure as Code,2026,Lecture Notes in Networks and Systems,10.1007/978-3-032-28616-1_28,Scopus,included
+R113,Robust Minimax Optimization of Security Risks for Real-Time Kubernetes Configuration Management,2026,Minimax Theory and Its Applications,,Scopus; Web of Science,excluded_EC1
+R114,Autonomous Cloud Infrastructure and Self-Healing Systems,2026,,,Scopus,excluded_type
+R115,IoT-Based ESG Metrics Integration with Edge Computing and Cloud Orchestration: A Sustainable Digital Infrastructure Approach,2026,,,Scopus,excluded_type
+R116,Cyber Resilience for Containerized Workloads: A NIST-Based Approach to Incident Management and Recovery,2026,Lecture Notes in Networks and Systems,,Scopus,excluded_EC6
+R117,"DevOps: A Comprehensive Integrative Review of Its Evolution, Impact, Security Challenges, and Future Directions",2026,International Journal of Computing and Digital Systems,,Scopus,excluded_EC1
+R118,Integrate security across CI/CD pipelines,2026,,,Scopus,excluded_type
+R119,MLOps 2.0: A Reference Architecture for CI/CD with Always-On Data Quality Gates,2026,,,Scopus,excluded_EC1
+R120,Towards Automating the Life Cycle Management of Digital Twins,2026,Lecture Notes in Computer Science,,Scopus; Web of Science,excluded_EC6
+R121,"Efficient, Scalable, and Secure Network Monitoring Platform: Self-Contained Solution for Future SMEs",2025,Network,,Scopus; Web of Science,excluded_EC6
+R122,Adopting DevOps/XOps in German Medium-to-Large IT Enterprises: A Framework,2025,International Journal of Engineering Trends and Technology,,Scopus,excluded_EC1
+R123,Navigating the DevOps landscape,2025,Journal of Systems and Software,,Scopus; Web of Science,excluded_EC1
+R124,Building resilient systems: The role of containers and kubernetes,2025,,,Scopus,excluded_type
+R125,"Argo CD and Argo Workflows on Kubernetes: GitOps, workflow automation, and progressive delivery with Argo Rollouts",2025,,,Scopus,excluded_type
+R126,"2025 IEEE 33rd International Conference on Network Protocols, ICNP 2025",2025,,,Scopus,excluded_type
+R127,"Review in Adoption of DevOps, AIOps, DataOps, GitOps, MLOps in IT MLEs in Germany",2024,International Journal of Engineering Trends and Technology,,Scopus,excluded_EC6
+R128,"Multi-Cloud Handbook for Developers: Learn how to design and manage cloud-native applications in AWS, Azure, GCP, and more",2024,,,Scopus,excluded_type
+R129,"Learning Continuous Integration with Jenkins: An end-to-end guide to creating operational, secure, resilient, and cost-effective CI/CD processes",2024,,,Scopus,excluded_type
+R130,"Implementing GitOps with Kubernetes: Automate, manage, scale, and secure infrastructure and cloud-native applications on AWS and Azure",2024,,,Scopus,excluded_type
+R131,Research on security as code approach for cloud-native applications based on Kubernetes clusters,2024,Ceur Workshop Proceedings,,Scopus,excluded_EC6
+R132,"Kubernetes – An Enterprise Guide: Master containerized application deployments, integrate enterprise systems, and achieve scalability, Third Edition",2024,,,Scopus,excluded_type
+R133,"Modern DevOps Practices: Implement, secure, and manage applications on the public cloud by leveraging cutting-edge tools",2024,,,Scopus,excluded_type
+R134,Creating a Self-Service DevOps Platform for Black-Box Testing on Kubernetes,2024,Lecture Notes in Networks and Systems,,Scopus; Web of Science,excluded_EC6
+R135,Advanced Software Technology Paradigms and AI Deployment,2024,Lecture Notes in Networks and Systems,,Scopus; Web of Science,excluded_EC6
+R136,Azure Arc Systems Management: Governance and Administration of Multi-cloud and Hybrid IT Estates,2024,,,Scopus,excluded_type
+R137,Practical GitLab Services: A Complete DevOps Guide for Developers and Administrators,2024,,,Scopus,excluded_type
+R138,"Practical GitOps: Infrastructure management using terraform, AWS, and GitHub actions",2022,,,Scopus,excluded_type
+R139,"Kubernetes native development: Develop, build, deploy, and run applications on Kubernetes",2022,,,Scopus,excluded_type
+R140,CI/CD TOOLSET SECURITY,2022,Annals of Daaam and Proceedings of the International Daaam Symposium,,Scopus,excluded_EC1
+R141,Azure arc-enabled kubernetes and servers: Extending hyperscale cloud management to your datacenter,2021,,,Scopus,excluded_type
+R142,"Real-World, Self-Hosted Kubernetes Experience",2021,Practice and Experience in Advanced Research Computing (PEARC),,Scopus; Web of Science,excluded_EC1
+R143,Analysis of Modern Continuous Integration/Deployment Workflows Based on Virtualization Tools and Containerization Techniques,2020,,,Scopus,excluded_EC1
+R144,Continuous Deployment in IoT Edge Computing,2022,17th Iberian Conference on Information Systems and Technologies (CISTI),,Web of Science,duplicate
+R145,Transitional on-premises data platform: Preparing Paranal observatory infrastructure for hybrid cloud operations,2026,2026 Conference on Software and Cyberinfrastructure for Astronomy,,Web of Science,excluded_EC1
+R146,A GitOps-driven MLOps framework: Formalizing reproducibility and state transitions in the machine learning lifecycle,2026,Future Generation Computer Systems,,Web of Science,excluded_EC6
+R147,Intelligent Edge Application Placement and Lifecycle Management for Distributed Aviation Communication Infrastructure,2026,"Proceedings of the 2026 3rd International Conference on Edge Computing, Parallel and Distributed Computing",,ACM Digital Library,excluded_EC6
+R148,Evaluating Agentic Systems Across the Lifecycle: A Taxonomy of Drifts and Success Criteria,2026,Proceedings of the 2026 ACM Symposium on Cloud Computing Volume 1,,ACM Digital Library,excluded_EC1
+R149,"Demo: A Flexible, Declarative Framework for Deploying and Reproducing 6G Experiments",2026,"Proceedings of the 20th ACM Workshop on Wireless Network Testbeds, Experimental Evaluation \&amp; Characterization",,ACM Digital Library,excluded_EC1

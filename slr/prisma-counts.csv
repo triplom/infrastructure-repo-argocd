@@ -1,0 +1,12 @@
+stage,count,notes
+identification_databases,267,Scopus 113; IEEE Xplore 106; Web of Science 44; ACM DL 4
+duplicates_removed,119,
+screened,148,
+excluded_EC4_type,39,
+assessed_IC1,109,
+excluded_EC1,28,
+gitops_studies_IC1,81,
+excluded_EC6_research_focus,61,kept as contextual background
+included_total_IC7,20,
+included_tier_A,15,
+included_tier_B,5,
