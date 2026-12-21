@@ -17,6 +17,7 @@ import sys
 WIDTH, TOP, PANEL = 1000, 64, 330
 LEFT, RIGHT, UP, DOWN = 78, 28, 44, 56
 SERIES = (("replicas", "replicas wanted", (31, 119, 180), 4), ("ready", "ready", (44, 160, 44), 3), ("available", "available", (214, 39, 40), 2))
+PODS = ("status_replicas", "pods that exist", (230, 120, 20), 1)
 MARKS = {"drift_detected": "detected", "manual_action": "manual action", "drift_corrected": "corrected"}
 FAULTS = ("bad-image", "invalid-manifest", "api-outage")
 FAULT_MARKS = {"change_detected": "change detected", "apply_finished": "sync finished", "fault_reported": "fault reported", "outage_started": "node paused", "outage_ended": "node resumed",
@@ -45,6 +46,16 @@ def read_run(d):
         with open(path) as f:
             events = [json.loads(line) for line in f if line.strip()]
     return rows, events
+
+
+def series_of(scenario=""):
+    """The series of a figure: a fault also draws the pods that exist (`status.replicas`), the one that a bad release leaves crash-looping next to the ready one."""
+    return SERIES + (PODS,) if scenario in FAULTS else SERIES
+
+
+def position(x, x_min, x_max, left, right):
+    """Where `x` of the axis (seconds, from `x_min` to `x_max`) is drawn between the pixel columns `left` and `right`."""
+    return left + (right - left) * (x - x_min) / (x_max - x_min)
 
 
 def axis_label(scenario=""):
@@ -77,7 +88,7 @@ def layout(rows, events, scenario=""):
     if not rows:
         raise ValueError("a run without samples cannot be drawn")
     base = baseline_tag(rows, scenario)
-    series = {name: [(r["seconds"], r[name]) for r in rows if r[name] is not None] for name, *_ in SERIES}
+    series = {name: [(r["seconds"], r[name]) for r in rows if r[name] is not None] for name, *_ in series_of(scenario)}
     bands = runs_of(rows, lambda r: "deployment absent" if r["state"] == "absent" else ("another image" if r["state"] == "present" and r["tag"] != base else None))
     bands.sort(key=lambda b: b[1])
     marks = []
@@ -85,7 +96,7 @@ def layout(rows, events, scenario=""):
     if scenario in FAULTS and rows[0].get("utc"):
         t0 = seconds_of(rows[0]["utc"]) - rows[0]["seconds"]
         at = {e["event"]: round(seconds_of(e["ts"]) - t0, 3) for e in reversed(events) if e["event"] in FAULT_MARKS}
-        marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)
+        marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())
         if "outage_started" in at and "outage_ended" in at:
             bands.append(("node paused", at["outage_started"], at["outage_ended"]))
     elif injected:
@@ -93,7 +104,8 @@ def layout(rows, events, scenario=""):
         marks = [(round(seconds_of(e["ts"]) - t0, 3), MARKS[e["event"]]) for e in events if e["event"] in MARKS]
     bands.sort(key=lambda b: b[1])
     top = max([v for pts in series.values() for _, v in pts] + [1])
-    return {"series": series, "bands": bands, "marks": marks, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top, "axis": axis_label(scenario)}
+    x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "node paused"])
+    return {"series": series, "bands": bands, "marks": marks, "x_min": x_min, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top, "axis": axis_label(scenario)}
 
 
 def ticks(x_max, n=5):
@@ -116,7 +128,7 @@ def font(size):
 
 
 def render(panels, title, path):
-    """One panel per run: step lines of the three series, the bands where the image was another or the Deployment was gone, the marks of the events."""
+    """One panel per run: step lines of the series (the fourth only for a fault), the bands where the image was another or the Deployment was gone, the marks of the events."""
     from PIL import Image, ImageDraw
     img = Image.new("RGB", (WIDTH, TOP + PANEL * len(panels)), (255, 255, 255))
     d = ImageDraw.Draw(img)
@@ -125,10 +137,10 @@ def render(panels, title, path):
     for i, (label, lay) in enumerate(panels):
         y0 = TOP + i * PANEL
         x_lo, x_hi, y_lo, y_hi = LEFT, WIDTH - RIGHT, y0 + UP, y0 + PANEL - DOWN
-        x_max, y_max = max(lay["x_max"], 1.0), lay["y_max"] + 1
+        x_min, x_max, y_max = lay.get("x_min", 0.0), max(lay["x_max"], 1.0), lay["y_max"] + 1
 
         def px(x):
-            return x_lo + (x_hi - x_lo) * x / x_max
+            return position(x, x_min, x_max, x_lo, x_hi)
 
         def py(v):
             return y_hi - (y_hi - y_lo) * v / y_max
@@ -146,7 +158,8 @@ def render(panels, title, path):
             d.line([px(x), y_hi, px(x), y_hi + 4], fill=(120, 120, 120))
             d.text((px(x) - 12, y_hi + 7), text, fill=(60, 60, 60), font=small)
         d.text((x_lo + (x_hi - x_lo) // 2 - 90, y_hi + 28), lay.get("axis", axis_label()), fill=(60, 60, 60), font=small)
-        for name, text, colour, width in SERIES:
+        drawn = [s for s in SERIES + (PODS,) if s[0] in lay["series"]]
+        for name, text, colour, width in drawn:
             pts, line = lay["series"][name], []
             for j, (x, v) in enumerate(pts):
                 if j:
@@ -157,7 +170,7 @@ def render(panels, title, path):
         for x, text in lay["marks"]:
             d.line([px(x), y_lo, px(x), y_hi], fill=(80, 80, 80), width=1)
             d.text((min(px(x) + 3, x_hi - 90), y_lo + 18 + 14 * (len(text) % 3)), text, fill=(40, 40, 40), font=small)
-        for k, (name, text, colour, width) in enumerate(SERIES):
+        for k, (name, text, colour, width) in enumerate(drawn):
             d.line([x_hi - 150, y0 + 14 + 16 * k, x_hi - 126, y0 + 14 + 16 * k], fill=colour, width=width)
             d.text((x_hi - 120, y0 + 7 + 16 * k), text, fill=(40, 40, 40), font=small)
     img.save(path)
