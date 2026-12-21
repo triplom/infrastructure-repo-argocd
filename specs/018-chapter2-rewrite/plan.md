@@ -3,7 +3,7 @@
 **Branch**: `018-chapter2-rewrite` | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md) | **Issue**: #18 | **Depends on**: `016-slr-rerun` (the study data), `docs/research-design.md`
 
 ## Summary
-Chapter 2 of the thesis copy `122279-Marcel-Martins-MSc-2025-v14-SLR.docx` is rebuilt (the original v13 stays untouched) by `slr/scripts/ch2.py`, which runs inside `gen_doc.py` after the SLR section of Chapter 3. Four sections: 2.1 GitOps and ArgoCD (background), 2.2 Related Work (two case studies, evidence by research question, practitioner reports, summary), 2.3 Comparative Overview of GitOps Tooling, 2.4 Research Gaps and Opportunities. The text cites the 25 studies by reference numbers [18] and [31]-[54] and four documents [55]-[58]. The evidence (claims map, reference map, text export, figure map, source check) is generated from the study PDFs and committed under `evidence/`.
+Chapter 2 of the thesis copy `122279-Marcel-Martins-MSc-2025-v14-SLR.docx` is rebuilt (the original v13 stays untouched) by `slr/scripts/ch2.py`, which runs inside `gen_doc.py` after the SLR section of Chapter 3, followed by `slr/scripts/post.py` (citations of the removed sources, figure renumbering, cached table-of-contents entries). Four sections: 2.1 GitOps and ArgoCD (background), 2.2 Related Work (two case studies, evidence by research question, practitioner reports, summary), 2.3 Comparative Overview of GitOps Tooling, 2.4 Research Gaps and Opportunities. The text cites the 25 studies by reference numbers [18] and [31]-[54] and four documents ([55]-[57] and [13]). The evidence (claims map, reference map, text export, figure map, source check) is generated from the study PDFs and committed under `evidence/`.
 
 ## Evidence plan (written first, `docs/evidence.md`)
 | # | Evidence | Produced by | Thesis location | Claim |
@@ -11,8 +11,8 @@ Chapter 2 of the thesis copy `122279-Marcel-Martins-MSc-2025-v14-SLR.docx` is re
 | E1 | `claims-map.csv`: 50 claims (46 from the study PDFs with page and excerpt, 4 from web documents with URL), each with the location in Chapter 2 | `slr/scripts/claims_locate.py` (regular expression per claim, searched in the PDF text) + the 4 web rows | Ch. 2, all tables | Every number of the chapter is in a source |
 | E2 | `reference-map.csv`: study, reference number, decision, score | `slr/scripts/fulltext.py`, `ch2_refs.py` | Table 1a | The 25 studies and their numbers |
 | E3 | `chapter2.md`: the chapter as generated, for review without Word | `slr/scripts/export_chapter2_md.py` | Ch. 2 | What the `.docx` says |
-| E4 | `checks/check_chapter2.py --self-test` output: nine rules, nine deliberate defects caught | the script | Appendix E (protocol) | The chapter is internally consistent (citations, references, captions, bookmarks, SEQ counts, numbers in the map) |
-| E5 | `figure-map.md` and `fig_ch2_cases.png` | `slr/scripts/chart_ch2.py` | Figure 7a | Reported results of the two case studies |
+| E4 | `checks/check_chapter2.py --self-test` output: twelve rules, twelve deliberate defects caught | the script | Appendix E (protocol) | The chapter is internally consistent (citations, references, captions, bookmarks, SEQ counts, numbers in the map) |
+| E5 | `figure-map.md` and `fig_ch2_cases.png` | `slr/scripts/chart_ch2.py` | Figure 5 | Reported results of the two case studies |
 | E6 | `case-source-check.md` | the assistant's check of [11], [12], [13] | Ch. 2 section 2.2.4 | Which practitioner sources could not be verified |
 | E7 | Build manifest (below) | `sha256sum`, tool versions | none | Which file the evidence belongs to |
 
@@ -31,9 +31,9 @@ Python, python-docx and matplotlib (the `.docx` is edited in place at the XML le
 - **d7 DORA thresholds come from the 2018 report [55]**, not from the book [23] that the v13 text cited; the text says that later editions use another lead-time threshold.
 - **d8 Numbers of S11 come from its results section.** The summary of the paper says the memory footprints of ArgoCD and Flux are similar and that Flux is faster; its results give 520 MB against 120 MB and a slightly faster ArgoCD. Both are stated.
 - **d9 S25 is read as confounded**: its table compares a monolith with microservices managed by GitOps and ArgoCD, so the 45% is not an effect of ArgoCD alone. S05's polling figures concern cloud resources (Crossplane), not Kubernetes drift; its Kubernetes figures are separate.
-- **d10 Plain-text captions** (Table 1a-1e, Figure 7a) so that no SEQ number moves; consequence OQ3.
-- **d11 References [31]-[58] are hand-formatted** from the publisher PDFs and the RIS file (`slr/included-studies.ris`); authors with a single-letter family name in the RIS (Senthilkumar S. et al., Saikiran Reddy J. et al.) are written as printed in the paper.
-- **d12 Practitioner reports stay, flagged**, because the assistant cannot prove them wrong, only unverifiable; the owner decides (OQ1).
+- **d10 Captions.** Table 1a-1e are plain text (no table number moves; OQ3 agreed, conversion in #26). The figure of Chapter 2 is a SEQ figure (Figure 5) because Figures 5-7 are deleted and all later figure numbers move by -2 (script `post.py`).
+- **d11 References [31]-[57] are hand-formatted and checked against Crossref** from the publisher PDFs and the RIS file (`slr/included-studies.ris`); authors with a single-letter family name in the RIS (Senthilkumar S. et al., Saikiran Reddy J. et al.) are written as printed in the paper.
+- **d12 Practitioner reports deleted** (owner's decision, OQ1): section, Figures 5-7, references [11]-[13] and all citations. The freed numbers hold [11] Kitchenham and Charters, [12] Page et al. and [13] CDF (Jenkins X), so that no later number changes.
 
 ## Risks
 - **R1** Hand-typed numbers (Tables 1b-1e) could differ from the paper: C5 ties the key numbers to the claims map; the owner should spot-check five rows.
@@ -42,4 +42,4 @@ Python, python-docx and matplotlib (the `.docx` is edited in place at the XML le
 - **R4** S24 is a journal of limited visibility whose reference list contains unrelated papers; its statements are used as qualitative and marked as such.
 
 ## Deviations from the evidence plan
-The checks (E4) were written after the first complete draft of the text, not before it, because the draft was produced in the same working session as the SLR full-text assessment. They were run on the final `.docx` and each rule has a deliberate defect that they catch.
+The rules C10 to C12 (removed sources, consecutive figure numbers, figure mentions) were added with the owner's decision to delete the practitioner reports. The checks (E4) were written after the first complete draft of the text, not before it, because the draft was produced in the same working session as the SLR full-text assessment. They were run on the final `.docx` and each rule has a deliberate defect that they catch.

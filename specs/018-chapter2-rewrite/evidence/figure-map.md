@@ -7,6 +7,7 @@
 | Table 1c | Ch. 2 section 2.2.2 | `ch2.py` | claims Q11a-Q11j | Benchmark of ArgoCD, FluxCD, ConfigSync |
 | Table 1d | Ch. 2 section 2.2.3 | `ch2.py` | claims Q23a-Q23d, Q04a, Q05a-Q05e, Q36a-Q36d, Q08a, Q25a, Q03a, Q13a-Q13c, Q10a, Q09a, Q11d | Quantitative results by research question |
 | Table 1e | Ch. 2 section 2.3 | `ch2.py` | claims D01, D02, Q11b, Q11d, Q11j, Q24a-Q24c, Q09a | ArgoCD and FluxCD in the literature |
-| Figure 7a | Ch. 2 section 2.2.5 | `slr/scripts/chart_ch2.py` -> `evidence/fig_ch2_cases.png` | panel (a) Q22e; panels (b), (c) Q11b, Q11d | Reported results of the two case studies |
-| Figures 5, 6, 7 | Ch. 2 section 2.2.4 | unchanged from v13 (the author's) | none | **Source not verified**, see `case-source-check.md` |
+| Figure 5 (SEQ field) | Ch. 2 section 2.2.4 | `slr/scripts/chart_ch2.py` -> `evidence/fig_ch2_cases.png` | panel (a) Q22e; panels (b), (c) Q11b, Q11d | Reported results of the two case studies |
+| Figures 5, 6, 7 of v13 | removed | - | - | Practitioner reports deleted by the owner, see `case-source-check.md`; later figures renumbered by -2 |
 | Table 2f, 2h (Ch. 3) | Ch. 3 | `gen_doc.py` | `slr/quality-assessment.csv` | Unchanged by this spec, except the sentence that points to Table 1a |
+| Figures 10a-10d (Ch. 3) | Ch. 3 | `gen_doc.py` | `slr/` | Now Figures 8a-8d (plain-text captions follow the renumbered SEQ Figure 8, the PRISMA flow) |

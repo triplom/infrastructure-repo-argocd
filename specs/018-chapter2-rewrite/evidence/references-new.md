@@ -1,7 +1,10 @@
-# References added by spec 018 ([31]-[58])
+# References added by spec 018 ([11]-[13] and [31]-[57])
 
-Hand-formatted in IEEE style from the publisher PDFs and the RIS file; to be replaced by the Zotero export of issue #25 (T10). Study S20 is the existing reference [18].
+Hand-formatted in IEEE style from the publisher PDFs and the RIS file, and checked against the Crossref record of each DOI (authors, title, venue, pages, year; 2026-12-21). To be replaced by the Zotero export of issue #25 (T10). Study S20 is the existing reference [18]. [11] and [12] (Kitchenham and Charters; Page et al.) fill the places of the removed practitioner sources and are cited in Chapter 3; [13] fills the third place.
 
+- [11] B. Kitchenham and S. Charters, ‘Guidelines for performing systematic literature reviews in software engineering’, EBSE Technical Report EBSE-2007-01, Keele University and Durham University, version 2.3, 2007.
+- [12] M. J. Page et al., ‘The PRISMA 2020 statement: an updated guideline for reporting systematic reviews’, BMJ, vol. 372, p. n71, Mar. 2021, doi: 10.1136/bmj.n71.
+- [13] Continuous Delivery Foundation, ‘Jenkins X joins the CDF’, CD Foundation Blog, Mar. 12, 2019. Available: https://cd.foundation/blog/2019/03/12/jenkins-x-joins-the-cdf. [Accessed: Dec. 21, 2026].
 - [31] L. Suri, ‘Architecting Resilient Cloud-Native Financial Systems: SLA-Driven Multi-Cluster Orchestration, GitOps Automation, and Observability at Scale’, in 2026 IEEE Conference on Generative AI for Secure Systems (GAISS), 2026, pp. 1–6, doi: 10.1109/GAISS66401.2026.11779595.
 - [32] V. Lakhnakiya, ‘Automating Multi-Cloud Deployments at Scale Using an Advanced GitOps Framework’, in 2026 IEEE 5th International Conference on AI in Cybersecurity (ICAIC), 2026, pp. 1–5, doi: 10.1109/ICAIC67076.2026.11395682.
 - [33] S. R. Bobbala, ‘Cloud-Native Platform Engineering for Microservices: An End-To-End Devops Approach with GitOps and Infrastructure as Code’, in Lecture Notes in Networks and Systems, Springer, 2026, pp. 353–363, doi: 10.1007/978-3-032-28616-1_28.
@@ -29,4 +32,3 @@ Hand-formatted in IEEE style from the publisher PDFs and the RIS file; to be rep
 - [55] DORA, ‘2018 Accelerate State of DevOps: Strategies for a New Economy’, Google Cloud, 2018. Available: https://dora.dev/research/2018/dora-report/2018-dora-accelerate-state-of-devops-report.pdf. [Accessed: Dec. 21, 2026].
 - [56] Argo Project, ‘FAQ: How often does Argo CD check for changes to my Git or Helm repository?’, Argo CD Documentation. Available: https://argo-cd.readthedocs.io/en/stable/faq/. [Accessed: Dec. 21, 2026].
 - [57] Flux Project, ‘Git Repositories’, Flux Documentation. Available: https://fluxcd.io/flux/components/source/gitrepositories/. [Accessed: Dec. 21, 2026].
-- [58] Continuous Delivery Foundation, ‘Jenkins X joins the CDF’, CD Foundation Blog, Mar. 12, 2019. Available: https://cd.foundation/blog/2019/03/12/jenkins-x-joins-the-cdf. [Accessed: Dec. 21, 2026].

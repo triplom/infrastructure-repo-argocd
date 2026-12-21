@@ -112,6 +112,13 @@ def add_run(p, text, b=False, i=False, hl=False):
     p.append(r)
 
 
+def ref_link(num):
+    h = OxmlElement('w:hyperlink'); h.set(qn('w:history'), '1'); h.set(qn('w:anchor'), '_ref_%d' % num)
+    r = OxmlElement('w:r'); rp = OxmlElement('w:rPr'); rs = OxmlElement('w:rStyle'); rs.set(qn('w:val'), 'Hyperlink'); rp.append(rs); r.append(rp)
+    t = OxmlElement('w:t'); t.text = '[%d]' % num; r.append(t); h.append(r)
+    return h
+
+
 def para(tpl, parts, italic=False):
     p = copy.deepcopy(T[tpl])
     clear_runs(p)
@@ -119,6 +126,9 @@ def para(tpl, parts, italic=False):
         parts = [(parts, {})]
     for text, fmt in parts:
         fmt = dict(fmt)
+        if 'ref' in fmt:
+            p.append(ref_link(fmt['ref']))
+            continue
         if italic:
             fmt.setdefault('i', True)
         add_run(p, text, **fmt)
@@ -237,8 +247,8 @@ HL = lambda t: (t, {'hl': True})
 # =============================== CONTENT ===============================
 para('body', [
     ('The process was conducted based on the Research Questions previously defined in Chapter 1, with a focus on English and Portuguese literature to ensure a diverse yet relevant selection of studies. The review was re-run on %s to obtain an up-to-date view of the field. It follows the guidelines for systematic reviews in software engineering ' % DATE_LONG, {}),
-    HL('[add reference: Kitchenham and Charters]'),
-    (' and the study flow is reported according to the PRISMA 2020 statement ', {}), HL('[add reference: Page et al.]'),
+    ('[11]', {'ref': 11}),
+    (' and the study flow is reported according to the PRISMA 2020 statement ', {}), ('[12]', {'ref': 12}),
     ('. A single date range was adopted for every database, namely publications from 1 January 2019 to 31 December 2026, in order to reflect the recent advancements and trends in GitOps and cloud-native computing. To ensure precision, nine fully parenthesised search strings were formulated (seven in English and two in Portuguese), using Boolean operators with GitOps and Argo CD as central themes and one variant for each research theme: DevOps and continuous deployment, pull-based and push-based delivery, configuration drift, security, scalability and OpenGitOps.', {})])
 end_p.addprevious(keep_el)
 
@@ -444,6 +454,7 @@ para('concl', '')
 para('concl', "This research aims to address these gaps by proposing innovative solutions, focusing on enhancing Argo CD's security, scalability, and operational efficiency, and validating these improvements through practical implementations. These efforts will contribute to advancing GitOps practices and supporting organisations in achieving more reliable and efficient deployment pipelines.")
 
 exec(compile(open('ch2.py').read(), 'ch2.py', 'exec'))
+exec(compile(open('post.py').read(), 'post.py', 'exec'))
 
 doc.save(OUT)
 print('saved', OUT, 'A=%d B=%d' % (len(A), len(Bt)))

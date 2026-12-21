@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft, implemented; waiting for the owner's review
+**Status**: Implemented; owner's answers of 2026-12-21 applied (see Decisions); waiting for the owner's review of the pull request
 
 **Input**: Issue triplom/infrastructure-repo-argocd#18 (T3 *Chapter 2 rewrite from the SLR synthesis*); the SLR re-run #16 (25 studies assessed in full text, 15 in the synthesis); `docs/research-design.md` (accepted 2026-12-07: RQ1 to RQ3, treatments PUSH, PULL-POLL, PULL-HOOK); the owner's instruction of 2026-12-21: *rewrite and update the entire Chapter 2 on the 25 papers and use S22 and S11 as the related-work case studies*.
 
@@ -27,7 +27,7 @@ As the author, defending the thesis, I want each study and each number in Chapte
 ### User Story 2 - S22 and S11 are the two related-work case studies (Priority: P1)
 As the author I want the two studies closest to my research developed as case studies (context, method, results, limitations, relevance), so that Chapter 2 replaces the three unverifiable cases of v13 by two that were read in full.
 
-**Independent Test**: section 2.2.1 (S22, Georgian company) and 2.2.2 (S11, ArgoCD/FluxCD/ConfigSync) each have the five parts; Tables 1b and 1c carry the numbers; Figure 7a recaps them.
+**Independent Test**: section 2.2.1 (S22, Georgian company) and 2.2.2 (S11, ArgoCD/FluxCD/ConfigSync) each have the five parts; Tables 1b and 1c carry the numbers; Figure 5 recaps them.
 
 **Acceptance Scenarios**:
 1. **Given** S22, **then** Table 1b has the six before/after metrics of its Table 6, the limitations that the authors state and the ones that the assistant adds (one organisation, no control group, no statistical test).
@@ -42,14 +42,14 @@ As the author I want the chapter organised by RQ1 (push against pull: speed and 
 | Issue #18 checklist item | Requirement | State |
 |---|---|---|
 | Structure: DevOps/CI-CD, GitOps (OpenGitOps v1.0.0), Kubernetes, ArgoCD architecture (polling/webhook, reconciliation), push vs pull, DORA | FR-002 | done (2.1, 2.3) |
-| Case studies kept only if sources are verifiable (check [13]) | FR-005 | S22 and S11 verified from the PDFs; [11], [12], [13] **not verifiable by the assistant**: kept with a yellow note, owner decision OQ1 |
+| Case studies kept only if sources are verifiable (check [13]) | FR-005 | S22 and S11 verified from the PDFs; [11], [12], [13] could not be verified and the **owner decided to delete them** (section, Figures 5-7, references and every citation) |
 | Gaps consistent with the SLR and the contribution | FR-006 | done (2.4) |
-| Tooling table captioned; Jenkins X is a CD Foundation project; ArgoCD vs Flux wording (both poll by default and support webhooks) | FR-007 | done (Table 1e, text); the caption is plain text, see OQ3 |
+| Tooling table captioned; Jenkins X is a CD Foundation project; ArgoCD vs Flux wording (both poll by default and support webhooks) | FR-007 | done (Table 1e, text); the caption is plain text, to be converted in the formatting pass #26 (OQ3, agreed) |
 | Paragraph split mid-sentence fixed; DORA thresholds cited to the State of DevOps report | FR-008 | done (one paragraph, [55]) |
 
 ### Edge Cases
 - A study cited by the thesis already (S20 is reference [18], Garg et al.): it keeps its number; the new numbers are [31] to [54] and the documents [55] to [58].
-- Deleting the practitioner reports changes SEQ figure numbers (Figures 5 to 7): see `evidence/case-source-check.md`.
+- Deleting the practitioner reports removes Figures 5 to 7 and moves every later figure number by -2: handled by `slr/scripts/post.py` and checked by C11 and C12 (see `evidence/case-source-check.md`).
 - A paper whose table is an image (S22, Table 6): read at 170 dpi, marked `manual-image` in the claims map.
 
 ## Requirements
@@ -58,24 +58,24 @@ As the author I want the chapter organised by RQ1 (push against pull: speed and 
 - **FR-001**: Chapter 2 cites each of the 25 studies assessed in full text, by reference number, and identifies the 10 below the quality threshold (9 quality, 1 EC6) as background. Table 1a lists them.
 - **FR-002**: Section 2.1 covers DevOps and CI/CD, GitOps with the OpenGitOps 1.0.0 principles, Kubernetes, the architecture of ArgoCD with change detection (default polling of 3 minutes, webhooks; Flux interval and receivers), push-based against pull-based delivery, and benefits and challenges. Section 2.3 covers the DORA metrics with the thresholds of the 2018 State of DevOps report.
 - **FR-003**: Chapter 2 is organised by RQ1, RQ2 and RQ3 of `docs/research-design.md`.
-- **FR-004**: Section 2.2 develops S22 [51] and S11 [41] as case studies (context, method, results, limitations, relevance) with Tables 1b and 1c, and Figure 7a.
-- **FR-005**: Practitioner reports whose source cannot be verified are flagged in the text for the owner (yellow note); no unverified number is added.
+- **FR-004**: Section 2.2 develops S22 [51] and S11 [41] as case studies (context, method, results, limitations, relevance) with Tables 1b and 1c, and Figure 5.
+- **FR-005**: The practitioner reports whose sources could not be verified ([11], [12], [13] of v13) are deleted, with their section, Figures 5 to 7, their references and every citation of them in the thesis; the statements that they supported outside Chapter 2 (Chapters 3 and 7) are supported by studies of the SLR instead.
 - **FR-006**: Section 2.4 states one gap per objective O1 to O6 and one for the quality of the evidence, each with the studies that show it.
 - **FR-007**: The tool comparison (Table 1e) rests on sources: measured values of S11, qualitative statements of S24, documentation of Argo CD and Flux, S09 for constrained networks. It states that both tools poll by default and accept webhooks, and that Jenkins X belongs to the CD Foundation.
 - **FR-008**: The DORA paragraph is one paragraph (the v13 text was split mid-sentence) and its thresholds are cited to the 2018 report [55], with the note that later editions use another lead-time threshold.
-- **FR-009**: New references [31] to [58] are in the reference list in IEEE style, each with the bookmark `_ref_N` that the citations link to.
-- **FR-010**: No SEQ field is added or removed; the new captions (Table 1a-1e, Figure 7a) are plain text, as those of the SLR (Table 2a-2h, Figure 10a-10d).
+- **FR-009**: New references are in the reference list in IEEE style, each with the bookmark `_ref_N` that the citations link to: [31] to [57] after [30], and [11], [12], [13] in the places of the removed sources ([11] Kitchenham and Charters, [12] Page et al., which fill the placeholders of Chapter 3; [13] the CD Foundation post). The hand-formatted data were checked against Crossref.
+- **FR-010**: The only SEQ change is Figures 5-7 (removed) and the figure of Chapter 2 (added as Figure 5): 59 SEQ figures and 12 SEQ tables. The later figure numbers move by -2 everywhere (cached results, lists, plain-text mentions). The captions of the tables (Table 1a-1e) are plain text, as those of the SLR (Table 2a-2h, Figure 8a-8d, formerly 10a-10d).
 - **FR-011**: Every number of the text that carries a claim is in `evidence/claims-map.csv` with study, reference number, page, excerpt and verification mode.
-- **FR-012**: Chapter 3 is changed only where it contradicted Chapter 2: the S05 detection-time sentence now says "cloud resources", and one sentence points to Table 1a.
+- **FR-012**: Outside Chapter 2, the thesis changes only where it contradicted Chapter 2 or cited the removed sources: the S05 detection-time sentence now says "cloud resources"; one sentence points to Table 1a; the two placeholders cite [11], [12]; five citations of [11]/[12] in Chapters 3 and 7 are replaced (`evidence/case-source-check.md`); figure numbers are updated.
 
 ### Key Entities
 - **Study**: S01-S25 (SLR identifier), reference number, decision, score (`evidence/reference-map.csv`).
 - **Claim**: a number or statement of Chapter 2, its study, page and excerpt (`evidence/claims-map.csv`).
 
 ## Success Criteria
-- **SC-001**: `python3 checks/check_chapter2.py --self-test` passes (nine rules, nine deliberate defects caught).
+- **SC-001**: `python3 checks/check_chapter2.py --self-test` passes (twelve rules, twelve deliberate defects caught).
 - **SC-002**: 50 of 50 claims located (46 in PDFs: 45 as text and 1 as an image; 4 by URL).
-- **SC-003**: The `.docx` converts to PDF with LibreOffice and Chapter 2 tables fit the page; SEQ counts are 61 and 12.
+- **SC-003**: The `.docx` converts to PDF with LibreOffice and Chapter 2 tables fit the page; SEQ counts are 59 and 12.
 - **SC-004**: The owner reads `evidence/chapter2.md` (about 6 800 words with tables) and the 7 open questions below.
 
 ## Assumptions
@@ -86,11 +86,12 @@ As the author I want the chapter organised by RQ1 (push against pull: speed and 
 ## Out of Scope
 Chapter 1 (#17), the references in Zotero (#25), Chapters 7 and 8 (their citations of [11] and of "existing literature" are listed in plan.md, risk R3), the scripted `.docx` pipeline (#14) and any experiment.
 
-## Open questions for the owner
-- **OQ1** The practitioner reports [11], [12], [13]: keep with the note, delete (Figures 5-7 renumber), or replace (see `evidence/case-source-check.md`).
-- **OQ2** S01, S02 (2.5/6) and S10 (scheduled Ansible, not a pull controller): confirm the decisions.
-- **OQ3** The captions Table 1a-1e and Figure 7a are plain text, so they are **not in the automatic Lists of Tables and Figures** (the lists use `SEQ`). Issue #18 asks that the tooling table appear in the List of Tables. Converting them to SEQ renumbers every later table and figure; do it once, in the formatting pass T11 (#26), with the cross-references.
-- **OQ4** The v13 sentence "CNCF Annual Survey [28]" was removed: [28] is the GitOps principles whitepaper, not a survey. If a CNCF survey is wanted, add it as a reference.
-- **OQ5** Chapter 7 ("Comparison with Existing Literature") still cites [11] for "prior research"; it should cite the studies of this chapter (T8, #23).
-- **OQ6** The 2018 DORA thresholds were verified from excerpts of the report; check the page in the PDF (claim D03).
-- **OQ7** The GitHub Project item that the owner mentioned could not be read (the token lacks `read:project`); the work is tracked on issue #18.
+## Owner's answers (2026-12-21)
+- **OQ1** The practitioner reports [11], [12], [13]: **delete**, with the section, the figures and every citation. Done.
+- **OQ2** S01, S02 (2.5/6) and S10: **confirmed** (decisions unchanged).
+- **OQ3** (captions of Tables 1a-1e outside the automatic lists): **agreed**; the conversion to SEQ is part of the formatting pass T11 (#26). The figure of Chapter 2 is now a real SEQ figure, because the deletion of Figures 5-7 renumbers the figures anyway.
+- **OQ4** The sentence "CNCF Annual Survey [28]" stays removed: **agreed**.
+- **OQ5** Chapter 7 citations of [11]: **replaced** by studies of the SLR where they make sense with the text (see `evidence/case-source-check.md`). The rest of Chapter 7 is T8 (#23).
+- **OQ6** The page of the 2018 DORA thresholds: **page 14** of the report PDF ("Page No 14"; table "Aspect of Software Delivery Performance"; elite: lead time and time to restore under one hour, change failure rate 0-15%). Claim D03 updated.
+- **OQ7** The GitHub Project item: the token was refreshed with `read:project`; the board has one project, "MSc Thesis v14 Remediation", with issues #16 (SLR re-run, owner task, In Progress) and #18 (this task, Todo). Writing the Status field needs the `project` scope, which has not been granted; the status of #18 is to be moved to In Progress by the owner or after a further `gh auth refresh -s project`.
+- **References** ([11]-[13], [31]-[57]): the owner asked to replace them; the Zotero library cannot be read by the assistant, so the hand-formatted entries were checked against Crossref and the placeholders were filled. The Zotero export remains T10 (#25).

@@ -245,17 +245,8 @@ body_('The comparison that is central to this dissertation is rarely studied. On
 lead('Evidence below the quality threshold:')
 body_('Several studies that mention ArgoCD are useful as background but do not provide evidence, because they scored below 3 out of 6 in the full-text assessment. Suri [31] and Lakhnakiya [32] present reference architectures for financial institutions and multi-cloud environments, with ArgoCD for audit trails and rollback, and report DORA-style gains (for example a 45% lower change failure rate and an 85% lower MTTR in [32]) without describing the set-up or the data. Kurrewar et al. [42], Saikiran Reddy et al. [44] and Shrestha and Ray [45] describe pipelines or installations with ArgoCD, Helm, Jenkins and GitHub Actions, without measurements or with qualitative load tests only, and Gupta et al. [48] is an installation walkthrough for Flux. Kormaník and Porubän [46], Koren et al. [47] and Garg et al. [18] are overviews or domain applications (education, manufacturing and MLOps). Şermet and Adak [37] benchmark a DevOps toolchain that includes ArgoCD across three cloud providers, but ArgoCD is only one component and its efficiency is not isolated.')
 
-# ---- practitioner reports (original three cases, condensed; sources to be verified by the owner)
-sub_heading('Practitioner Reports Outside the Systematic Review')
-body_('Three further reports were identified outside the systematic search. They are kept as context, because they describe ArgoCD in practice, but they do not provide a measurement protocol. ##The assistant could not verify the three sources (only the abstract of [11] is accessible; [12] was not found in the repository of the university; [13] is on a platform that blocks access). The author must check each against its full text and delete the report that cannot be confirmed, together with its figures.##')
-body_('**Financial services company.** Chittibala [11] describes a financial services company that suffered from inconsistent environments, manual and error-prone deployment workflows and little visibility of application state. After adopting GitOps with ArgoCD, which keeps the cluster aligned with the declarative state in Git, the report attributes to the change fewer manual interventions, a higher deployment frequency (Figure 5), better security through pull request review, and less downtime through automated rollback.')
-insert(keep['f5p']); insert(keep['f5c'])
-body_('**Distributed Systems Laboratory at UFCG.** A bachelor thesis [12] installed ArgoCD on a kubeadm cluster of the Laboratory of Distributed Systems at the Federal University of Campina Grande to keep the desired and actual state of the applications aligned. It reports more consistent updates and fewer errors, but, as the author states, no specific measurements were made. The difficulties were network configuration during the installation and the learning curve of GitOps and ArgoCD.')
-body_('**Apache Airflow on AKS.** Mukaj [13] describes a data-engineering team that provisioned an Azure Kubernetes Service cluster with Terraform, deployed Apache Airflow with Helm charts and used ArgoCD to synchronise the changes from Git (Figures 6 and 7). Git served as the source of truth for tracking and reverting changes. The scalability and high availability reported belong to Kubernetes itself and are not effects of ArgoCD.')
-insert(keep['f6p']); insert(keep['f6c']); insert(keep['f7p']); insert(keep['f7c'])
-
 sub_heading('Summary of the Related Work')
-body_('The two case studies and the other studies lead to four observations, which Figure 7a recaps for the two case studies.')
+body_('The two case studies and the other studies lead to four observations, which Figure §5§ recaps for the two case studies.')
 bul([
     'Where ArgoCD is measured against manual delivery, the improvements are large: rollouts are 81% faster [52], recovery is 80% shorter and rollback about 92% shorter [51]. Against a push-based pipeline, only one study provides a number [52].',
     'Drift is corrected within minutes when a reconciliation loop is active, and the detection time depends on the refresh or polling interval [35], [56]. The benefit over Ansible is clear for rollback and remediation but not for every drift type [43].',
@@ -263,11 +254,11 @@ bul([
     'The positive results are not universal. The longitudinal study [36] finds no change in the support load, and most of the favourable figures come from single organisations or from studies of low methodological quality.',
 ])
 picture('fig_ch2_cases.png', 16.0)
-caption('cap_fig', '7a', 'Reported results of the two case studies: (a) relative reduction of five operational metrics after adopting GitOps with ArgoCD [51]; (b) and (c) range of the median reconciliation time and of the median CPU use of three GitOps operators [41]')
+caption('cap_fig', '5', 'Reported results of the two case studies: (a) relative reduction of five operational metrics after adopting GitOps with ArgoCD [51]; (b) and (c) range of the median reconciliation time and of the median CPU use of three GitOps operators [41]', seq=True)
 
 # ------------------------------------------------------------------ 2.3 comparative overview
 insert(keep['cmp'])
-body_('Although this dissertation evaluates ArgoCD as the pull-based GitOps operator, the choice has to be placed in the tooling landscape. The literature compares ArgoCD, Flux and, less often, Jenkins X, which is pipeline-centric and a project of the Continuous Delivery Foundation and not of the CNCF [58], and Weaveworks tooling. The direct evidence is small: only Ghosh et al. [41] measure ArgoCD against Flux, and Ajayi et al. [53] compare the tools qualitatively from secondary sources. Table 1e collects what these studies and the documentation of the two tools report.')
+body_('Although this dissertation evaluates ArgoCD as the pull-based GitOps operator, the choice has to be placed in the tooling landscape. The literature compares ArgoCD, Flux and, less often, Jenkins X, which is pipeline-centric and a project of the Continuous Delivery Foundation and not of the CNCF [13], and Weaveworks tooling. The direct evidence is small: only Ghosh et al. [41] measure ArgoCD against Flux, and Ajayi et al. [53] compare the tools qualitatively from secondary sources. Table 1e collects what these studies and the documentation of the two tools report.')
 rows1e = [
     ['Change detection', 'polls Git every 3 min by default (120 s plus up to 60 s jitter); accepts webhooks', 'polls each GitRepository at the interval set in the object; accepts webhooks through receivers', '[56], [57], documentation'],
     ['Reconciliation time, single application', '0.5 to 0.8 s', '0.5 to 5 s', '[41], measured'],
@@ -282,7 +273,7 @@ rows1e = [
 ]
 table(['Aspect', 'ArgoCD', 'FluxCD', 'Source and type'], rows1e, [3.4, 4.7, 4.7, 2.6], aligns=['left', 'left', 'left', 'left'], sz=7.5)
 caption('cap_tab', '1e', 'ArgoCD and FluxCD in the literature reviewed')
-body_('The measured evidence shows ArgoCD and FluxCD to be close in latency, with ArgoCD slightly faster in reconciliation in the body of [41] and FluxCD lighter in CPU and memory use, while ConfigSync is heavier and less deterministic. The qualitative evidence [53] associates ArgoCD with large, automated and multi-cluster set-ups, at the price of a more demanding set-up, and Flux with simplicity. The remaining Flux studies are either a constrained-network application [39] or an installation walkthrough that did not reach the quality threshold [48], which uses the older //fluxctl// client. The table of tool features used in earlier versions of this section was replaced by this evidence-based comparison, because most of its entries could not be traced to a source and its statement that ArgoCD is event-driven and Flux polling-based is not correct: both poll by default and both accept webhooks.')
+body_('The measured evidence shows ArgoCD and FluxCD to be close in latency, with ArgoCD slightly faster in reconciliation in the body of [41] and FluxCD lighter in CPU and memory use, while ConfigSync is heavier and less deterministic. The qualitative evidence [53] associates ArgoCD with large, automated and multi-cluster set-ups, at the price of a more demanding set-up, and Flux with simplicity. The remaining Flux studies are either a constrained-network application [39] or an installation walkthrough that did not reach the quality threshold [48], which uses the older //fluxctl// client. It is worth stressing that ArgoCD is not purely event-driven and Flux is not purely polling-based: both poll by default and both accept webhooks.')
 body_('ArgoCD was selected for this study for four reasons. First, it is the tool of 12 of the 15 studies of the synthesis, so the claims that this dissertation tests are mostly about ArgoCD. Second, ArgoCD and Flux are both CNCF graduated projects, so the choice does not depend on project maturity. Third, ArgoCD offers native multi-cluster management, which the studies associate with large estates [53]. Fourth, the app-of-apps pattern directly supports the multi-environment governance requirements that are central to this research. Its reconciliation latency is also among the lowest in the one direct benchmark [41].')
 body_('The DORA metrics [23], that is deployment frequency, lead time for changes, mean time to recovery (MTTR) and change failure rate, provide the measurement foundation for the efficiency improvements investigated in this study. The 2018 State of DevOps report [55] describes elite performers as organisations that deploy on demand, with a lead time for changes under one hour, a time to restore service under one hour and a change failure rate between 0% and 15%; later editions of the report use a different lead-time threshold, so the thresholds depend on the edition. The results of this dissertation\'s evaluation are interpreted against the 2018 benchmark in Chapter 7. Several of the studies reviewed already use these measures, such as deployment frequency and time to recover [33], change failure rate and MTTR [32], and MTTR and deployment success rate in [51], which supports their use as the common vocabulary of the evaluation.')
 
@@ -306,13 +297,19 @@ bul([
     '**Integration with AI and machine learning:** AI can support predictive analytics and intelligent automation, for example the AI assistant that checks code and suggests tests in [38], the LLM-hosting platform of [52] and the machine-learning deployment pipelines reviewed in [18]. The evidence on Portuguese-language studies is also thin: the only one in the synthesis [50] is a qualitative case study.',
 ])
 
-# ------------------------------------------------------------------ references [31]-[58]
+# ------------------------------------------------------------------ references [11]-[13] (replace the removed practitioner sources) and [31]-[57]
 ref30 = find('[30]', i_ch3, 'Normal')
 anchor = ps[ref30]._p
+old_refs = {n: ps[find('[%d]' % n, i_ch3, 'Normal')]._p for n in (11, 12, 13)}
+anchor10 = ps[find('[10]', i_ch3, 'Normal')]._p
 tpl_ref = copy.deepcopy(ps[find('[1]', i_ch3, 'Normal')]._p)
 bid = [9500]
 for n in sorted(REFS):
     pre, venue, post = REFS[n]
+    if n <= 13:
+        anchor = old_refs[n].getprevious()
+    elif n == 31:
+        anchor = ps[ref30]._p
     p = copy.deepcopy(tpl_ref)
     for ch in list(p):
         if ch.tag != qn('w:pPr'):
@@ -333,4 +330,6 @@ for n in sorted(REFS):
         rpr.insert(0, rf)
     anchor.addnext(p)
     anchor = p
+    if n <= 13:
+        old_refs[n].getparent().remove(old_refs[n])
 print('chapter 2 rebuilt; references added:', len(REFS))

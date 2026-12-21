@@ -201,31 +201,9 @@ The comparison that is central to this dissertation is rarely studied. Only Thas
 
 Several studies that mention ArgoCD are useful as background but do not provide evidence, because they scored below 3 out of 6 in the full-text assessment. Suri [31] and Lakhnakiya [32] present reference architectures for financial institutions and multi-cloud environments, with ArgoCD for audit trails and rollback, and report DORA-style gains (for example a 45% lower change failure rate and an 85% lower MTTR in [32]) without describing the set-up or the data. Kurrewar et al. [42], Saikiran Reddy et al. [44] and Shrestha and Ray [45] describe pipelines or installations with ArgoCD, Helm, Jenkins and GitHub Actions, without measurements or with qualitative load tests only, and Gupta et al. [48] is an installation walkthrough for Flux. Kormaník and Porubän [46], Koren et al. [47] and Garg et al. [18] are overviews or domain applications (education, manufacturing and MLOps). Şermet and Adak [37] benchmark a DevOps toolchain that includes ArgoCD across three cloud providers, but ArgoCD is only one component and its efficiency is not isolated.
 
-#### Practitioner Reports Outside the Systematic Review
-
-Three further reports were identified outside the systematic search. They are kept as context, because they describe ArgoCD in practice, but they do not provide a measurement protocol. The assistant could not verify the three sources (only the abstract of [11] is accessible; [12] was not found in the repository of the university; [13] is on a platform that blocks access). The author must check each against its full text and delete the report that cannot be confirmed, together with its figures.
-
-Financial services company. Chittibala [11] describes a financial services company that suffered from inconsistent environments, manual and error-prone deployment workflows and little visibility of application state. After adopting GitOps with ArgoCD, which keeps the cluster aligned with the declarative state in Git, the report attributes to the change fewer manual interventions, a higher deployment frequency (Figure 5), better security through pull request review, and less downtime through automated rollback.
-
-[figure]
-
-*Figure 5 - The introduction of GitOps led to a monthly increase in the number of deployments from 2020 to 2021*
-
-Distributed Systems Laboratory at UFCG. A bachelor thesis [12] installed ArgoCD on a kubeadm cluster of the Laboratory of Distributed Systems at the Federal University of Campina Grande to keep the desired and actual state of the applications aligned. It reports more consistent updates and fewer errors, but, as the author states, no specific measurements were made. The difficulties were network configuration during the installation and the learning curve of GitOps and ArgoCD.
-
-Apache Airflow on AKS. Mukaj [13] describes a data-engineering team that provisioned an Azure Kubernetes Service cluster with Terraform, deployed Apache Airflow with Helm charts and used ArgoCD to synchronise the changes from Git (Figures 6 and 7). Git served as the source of truth for tracking and reverting changes. The scalability and high availability reported belong to Kubernetes itself and are not effects of ArgoCD.
-
-[figure]
-
-*Figure 6 - ArgoCD Integration with Cluster*
-
-[figure]
-
-*Figure 7 - Visualization of Airflow services deployed on the cluster*
-
 #### Summary of the Related Work
 
-The two case studies and the other studies lead to four observations, which Figure 7a recaps for the two case studies.
+The two case studies and the other studies lead to four observations, which Figure 5 recaps for the two case studies.
 
 - Where ArgoCD is measured against manual delivery, the improvements are large: rollouts are 81% faster [52], recovery is 80% shorter and rollback about 92% shorter [51]. Against a push-based pipeline, only one study provides a number [52].
 
@@ -237,11 +215,11 @@ The two case studies and the other studies lead to four observations, which Figu
 
 [figure]
 
-*Figure 7a - Reported results of the two case studies: (a) relative reduction of five operational metrics after adopting GitOps with ArgoCD [51]; (b) and (c) range of the median reconciliation time and of the median CPU use of three GitOps operators [41]*
+*Figure 5 - Reported results of the two case studies: (a) relative reduction of five operational metrics after adopting GitOps with ArgoCD [51]; (b) and (c) range of the median reconciliation time and of the median CPU use of three GitOps operators [41]*
 
 ### Comparative Overview of GitOps Tooling
 
-Although this dissertation evaluates ArgoCD as the pull-based GitOps operator, the choice has to be placed in the tooling landscape. The literature compares ArgoCD, Flux and, less often, Jenkins X, which is pipeline-centric and a project of the Continuous Delivery Foundation and not of the CNCF [58], and Weaveworks tooling. The direct evidence is small: only Ghosh et al. [41] measure ArgoCD against Flux, and Ajayi et al. [53] compare the tools qualitatively from secondary sources. Table 1e collects what these studies and the documentation of the two tools report.
+Although this dissertation evaluates ArgoCD as the pull-based GitOps operator, the choice has to be placed in the tooling landscape. The literature compares ArgoCD, Flux and, less often, Jenkins X, which is pipeline-centric and a project of the Continuous Delivery Foundation and not of the CNCF [13], and Weaveworks tooling. The direct evidence is small: only Ghosh et al. [41] measure ArgoCD against Flux, and Ajayi et al. [53] compare the tools qualitatively from secondary sources. Table 1e collects what these studies and the documentation of the two tools report.
 
 | Aspect | ArgoCD | FluxCD | Source and type |
 |---|---|---|---|
@@ -258,7 +236,7 @@ Although this dissertation evaluates ArgoCD as the pull-based GitOps operator, t
 
 *Table 1e - ArgoCD and FluxCD in the literature reviewed*
 
-The measured evidence shows ArgoCD and FluxCD to be close in latency, with ArgoCD slightly faster in reconciliation in the body of [41] and FluxCD lighter in CPU and memory use, while ConfigSync is heavier and less deterministic. The qualitative evidence [53] associates ArgoCD with large, automated and multi-cluster set-ups, at the price of a more demanding set-up, and Flux with simplicity. The remaining Flux studies are either a constrained-network application [39] or an installation walkthrough that did not reach the quality threshold [48], which uses the older fluxctl client. The table of tool features used in earlier versions of this section was replaced by this evidence-based comparison, because most of its entries could not be traced to a source and its statement that ArgoCD is event-driven and Flux polling-based is not correct: both poll by default and both accept webhooks.
+The measured evidence shows ArgoCD and FluxCD to be close in latency, with ArgoCD slightly faster in reconciliation in the body of [41] and FluxCD lighter in CPU and memory use, while ConfigSync is heavier and less deterministic. The qualitative evidence [53] associates ArgoCD with large, automated and multi-cluster set-ups, at the price of a more demanding set-up, and Flux with simplicity. The remaining Flux studies are either a constrained-network application [39] or an installation walkthrough that did not reach the quality threshold [48], which uses the older fluxctl client. It is worth stressing that ArgoCD is not purely event-driven and Flux is not purely polling-based: both poll by default and both accept webhooks.
 
 ArgoCD was selected for this study for four reasons. First, it is the tool of 12 of the 15 studies of the synthesis, so the claims that this dissertation tests are mostly about ArgoCD. Second, ArgoCD and Flux are both CNCF graduated projects, so the choice does not depend on project maturity. Third, ArgoCD offers native multi-cluster management, which the studies associate with large estates [53]. Fourth, the app-of-apps pattern directly supports the multi-environment governance requirements that are central to this research. Its reconciliation latency is also among the lowest in the one direct benchmark [41].
 
