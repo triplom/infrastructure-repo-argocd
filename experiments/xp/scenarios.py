@@ -12,7 +12,7 @@ different a person corrects it, when the treatment has an action for that. Nothi
 
 `bad_image` (013c): a release that the pipeline builds and verifies and that ends when LOG_LEVEL is debug, the level of the dev overlay; the treatment delivers it, the new pod never becomes ready
 and the old one keeps serving; the Deployment is sampled for a window and the report of the mechanism is read afterwards. `invalid_manifest` (013c): a manifest that the API server refuses; nothing
-may change in the cluster. `api_outage` (013c): the node of the cluster is paused when the treatment starts to deliver an ordinary change.
+may change in the cluster. `api_outage` (013c): the control plane of the cluster is paused when the treatment starts to deliver an ordinary change.
 
 The stages (`preflight`, `start`, `record_state`, `observe_start`, `finish`) are the only place the scenarios get their environment from.
 """
@@ -659,7 +659,7 @@ def invalid_manifest(ctx, drv, work, gh):
 
 
 def api_outage(ctx, drv, work, gh):
-    """The scenario `api-outage`: an ordinary change is delivered and the node of the cluster is paused when the treatment starts to deliver it; the pause also freezes what runs in the cluster."""
+    """The scenario `api-outage`: an ordinary change is delivered and the control plane of the cluster is paused when the treatment starts to deliver it; the worker nodes, and what runs on them, go on."""
     kube_before = preflight(ctx, drv, work)
     base_sha, base_tag = start(ctx, drv, work)
     record_state(ctx, drv, work, base_sha, base_tag)
@@ -678,7 +678,7 @@ def api_outage(ctx, drv, work, gh):
     ctx.out(f"committed to main: {change_sha}")
     files, lines = work.numstat(change_sha)
 
-    ctx.step(f"5. the real {drv.workflow} run starts; at the delivery moment the node of the cluster is paused for {OUTAGE_SECONDS} s")
+    ctx.step(f"5. the real {drv.workflow} run starts; at the delivery moment the control plane of the cluster is paused for {OUTAGE_SECONDS} s")
     run_id = gh.find_run(drv.workflow, change_sha)
     ctx.check(f"the change started a run of {drv.workflow}", run_id is not None)
     if run_id is None:

@@ -2410,15 +2410,15 @@ class PlotTests(unittest.TestCase):
 
     def test_the_marks_of_a_fault_are_counted_from_the_first_sample_and_the_axis_starts_at_the_earliest_of_them(self):
         lay = plot_samples.layout(self.fault_rows(), self.fault_events(), "bad-image")
-        self.assertEqual(lay["marks"], [(-2.0, "change detected"), (2.0, "node paused"), (4.0, "sync finished"), (5.0, "node resumed"), (7.5, "fault reported")])
+        self.assertEqual(lay["marks"], [(-2.0, "change detected"), (2.0, "control plane paused"), (4.0, "sync finished"), (5.0, "control plane resumed"), (7.5, "fault reported")])
         self.assertEqual((lay["x_min"], lay["x_max"]), (-2.0, 7.5))
 
     def test_the_axis_of_a_fault_reaches_back_to_the_pause_that_came_before_the_first_sample(self):
         events = [{"event": "change_detected", "ts": "2026-01-01T00:08:58.000Z"}, {"event": "outage_started", "ts": "2026-01-01T00:09:00.000Z"}, {"event": "outage_ended", "ts": "2026-01-01T00:10:00.000Z"},
                   {"event": "apply_finished", "ts": "2026-01-01T00:10:04.000Z"}]
         lay = plot_samples.layout(self.fault_rows(), events, "api-outage")
-        self.assertEqual(lay["marks"], [(-62.0, "change detected"), (-60.0, "node paused"), (0.0, "node resumed"), (4.0, "sync finished")])
-        self.assertIn(("node paused", -60.0, 0.0), lay["bands"])
+        self.assertEqual(lay["marks"], [(-62.0, "change detected"), (-60.0, "control plane paused"), (0.0, "control plane resumed"), (4.0, "sync finished")])
+        self.assertIn(("control plane paused", -60.0, 0.0), lay["bands"])
         self.assertEqual(lay["x_min"], -62.0)
 
     def test_a_fault_without_marks_starts_its_axis_at_the_first_sample_and_so_does_a_drift(self):
@@ -2444,12 +2444,12 @@ class PlotTests(unittest.TestCase):
     def test_the_marks_of_a_fault_are_counted_from_the_moment_the_first_row_was_zero_seconds_into_the_run(self):
         rows = [dict(r, seconds=r["seconds"] + 5.0) for r in self.fault_rows()]
         lay = plot_samples.layout(rows, self.fault_events(), "bad-image")
-        self.assertEqual(lay["marks"], [(3.0, "change detected"), (7.0, "node paused"), (9.0, "sync finished"), (10.0, "node resumed"), (12.5, "fault reported")])
-        self.assertIn(("node paused", 7.0, 10.0), lay["bands"])
+        self.assertEqual(lay["marks"], [(3.0, "change detected"), (7.0, "control plane paused"), (9.0, "sync finished"), (10.0, "control plane resumed"), (12.5, "fault reported")])
+        self.assertIn(("control plane paused", 7.0, 10.0), lay["bands"])
 
     def test_the_bands_of_a_fault_are_the_new_image_and_the_pause_of_the_node(self):
         lay = plot_samples.layout(self.fault_rows(), self.fault_events(), "bad-image")
-        self.assertEqual(lay["bands"], [("node paused", 2.0, 5.0), ("another image", 3.0, 7.0)])
+        self.assertEqual(lay["bands"], [("control plane paused", 2.0, 5.0), ("another image", 3.0, 7.0)])
 
     def test_a_fault_without_events_has_no_marks_and_no_pause(self):
         lay = plot_samples.layout(self.fault_rows(), [], "invalid-manifest")
@@ -2475,7 +2475,7 @@ class PlotTests(unittest.TestCase):
         except ImportError:
             self.skipTest("Pillow is not installed")
         series = {"replicas": [(0.0, 1), (50.0, 1)], "ready": [(0.0, 1), (50.0, 1)], "available": [(0.0, 1), (50.0, 1)], "status_replicas": [(0.0, 2), (50.0, 2)]}
-        lay = {"series": series, "bands": [("node paused", -50.0, 0.0)], "marks": [], "x_min": -50.0, "x_max": 50.0, "y_max": 2, "axis": "seconds from the first sample"}
+        lay = {"series": series, "bands": [("control plane paused", -50.0, 0.0)], "marks": [], "x_min": -50.0, "x_max": 50.0, "y_max": 2, "axis": "seconds from the first sample"}
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "f.png")
             plot_samples.render([("push", lay)], "api-outage", out)
@@ -3186,6 +3186,16 @@ class FaultDriverTests(unittest.TestCase):
         drv.delivery_moment(ctx, work, change, "77")
         self.assertGreaterEqual(ctx.clock.now() - t0, 40)
         self.assertLessEqual(ctx.clock.now() - t0, 43)
+
+    def test_pull_delivery_is_noticed_within_a_quarter_of_a_second_because_the_pause_follows_it_and_a_sync_lasts_a_second(self):
+        ctx, origin, work, drv = self.pull_world()
+        change = work.commit_change("app1", "run-9", "a change")
+        t0 = ctx.clock.now()
+        ctx.clock.at(6, lambda: origin.bot(NEW_TAG, f"chore: update dev image tags to {change} sources [skip ci]"))
+        ctx.clock.at(40.1, lambda: self.add_record(drv, sync_revision=work.origin_main()))
+        drv.delivery_moment(ctx, work, change, "77")
+        self.assertGreaterEqual(ctx.clock.now() - t0, 40.1)
+        self.assertLessEqual(ctx.clock.now() - t0, 40.1 + 0.3)
 
     def test_pull_delivery_of_a_commit_without_a_pipeline_is_the_first_record_that_names_the_commit_itself(self):
         ctx, origin, work, drv = self.pull_world()
@@ -4330,7 +4340,7 @@ DEFECTS = [
     ('the abort of a commit that starts no run looks for its run', 'scenarios.py', 'run_id = gh.find_run(drv.workflow, revert) if st.get("CHANGE_RUNS") != "0" else None', 'run_id = gh.find_run(drv.workflow, revert)'),
     ('the baseline of a fault is the last sample', 'plot_samples.py', 'present[0 if scenario in FAULTS else -1]', 'present[-1]'),
     ("the marks of a fault count from the first sample's time and not from the start of the run", 'plot_samples.py', 't0 = seconds_of(rows[0]["utc"]) - rows[0]["seconds"]', 't0 = seconds_of(rows[0]["utc"])'),
-    ('the pause of the node is not drawn', 'plot_samples.py', '            bands.append(("node paused", at["outage_started"], at["outage_ended"]))', '            pass'),
+    ('the pause of the node is not drawn', 'plot_samples.py', '            bands.append(("control plane paused", at["outage_started"], at["outage_ended"]))', '            pass'),
     ('the axis of a fault counts from the injection', 'plot_samples.py', 'return "seconds from the first sample" if scenario in FAULTS else "seconds after the injection"', 'return "seconds after the injection"'),
     ('the figure is laid out without the scenario of the run', 'plot_samples.py', 'layout(rows, events, res["scenario"])', 'layout(rows, events)'),
     ('the samples of a fault are summarised against the last sample', 'cell_tables.py', 'base = plot_samples.baseline_tag(rows, scenario)', 'base = plot_samples.baseline_tag(rows)'),
@@ -4339,13 +4349,14 @@ DEFECTS = [
     ("the defect gives no reason", "gitops.py", "logging.critical(", "logging.debug("),
     ("a drift draws the pods that exist too", "plot_samples.py", "return SERIES + (PODS,) if scenario in FAULTS else SERIES", "return SERIES + (PODS,)"),
     ("a fault does not draw the pods that exist", "plot_samples.py", "return SERIES + (PODS,) if scenario in FAULTS else SERIES", "return SERIES"),
-    ("the axis of a fault starts at the first sample whatever the marks", "plot_samples.py", 'x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "node paused"])', "x_min = 0.0"),
-    ("the axis does not reach back to the pause", "plot_samples.py", '[0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "node paused"])', "[0.0] + [m[0] for m in marks])"),
+    ("the axis of a fault starts at the first sample whatever the marks", "plot_samples.py", 'x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "control plane paused"])', "x_min = 0.0"),
+    ("the axis does not reach back to the pause", "plot_samples.py", '[0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "control plane paused"])', "[0.0] + [m[0] for m in marks])"),
     ("the position on the axis ignores the start of the axis", "plot_samples.py", "return left + (right - left) * (x - x_min) / (x_max - x_min)", "return left + (right - left) * x / x_max"),
     ("the panel is drawn without the start of the axis", "plot_samples.py", 'x_min, x_max, y_max = lay.get("x_min", 0.0),', "x_min, x_max, y_max = 0.0,"),
     ("the pods that exist are not drawn", "plot_samples.py", "drawn = [s for s in SERIES + (PODS,) if s[0] in lay[\"series\"]]", "drawn = list(SERIES)"),
     ("the marks of a fault inside the run only are kept", "plot_samples.py", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)"),
     ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
+    ("the watch is read once a second for the delivery moment of a pull", "drivers.py", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(0.25)", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(1)"),
 ]
 
 

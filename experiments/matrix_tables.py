@@ -25,7 +25,7 @@ PARAMETER_TEXT = {
     "bad_image_window_seconds": "how long after the delivery moment the Deployment is sampled for a bad release and the mechanism is left to report it: the 600 s of the progress deadline of a Deployment plus 300 s",
     "invalid_manifest_window_seconds": "how long after the delivery moment (push: after the dispatch) the Deployment is sampled for an invalid manifest: the retries of an Application take about 155 s of backoff plus the attempts",
     "quiet_seconds": "how long a treatment that does not start by itself is left alone after an invalid commit, to show that no run starts, before a person dispatches",
-    "outage_seconds": "how long the node of the throw-away cluster is paused: longer than the 20-s readiness probe of the push apply, shorter than the retry budget of an Application (about 155 s)",
+    "outage_seconds": "how long the control plane of the throw-away cluster is paused: longer than the 20-s readiness probe of the push apply, shorter than the retry budget of an Application (about 155 s)",
     "outage_recovery_seconds": "how long after the resume the API must answer and the changed image must run with a complete rollout (a run, a sync and the pods), or the cell says it did not recover",
 }
 

@@ -111,7 +111,7 @@
         "api-outage"
       ],
       "sub_spec": "013c",
-      "stimulus": "the node container of the throw-away cluster paused for a fixed time at the delivery moment of the treatment (push: the apply job has started; pull: the first record naming the new revision), during an `incremental-change`",
+      "stimulus": "the control-plane node container of the throw-away cluster (API server, etcd, scheduler, controller manager; the two worker nodes go on) paused for a fixed time at the delivery moment of the treatment (push: the apply job has started; pull: the first record of `app1-dev` naming the new revision), during an `incremental-change`",
       "push": "the apply fails or waits; the run is red and a person re-runs it (`docs/cd.md`, push: \"Git is ahead of the cluster\")",
       "pull": "ArgoCD retries and converges when the API is back (the retry policy is in `root-app/templates/_helpers.tpl`; the outcome is a hypothesis)",
       "recorded": "as above; the pause is recorded"

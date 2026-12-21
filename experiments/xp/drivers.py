@@ -540,7 +540,7 @@ class PullDriver(Driver):
         while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
             if ctx.clock.now() - t0 >= DELIVERY_LIMIT:
                 raise RuntimeError(f"no record of the watch names {revision[:7]} within {DELIVERY_LIMIT} s: ArgoCD did not notice the change")
-            ctx.clock.sleep(1)
+            ctx.clock.sleep(0.25)
         return ctx.clock.utc_ms()
 
     def collect_fault(self, ctx, work, change_sha, run_id, ts_push, conclusion, event="push", gaps=None):

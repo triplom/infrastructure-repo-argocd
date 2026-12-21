@@ -10,11 +10,12 @@ experiments/run.py --treatment pull-polling --scenario incremental-change --gith
 experiments/run.py --treatment pull-polling --scenario drift-scale --github --evidence DIR/drift-scale/pull-polling   # also: rollback, first-deploy, drift-edit, drift-delete
 experiments/run.py --treatment pull-polling --scenario bad-image --github --evidence DIR/bad-image/pull-polling       # also: invalid-manifest, api-outage
 experiments/tests/stimuli_check.sh --evidence DIR   # the two stimuli of 013c against docker and a throw-away cluster, before any real run
+experiments/tests/pause_check.sh --evidence DIR     # what the pause of the control plane does (the API stops, a pod on a worker goes on), before any real run of api-outage
 ```
 
 The scenarios the runner implements are `incremental-change` (013a), `rollback`, `first-deploy`, `drift-scale`, `drift-edit` and `drift-delete` (013b) and `bad-image`, `invalid-manifest` and `api-outage` (013c). The drifts and the first deploy commit nothing; in `push` they dispatch `deploy-apps` on `main` once, the manual action of a person; `pull-webhook` is not run for them (`docs/validation-matrix.md`, "Cells that are not run").
 
-The faults (013c) commit one stimulus and revert it (`restore()`): `bad-image` a release that the pipeline verifies and that ends when `LOG_LEVEL` is `debug`, the level of the dev overlay (the Deployment is sampled for `bad_image_window_seconds` from the delivery moment); `invalid-manifest` an `imagePullPolicy` that the API server refuses (nothing may change; in `push` nothing starts by itself, so a person dispatches after `quiet_seconds`); `api-outage` an ordinary change during which the node container of the cluster is paused for `outage_seconds` at the delivery moment (`docker pause` of the node named by the kubeconfig of the run, resumed in a `finally`, by the abort and by the driver's abort).
+The faults (013c) commit one stimulus and revert it (`restore()`): `bad-image` a release that the pipeline verifies and that ends when `LOG_LEVEL` is `debug`, the level of the dev overlay (the Deployment is sampled for `bad_image_window_seconds` from the delivery moment); `invalid-manifest` an `imagePullPolicy` that the API server refuses (nothing may change; in `push` nothing starts by itself, so a person dispatches after `quiet_seconds`); `api-outage` an ordinary change during which the control plane of the cluster is paused for `outage_seconds` at the delivery moment (`docker pause` of the control-plane node container named by the kubeconfig of the run, resumed in a `finally`, by the abort and by the driver's abort; the two worker nodes, and what runs on them, go on).
 
 Every real run commits to a public repository (a source change and its revert, and the tag commits of the pipeline's bot), runs its real workflow and creates one cluster: it refuses without `--github` and needs the owner's go-ahead. It refuses to write evidence from a dirty tracked tree.
 
@@ -26,13 +27,14 @@ Every real run commits to a public repository (a source change and its revert, a
 | `xp/observe.py` | what is read from the cluster, the same in every treatment (and the snapshot of the objects of an application, to say that nothing changed) |
 | `xp/sampler.py` | the one-second sampler of a Deployment (rows in `samples.csv`) and the pure functions that judge them: took hold, corrected, service kept, rollout stuck, baseline held; the window loop of the faults |
 | `xp/results.py` | `result.json` and the outcome class (D5 of the design) |
-| `xp/drivers.py` | what differs between the treatments: the environment from the scripts of the repository, the delivery moment, the pause of the node, the treatment's records and their reports, the teardown |
+| `xp/drivers.py` | what differs between the treatments: the environment from the scripts of the repository, the delivery moment, the pause of the control plane, the treatment's records and their reports, the teardown |
 | `xp/scenarios.py` | the scenarios, built from stages (preflight, start, record the state, observe, finish); they never name a treatment |
 | `matrix.json`, `matrix_tables.py` | the catalogue; the table of the document is generated from it |
 | `cell_tables.py`, `compare_real.sh` | the table of a run (`result.json`, checks), the comparison of the runs with the earlier runs of specs 008 and 009, and the cells of `real/<scenario>/<treatment>/` side by side |
 | `plot_samples.py` | the figure of the samples of a drift or a fault: replicas, ready and available against the seconds after the injection (from the first sample for a fault), the marks of the events and the pause of the node, one panel per run (Pillow) |
 | `tests/runner_test.py` | the tests with fakes, `--self-test` mutates the code and requires the tests to fail |
 | `tests/evidence.sh` | the evidence of the tests (cases, defects, static checks) from a clean tree |
+| `tests/pause_check.sh` | what `docker pause` of the control-plane container does in a throw-away cluster of one control plane and two workers: the API server does not answer, a ticking pod on a worker goes on without a gap, the API answers again after the unpause |
 | `tests/stimuli_check.sh` | the two stimuli of the faults against docker and a throw-away cluster: the smoke test and a pod without `LOG_LEVEL` pass, a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server |
 
 The static checks of the runner are `argocd/tests/experiments_checks.py` (run by `argocd/tests/static-checks.sh`, with deliberate drifts in its `--self-test`).

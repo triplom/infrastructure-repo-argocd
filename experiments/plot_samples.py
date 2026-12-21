@@ -20,7 +20,7 @@ SERIES = (("replicas", "replicas wanted", (31, 119, 180), 4), ("ready", "ready",
 PODS = ("status_replicas", "pods that exist", (230, 120, 20), 1)
 MARKS = {"drift_detected": "detected", "manual_action": "manual action", "drift_corrected": "corrected"}
 FAULTS = ("bad-image", "invalid-manifest", "api-outage")
-FAULT_MARKS = {"change_detected": "change detected", "apply_finished": "sync finished", "fault_reported": "fault reported", "outage_started": "node paused", "outage_ended": "node resumed",
+FAULT_MARKS = {"change_detected": "change detected", "apply_finished": "sync finished", "fault_reported": "fault reported", "outage_started": "control plane paused", "outage_ended": "control plane resumed",
                "manual_action": "manual action"}
 INTS = ("generation", "replicas", "status_replicas", "ready", "available", "updated", "call_ms")
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf"]
@@ -98,13 +98,13 @@ def layout(rows, events, scenario=""):
         at = {e["event"]: round(seconds_of(e["ts"]) - t0, 3) for e in reversed(events) if e["event"] in FAULT_MARKS}
         marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())
         if "outage_started" in at and "outage_ended" in at:
-            bands.append(("node paused", at["outage_started"], at["outage_ended"]))
+            bands.append(("control plane paused", at["outage_started"], at["outage_ended"]))
     elif injected:
         t0 = seconds_of(injected)
         marks = [(round(seconds_of(e["ts"]) - t0, 3), MARKS[e["event"]]) for e in events if e["event"] in MARKS]
     bands.sort(key=lambda b: b[1])
     top = max([v for pts in series.values() for _, v in pts] + [1])
-    x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "node paused"])
+    x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "control plane paused"])
     return {"series": series, "bands": bands, "marks": marks, "x_min": x_min, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top, "axis": axis_label(scenario)}
 
 
