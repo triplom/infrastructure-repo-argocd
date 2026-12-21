@@ -478,7 +478,7 @@ def restore(ctx, drv, work, gh, change_sha, base_sha, base_tag, runs=True):
         ctx.check("main holds the manifests of the baseline again (git diff of apps/ is empty)", lambda: work.sources_equal(base_sha, "apps"))
         ctx.check("main moved by exactly two commits: the invalid change and its revert", lambda: work.commits_since(base_sha) == 2)
     final_sha = work.origin_main()
-    drv.settle(ctx, work, final_sha, base_tag)
+    drv.settle(ctx, work, final_sha, base_tag, operation=runs)
     ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")

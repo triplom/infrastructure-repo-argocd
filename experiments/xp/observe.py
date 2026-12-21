@@ -21,11 +21,12 @@ def application(ctx, name):
     return ctx.kubectl_json("-n", "argocd", "get", "application", name)
 
 
-def converged(app, revision):
-    """The Application is Synced and Healthy at `revision`, its operation Succeeded and no operation pending."""
+def converged(app, revision, operation=True):
+    """The Application is Synced and Healthy at `revision`, its operation Succeeded and no operation pending. `operation` False: no sync was needed (the revert of a change that was never applied),
+    so the last operation, a Failed one of the refused change, is not read."""
     s = app.get("status", {})
     return (s.get("sync", {}).get("status") == "Synced" and s.get("health", {}).get("status") == "Healthy" and s.get("sync", {}).get("revision") == revision
-            and s.get("operationState", {}).get("phase") == "Succeeded" and app.get("operation") is None)
+            and (not operation or s.get("operationState", {}).get("phase") == "Succeeded") and app.get("operation") is None)
 
 
 def conditions(app):

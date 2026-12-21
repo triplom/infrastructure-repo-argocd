@@ -430,6 +430,14 @@ class ObserveTests(unittest.TestCase):
             self.assertFalse(observe.converged(bad, "r1"))
         self.assertFalse(observe.converged({}, "r1"))
 
+    def test_a_revert_that_needed_no_operation_leaves_the_last_operation_alone(self):
+        """A refused change was never applied, so after its revert the Application is Synced with nothing to do: ArgoCD starts no operation and the last one is still the Failed one."""
+        self.assertTrue(observe.converged(application(phase="Failed"), "r1", operation=False))
+        self.assertTrue(observe.converged(application(phase="Succeeded"), "r1", operation=False))
+        for bad in (application(sync="OutOfSync", phase="Failed"), application(health="Degraded"), application(rev="r0"), application(operation={"sync": {}})):
+            self.assertFalse(observe.converged(bad, "r1", operation=False))
+        self.assertFalse(observe.converged(application(phase="Failed"), "r1"), "when an operation was needed, a Failed one is not convergence")
+
     def test_conditions_are_sorted_types(self):
         self.assertEqual(observe.conditions({"status": {"conditions": [{"type": "B"}, {"type": "A"}]}}), ["A", "B"])
         self.assertEqual(observe.conditions({}), [])
@@ -606,8 +614,9 @@ class FakeDriver:
     def reported(self, ctx, conclusion):
         return "success"
 
-    def settle(self, ctx, work, final_sha, base_tag):
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
         self.calls.append("settle")
+        self.settle_operation = operation
         self.deployed = base_tag
 
     def down(self, ctx):
@@ -1073,6 +1082,31 @@ class DriverTests(unittest.TestCase):
         call = ctx.sh.seen("set-detection.sh", "webhook")[0]
         self.assertEqual(call[2]["DETECTION_DNS_WAIT"], "720")
         self.assertEqual(ctx.failed, 0)
+
+    def settle_ctx(self, app):
+        route = lambda a, c, e: Out(0, json.dumps(app), "") if "get" in a and "application" in a else None  # noqa: E731
+        return self.ctx("pull-polling", [route])
+
+    def test_the_pull_driver_settles_after_the_revert_of_a_refused_change_although_its_last_operation_failed(self):
+        """Found by the first real invalid-manifest cell: the revert of a change that was never applied starts no sync, so the Application is Synced and Healthy at the head with the operation of the refused change still the last one (Failed)."""
+        app = application(phase="Failed", rev="f" * 40)
+        app["metadata"] = {"name": "app1-dev", "managedFields": [{"manager": "x"}]}
+        ctx = self.settle_ctx(app)
+        drv = drivers.PullPollDriver(None, os.path.join(self.tmp, "pull"), "")
+        drv.settle(ctx, self.work(), "f" * 40, BASE_TAG, operation=False)
+        self.assertEqual(ctx.failed, 0, cat(ctx.path("checks.tsv")))
+        self.assertLess(ctx.clock.now() - 1_800_000_000.0, 30, "it did not wait for an operation that never comes")
+        settled = read_json(ctx.path("applications-settled.json"))
+        self.assertEqual(settled["status"]["operationState"]["phase"], "Failed")
+        self.assertNotIn("managedFields", settled["metadata"])
+
+    def test_the_pull_driver_still_waits_for_a_succeeded_operation_after_a_revert_that_started_one(self):
+        ctx = self.settle_ctx(application(phase="Failed", rev="f" * 40))
+        drv = drivers.PullPollDriver(None, os.path.join(self.tmp, "pull"), "")
+        drv.settle(ctx, self.work(), "f" * 40, BASE_TAG)
+        self.assertEqual(ctx.failed, 1)
+        self.assertGreaterEqual(ctx.clock.now() - 1_800_000_000.0, 900)
+        self.assertTrue(os.path.isfile(ctx.path("applications-settled.json")), "the last state is kept even when the check failed")
 
     def test_the_pull_driver_fails_a_variant_that_the_cluster_does_not_record(self):
         ctx = self.pull_ctx("poll", {"recorded_variant": "webhook", "consistent": True})
@@ -3557,8 +3591,8 @@ class FaultDriver(FakeDriver):
 
     settles = True
 
-    def settle(self, ctx, work, final_sha, base_tag):
-        super().settle(ctx, work, final_sha, base_tag)
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
+        super().settle(ctx, work, final_sha, base_tag, operation)
         if self.settles:
             self.world.plan, self.world.accepts_at = None, None
 
@@ -3747,6 +3781,10 @@ class FaultScenarioTests(unittest.TestCase):
         self.assertIn("took hold", [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")][0])
         self.assertNotIn("collect_fault", self.drv.calls)
 
+    def test_the_treatment_is_asked_to_wait_for_an_operation_after_the_revert_of_a_bad_release(self):
+        self.run_scenario("bad-image", "bad")
+        self.assertIs(self.drv.settle_operation, True)
+
     def test_the_change_is_reverted_and_main_holds_what_it_held_before(self):
         ctx, work, rc, before = self.run_scenario("bad-image", "bad")
         self.assertEqual(int(git("rev-list", "--count", f"{before}..main", cwd=self.origin.bare)), 4)
@@ -3845,6 +3883,10 @@ class FaultScenarioTests(unittest.TestCase):
         r = self.result(ctx)
         self.assertEqual((r["unchanged"], r["class"]), (False, "degraded"))
         self.assertTrue(any("changed" in n for n in r["notes"]), r["notes"])
+
+    def test_the_treatment_is_not_asked_to_wait_for_an_operation_after_the_revert_of_an_invalid_commit(self):
+        self.run_scenario("invalid-manifest", "invalid")
+        self.assertIs(self.drv.settle_operation, False)
 
     def test_the_two_commits_of_an_invalid_commit_are_the_commit_and_its_revert(self):
         ctx, work, rc, before = self.run_scenario("invalid-manifest", "invalid")
@@ -4308,7 +4350,7 @@ DEFECTS = [
     ('the bad release is not reverted', 'scenarios.py', '    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag)\n    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)', '    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)'),
     ('the restore does not count the commits of a change that starts runs', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 4)\n    else:', 'lambda: True)\n    else:'),
     ('the restore of a manifest expects four commits', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 2)', 'lambda: work.commits_since(base_sha) == 4)'),
-    ('the restore does not wait for the treatment to follow main back', 'scenarios.py', '    drv.settle(ctx, work, final_sha, base_tag)\n    ctx.check("dev runs the baseline image of app1 with a complete rollout again"', '    ctx.check("dev runs the baseline image of app1 with a complete rollout again"'),
+    ('the restore does not wait for the treatment to follow main back', 'scenarios.py', '    drv.settle(ctx, work, final_sha, base_tag, operation=runs)\n    ctx.check("dev runs the baseline image of app1 with a complete rollout again"', '    ctx.check("dev runs the baseline image of app1 with a complete rollout again"'),
     ('the restore does not look at the Deployment', 'scenarios.py', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", True)'),
     ('the invalid commit is a source change', 'scenarios.py', 'work.commit_invalid(APP, ctx.run_id, INVALID_MESSAGE)', 'work.commit_change(APP, ctx.run_id, INVALID_MESSAGE)'),
     ('the invalid commit does not say that it starts no run', 'scenarios.py', 'ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0)', 'ctx.save(CHANGE_SHA=change_sha)'),
@@ -4357,6 +4399,11 @@ DEFECTS = [
     ("the marks of a fault inside the run only are kept", "plot_samples.py", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)"),
     ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
     ("the watch is read once a second for the delivery moment of a pull", "drivers.py", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(0.25)", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(1)"),
+    ("a revert that needed no operation still waits for a Succeeded one", "observe.py", '(not operation or s.get("operationState", {}).get("phase") == "Succeeded")', '(s.get("operationState", {}).get("phase") == "Succeeded")'),
+    ("a revert that needed no operation is not told so", "scenarios.py", "drv.settle(ctx, work, final_sha, base_tag, operation=runs)", "drv.settle(ctx, work, final_sha, base_tag, operation=True)"),
+    ("the pull driver does not pass on that no operation is needed", "drivers.py", 'observe.application(ctx, "app1-dev"), final_sha, operation)))', 'observe.application(ctx, "app1-dev"), final_sha)))'),
+    ("the last state of the Application is kept under another name", "drivers.py", 'with open(ctx.path("applications-settled.json"), "w") as f:', 'with open(ctx.path("applications-settled-x.json"), "w") as f:'),
+    ("the last state of the Application keeps the managed fields", "drivers.py", 'json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)\n\n    def remove_hooks', 'json.dump(observe.application(ctx, "app1-dev"), f, indent=2)\n\n    def remove_hooks'),
 ]
 
 

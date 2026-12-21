@@ -113,7 +113,7 @@ class Driver:
     def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
         raise NotImplementedError
 
-    def settle(self, ctx, work, final_sha, base_tag):
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
         pass
 
     # -- the faults (spec 013c)
@@ -640,9 +640,12 @@ class PullDriver(Driver):
             phase = json.load(f).get("status", {}).get("operationState", {}).get("phase")
         return {"Succeeded": "success", "Failed": "failure", "Error": "failure"}.get(phase, "none")
 
-    def settle(self, ctx, work, final_sha, base_tag):
-        ctx.check(f"app1-dev follows the head of main again ({final_sha[:7]}): Synced, Healthy, operation Succeeded (within 15 minutes)",
-                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), final_sha)))
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
+        what = "operation Succeeded" if operation else "no operation pending (the change was never applied, so its revert needs none)"
+        ctx.check(f"app1-dev follows the head of main again ({final_sha[:7]}): Synced, Healthy, {what} (within 15 minutes)",
+                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), final_sha, operation)))
+        with open(ctx.path("applications-settled.json"), "w") as f:
+            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
 
     def remove_hooks(self, ctx):
         rc = self.logged(ctx, "cleanup-hooks", ["bash", "argocd/set-detection.sh", "--cleanup-hooks", "--yes"])
