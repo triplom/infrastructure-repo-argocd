@@ -21,3 +21,7 @@ other_assessed_IC7,48,
 other_excluded_EC6,43,
 other_included,5,S21-S25
 total_included_in_synthesis,25,20 databases + 5 other methods
+full_text_assessed,25,20 databases + 5 other methods
+full_text_excluded_quality_below_3_of_6,9,S01 S02 S12 S14 S15 S16 S17 S18 S20
+full_text_excluded_EC6,1,S07: Argo CD only a component of the benchmarked toolchain
+final_included_in_synthesis,15,S03 S04 S05 S06 S08 S09 S10(flag) S11 S13 S19 S21 S22 S23 S24 S25

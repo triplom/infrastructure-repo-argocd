@@ -76,3 +76,9 @@ without logging a new row.
 - **Quality scoring:** abstract level uses Q1, Q2, Q3, Q5 only (score out of 4, threshold >= 2); full text (S11, S20, S21-S24) uses all six (threshold >= 3). Six studies are below threshold (S01, S08, S14, S16, S18, S20) and flagged, not removed.
 - **Language (confirmed 2026-12-21):** English and Portuguese only, also for the grey stream. Three high-relevance grey items (Ukrainian, German, Indonesian) are excluded by EC2.
 - **Grey stream:** 3 items included after reading the full text and scoring the 4 grey criteria (>= 3 of 4): Argo CD vs Flux preprint (3.5), GitOps at Scale (3.0), Politecnico di Torino MSc thesis on Argo CD (4.0). Three more excluded by scope (KTH 5G/Flux thesis, DriGitScale, push-based Docker Compose playbook). Open copies are kept locally by the owner, not in the repo.
+
+## Full-text assessment (2026-12-21)
+All 25 full texts were obtained (publisher PDFs through the owner's institutional login, open repositories and author copies). Each was re-assessed against IC7 and scored on Q1-Q6 (threshold 3 of 6), see `quality-assessment.csv`.
+- **Excluded for quality (<3):** S01, S02, S12, S14, S15, S16, S17, S18, S20. **Excluded EC6:** S07 (Argo CD is only a component of the toolchain; cloud providers are compared). **Retained with a flag:** S10 (scheduled Ansible runs, not a pull-based controller).
+- **Final synthesis: 15 studies** (S03, S04, S05, S06, S08, S09, S10, S11, S13, S19, S21, S22, S23, S24, S25). Argo CD is the tool of 12 of them; Flux in S09, S11, S24.
+- Scores are from a single assessor (assistant) and must be verified by the owner; S01 and S02 (2.5) and S10 are the borderline cases.
