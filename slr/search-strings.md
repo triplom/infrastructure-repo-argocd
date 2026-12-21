@@ -37,7 +37,7 @@ Date range filter in every database: 2019-2026. Fields: title, abstract, keyword
 ("OpenGitOps" OR "GitOps principles" OR "declarative desired state") AND ("Kubernetes" OR "infrastructure as code")
 ```
 
-## Portuguese (PT-PT; Scopus and Google Scholar only)
+## Portuguese (PT-PT; Scopus, IEEE Xplore and Web of Science)
 ```
 ("GitOps" OR "Argo CD") AND ("entrega contínua" OR "implantação contínua" OR "automação" OR "Kubernetes")
 ```
@@ -50,5 +50,3 @@ Date range filter in every database: 2019-2026. Fields: title, abstract, keyword
 - **IEEE Xplore:** Command Search: `("All Metadata":GitOps OR "All Metadata":"Argo CD") AND ...`; filter years 2019-2026
 - **ACM DL:** Advanced search, Abstract/Title/Keyword; Publication Date 2019-2026
 - **Web of Science:** `TS=( ... )`; Timespan 2019-2026
-- **SpringerLink:** simple query, Date published 2019-2026; note the 1000-result display cap and export in chunks
-- **Google Scholar:** no parenthesis support for long queries; split by OR group and record both parts; custom range 2019-2026
