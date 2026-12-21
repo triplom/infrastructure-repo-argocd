@@ -272,7 +272,7 @@ caption('cap_tab', '2', 'SLR search strings', seq=True, bookmark='_Toc227593592'
 para('h', 'Databases for Search')
 para('body240', 'The literature search focused on four reliable databases offering English and Portuguese papers, all accessed through the institutional access of ISCTE-IUL (GlobalProtect VPN):')
 bullets('bul', ['Scopus (https://www.scopus.com/)', 'IEEE Xplore Digital Library (https://ieeexplore.ieee.org/Xplore/home.jsp)', 'ACM Digital Library (https://dl.acm.org/)', 'Web of Science Core Collection (https://www.webofscience.com/)'])
-para('body240', 'Two further sources could not be searched. SpringerLink and Google Scholar block automated access (a browser challenge is shown), and their terms of use do not allow scripted harvesting, so they were not used as search databases. As a supplement, backward and forward snowballing of the 20 studies and a search of the open OpenAlex index with the GitOps terms (publication years 2019-2026) were performed on 21 December 2026 (Figure 10d). OpenAlex indexes Springer and many journals that Scopus, IEEE Xplore and the Web of Science do not cover. ResearchGate is no longer treated as a database, since it is not a curated index, and is used only as a retrieval source for full texts.')
+para('body240', 'The review uses four databases: Scopus, IEEE Xplore, the ACM Digital Library and the Web of Science Core Collection. As a supplement, backward and forward snowballing of the 20 studies and a search of the open OpenAlex index with the GitOps terms (publication years 2019-2026) were performed on 21 December 2026 (Figure 10d). OpenAlex indexes Springer and many journals that Scopus, IEEE Xplore and the Web of Science do not cover. ResearchGate is no longer treated as a database, since it is not a curated index, and is used only as a retrieval source for full texts.')
 
 para('h', 'Inclusion Criteria')
 para('body240', 'The following criteria define the properties of studies to be included in the review:')
@@ -414,7 +414,7 @@ bullets('bul_syn', [
 para('h4', 'Limitations:')
 bullets('bul_syn', [
     'Screening, the application of IC7 and the quality scores reflect the judgement of a single assessor; the decisions are kept in the screening sheets of the project repository (folder slr/) so that they can be audited and reversed. The scoring of two or three borderline studies (S01 and S02, which reach 2.5 out of 6, and S10) could change the synthesis.',
-    'The ACM Digital Library was searched with the GitOps terms only, because its search interface does not support the combined strings. SpringerLink and Google Scholar could not be searched, because they block automated access; the OpenAlex search and the snowballing are a partial substitute, but they were not run with the strings S1-S7 and rely on abstracts supplied by the index.',
+    'The ACM Digital Library was searched with the GitOps terms only, because its search interface does not support the combined strings. Only four databases were used; the OpenAlex search and the snowballing complement them, but they were not run with the strings S1-S7 and rely on abstracts supplied by the index.',
     'Several of the included studies, mainly those from the supplementary methods, are published in journals whose editorial and peer-review practices were not verified; their inclusion rests on the criteria above.',
     'The evidence on Argo CD is heterogeneous (different environments, workloads and metrics), so the results cannot be combined quantitatively; the synthesis is narrative.',
 ])
