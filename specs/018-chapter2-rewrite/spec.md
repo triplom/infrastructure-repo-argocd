@@ -81,10 +81,10 @@ As the author I want the chapter organised by RQ1 (push against pull: speed and 
 ## Assumptions
 - The SLR decisions of #16 are final for this chapter (the borderline S01, S02 and S10 are the owner's to confirm).
 - `docs/research-design.md` is the frozen design; Chapter 1 is realigned by #17 and may still show the old RQ2 text.
-- The hand-formatted references are placeholders for the Zotero export of #25.
+- The hand-formatted references are placeholders for the Mendeley export of #25.
 
 ## Out of Scope
-Chapter 1 (#17), the references in Zotero (#25), Chapters 7 and 8 (their citations of [11] and of "existing literature" are listed in plan.md, risk R3), the scripted `.docx` pipeline (#14) and any experiment.
+Chapter 1 (#17), the references in Mendeley (#25), Chapters 7 and 8 (their citations of [11] and of "existing literature" are listed in plan.md, risk R3), the scripted `.docx` pipeline (#14) and any experiment.
 
 ## Owner's answers (2026-12-21)
 - **OQ1** The practitioner reports [11], [12], [13]: **delete**, with the section, the figures and every citation. Done.
@@ -94,4 +94,4 @@ Chapter 1 (#17), the references in Zotero (#25), Chapters 7 and 8 (their citatio
 - **OQ5** Chapter 7 citations of [11]: **replaced** by studies of the SLR where they make sense with the text (see `evidence/case-source-check.md`). The rest of Chapter 7 is T8 (#23).
 - **OQ6** The page of the 2018 DORA thresholds: **page 14** of the report PDF ("Page No 14"; table "Aspect of Software Delivery Performance"; elite: lead time and time to restore under one hour, change failure rate 0-15%). Claim D03 updated.
 - **OQ7** The GitHub Project item: the token was refreshed with `read:project`; the board has one project, "MSc Thesis v14 Remediation", with issues #16 (SLR re-run, owner task, In Progress) and #18 (this task, Todo). Writing the Status field needs the `project` scope, which has not been granted; the status of #18 is to be moved to In Progress by the owner or after a further `gh auth refresh -s project`.
-- **References** ([11]-[13], [31]-[57]): the owner asked to replace them; the Zotero library cannot be read by the assistant, so the hand-formatted entries were checked against Crossref and the placeholders were filled. The Zotero export remains T10 (#25).
+- **References** ([11]-[13], [31]-[57]): the owner asked to replace them; the reference manager is Mendeley (owner's decision, v13 used it); the assistant cannot operate Mendeley, so the hand-formatted entries were checked against Crossref, the placeholders were filled, and `slr/supporting-sources.ris` holds the six sources that are not studies of the review ([11], [12], [13], [55]-[57]) next to `slr/included-studies.ris`. The Mendeley import and the replacement of the in-text citations remain T10 (#25).

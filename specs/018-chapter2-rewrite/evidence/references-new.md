@@ -1,6 +1,6 @@
 # References added by spec 018 ([11]-[13] and [31]-[57])
 
-Hand-formatted in IEEE style from the publisher PDFs and the RIS file, and checked against the Crossref record of each DOI (authors, title, venue, pages, year; 2026-12-21). To be replaced by the Zotero export of issue #25 (T10). Study S20 is the existing reference [18]. [11] and [12] (Kitchenham and Charters; Page et al.) fill the places of the removed practitioner sources and are cited in Chapter 3; [13] fills the third place.
+Hand-formatted in IEEE style from the publisher PDFs and the RIS file, and checked against the Crossref record of each DOI (authors, title, venue, pages, year; 2026-12-21). To be replaced by the Mendeley export of issue #25 (T10). Study S20 is the existing reference [18]. [11] and [12] (Kitchenham and Charters; Page et al.) fill the places of the removed practitioner sources and are cited in Chapter 3; [13] fills the third place.
 
 - [11] B. Kitchenham and S. Charters, ‘Guidelines for performing systematic literature reviews in software engineering’, EBSE Technical Report EBSE-2007-01, Keele University and Durham University, version 2.3, 2007.
 - [12] M. J. Page et al., ‘The PRISMA 2020 statement: an updated guideline for reporting systematic reviews’, BMJ, vol. 372, p. n71, Mar. 2021, doi: 10.1136/bmj.n71.

@@ -3,7 +3,7 @@
 ## Specification quality
 - [x] Every user story has an independent test and acceptance scenarios
 - [x] Evidence planned (plan.md, E1 to E6) and the checks written (tasks.md, T001; their disclosed deviation is in plan.md)
-- [x] Scope bounded: Chapter 2 only; Chapter 1 realignment (#17), references in Zotero (#25), Chapters 7 and 8 are not in it
+- [x] Scope bounded: Chapter 2 only; Chapter 1 realignment (#17), references in Mendeley (#25), Chapters 7 and 8 are not in it
 - [x] Every item of the checklist of issue #18 maps to a requirement (spec.md, table "Issue #18 checklist")
 - [x] Open questions for the owner listed (spec.md, OQ1 to OQ7)
 - [ ] Design reviewed by the owner (at the pull request)
@@ -20,6 +20,6 @@
 ## Owner actions (not done by the assistant)
 - [ ] Word: *Ctrl+A, F9* (lists of figures and tables, table of contents, cross-references)
 - [ ] Read the five replaced citations of Chapters 3 and 7 (`evidence/case-source-check.md`)
-- [ ] Zotero export replaces the hand-formatted references (T10, #25); captions of Table 1a-1e to SEQ in the formatting pass (T11, #26)
+- [ ] Mendeley export replaces the hand-formatted references (T10, #25); captions of Table 1a-1e to SEQ in the formatting pass (T11, #26)
 - [ ] Project board: status of #18 (needs the `project` scope for the assistant)
 - [ ] The owner approved the merge

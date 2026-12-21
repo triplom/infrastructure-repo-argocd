@@ -21,5 +21,5 @@
 - [x] T012 Owner's answers of 2026-12-21 applied: practitioner reports deleted (T014), decisions confirmed, DORA page found (page 14), Chapter 7 citations replaced (T015)
 - [x] T014 Delete 2.2.4, Figures 5-7, references [11]-[13] and their citations; fill the placeholders of Chapter 3 with [11], [12]; renumber the later figures (-2) with `slr/scripts/post.py`; checks C10-C12
 - [x] T015 Replace the citations of [11]/[12] in Chapters 3 and 7 by studies of the SLR (table in `evidence/case-source-check.md`)
-- [ ] T016 Owner: Word *Ctrl+A, F9*; read the five replaced citations of Chapters 3 and 7; Zotero export (#25); status of #18 on the project board
+- [ ] T016 Owner: Word *Ctrl+A, F9*; read the five replaced citations of Chapters 3 and 7; Mendeley export (#25); status of #18 on the project board
 - [ ] T013 Owner's go-ahead to merge (after #16)
