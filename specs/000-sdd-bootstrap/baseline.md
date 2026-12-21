@@ -95,7 +95,7 @@ _Findings L-22 to L-24 were added by spec 002 (2026-12-08); L-25 was observed in
 | #22 | T7 Chapter 6 Evaluation rewritten from the experiment data |
 | #23 | T8 Chapters 7-8: hypothesis outcomes, honest conclusions, Future Work trimmed |
 | #24 | T9 Appendices A-D regenerated from the release tag; new Appendix E (protocol and data) |
-| #25 | T10 References rebuilt in Zotero (IEEE) and citation audit |
+| #25 | T10 References rebuilt in Mendeley (IEEE) and citation audit |
 | #26 | T11 Front matter, language and formatting pass |
 | #27 | T12 Final audit and supervisor review package |
 | #28 | Evidence audit: v13 results are not traceable to data (decision needed) |
