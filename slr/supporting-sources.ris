@@ -57,36 +57,3 @@ Y2  - 2026/12/21
 KW  - Thesis-v14-Chapters-2-3
 N1  - Thesis reference [55] (DORA thresholds, Chapter 2, section 2.3; table on page 14)
 ER  - 
-
-TY  - ELEC
-AU  - Argo Project
-TI  - FAQ: How often does Argo CD check for changes to my Git or Helm repository?
-PY  - 2026
-T2  - Argo CD Documentation
-UR  - https://argo-cd.readthedocs.io/en/stable/faq/
-Y2  - 2026/12/21
-KW  - Thesis-v14-Chapters-2-3
-N1  - Thesis reference [56] (polling interval of ArgoCD, Chapter 2)
-ER  - 
-
-TY  - ELEC
-AU  - Flux Project
-TI  - Git Repositories
-PY  - 2026
-T2  - Flux Documentation
-UR  - https://fluxcd.io/flux/components/source/gitrepositories/
-Y2  - 2026/12/21
-KW  - Thesis-v14-Chapters-2-3
-N1  - Thesis reference [57] (interval and webhooks of Flux, Chapter 2)
-ER  - 
-
-TY  - ELEC
-AU  - Continuous Delivery Foundation
-TI  - Jenkins X joins the CDF
-PY  - 2019/03/12
-T2  - CD Foundation Blog
-UR  - https://cd.foundation/blog/2019/03/12/jenkins-x-joins-the-cdf
-Y2  - 2026/12/21
-KW  - Thesis-v14-Chapters-2-3
-N1  - Thesis reference [13] (Jenkins X is a CD Foundation project, Chapter 2)
-ER  - 
