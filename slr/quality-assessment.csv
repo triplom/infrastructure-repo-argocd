@@ -1,1 +1,26 @@
-study_id,Q1,Q2,Q3,Q4,Q5,Q6,total,assessor,notes
+study_id,title,Q1,Q2,Q3,Q4,Q5,Q6,score,max,basis,meets_threshold,assessor,notes
+S01,"Architecting Resilient Cloud-Native Financial Systems: SLA-Driven Multi-Cluster Orchestration, GitOps Automation, and Observability at Scale",1,0.5,0,,0,,1.5,4,Abstract,NO (flagged),assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S02,Automating Multi-Cloud Deployments at Scale Using an Advanced GitOps Framework,1,0.5,1,,0.5,,3.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S03,Cloud-Native Platform Engineering for Microservices: An End-To-End Devops Approach with GitOps and Infrastructure as Code,1,0.5,0.5,,0,,2.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S04,Declarative Multi-Cluster Kubernetes Deployment Architecture Using GitOps,1,1,1,,1,,4,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S05,"GitOps-Driven Adaptive Closed-Loop Multi-Cloud Governance Framework for Drift Correction, Policy Enforcement, and Self-Healing Operations",1,1,1,,1,,4,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S06,Measuring a Jenkins Estate Migration to Declarative Configuration,1,0.5,1,,0.5,,3.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S07,Performance Analysis of DevOps Processes in Modern Cloud Platforms,1,1,1,,1,,4,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S08,AI-Driven Deployment of E-Commerce Microservices: CI/CD with Terraform & Argo CD,1,0,0,,0,,1,4,Abstract,NO (flagged),assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S09,DevOps Practices in Aviation Communications: CICD-Driven Aircraft Ground Server Updates and Security Assurance,1,0.5,0.5,,0,,2.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S10,Drift Detection and Self-Healing Infrastructure with Ansible and GitOps,1,1,1,,1,,4,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S11,Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach,1,1,1,0.5,1,0,4.5,6,Full text,yes,assistant - to be verified by the owner,full text read
+S12,Streamlining Kubernetes Deployments through GitOps Methodologies,1,0.5,0.5,,0,,2.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S13,Configuration Management in Kubernetes Environments: A GitOps Approach,1,1,1,,1,,4,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S14,Efficient Application Deployment: GitOps for Faster and Secure CI/CD Cycles,1,0,0,,0,,1,4,Abstract,NO (flagged),assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S15,Streamlining Application Deployment: A CI/CD Pipeline for Kubernetes,1,1,1,,0,,3,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S16,Exploring GitOps: An Approach to Cloud Cluster System Deployment,1,0,0,,0,,1,4,Abstract,NO (flagged),assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S17,Implementing DevOps Practices in CPPS Using Microservices and GitOps,1,0.5,0.5,,0,,2.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S18,"Prevalence of GitOps, DevOps in Fast CI/CD Cycles",1,0.5,0,,0,,1.5,4,Abstract,NO (flagged),assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S19,Analysis on the Use of Declarative and Pull-based Deployment Models on GitOps Using Argo CD,1,1,0.5,,1,,3.5,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract
+S20,On Continuous Integration / Continuous Delivery for Automated Deployment of Machine Learning Models using MLOps,1,0,0,0,0.5,0,1.5,6,Full text,NO (flagged),assistant - to be verified by the owner,full text read
+S21,"IMPLEMENTAÇÃO DE DEVOPS NO PROINFE: AUTOMAÇÃO E GERENCIAMENTO COM GITLAB, ARGO CD E K3S",1,1,0.5,0.5,0.5,0,3.5,6,Full text,yes,assistant - to be verified by the owner,full text read
+S22,Performance and Efficiency Evaluation of GitOps-Based Deployment Workflows,1,0.5,1,1,0.5,0,4.0,6,Full text,yes,assistant - to be verified by the owner,full text read
+S23,Scalable Infrastructure for Hosting Custom LLMs Using Terraform and Argo CD,1,1,1,1,1,0,5,6,Full text,yes,assistant - to be verified by the owner,full text read
+S24,Comparative Analysis of GitOps Tools and Frameworks,1,0.5,0.5,0,1,0,3.0,6,Full text,yes,assistant - to be verified by the owner,full text read
+S25,"Modernizing Monolithic Applications with Gitops Orchestrated Microservices Using Argocd, IAM, and AWS Infrastructure",1,0.5,0.5,,0,,2.0,4,Abstract,yes,assistant - to be verified by the owner,Q4/Q6 not assessable from the abstract

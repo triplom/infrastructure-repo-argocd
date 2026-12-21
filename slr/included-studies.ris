@@ -1,0 +1,362 @@
+TY  - CONF
+AU  - Suri, Lokesh
+TI  - Architecting Resilient Cloud-Native Financial Systems: SLA-Driven Multi-Cluster Orchestration, GitOps Automation, and Observability at Scale
+PY  - 2026
+T2  - 2026 IEEE Conference on Generative AI for Secure Systems (GAISS)
+DO  - 10.1109/GAISS66401.2026.11779595
+UR  - https://doi.org/10.1109/GAISS66401.2026.11779595
+KW  - SLR-GitOps-2026
+N1  - Study S01 (databases)
+SP  - 1-6
+ER  - 
+
+TY  - CONF
+AU  - Lakhnakiya, Vishwa
+TI  - Automating Multi-Cloud Deployments at Scale Using an Advanced GitOps Framework
+PY  - 2026
+T2  - 2026 IEEE 5th International Conference on AI in Cybersecurity (ICAIC)
+DO  - 10.1109/ICAIC67076.2026.11395682
+UR  - https://doi.org/10.1109/ICAIC67076.2026.11395682
+KW  - SLR-GitOps-2026
+N1  - Study S02 (databases)
+SP  - 1-5
+ER  - 
+
+TY  - CHAP
+AU  - Bobbala, Sandeep Reddy
+TI  - Cloud-Native Platform Engineering for Microservices: An End-To-End Devops Approach with GitOps and Infrastructure as Code
+PY  - 2026
+T2  - Lecture Notes in Networks and Systems
+DO  - 10.1007/978-3-032-28616-1_28
+UR  - https://doi.org/10.1007/978-3-032-28616-1_28
+KW  - SLR-GitOps-2026
+N1  - Study S03 (databases)
+SP  - 353-363
+ER  - 
+
+TY  - CONF
+AU  - Ahuja, Dharmendra
+TI  - Declarative Multi-Cluster Kubernetes Deployment Architecture Using GitOps
+PY  - 2026
+T2  - 2026 International Symposium of Systems, Advanced Technologies and Knowledge (ISSATK)
+DO  - 10.1109/ISSATK69667.2026.11566757
+UR  - https://doi.org/10.1109/ISSATK69667.2026.11566757
+KW  - SLR-GitOps-2026
+N1  - Study S04 (databases)
+SP  - 1-6
+ER  - 
+
+TY  - CONF
+AU  - Perumal, Arun Pandiyan
+TI  - GitOps-Driven Adaptive Closed-Loop Multi-Cloud Governance Framework for Drift Correction, Policy Enforcement, and Self-Healing Operations
+PY  - 2026
+T2  - 2026 IEEE Cloud Summit
+DO  - 10.1109/CloudSummit68932.2026.00047
+UR  - https://doi.org/10.1109/CloudSummit68932.2026.00047
+KW  - SLR-GitOps-2026
+N1  - Study S05 (databases)
+SP  - 240-243
+ER  - 
+
+TY  - JOUR
+AU  - Chirkunov, Aleksei
+TI  - Measuring a Jenkins Estate Migration to Declarative Configuration
+PY  - 2026
+T2  - IEEE Software
+DO  - 10.1109/MS.2026.3750034
+UR  - https://doi.org/10.1109/MS.2026.3750034
+KW  - SLR-GitOps-2026
+N1  - Study S06 (databases)
+SP  - 1-12
+ER  - 
+
+TY  - CONF
+AU  - Şermet, C.
+AU  - Adak, M. Fatih
+TI  - Performance Analysis of DevOps Processes in Modern Cloud Platforms
+PY  - 2026
+T2  - 2026 10th International Young Engineers Forum on Electrical and Computer Engineering (YEF-ECE)
+DO  - 10.1109/YEF-ECE70590.2026.11614619
+UR  - https://doi.org/10.1109/YEF-ECE70590.2026.11614619
+KW  - SLR-GitOps-2026
+N1  - Study S07 (databases)
+SP  - 175-180
+ER  - 
+
+TY  - CONF
+AU  - S, Senthilkumar
+AU  - M S, Harsidh
+AU  - P, Balamurugan
+AU  - N, Karmuglian
+AU  - V R, Bhuvan
+TI  - AI-Driven Deployment of E-Commerce Microservices: CI/CD with Terraform & Argo CD
+PY  - 2025
+T2  - 2025 International Conference on Sustainable Computing and Optimized Practices for Excellence (SCOPE)
+DO  - 10.1109/SCOPE65541.2025.11793994
+UR  - https://doi.org/10.1109/SCOPE65541.2025.11793994
+KW  - SLR-GitOps-2026
+N1  - Study S08 (databases)
+SP  - 1-7
+ER  - 
+
+TY  - CONF
+AU  - Hu, Wenqiang
+AU  - Huo, Zhixiang
+TI  - DevOps Practices in Aviation Communications: CICD-Driven Aircraft Ground Server Updates and Security Assurance
+PY  - 2025
+T2  - 2025 5th International Conference on Mechatronics Technology and Aerospace Engineering (ICMTAE)
+DO  - 10.1109/ICMTAE66890.2025.11428083
+UR  - https://doi.org/10.1109/ICMTAE66890.2025.11428083
+KW  - SLR-GitOps-2026
+N1  - Study S09 (databases)
+SP  - 524-528
+ER  - 
+
+TY  - CONF
+AU  - Seshagiri, Nandagopal
+AU  - Harve, Bindu Mohan
+AU  - Nutalapati, Pavan
+AU  - Keshava, Rakesh
+AU  - Elengovan, Arun Kumar
+AU  - Kumari, Madhushree
+AU  - Praveen Kumar Yadati, Naga Satya
+TI  - Drift Detection and Self-Healing Infrastructure with Ansible and GitOps
+PY  - 2025
+T2  - 2025 International Conference on Computer and Applications (ICCA)
+DO  - 10.1109/ICCA66035.2025.11430977
+UR  - https://doi.org/10.1109/ICCA66035.2025.11430977
+KW  - SLR-GitOps-2026
+N1  - Study S10 (databases)
+SP  - 1-6
+ER  - 
+
+TY  - CONF
+AU  - Ghosh, Saptarshi
+AU  - Mavromatis, Ioannis
+AU  - Antonakoglou, Konstantinos
+AU  - Katsaros, Konstantinos
+TI  - Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach
+PY  - 2025
+T2  - 2025 IEEE Conference on Standards for Communications and Networking (CSCN)
+DO  - 10.1109/CSCN67557.2025.11230760
+UR  - https://doi.org/10.1109/CSCN67557.2025.11230760
+KW  - SLR-GitOps-2026
+N1  - Study S11 (databases)
+SP  - 1-7
+ER  - 
+
+TY  - CONF
+AU  - Kurrewar, Samiksha
+AU  - Dhomane, Sejal
+AU  - Dahake, Aditya
+AU  - Yadav, Ram Kumar
+AU  - Wyawahare, Nikhil
+AU  - Morris, Nekita Chavhan
+TI  - Streamlining Kubernetes Deployments through GitOps Methodologies
+PY  - 2025
+T2  - 2025 IEEE International Students' Conference on Electrical, Electronics and Computer Science (SCEECS)
+DO  - 10.1109/SCEECS64059.2025.10941164
+UR  - https://doi.org/10.1109/SCEECS64059.2025.10941164
+KW  - SLR-GitOps-2026
+N1  - Study S12 (databases)
+SP  - 1-7
+ER  - 
+
+TY  - CONF
+AU  - Shrestha, Raju
+AU  - Nur Ali, Ali Abdi
+TI  - Configuration Management in Kubernetes Environments: A GitOps Approach
+PY  - 2024
+T2  - 2024 IEEE/ACM 17th International Conference on Utility and Cloud Computing (UCC)
+DO  - 10.1109/UCC63386.2024.00077
+UR  - https://doi.org/10.1109/UCC63386.2024.00077
+KW  - SLR-GitOps-2026
+N1  - Study S13 (databases)
+SP  - 497-502
+ER  - 
+
+TY  - CONF
+AU  - J, Saikiran Reddy
+AU  - S, Durga Prashanth Padal
+AU  - J, Albert Mayan
+AU  - A, Catharine
+AU  - Shanthamalar, J. Jeslin
+TI  - Efficient Application Deployment: GitOps for Faster and Secure CI/CD Cycles
+PY  - 2024
+T2  - 2024 International Conference on Advances in Modern Age Technologies for Health and Engineering Science (AMATHE)
+DO  - 10.1109/AMATHE61652.2024.10582118
+UR  - https://doi.org/10.1109/AMATHE61652.2024.10582118
+KW  - SLR-GitOps-2026
+N1  - Study S14 (databases)
+SP  - 1-7
+ER  - 
+
+TY  - CONF
+AU  - Shrestha, Raju
+AU  - Ray, Akash
+TI  - Streamlining Application Deployment: A CI/CD Pipeline for Kubernetes
+PY  - 2024
+T2  - 2024 IEEE International Conference on Cloud Engineering (IC2E)
+DO  - 10.1109/IC2E61754.2024.00038
+UR  - https://doi.org/10.1109/IC2E61754.2024.00038
+KW  - SLR-GitOps-2026
+N1  - Study S15 (databases)
+SP  - 253-255
+ER  - 
+
+TY  - CONF
+AU  - Kormaník, Tomáš
+AU  - Porubän, Jaroslav
+TI  - Exploring GitOps: An Approach to Cloud Cluster System Deployment
+PY  - 2023
+T2  - 2023 21st International Conference on Emerging eLearning Technologies and Applications (ICETA)
+DO  - 10.1109/ICETA61311.2023.10344182
+UR  - https://doi.org/10.1109/ICETA61311.2023.10344182
+KW  - SLR-GitOps-2026
+N1  - Study S16 (databases)
+SP  - 318-323
+ER  - 
+
+TY  - CONF
+AU  - Koren, István
+AU  - Rinker, Felix
+AU  - Meixner, Kristof
+AU  - Kröger, Moritz
+AU  - Zeng, Michael
+TI  - Implementing DevOps Practices in CPPS Using Microservices and GitOps
+PY  - 2023
+T2  - 2023 IEEE 28th International Conference on Emerging Technologies and Factory Automation (ETFA)
+DO  - 10.1109/ETFA54631.2023.10275433
+UR  - https://doi.org/10.1109/ETFA54631.2023.10275433
+KW  - SLR-GitOps-2026
+N1  - Study S17 (databases)
+SP  - 1-4
+ER  - 
+
+TY  - CONF
+AU  - Gupta, Saumya
+AU  - Bhatia, Madhulika
+AU  - Memoria, Meenakshi
+AU  - Manani, Preeti
+TI  - Prevalence of GitOps, DevOps in Fast CI/CD Cycles
+PY  - 2022
+T2  - 2022 International Conference on Machine Learning, Big Data, Cloud and Parallel Computing (COM-IT-CON)
+DO  - 10.1109/COM-IT-CON54601.2022.9850786
+UR  - https://doi.org/10.1109/COM-IT-CON54601.2022.9850786
+KW  - SLR-GitOps-2026
+N1  - Study S18 (databases)
+SP  - 589-596
+ER  - 
+
+TY  - CONF
+AU  - Ramadoni
+AU  - Utami, Ema
+AU  - Fatta, Hanif Al
+TI  - Analysis on the Use of Declarative and Pull-based Deployment Models on GitOps Using Argo CD
+PY  - 2021
+T2  - 2021 4th International Conference on Information and Communications Technology (ICOIACT)
+DO  - 10.1109/ICOIACT53268.2021.9563984
+UR  - https://doi.org/10.1109/ICOIACT53268.2021.9563984
+KW  - SLR-GitOps-2026
+N1  - Study S19 (databases)
+SP  - 186-191
+ER  - 
+
+TY  - CONF
+AU  - Garg, Satvik
+AU  - Pundir, Pradyumn
+AU  - Rathee, Geetanjali
+AU  - Gupta, P.K.
+AU  - Garg, Somya
+AU  - Ahlawat, Saransh
+TI  - On Continuous Integration / Continuous Delivery for Automated Deployment of Machine Learning Models using MLOps
+PY  - 2021
+T2  - 2021 IEEE Fourth International Conference on Artificial Intelligence and Knowledge Engineering (AIKE)
+DO  - 10.1109/AIKE52691.2021.00010
+UR  - https://doi.org/10.1109/AIKE52691.2021.00010
+KW  - SLR-GitOps-2026
+N1  - Study S20 (databases)
+SP  - 25-28
+ER  - 
+
+TY  - JOUR
+AU  - Oliveira, Wester Jesuino Morandi de
+AU  - Teixeira Junior, João Eujácio
+TI  - IMPLEMENTAÇÃO DE DEVOPS NO PROINFE: AUTOMAÇÃO E GERENCIAMENTO COM GITLAB, ARGO CD E K3S
+PY  - 2026
+T2  - Revista Tópicos
+DO  - 10.70773/revistatopicos/783657307
+UR  - https://doi.org/10.70773/revistatopicos/783657307
+KW  - SLR-GitOps-2026
+N1  - Study S21 (supplementary (OpenAlex))
+VL  - 4
+IS  - 35
+SP  - 1-37
+ER  - 
+
+TY  - JOUR
+AU  - Tseradze, Giorgi
+AU  - Kuchava, Giorgi
+AU  - Sturua, Teimuraz
+AU  - Khinchikashvili, Ana
+AU  - Somkhishvili, Ekaterine
+AU  - Kartvelishvili, Ioseb
+AU  - Mantskava, Maka
+AU  - Chokhonelidze, Shalva
+AU  - Momtselidze, Nana
+TI  - Performance and Efficiency Evaluation of GitOps-Based Deployment Workflows
+PY  - 2026
+T2  - Computational and Applied Science
+DO  - 10.68218/mcsk3n57
+UR  - https://doi.org/10.68218/mcsk3n57
+KW  - SLR-GitOps-2026
+N1  - Study S22 (supplementary (OpenAlex))
+VL  - 1
+IS  - 1
+SP  - 66-85
+ER  - 
+
+TY  - JOUR
+AU  - Justin Rajakumar Maria Thason
+TI  - Scalable Infrastructure for Hosting Custom LLMs Using Terraform and Argo CD
+PY  - 2026
+T2  - E-Journal of Science and Emerging Technologies (EJSET)
+DO  - 10.63345/ejset.v2.i4.106
+UR  - https://doi.org/10.63345/ejset.v2.i4.106
+KW  - SLR-GitOps-2026
+N1  - Study S23 (supplementary (OpenAlex))
+VL  - 1
+IS  - 4
+ER  - 
+
+TY  - JOUR
+AU  - Ajayi, Abiola Samuel
+AU  - Badmus, Oriyomi
+AU  - Iheuwa, Godwin Okechukwu
+AU  - Ehizojie, Lucky
+AU  - Segun, Shokenu Emmanuel
+TI  - Comparative Analysis of GitOps Tools and Frameworks
+PY  - 2025
+T2  - Path of Science
+DO  - 10.22178/pos.117-9
+UR  - https://doi.org/10.22178/pos.117-9
+KW  - SLR-GitOps-2026
+N1  - Study S24 (supplementary (Snowballing))
+VL  - 11
+IS  - 5
+SP  - 2017
+ER  - 
+
+TY  - JOUR
+AU  - Ravi chandra Thota
+TI  - Modernizing Monolithic Applications with Gitops Orchestrated Microservices Using Argocd, IAM, and AWS Infrastructure
+PY  - 2025
+T2  - International Journal of Latest Technology in Engineering Management &amp; Applied Science
+DO  - 10.51583/ijltemas.2025.140400011
+UR  - https://doi.org/10.51583/ijltemas.2025.140400011
+KW  - SLR-GitOps-2026
+N1  - Study S25 (supplementary (OpenAlex))
+VL  - 14
+IS  - 4
+SP  - 87-98
+ER  - 

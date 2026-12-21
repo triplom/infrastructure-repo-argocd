@@ -67,3 +67,10 @@ without logging a new row.
 - **Screening stages:** identification -> cross-database deduplication -> document type (EC4) -> GitOps focus (IC1/EC1) -> research focus (IC7/EC6) -> full-text assessment and quality scoring (pending).
 - **Result:** 267 records retrieved, 148 unique, 109 peer-reviewed items, 81 meeting IC1, 20 meeting IC7 (see `prisma-counts.csv`, `screening.csv`, `included-studies.csv`).
 - Relevance screening was performed on titles and abstracts by an assistant and must be verified by the owner.
+
+## Supplementary methods and quality scoring (2026-12-21)
+- **SpringerLink and Google Scholar** block automated access and were not bypassed. Substitute: OpenAlex (GitOps terms, 2019-2026) plus backward/forward snowballing of the 20 database studies, screened with the same stages (type EC4, language EC2, IC1, IC7).
+- **Result:** 431 unique new records -> 245 EC4 -> 16 EC2 -> 115 EC1 -> 7 not assessable (no abstract) -> 43 EC6 -> **5 included (S21-S25)**. Total in synthesis: 25 (20 + 5).
+- **EC2 applied:** a Ukrainian-language conference paper with a push/pull/hybrid Argo CD comparison was excluded for language. See `supplementary-screening.csv` and decide whether to widen the language criterion.
+- **Grey stream:** 9 high-relevance non-peer-reviewed items are flagged `priority_grey` in `supplementary-screening.csv` for the owner to score against the 4 grey criteria.
+- **Quality scoring:** abstract level uses Q1, Q2, Q3, Q5 only (score out of 4, threshold >= 2); full text (S11, S20, S21-S24) uses all six (threshold >= 3). Six studies are below threshold (S01, S08, S14, S16, S18, S20) and flagged, not removed.

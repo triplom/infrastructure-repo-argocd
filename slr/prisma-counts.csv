@@ -10,3 +10,14 @@ excluded_EC6_research_focus,61,kept as contextual background
 included_total_IC7,20,
 included_tier_A,15,
 included_tier_B,5,
+other_methods_snowballing_linked_works,446,backward+forward of the 20 database studies (OpenAlex); 27 GitOps-related and not already retrieved
+other_methods_openalex_hits,544,"GitOps terms, 2019-2026; 404 not already retrieved"
+other_methods_unique_records,431,
+other_excluded_EC4_type,245,
+other_excluded_EC2_language,16,
+other_excluded_EC1,115,
+other_not_assessable_no_abstract,7,
+other_assessed_IC7,48,
+other_excluded_EC6,43,
+other_included,5,S21-S25
+total_included_in_synthesis,25,20 databases + 5 other methods
