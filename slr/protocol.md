@@ -13,9 +13,9 @@ Guidelines: Kitchenham and Charters (EBSE-2007-01); reporting: PRISMA 2020.
 | Item | Decision |
 |------|----------|
 | Date range | **2019-01-01 to 2026-12-31** (single range; the 2019/2021 contradiction is removed) |
-| Languages | English; Portuguese strings listed in `search-strings.md` (PT-PT) and run on Scopus and Google Scholar only |
-| Databases | Scopus, IEEE Xplore, ACM Digital Library, Web of Science Core Collection (SpringerLink not searched in this iteration) |
-| Supplement | Google Scholar (first 200 hits per string, sorted by relevance) + backward/forward snowballing of key papers |
+| Languages | English; Portuguese strings listed in `search-strings.md` (PT-PT) and run on Scopus, IEEE Xplore and Web of Science (no hits in Portuguese) |
+| Databases | Scopus, IEEE Xplore, ACM Digital Library, Web of Science Core Collection (the four databases of the review; decision of the owner, 2026-12-21) |
+| Supplement | OpenAlex search (GitOps terms) + backward/forward snowballing of the studies found in the four databases |
 | ResearchGate | Not a database; retrieval source for full texts only |
 | Grey literature | Separate stream (see below) |
 | Access | Iscte VPN (GlobalProtect, `vpn.iscte-iul.pt`) so publishers see the institutional IP |
@@ -69,7 +69,7 @@ without logging a new row.
 - Relevance screening was performed on titles and abstracts by an assistant and must be verified by the owner.
 
 ## Supplementary methods and quality scoring (2026-12-21)
-- **SpringerLink and Google Scholar** block automated access and were not bypassed. Substitute: OpenAlex (GitOps terms, 2019-2026) plus backward/forward snowballing of the 20 database studies, screened with the same stages (type EC4, language EC2, IC1, IC7).
+- **Databases**: only the four databases above are used (decision of the owner, 2026-12-21). The supplement is OpenAlex (GitOps terms, 2019-2026) plus backward/forward snowballing of the 20 database studies, screened with the same stages (type EC4, language EC2, IC1, IC7). OpenAlex indexes Springer and many journals that the four databases do not cover.
 - **Result:** 431 unique new records -> 245 EC4 -> 16 EC2 -> 115 EC1 -> 7 not assessable (no abstract) -> 43 EC6 -> **5 included (S21-S25)**. Total in synthesis: 25 (20 + 5).
 - **EC2 applied:** a Ukrainian-language conference paper with a push/pull/hybrid Argo CD comparison was excluded for language. See `supplementary-screening.csv` and decide whether to widen the language criterion.
 - **Grey stream:** 9 high-relevance non-peer-reviewed items are flagged `priority_grey` in `supplementary-screening.csv` for the owner to score against the 4 grey criteria.
@@ -82,3 +82,6 @@ All 25 full texts were obtained (publisher PDFs through the owner's institutiona
 - **Excluded for quality (<3):** S01, S02, S12, S14, S15, S16, S17, S18, S20. **Excluded EC6:** S07 (Argo CD is only a component of the toolchain; cloud providers are compared). **Retained with a flag:** S10 (scheduled Ansible runs, not a pull-based controller).
 - **Final synthesis: 15 studies** (S03, S04, S05, S06, S08, S09, S10, S11, S13, S19, S21, S22, S23, S24, S25). Argo CD is the tool of 12 of them; Flux in S09, S11, S24.
 - Scores are from a single assessor (assistant) and must be verified by the owner; S01 and S02 (2.5) and S10 are the borderline cases.
+
+## Reference document (2026-12-21)
+`122279-Marcel-Martins-MSc-2025-v14-SLR-chapters-2-3.docx`: Chapters 2 and 3 of the thesis as rewritten from this review (v14-SLR), with the reference list; the other chapters are those of v13 and are not included. Produced from the full v14-SLR `.docx` by `scripts/extract_chapters.py`. Chapter 2 is reviewed in pull request #85 (spec 018). After opening it in Word press Ctrl+A, F9.
