@@ -3169,6 +3169,24 @@ class FaultDriverTests(unittest.TestCase):
         self.assertLessEqual(ctx.clock.now() - t0, 14)
         self.assertEqual(ctx.sh.seen("kubectl"), [], "the delivery moment is read from the watch file, not from the cluster")
 
+    def test_pull_delivery_is_the_first_record_of_app1_dev_and_not_that_of_another_application_that_follows_main(self):
+        """The root application and the platform's follow main too and name the tag commit first or later; the delivery moment is the change_detected of the collector: the record of the application of the experiment."""
+        ctx, origin, work, drv = self.pull_world()
+        change = work.commit_change("app1", "run-9", "a change")
+        t0 = ctx.clock.now()
+        ctx.clock.at(6, lambda: origin.bot(NEW_TAG, f"chore: update dev image tags to {change} sources [skip ci]"))
+
+        def other():
+            self.tag = work.origin_main()
+            with open(drv.watchf, "a") as f:
+                f.write(json.dumps(wrec("2026-12-18T10:03:20.000Z", "root", 3, sync_revision=self.tag)) + "\n")
+                f.write(json.dumps(wrec("2026-12-18T10:03:21.000Z", "order-platform-dev", 4, spec_operation_revision=self.tag)) + "\n")
+        ctx.clock.at(9, other)
+        ctx.clock.at(40, lambda: self.add_record(drv, sync_revision=work.origin_main()))
+        drv.delivery_moment(ctx, work, change, "77")
+        self.assertGreaterEqual(ctx.clock.now() - t0, 40)
+        self.assertLessEqual(ctx.clock.now() - t0, 43)
+
     def test_pull_delivery_of_a_commit_without_a_pipeline_is_the_first_record_that_names_the_commit_itself(self):
         ctx, origin, work, drv = self.pull_world()
         change = work.commit_change("app1", "run-9", "a change")
@@ -4246,7 +4264,7 @@ DEFECTS = [
     ('the push delivery is polled every twenty seconds', 'drivers.py', '            ctx.clock.sleep(2)', '            ctx.clock.sleep(20)'),
     ('a job that was skipped is a delivery', 'drivers.py', 'job.get("conclusion") in ("skipped", "cancelled")', 'job.get("conclusion") in ("skipped-never",)'),
     ('the push delivery has no limit', 'drivers.py', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT:\n                raise RuntimeError(f"the job', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT * 100:\n                raise RuntimeError(f"the job'),
-    ('the pull delivery is the first record of the watch', 'drivers.py', 'while not any(argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):', 'while not read_jsonl(self.watchf):'),
+    ('the pull delivery is the first record of the watch', 'drivers.py', 'while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):', 'while not read_jsonl(self.watchf):'),
     ('the pull delivery follows the commit and not the tag commit', 'drivers.py', '                    revision = head\n', '                    revision = change_sha\n'),
     ('the pull delivery takes any head of main for the tag commit', 'drivers.py', '.startswith(message):', '!= "":'),
     ('the events of a fault are collected without --allow-failed', 'drivers.py', '"--app", "app1", "--allow-failed"], timeout=300)', '"--app", "app1"], timeout=300)'),
@@ -4327,6 +4345,7 @@ DEFECTS = [
     ("the panel is drawn without the start of the axis", "plot_samples.py", 'x_min, x_max, y_max = lay.get("x_min", 0.0),', "x_min, x_max, y_max = 0.0,"),
     ("the pods that exist are not drawn", "plot_samples.py", "drawn = [s for s in SERIES + (PODS,) if s[0] in lay[\"series\"]]", "drawn = list(SERIES)"),
     ("the marks of a fault inside the run only are kept", "plot_samples.py", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)"),
+    ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
 ]
 
 

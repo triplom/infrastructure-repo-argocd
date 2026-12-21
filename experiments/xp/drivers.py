@@ -523,7 +523,7 @@ class PullDriver(Driver):
             self.watch = None
 
     def delivery_moment(self, ctx, work, change_sha, run_id):
-        """The first record of the watch that names the revision ArgoCD must follow: the tag commit of the pipeline's bot (found at the head of main by its message), or, when no pipeline runs for
+        """The first record of the watch, of the Application app1-dev (the change_detected of the collector; the root application and the platform's follow main too), that names the revision ArgoCD must follow: the tag commit of the pipeline's bot (found at the head of main by its message), or, when no pipeline runs for
         the change, the commit itself."""
         t0, revision = ctx.clock.now(), change_sha
         if run_id is not None:
@@ -537,7 +537,7 @@ class PullDriver(Driver):
                     raise RuntimeError(f"no tag commit for {change_sha[:7]} on main within {DELIVERY_LIMIT} s: ArgoCD has nothing to follow")
                 else:
                     ctx.clock.sleep(2)
-        while not any(argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
+        while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
             if ctx.clock.now() - t0 >= DELIVERY_LIMIT:
                 raise RuntimeError(f"no record of the watch names {revision[:7]} within {DELIVERY_LIMIT} s: ArgoCD did not notice the change")
             ctx.clock.sleep(1)
