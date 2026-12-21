@@ -40,7 +40,7 @@ Grey items are never counted in the PRISMA peer-reviewed totals; they get their 
 
 ## Screening process
 1. Export from each database to `search-log.csv` (one row per database x string) and the raw RIS/CSV to `exports/`.
-2. Import all RIS into Zotero (collection `SLR-GitOps-2026`), deduplicate, record the count.
+2. Import all RIS into Mendeley Reference Manager (folder `SLR-GitOps-2026`), deduplicate, record the count.
 3. Title/abstract screening in `screening.csv` (decision: include / exclude / maybe + reason code).
 4. Full-text screening; record reason for each exclusion (EC1-EC4).
 5. Quality assessment in `quality-assessment.csv` (Q1-Q6, each 0 / 0.5 / 1).
@@ -85,3 +85,5 @@ All 25 full texts were obtained (publisher PDFs through the owner's institutiona
 
 ## Reference document (2026-12-21)
 `122279-Marcel-Martins-MSc-2025-v14-SLR-chapters-2-3.docx`: Chapters 2 and 3 of the thesis as rewritten from this review (v14-SLR), with the reference list; the other chapters are those of v13 and are not included. Produced from the full v14-SLR `.docx` by `scripts/extract_chapters.py`. Chapter 2 is reviewed in pull request #85 (spec 018). After opening it in Word press Ctrl+A, F9.
+
+`supporting-sources.ris` holds the six sources of Chapters 2 and 3 that are not studies of the review (references [11], [12], [13], [55], [56], [57] of the thesis); it is imported into the same Mendeley library as `included-studies.ris` (tag `Thesis-v14-Chapters-2-3`). Reference manager: Mendeley (decision of the owner, 2026-12-21; v13 already used it).
