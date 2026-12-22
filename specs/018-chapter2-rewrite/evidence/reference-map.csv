@@ -1,0 +1,26 @@
+study,ref,first_author,year,title,doi,decision,score_of_6
+S01,31,Suri,2026,"Architecting Resilient Cloud-Native Financial Systems: SLA-Driven Multi-Cluster Orchestration, GitOps Automation, and Observability at Scale",10.1109/GAISS66401.2026.11779595,Excluded (quality),2.5
+S02,32,Lakhnakiya,2026,Automating Multi-Cloud Deployments at Scale Using an Advanced GitOps Framework,10.1109/ICAIC67076.2026.11395682,Excluded (quality),2.5
+S03,33,Bobbala,2026,Cloud-Native Platform Engineering for Microservices: An End-To-End Devops Approach with GitOps and Infrastructure as Code,10.1007/978-3-032-28616-1_28,Included,4.0
+S04,34,Ahuja,2026,Declarative Multi-Cluster Kubernetes Deployment Architecture Using GitOps,10.1109/ISSATK69667.2026.11566757,Included,4
+S05,35,Perumal,2026,"GitOps-Driven Adaptive Closed-Loop Multi-Cloud Governance Framework for Drift Correction, Policy Enforcement, and Self-Healing Operations",10.1109/CloudSummit68932.2026.00047,Included,4.5
+S06,36,Chirkunov,2026,Measuring a Jenkins Estate Migration to Declarative Configuration,10.1109/MS.2026.3750034,Included,6
+S07,37,Şermet,2026,Performance Analysis of DevOps Processes in Modern Cloud Platforms,10.1109/YEF-ECE70590.2026.11614619,Excluded (EC6),5
+S08,38,Senthilkumar,2025,AI-Driven Deployment of E-Commerce Microservices: CI/CD with Terraform & Argo CD,10.1109/SCOPE65541.2025.11793994,Included,3.5
+S09,39,Hu,2025,DevOps Practices in Aviation Communications: CICD-Driven Aircraft Ground Server Updates and Security Assurance,10.1109/ICMTAE66890.2025.11428083,Included,4.0
+S10,40,Seshagiri,2025,Drift Detection and Self-Healing Infrastructure with Ansible and GitOps,10.1109/ICCA66035.2025.11430977,Included (flag),4.5
+S11,41,Ghosh,2025,Performance Evaluation of Intent-Based Networking Scenarios: A GitOps and Nephio Approach,10.1109/CSCN67557.2025.11230760,Included,4.5
+S12,42,Kurrewar,2025,Streamlining Kubernetes Deployments through GitOps Methodologies,10.1109/SCEECS64059.2025.10941164,Excluded (quality),1.5
+S13,43,Shrestha,2024,Configuration Management in Kubernetes Environments: A GitOps Approach,10.1109/UCC63386.2024.00077,Included,4.5
+S14,44,Saikiran Reddy,2024,Efficient Application Deployment: GitOps for Faster and Secure CI/CD Cycles,10.1109/AMATHE61652.2024.10582118,Excluded (quality),1.0
+S15,45,Shrestha,2024,Streamlining Application Deployment: A CI/CD Pipeline for Kubernetes,10.1109/IC2E61754.2024.00038,Excluded (quality),2.0
+S16,46,Kormaník,2023,Exploring GitOps: An Approach to Cloud Cluster System Deployment,10.1109/ICETA61311.2023.10344182,Excluded (quality),1.5
+S17,47,Koren,2023,Implementing DevOps Practices in CPPS Using Microservices and GitOps,10.1109/ETFA54631.2023.10275433,"Excluded (quality, EC6)",2.0
+S18,48,Gupta,2022,"Prevalence of GitOps, DevOps in Fast CI/CD Cycles",10.1109/COM-IT-CON54601.2022.9850786,Excluded (quality),2.0
+S19,49,Ramadoni,2021,Analysis on the Use of Declarative and Pull-based Deployment Models on GitOps Using Argo CD,10.1109/ICOIACT53268.2021.9563984,Included,3.5
+S20,18,Garg,2021,On Continuous Integration / Continuous Delivery for Automated Deployment of Machine Learning Models using MLOps,10.1109/AIKE52691.2021.00010,Excluded (quality),1.5
+S21,50,Oliveira,2026,"IMPLEMENTAÇÃO DE DEVOPS NO PROINFE: AUTOMAÇÃO E GERENCIAMENTO COM GITLAB, ARGO CD E K3S",10.70773/revistatopicos/783657307,Included,3.5
+S22,51,Tseradze,2026,Performance and Efficiency Evaluation of GitOps-Based Deployment Workflows,10.68218/mcsk3n57,Included,4.0
+S23,52,Thason,2025,Scalable Infrastructure for Hosting Custom LLMs Using Terraform and Argo CD,10.63345/ejset.v2.i4.106,Included,5
+S24,53,Ajayi,2025,Comparative Analysis of GitOps Tools and Frameworks,10.22178/pos.117-9,Included,3.0
+S25,54,Thota,2025,"Modernizing Monolithic Applications with Gitops Orchestrated Microservices Using Argocd, IAM, and AWS Infrastructure",10.51583/ijltemas.2025.140400011,Included,3.5
