@@ -23,11 +23,11 @@
 - [x] T012 `experiments/tests/` for the figure (the fault panels: the marks, the pause band)
 ### Phase 5: Implementation
 - [x] T013 `experiments/xp/` (the sampler functions, the three scenarios, the driver methods, `gitops.py`), `experiments/matrix.json` and `docs/validation-matrix.md` (the parameters, the expectations), `experiments/plot_samples.py`, `cell_tables.py scenarios`, `experiments/tests/evidence.sh`, `experiments/README.md`
-- [ ] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release, a pod without `LOG_LEVEL` is Ready in a kind cluster (the pipeline's cluster pull), a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server
-- [ ] T014b `experiments/tests/pause_check.sh` and its raw outputs (E3b): the pause of the control-plane container stops the API server and nothing on the workers (found with the first real `api-outage` cell)
-- [ ] T015 Local: every CI step, parity, the tests with their defects
+- [x] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release, a pod without `LOG_LEVEL` is Ready in a kind cluster (the pipeline's cluster pull), a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server
+- [x] T014b `experiments/tests/pause_check.sh` and its raw outputs (E3b): the pause of the control-plane container stops the API server and nothing on the workers (found with the first real `api-outage` cell)
+- [x] T015 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
 - [ ] T016 Pull request; hosted CI
-- [ ] T017 The owner's go-ahead for the list of nine real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T017 The owner's go-ahead for the list of nine real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
 - [ ] T018 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T019 The owner's go-ahead to merge

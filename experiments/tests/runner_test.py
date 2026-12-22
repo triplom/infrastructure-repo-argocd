@@ -2419,9 +2419,9 @@ class PlotTests(unittest.TestCase):
             out = os.path.join(d, "f.png")
             lay = plot_samples.layout(self.rows(), [])
             plot_samples.render([("push", lay), ("pull-polling", lay)], "drift-scale", out)
-            img = Image.open(out)
-            self.assertEqual(img.size, (plot_samples.WIDTH, plot_samples.TOP + 2 * plot_samples.PANEL))
-            self.assertGreater(len(img.convert("L").getcolors(1 << 16)), 8)
+            with Image.open(out) as img:
+                self.assertEqual(img.size, (plot_samples.WIDTH, plot_samples.TOP + 2 * plot_samples.PANEL))
+                self.assertGreater(len(img.convert("L").getcolors(1 << 16)), 8)
 
 
     # -- the faults of spec 013c (T012): the baseline is the first sample and the marks are counted from it
@@ -2572,7 +2572,8 @@ class PlotTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()), unittest.mock.patch.object(plot_samples, "layout", wraps=plot_samples.layout) as spy:
                 self.assertEqual(plot_samples.main(["--out", out, "--title", "bad-image", run]), 0)
             self.assertEqual(spy.call_args[0][2], "bad-image", "the figure is laid out for the scenario of the run")
-            self.assertEqual(Image.open(out).size, (plot_samples.WIDTH, plot_samples.TOP + plot_samples.PANEL))
+            with Image.open(out) as img:
+                self.assertEqual(img.size, (plot_samples.WIDTH, plot_samples.TOP + plot_samples.PANEL))
 
 
 class ScenarioTableTests(unittest.TestCase):
