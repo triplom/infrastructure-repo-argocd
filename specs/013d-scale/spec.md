@@ -30,7 +30,7 @@ As the experimenter I want applications 4 to 10 to be deterministic copies of `a
 
 **Acceptance Scenarios**:
 1. **Given** the tree of `app1`, **when** `synth-03` is generated twice, **then** the two results are byte-identical and equal in the push and in the pull repository.
-2. **Given** ten applications rendered, **when** the repository's own static checks and the push apply's dry runs are applied to them, **then** they pass (the stimulus commit does not turn `main` red for a reason of ours).
+2. **Given** ten applications rendered, **when** the repository's own static checks and the push apply's dry runs are applied to them, **then** they pass. (The real runs showed one thing that E3 did not cover: the stub test of `apply-env.sh` of the push repository, `scripts/cd/tests/stub_test.py`, counts the three real applications, so `CD checks` is red on the run of the stimulus commit on the push `main`; see `plan.md`, "Technical risks".)
 
 ### User Story 2 - `scale-N`: the first deploy of N applications (Priority: P1)
 As the experimenter I want the first deploy of 3, 5 and 10 applications run in each treatment by the same scenario code, so that "how long until all N are Ready, and what did the mechanism do meanwhile" has data for RQ2_H2.
