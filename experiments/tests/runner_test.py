@@ -555,6 +555,7 @@ class FakeDriver:
     def scale_files(self, ctx, work, names):
         self.calls.append("scale_files")
         self.scale_names = list(names)
+        self.apps = ("app1", "app2", "php-web-app", *names)
         return dict(self.extra_files)
 
     def first_deploy(self, ctx, work, base_sha):
@@ -2060,7 +2061,7 @@ class XpScenarioTests(unittest.TestCase):
         return [r["event"] for r in self.events(ctx)]
 
     # -- the registry of the scenarios
-    def test_every_scenario_of_013a_to_013c_is_registered_with_its_abort(self):
+    def test_every_scenario_of_013a_to_013d_is_registered_with_its_abort(self):
         self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "rollback",
                                                        "scale-10", "scale-3", "scale-5"])
         for run_fn, abort_fn in scenarios.SCENARIOS.values():
@@ -4148,12 +4149,12 @@ def kustomize_bin():
 
 
 def scale_origin(tmp):
-    """The local origin with the real tree of `apps/app1` (base and dev overlay, the overlay's kustomization is the origin's own) and the order fixture of the root application."""
+    """The local origin with the real tree of `apps/app1` (base and dev overlay, the overlay's kustomization is the origin's own) and the values of the root chart."""
     origin = Origin(tmp)
     for rel in synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1")):
         if rel != "overlays/dev/kustomization.yaml":
             write(os.path.join(origin.seed, "apps", "app1", rel), real_text("apps", "app1", rel))
-    write(os.path.join(origin.seed, "root-app", "ci", "order-values.yaml"), real_text("root-app", "ci", "order-values.yaml"))
+    write(os.path.join(origin.seed, "root-app", "values.yaml"), real_text("root-app", "values.yaml"))
     git("add", "-A", cwd=origin.seed)
     git("commit", "-q", "-m", "the real tree of app1", cwd=origin.seed)
     git("push", "-q", "origin", "HEAD:main", cwd=origin.seed)
@@ -4230,23 +4231,33 @@ class SyntheticTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 synthetic.generate(self.source(), bad)
 
-    def test_the_values_file_keeps_the_fixture_of_the_measurement_environment_and_lists_the_applications(self):
-        order = real_text("root-app", "ci", "order-values.yaml")
-        apps = ["app1", "app2", "php-web-app", "synth-01", "synth-02"]
-        text = synthetic.values_file(order, apps)
-        self.assertTrue(text.startswith(order.rstrip("\n")), "the fixture is kept as it is")
-        self.assertIn("\napps:\n  - name: app1\n  - name: app2\n  - name: php-web-app\n  - name: synth-01\n  - name: synth-02\n", text)
-        self.assertEqual(text, synthetic.values_file(order, apps))
-        self.assertEqual(text.count("\napps:"), 1)
-        with self.assertRaises(ValueError):
-            synthetic.values_file(order + "apps:\n  - name: app1\n", apps)
+    def test_the_applications_are_added_to_the_list_of_the_root_chart_and_nothing_else_changes(self):
+        values = real_text("root-app", "values.yaml")
+        out = synthetic.add_apps(values, ["synth-01", "synth-02"])
+        self.assertIn("  - name: php-web-app\n  - name: synth-01\n  - name: synth-02\n", out)
+        self.assertEqual(out.replace("  - name: synth-01\n  - name: synth-02\n", ""), values)
+        self.assertEqual(out, synthetic.add_apps(values, ["synth-01", "synth-02"]))
+        self.assertEqual(synthetic.add_apps(values, []), values)
+        self.assertEqual(out.count("\napps:\n"), 1)
 
-    def test_the_paths_that_a_stimulus_may_touch_are_the_synthetic_applications_and_the_values_file_of_the_scale(self):
-        for good in ("apps/synth-01/base/deployment.yaml", "apps/synth-99/overlays/dev/patches.yaml", "root-app/ci/scale-5-values.yaml", "root-app/ci/scale-10-values.yaml"):
+    def test_the_list_of_the_root_chart_refuses_what_it_cannot_edit_without_surprise(self):
+        values = real_text("root-app", "values.yaml")
+        for names in (["app1"], ["synth-1"], ["synth-01", "synth-01"]):
+            with self.assertRaises(ValueError, msg=names):
+                synthetic.add_apps(values, names)
+        with self.assertRaises(ValueError):
+            synthetic.add_apps(synthetic.add_apps(values, ["synth-01"]), ["synth-01"])
+        with self.assertRaises(ValueError):
+            synthetic.add_apps("platform: []\n", ["synth-01"])
+        with self.assertRaises(ValueError):
+            synthetic.add_apps(values + "apps:\n  - name: x\n", ["synth-01"])
+
+    def test_the_paths_that_a_stimulus_may_touch_are_the_synthetic_applications_and_the_list_of_the_root_chart(self):
+        for good in ("apps/synth-01/base/deployment.yaml", "apps/synth-99/overlays/dev/patches.yaml", "root-app/values.yaml"):
             self.assertTrue(synthetic.is_synthetic_path(good), good)
-        for bad in ("apps/app1/base/deployment.yaml", "apps/synth-1/base/x.yaml", "apps/synth-01/../app1/x", "root-app/values.yaml", "root-app/ci/order-values.yaml", "src/app1/app.py", "apps/synth-01"):
+        for bad in ("apps/app1/base/deployment.yaml", "apps/synth-1/base/x.yaml", "apps/synth-01/../app1/x", "root-app/ci/order-values.yaml", "root-app/ci/scale-5-values.yaml", "root-app/values-dev.yaml",
+                    "src/app1/app.py", "apps/synth-01", ".github/workflows/deploy-apps.yaml"):
             self.assertFalse(synthetic.is_synthetic_path(bad), bad)
-        self.assertEqual(synthetic.values_path(5), "root-app/ci/scale-5-values.yaml")
 
 
 class ScaleGitTests(unittest.TestCase):
@@ -4283,14 +4294,17 @@ class ScaleGitTests(unittest.TestCase):
         self.assertEqual(sorted(changed), sorted(files))
         self.assertFalse(self.work.sources_equal(base, "apps"))
 
-    def test_the_values_file_goes_in_the_same_commit(self):
-        files = dict(self.files(2), **{synthetic.values_path(5): "apps: []\n"})
+    def test_the_list_of_the_root_chart_goes_in_the_same_commit(self):
+        with open(os.path.join(self.work.dir, "root-app", "values.yaml")) as f:
+            values = f.read()
+        files = dict(self.files(2), **{"root-app/values.yaml": synthetic.add_apps(values, synthetic.names(2))})
         sha = self.work.commit_synthetic(files, "test(013d): synthetic applications")
-        self.assertIn(synthetic.values_path(5), git("show", "--name-only", "--format=", sha, cwd=self.origin.bare).split())
+        self.assertIn("root-app/values.yaml", git("show", "--name-only", "--format=", sha, cwd=self.origin.bare).split())
+        self.assertEqual(self.work.commits_since(sha), 0)
 
     def test_a_path_that_is_not_synthetic_is_refused_and_nothing_is_committed_or_pushed(self):
         base = self.work.head()
-        for bad in ("apps/app1/base/deployment.yaml", "root-app/values.yaml", "src/app1/app.py"):
+        for bad in ("apps/app1/base/deployment.yaml", "root-app/ci/order-values.yaml", "src/app1/app.py", ".github/workflows/deploy-apps.yaml"):
             with self.assertRaises(Refused):
                 self.work.commit_synthetic(dict(self.files(1), **{bad: "x\n"}), "test: no")
         self.assertEqual(self.origin.head(), base)
@@ -4365,14 +4379,14 @@ class ScaleScenarioTests(unittest.TestCase):
         self.assertEqual((r["scenario"], r["class"], r["files_touched"]), ("scale-5", "needs-action", len(changed)))
         self.assertGreater(r["lines_changed"], 0)
 
-    def test_scale_10_with_a_values_file_commits_it_with_the_seven_applications(self):
-        values = {synthetic.values_path(10): synthetic.values_file(real_text("root-app", "ci", "order-values.yaml"), ["app1", "app2", "php-web-app"] + synthetic.names(7))}
+    def test_scale_10_commits_the_list_of_the_root_chart_with_the_seven_applications(self):
+        values = {"root-app/values.yaml": synthetic.add_apps(real_text("root-app", "values.yaml"), synthetic.names(7))}
         ctx, work, rc, before = self.run_scenario("scale-10", extra_files=values)
         self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
         self.assertEqual(len(self.drv.apps), 10)
         stimulus = git("log", "--format=%H", f"{before}..main", cwd=self.origin.bare).split()[-1]
         changed = git("show", "--name-only", "--format=", stimulus, cwd=self.origin.bare).split()
-        self.assertIn(synthetic.values_path(10), changed)
+        self.assertIn("root-app/values.yaml", changed)
         self.assertEqual(len(changed), 7 * len(synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1"))) + 1)
         self.assertEqual(read_json(ctx.path("result.json"))["files_touched"], len(changed))
 
@@ -4439,22 +4453,22 @@ class ScaleDriverTests(unittest.TestCase):
         self.assertEqual([cluster[i + 1] for i, x in enumerate(cluster) if x == "--app"], list(drv.apps))
         self.assertEqual(self.push(ctx).apps, ("app1", "app2", "php-web-app"), "another driver is not changed")
 
-    def clone_with_fixture(self):
+    def clone_with_values(self):
         w = self.work()
-        write(os.path.join(w.dir, "root-app", "ci", "order-values.yaml"), real_text("root-app", "ci", "order-values.yaml"))
+        write(os.path.join(w.dir, "root-app", "values.yaml"), real_text("root-app", "values.yaml"))
         return w
 
-    def test_the_pull_root_of_a_scale_is_started_with_the_values_file_that_lists_the_applications(self):
+    def test_the_pull_scale_edits_the_list_of_the_root_chart_and_starts_the_root_with_the_fixture_as_before(self):
         ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else None], scenario="scale-5")
         drv = self.pull(ctx)
-        files = drv.scale_files(ctx, self.clone_with_fixture(), synthetic.names(2))
-        self.assertEqual(list(files), [synthetic.values_path(5)])
-        self.assertIn("  - name: synth-02\n", files[synthetic.values_path(5)])
-        self.assertEqual(files[synthetic.values_path(5)], synthetic.values_file(real_text("root-app", "ci", "order-values.yaml"), ["app1", "app2", "php-web-app", "synth-01", "synth-02"]))
+        files = drv.scale_files(ctx, self.clone_with_values(), synthetic.names(2))
+        self.assertEqual(list(files), ["root-app/values.yaml"])
+        self.assertEqual(files["root-app/values.yaml"], synthetic.add_apps(real_text("root-app", "values.yaml"), ["synth-01", "synth-02"]))
         self.assertEqual(tuple(drv.apps), ("app1", "app2", "php-web-app", "synth-01", "synth-02"))
         drv.first_deploy(ctx, self.work(), "b" * 40)
         root = ctx.sh.seen("root.sh")[0][0]
-        self.assertEqual(root[root.index("--values") + 1], "ci/scale-5-values.yaml")
+        self.assertEqual(root[root.index("--values") + 1], "ci/order-values.yaml", "root.sh wants the file in the tree it runs from: the fixture is the one of every scenario")
+        self.assertEqual(self.pull(ctx).apps, ("app1", "app2", "php-web-app"), "another driver is not changed")
 
     def test_the_push_scale_needs_no_extra_file_and_its_applications_are_discovered_by_the_directory(self):
         ctx = self.ctx("push", scenario="scale-10")
