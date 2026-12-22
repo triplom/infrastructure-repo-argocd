@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Evidence of the tests of the experiment runner (spec 013a and 013b, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
+# Evidence of the tests of the experiment runner (spec 013a, 013b and 013c, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
 # caught, from a clean committed tree. No cluster, no network, no GitHub.
 #
 #   experiments/tests/evidence.sh --out DIR
@@ -44,5 +44,7 @@ if python3 -c 'import PIL' 2>/dev/null; then
   mkdir -p "${OUT}/screenshots"
   python3 "${REPO}/scripts/evidence/term_shot.py" "${OUT}/evidence.log" "${OUT}/screenshots/runner-tests" --title "experiments/tests/evidence.sh (${REPO##*/})"
 fi
+# nothing of the host or of the user may be in the evidence (docs/evidence.md): a warning of a test once printed the path of the checkout
+if grep -rIlF -e "${HOME}" -e "$(id -un)" -e "$(hostname)" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
 (cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -path './real/*' | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
 echo "evidence written to ${OUT}"

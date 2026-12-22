@@ -1,0 +1,6 @@
+suite	exit
+matrix and document agree	0
+runner tests	0
+runner self-test	0
+static checks	0
+static checks self-test	0

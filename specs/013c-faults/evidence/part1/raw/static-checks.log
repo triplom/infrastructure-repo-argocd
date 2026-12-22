@@ -316,7 +316,12 @@ ok   the loopback rule of principle IX is in the runner
 ok   the scenario module and the sampler name no treatment (the differences are in the drivers)
 ok   the stages are the only place a scenario gets its environment from: no scenario calls the driver's up, bring_up, deploy_baseline, connect, down, post_checks, preflight or begin itself
 ok   the drifts commit nothing: the drift scenario never commits, reverts or pushes (FR-005)
-ok   the message of the change neither skips CI nor imitates the tag commit of the pipeline's bot
+ok   the messages of the changes (the change, the bad release, the invalid commit) neither skip CI nor imitate the tag commit of the pipeline's bot
+ok   a fault scenario commits its one stimulus and nothing else: no commit, push or revert by hand, and the stimulus is undone through restore()
+ok   restore() reverts the stimulus and proves that main holds what it held (commits counted, sources equal)
+ok   the only docker commands of the runner are port, pause and unpause, each once; the pause comes after the check of the published port
+ok   no runner code names the node container: it is derived from the kubeconfig of the run
+ok   the node is paused in one place and resumed in a finally, and the abort resumes a paused node before it removes anything
 ok   the pull driver reads the runs of .github/workflows/ci-pipeline.yaml
 ok   the job whose log the pull driver keeps is the build job the collector reads
 ok   every script and fixture the pull driver calls exists, and the driver names it
@@ -325,8 +330,9 @@ ok   the driver of the push treatment names every script of the push repository 
 ok   every script the push driver calls exists in the push repository, and deploy-apps.yaml has the job 'Apply to dev'
 ok   the drivers are the three treatments of the shared schema
 ok   the table of docs/validation-matrix.md is the table generated from experiments/matrix.json
-ok   the scenarios the runner implements are exactly the rows of the matrix of the merged sub-specs (013a, 013b), each in the registry
+ok   the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a, 013b, 013c), each in the registry
 ok   the window and the limit of the drifts are the values of matrix.json (one value, in the runner and in the matrix)
+ok   every window, quiet time and outage time of the runner is the value of matrix.json (one value, in the runner and in the matrix)
 ok   the parameters table of docs/validation-matrix.md is the table generated from experiments/matrix.json
 ok   a cell that is not run names a treatment and says why, as a hypothesis that no run tests
 ok   experiments/README.md names every module of the runner and the figure generator

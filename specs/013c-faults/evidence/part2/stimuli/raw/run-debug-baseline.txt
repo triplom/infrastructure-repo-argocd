@@ -1,0 +1,1 @@
+docker run -e LOG_LEVEL=debug stimuli-check/app1:good (the baseline) after 6 s: running

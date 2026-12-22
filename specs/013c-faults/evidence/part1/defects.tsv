@@ -46,6 +46,7 @@ events.py	a refused manifest must have started its apply	caught
 events.py	the outage chain requires a report	caught
 events.py	the pause is optional in the outage chain	caught
 events.py	everything is unordered with the pause	caught
+events.py	a pod that is ready before the control plane is back is a sequence that cannot be	caught
 events.py	the end of the delivery may precede the pause	caught
 events.py	a person may act before the node is back	caught
 events.py	the report of a refused apply is ordered with the end of the pause	caught
@@ -326,6 +327,8 @@ static checks	the runner runs without --github	caught
 static checks	the scenario names a treatment	caught
 static checks	the scenario names a driver	caught
 static checks	the message of the change skips CI	caught
+static checks	the message of the bad release skips CI	caught
+static checks	the message of the invalid commit imitates the bot's	caught
 static checks	the message of the change imitates the bot's	caught
 static checks	the pull driver reads another workflow	caught
 static checks	the pull driver keeps the log of another job	caught
@@ -355,3 +358,25 @@ static checks	a cell that is not run names no treatment	caught
 static checks	the readme does not name the sampler	caught
 static checks	the registry lacks a drift	caught
 static checks	the rollback is not in the registry	caught
+static checks	the outage is not in the registry	caught
+static checks	a fault of the runner is not in the matrix	caught
+static checks	the window of the bad image differs from the matrix	caught
+static checks	the window of the invalid manifest differs from the matrix	caught
+static checks	the quiet time differs from the matrix	caught
+static checks	the outage of the runner differs from the matrix	caught
+static checks	the recovery limit of the matrix differs from the runner	caught
+static checks	the parameters table of the document lacks the outage	caught
+static checks	a fault scenario commits a second time	caught
+static checks	a fault scenario pushes by itself	caught
+static checks	a fault scenario brings the environment up itself	caught
+static checks	a fault scenario does not restore through the helper	caught
+static checks	the restore does not count the commits of a change that starts runs	caught
+static checks	the restore does not count the commits of a manifest-only change	caught
+static checks	the runner stops a container	caught
+static checks	the runner pauses a container a second time	caught
+static checks	the runner names the node container	caught
+static checks	the node is paused without the port being checked	caught
+static checks	the port of the node is not asked from docker	caught
+static checks	the outage is resumed outside a finally	caught
+static checks	the abort does not resume a paused node	caught
+static checks	the outage is paused twice	caught

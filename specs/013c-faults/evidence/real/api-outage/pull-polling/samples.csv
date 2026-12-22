@@ -1,0 +1,2 @@
+seconds,utc,state,generation,uid,replicas,status_replicas,ready,available,updated,tag,call_ms
+1.51,2026-12-21T22:20:21.293Z,present,2,a8ad5fd2-64dd-4254-9d30-0b7178505bf4,1,1,1,1,1,sha-4698875,241

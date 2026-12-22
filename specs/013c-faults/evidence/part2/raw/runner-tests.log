@@ -1,0 +1,9 @@
+..........................................................................................................................................................................................................REFUSING: the scenario 'drift-nothing' is not implemented (known: api-outage, bad-image, drift-delete, drift-edit, drift-scale, first-deploy, incremental-change, invalid-manifest, rollback)
+......................usage: cell_tables.py run|compare|scenarios DIR
+usage: cell_tables.py run|compare|scenarios DIR
+..........................................................................................................
+----------------------------------------------------------------------
+Ran 330 tests in 44.908s
+
+OK
+written /tmp/tmpht63annq/tables.md

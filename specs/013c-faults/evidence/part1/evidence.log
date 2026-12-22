@@ -9,15 +9,15 @@ static checks self-test	0
 
 == the tests of the schema, the validator and the clock arithmetic
 ----------------------------------------------------------------------
-Ran 112 tests in 3.973s
+Ran 113 tests in 4.422s
 
 OK
 == the tests of the collector
 ----------------------------------------------------------------------
-Ran 108 tests in 8.818s
+Ran 108 tests in 14.773s
 
 OK
 == the self-tests: every deliberate defect is caught
-events-selftest: 59 defects caught
+events-selftest: 60 defects caught
 argocd-selftest: 68 defects caught
-static-selftest: 229 defects caught
+static-selftest: 253 defects caught

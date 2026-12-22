@@ -108,6 +108,6 @@ test_the_output_of_the_watch_is_what_the_events_command_reads (__main__.WatchTes
 test_the_stream_that_ends_by_itself_is_a_gap_and_an_error (__main__.WatchTest.test_the_stream_that_ends_by_itself_is_a_gap_and_an_error) ... ok
 
 ----------------------------------------------------------------------
-Ran 108 tests in 8.818s
+Ran 108 tests in 14.773s
 
 OK

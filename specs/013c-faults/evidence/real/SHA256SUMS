@@ -1,0 +1,10 @@
+f5d93456d0e2dd23aa4c54b649aba5251b16bae2db75a58d68e9c9b2d40bb508  ./figures/api-outage.png
+065d64bc70bf99ec63540c9ed1ad363d5e7be57a3b8521543d941da93600480b  ./figures/bad-image.png
+13d4869ed9c7126a34f699f40e573a9ecfef30bebad90d4b5aa7375d525b5813  ./figures/invalid-manifest.png
+31d04a9379ac649d5d3ceb259cf736920be2ecf7d8fef07a7eae842ac61c12d7  ./screenshots/argocd-bad-image-degraded-02.png
+14bbc9cbd12aa6fd5a0e7bcbc37ba5a421ecb561d4868666cc4b646be9a98f70  ./screenshots/argocd-bad-image-progressing-01.png
+82264175d5b73fa62026fd1a91b2f2de96a6174719d262fd6294174e80e81fb8  ./screenshots/argocd-invalid-manifest-failed-02.png
+c019e752110ef46edd468fd0cf2d4412051474332a3f107ee1493e97f99b17a9  ./screenshots/argocd-invalid-manifest-retrying-01.png
+7a660b78c07af576abd3e50925186722ec1ad8000048154e115b95fa7e8c3181  ./screenshots/github-bad-image-push-red-run-01.png
+310daf372ef60f3d981758cece882bebe20610b2fac5f8b98cfaf9887d4a615b  ./screenshots/github-invalid-manifest-push-red-run-01.png
+bea348a73e4ecc873d74ca29d263edbb508a8fb97546e413278f9b8c59cb9974  ./tables.md

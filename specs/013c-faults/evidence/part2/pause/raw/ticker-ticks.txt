@@ -1,0 +1,1 @@
+pause window 37 s; ticks 48; ticks inside the pause 36; gaps longer than 2 s: []

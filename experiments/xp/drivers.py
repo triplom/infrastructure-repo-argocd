@@ -9,11 +9,17 @@ import re
 import sys
 
 from xp import observe
-from xp.core import REPO, NoManualCorrection, Refused, wait_until
+from xp.core import REPO, NoManualCorrection, Refused, loopback_kubeconfig, wait_until
+
+import argocd_events  # noqa: E402  (scripts/events is on the path through xp.core)
+import events as E  # noqa: E402
 
 PUBLISHED = "/srv/gh-runner/kubeconfig"
 APPS = ("app1", "app2", "php-web-app")
 BUILD_STEP_NOTE = "ci/<run>/job.log"
+DELIVERY_LIMIT = 1800
+GAP_ALLOWANCE = 60
+NODE = re.compile(r"^(dev|qa|prod)-cluster-control-plane$")
 
 
 def read_text(path):
@@ -23,6 +29,16 @@ def read_text(path):
 
 def read_jsonl(path):
     return [json.loads(line) for line in read_text(path).splitlines() if line.strip()] if os.path.isfile(path) else []
+
+
+def gaps_outside(rows, window):
+    """The gap records of the watch that are not inside the pause of the node (spec 013c, c20): from its start to a minute after its end, the time the watch needs to start again. Without a
+    window every gap is outside. `window` is (outage_started, outage_ended) as timestamps of events."""
+    gaps = [r for r in rows if r.get("gap")]
+    if window is None:
+        return gaps
+    lo, hi = E.parse_ts(window[0]), E.parse_ts(window[1]) + GAP_ALLOWANCE
+    return [g for g in gaps if not lo <= E.parse_ts(g["arrived"]) <= hi]
 
 
 def tools_env(repo, ctx):
@@ -41,6 +57,7 @@ class Driver:
     apps = APPS
     scripts_repo = ""
     tables_script = ""
+    person_starts = False
 
     def __init__(self, gh, repo=REPO, push_repo=""):
         self.gh, self.repo, self.push_repo = gh, repo, push_repo
@@ -93,11 +110,73 @@ class Driver:
     def run_checks(self, ctx, run_id):
         pass
 
-    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag):
+    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
         raise NotImplementedError
 
-    def settle(self, ctx, work, final_sha, base_tag):
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
         pass
+
+    # -- the faults (spec 013c)
+    def node_container(self, ctx):
+        """The node container of the throw-away cluster of this run, named by its kubeconfig (`kind-dev-cluster` is `dev-cluster-control-plane`); Refused unless the API server is loopback."""
+        loopback_kubeconfig(ctx.kubeconfig)
+        with open(ctx.kubeconfig) as f:
+            m = re.search(r"^current-context:\s*kind-((?:dev|qa|prod)-cluster)\s*$", f.read(), re.M)
+        if not m:
+            raise Refused(f"the kubeconfig {ctx.kubeconfig} is not the one of an experiment cluster: its current context is not kind-dev-cluster, kind-qa-cluster or kind-prod-cluster")
+        return f"{m.group(1)}-control-plane"
+
+    def published_port(self, ctx, container):
+        """The loopback port Docker publishes for the API server of `container`, or Refused when it is none or not the port of the kubeconfig (principle IX)."""
+        port = re.search(r":(\d+)$", loopback_kubeconfig(ctx.kubeconfig)).group(1)
+        r = ctx.sh.run(["docker", "port", container, "6443/tcp"], timeout=60)
+        lines = r.out.split() if r.rc == 0 else []
+        if not lines or any(l not in (f"127.0.0.1:{port}", f"[::1]:{port}") for l in lines):
+            raise Refused(f"the container {container} does not publish its API server on the loopback port {port} of the kubeconfig (docker port: {r.out.strip() or r.err.strip() or 'nothing'}): it is not the node of this run")
+        return port
+
+    def pause_cluster(self, ctx):
+        """`docker pause` of the node of this run, and only of it; returns (the time the command returned, the container)."""
+        container = self.node_container(ctx)
+        self.published_port(ctx, container)
+        r = ctx.sh.run(["docker", "pause", container], timeout=60)
+        if r.rc != 0:
+            raise RuntimeError(f"docker pause {container} failed: {r.err.strip()[:200]}")
+        return ctx.clock.utc_ms(), container
+
+    def resume_cluster(self, ctx, container=None):
+        """`docker unpause` of the node; a node that is not paused is no error, so that the abort can always call it; returns the time the command returned."""
+        container = container or self.node_container(ctx)
+        if not NODE.match(container) or (os.path.isfile(ctx.kubeconfig) and container != self.node_container(ctx)):
+            raise Refused(f"'{container}' is not the node container of this run's experiment cluster: it is not unpaused")
+        r = ctx.sh.run(["docker", "unpause", container], timeout=60)
+        if r.rc != 0 and "is not paused" not in r.err:
+            raise RuntimeError(f"docker unpause {container} failed: {r.err.strip()[:200]}")
+        return ctx.clock.utc_ms()
+
+    def unpause_node(self, ctx):
+        """The abort of a driver: a node that may have been paused is unpaused before the cluster is removed, whatever the state says (a crash between the pause and its record). A cluster that
+        has no kubeconfig any more is gone with its node; a refusal or a failure is a warning, the abort goes on."""
+        if not os.path.isfile(ctx.kubeconfig):
+            return
+        try:
+            self.resume_cluster(ctx)
+        except (Refused, RuntimeError) as x:
+            ctx.out(f"WARNING: the node could not be unpaused: {x}")
+
+    def api_ready(self, ctx):
+        return ctx.kubectl("get", "--raw", "/readyz", timeout=60).rc == 0
+
+    def delivery_moment(self, ctx, work, change_sha, run_id):
+        """The moment the treatment starts to deliver the change (returns its time on the host clock); RuntimeError when it does not within DELIVERY_LIMIT seconds."""
+        raise NotImplementedError
+
+    def collect_fault(self, ctx, work, change_sha, run_id, ts_push, conclusion, event="push", gaps=None):
+        """The events of a change the cluster did not accept: what the treatment's own records give, the report included when there is one; returns what the mechanism said (success, failure or none)."""
+        raise NotImplementedError
+
+    def collect_retry(self, ctx, work, change_sha, run_id, retry_run_id, ts_push, new_tag):
+        raise NotImplementedError
 
     def await_delivered(self, ctx, work, revision, new_tag):
         """Until the treatment has delivered `revision` (pull: the Application follows it; push: the run that applied it has ended)."""
@@ -149,6 +228,7 @@ class PushDriver(Driver):
     log_job = "Apply to dev"
     workflow_re = "deploy-apps"
     manual_action = "dispatch of deploy-apps on main"
+    person_starts = True
     empty_step = "1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed"
 
     def __init__(self, gh, repo=REPO, push_repo=""):
@@ -248,7 +328,52 @@ class PushDriver(Driver):
         jobs = self.gh.jobs(run_id)
         ctx.check("the apply job ran on the self-hosted runner", any(j["name"] == self.log_job and "self-hosted" in j.get("labels", []) for j in jobs))
 
-    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag):
+    def delivery_moment(self, ctx, work, change_sha, run_id):
+        """The job that applies is in progress (or already over): the runner has taken it. Polled every two seconds from the jobs of the run."""
+        t0 = ctx.clock.now()
+        while True:
+            job = next((j for j in self.gh.jobs(run_id) if j["name"] == self.log_job), None)
+            if job is not None and job["status"] in ("in_progress", "completed"):
+                if job["status"] == "completed" and job.get("conclusion") in ("skipped", "cancelled"):
+                    raise RuntimeError(f"the job '{self.log_job}' of the run {run_id} was {job['conclusion']}: nothing was delivered")
+                return ctx.clock.utc_ms()
+            if ctx.clock.now() - t0 >= DELIVERY_LIMIT:
+                raise RuntimeError(f"the job '{self.log_job}' of the run {run_id} did not start within {DELIVERY_LIMIT} s")
+            ctx.clock.sleep(2)
+
+    def pe_call(self, ctx, what, commit, run_id, event, *more):
+        pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
+        if what == "github":
+            args = ["github", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id), "--event", event, *more]
+        else:
+            args = ["fault", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--workflow-run", str(run_id), "--event", event]
+        r = ctx.sh.run([sys.executable, pe, *args], timeout=300)
+        ctx.out((r.out + r.err).strip())
+        return r
+
+    def collect_fault(self, ctx, work, change_sha, run_id, ts_push, conclusion, event="push", gaps=None):
+        failed = conclusion == "failure"
+        r = self.pe_call(ctx, "github", change_sha, run_id, event, *(["--failed"] if failed else []))
+        ctx.check("push_events.py reads the events the run has" + (" (the run failed: an apply that was refused has no apply_finished)" if failed else ""), r.rc == 0)
+        r = self.pe_call(ctx, "fault", change_sha, run_id, event)
+        if failed:
+            ctx.check("push_events.py fault reads the end of the first step that failed: fault_reported", r.rc == 0)
+        elif r.rc == 3:
+            ctx.out("note: the run did not fail: the workflow reports no fault")
+        else:
+            ctx.check("push_events.py fault finds nothing to report in a run that did not fail (exit 3)", False)
+        return self.reported(ctx, conclusion)
+
+    def collect_retry(self, ctx, work, change_sha, run_id, retry_run_id, ts_push, new_tag):
+        """The first run failed during the outage and a person dispatched the workflow again: the events of the first run, and from the dispatched run the end of the apply and the pods."""
+        self.collect_fault(ctx, work, change_sha, run_id, ts_push, "failure")
+        r = self.pe_call(ctx, "github", work.origin_main(), retry_run_id, "workflow_dispatch", "--events", "apply_finished")
+        ctx.check("push_events.py reads apply_finished from the dispatched run", r.rc == 0)
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
+        ctx.check("events.py cluster: the rollout of app1 is complete, its pods run the new image, ready and all_ready are written", r.rc == 0)
+        return "failure"
+
+    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
         r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
@@ -286,6 +411,7 @@ class PushDriver(Driver):
         self.teardown_cluster(ctx)
 
     def abort(self, ctx):
+        self.unpause_node(ctx)
         self.unpublish(ctx)
         self.teardown_cluster(ctx)
 
@@ -396,7 +522,60 @@ class PullDriver(Driver):
             self.watch.stop()
             self.watch = None
 
-    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag):
+    def delivery_moment(self, ctx, work, change_sha, run_id):
+        """The first record of the watch, of the Application app1-dev (the change_detected of the collector; the root application and the platform's follow main too), that names the revision ArgoCD must follow: the tag commit of the pipeline's bot (found at the head of main by its message), or, when no pipeline runs for
+        the change, the commit itself."""
+        t0, revision = ctx.clock.now(), change_sha
+        if run_id is not None:
+            message = f"chore: update dev image tags to {change_sha} sources"
+            revision = None
+            while revision is None:
+                head = work.origin_main()
+                if work.git("log", "-1", "--format=%s", head).startswith(message):
+                    revision = head
+                elif ctx.clock.now() - t0 >= DELIVERY_LIMIT:
+                    raise RuntimeError(f"no tag commit for {change_sha[:7]} on main within {DELIVERY_LIMIT} s: ArgoCD has nothing to follow")
+                else:
+                    ctx.clock.sleep(2)
+        while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
+            if ctx.clock.now() - t0 >= DELIVERY_LIMIT:
+                raise RuntimeError(f"no record of the watch names {revision[:7]} within {DELIVERY_LIMIT} s: ArgoCD did not notice the change")
+            ctx.clock.sleep(0.25)
+        return ctx.clock.utc_ms()
+
+    def collect_fault(self, ctx, work, change_sha, run_id, ts_push, conclusion, event="push", gaps=None):
+        revision = change_sha
+        if run_id is not None:
+            r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--workflow-run", str(run_id)], timeout=300)
+            ctx.out(r.out.strip())
+            ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)
+            m = re.search(r"tag_commit=([0-9a-f]{40})", r.out)
+            revision = m.group(1) if m else ""
+            ctx.append_csv("state.csv", f"tag_commit,{revision}")
+            ctx.check("the tag commit is a 40-character sha and the head of main", bool(revision) and work.origin_main() == revision)
+            if not revision:
+                raise Refused("no tag commit: ArgoCD has nothing to follow")
+        else:
+            ctx.check("the head of main is the commit itself: no pipeline ran for it", work.origin_main() == change_sha)
+        ctx.clock.sleep(5)
+        self.stop_watch()
+        with open(ctx.path("applications-after.json"), "w") as f:
+            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--app", "app1", "--allow-failed"], timeout=300)
+        ctx.out(r.out.strip())
+        ctx.check("argocd_events.py events --allow-failed: change_detected and apply_started, and apply_finished when the operation succeeded", r.rc == 0)
+        r = ctx.sh.run([sys.executable, self.argoev, "fault", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--app", "app1"], timeout=300)
+        ctx.out((r.out + r.err).strip())
+        ctx.check("the watch has no gap outside the pause of the node", lambda: not gaps_outside(read_jsonl(self.watchf), gaps))
+        if r.rc == 0:
+            return "failure"
+        if r.rc != 3:
+            ctx.check("argocd_events.py fault: fault_reported, or a finding that the watch shows no sign of a fault (exit 3)", False)
+            return "none"
+        ctx.out("note: the watch shows no failed operation, no retry and no Degraded health: the treatment reports no fault")
+        return self.reported(ctx, conclusion)
+
+    def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
         r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)
@@ -418,7 +597,7 @@ class PullDriver(Driver):
         r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", c2, "--since", ts_push, *ctx.args, "--app", "app1"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events: change_detected (the first record that names the revision), apply_started and apply_finished", r.rc == 0)
-        ctx.check("the watch has no gap", lambda: not any(r.get("gap") is True for r in read_jsonl(self.watchf)))
+        ctx.check("the watch has no gap" + (" outside the pause of the node" if gaps else ""), lambda: not gaps_outside(read_jsonl(self.watchf), gaps))
         return c2
 
     def await_delivered(self, ctx, work, revision, new_tag):
@@ -461,9 +640,12 @@ class PullDriver(Driver):
             phase = json.load(f).get("status", {}).get("operationState", {}).get("phase")
         return {"Succeeded": "success", "Failed": "failure", "Error": "failure"}.get(phase, "none")
 
-    def settle(self, ctx, work, final_sha, base_tag):
-        ctx.check(f"app1-dev follows the head of main again ({final_sha[:7]}): Synced, Healthy, operation Succeeded (within 15 minutes)",
-                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), final_sha)))
+    def settle(self, ctx, work, final_sha, base_tag, operation=True):
+        what = "operation Succeeded" if operation else "no operation pending (the change was never applied, so its revert needs none)"
+        ctx.check(f"app1-dev follows the head of main again ({final_sha[:7]}): Synced, Healthy, {what} (within 15 minutes)",
+                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), final_sha, operation)))
+        with open(ctx.path("applications-settled.json"), "w") as f:
+            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
 
     def remove_hooks(self, ctx):
         rc = self.logged(ctx, "cleanup-hooks", ["bash", "argocd/set-detection.sh", "--cleanup-hooks", "--yes"])
@@ -483,6 +665,7 @@ class PullDriver(Driver):
         self.teardown_cluster(ctx)
 
     def abort(self, ctx):
+        self.unpause_node(ctx)
         self.stop_watch()
         self.remove_hooks(ctx)
         self.teardown_cluster(ctx)

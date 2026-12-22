@@ -18,15 +18,16 @@
 
 ## Part 2: the scenarios (after part 1 is merged in both repositories)
 ### Phase 4: Checks first
-- [ ] T010 `experiments/tests/runner_test.py`: the three scenarios with fake commands (a cluster whose new pod never becomes ready; a refused sync; a pause and the resume, also after a failure; a run that is red and a dispatch that converges); `commit_change(defect=...)` and `commit_invalid` against a local bare repository; the driver methods (`delivery_moment`, `pause_cluster`, `resume_cluster`, `collect_fault`), the container name derived from the kubeconfig and refused when it does not match; `rollout_stuck`, `held_baseline`, the `unchanged` comparison; the classes of the table c13
-- [ ] T011 `argocd/tests/experiments_checks.py`: the parameters of `scenarios.py` equal those of `matrix.json`; `docker pause` appears only where it is paired with a resume in a `finally` and in the abort phase; the container name is never a literal; the fault scenarios commit nothing apart from the stimulus and its revert; no treatment name in the scenario module
-- [ ] T012 `experiments/tests/` for the figure (the fault panels: the marks, the pause band)
+- [x] T010 `experiments/tests/runner_test.py`: the three scenarios with fake commands (a cluster whose new pod never becomes ready; a refused sync; a pause and the resume, also after a failure; a run that is red and a dispatch that converges); `commit_change(defect=...)` and `commit_invalid` against a local bare repository; the driver methods (`delivery_moment`, `pause_cluster`, `resume_cluster`, `collect_fault`), the container name derived from the kubeconfig and refused when it does not match; `rollout_stuck`, `held_baseline`, the `unchanged` comparison; the classes of the table c13
+- [x] T011 `argocd/tests/experiments_checks.py`: the parameters of `scenarios.py` equal those of `matrix.json`; `docker pause` appears only where it is paired with a resume in a `finally` and in the abort phase; the container name is never a literal; the fault scenarios commit nothing apart from the stimulus and its revert; no treatment name in the scenario module
+- [x] T012 `experiments/tests/` for the figure (the fault panels: the marks, the pause band)
 ### Phase 5: Implementation
-- [ ] T013 `experiments/xp/` (the sampler functions, the three scenarios, the driver methods, `gitops.py`), `experiments/matrix.json` and `docs/validation-matrix.md` (the parameters, the expectations), `experiments/plot_samples.py`, `cell_tables.py scenarios`, `experiments/tests/evidence.sh`, `experiments/README.md`
-- [ ] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release and it exits at start in Kubernetes mode; the invalid commit renders, passes the client dry run and is refused by the server
-- [ ] T015 Local: every CI step, parity, the tests with their defects
+- [x] T013 `experiments/xp/` (the sampler functions, the three scenarios, the driver methods, `gitops.py`), `experiments/matrix.json` and `docs/validation-matrix.md` (the parameters, the expectations), `experiments/plot_samples.py`, `cell_tables.py scenarios`, `experiments/tests/evidence.sh`, `experiments/README.md`
+- [x] T014 `experiments/tests/stimuli_check.sh` and its raw outputs (E3): the smoke test passes on the bad release, a pod without `LOG_LEVEL` is Ready in a kind cluster (the pipeline's cluster pull), a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server
+- [x] T014b `experiments/tests/pause_check.sh` and its raw outputs (E3b): the pause of the control-plane container stops the API server and nothing on the workers (found with the first real `api-outage` cell)
+- [x] T015 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
-- [ ] T016 Pull request; hosted CI
-- [ ] T017 The owner's go-ahead for the list of nine real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T018 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
+- [x] T016 Pull request; hosted CI
+- [x] T017 The owner's go-ahead for the list of nine real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T018 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T019 The owner's go-ahead to merge

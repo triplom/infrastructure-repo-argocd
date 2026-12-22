@@ -1,0 +1,11 @@
+what,value
+base_commit,01d2bb8d9dbdc2934d000eabc305d1e1d50aa458
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+bad_image_window_seconds,900
+delivery_moment,2026-12-21T16:31:26.998Z
+new_tag_app1,sha-247871b
+changed_commit,61ffc9cf4f957a3137bd7db75091c22028d4aca1
+revert_commit,9c3bfe28305a962ed47138a7f63ecc37e6c4b956
+final_tag_app1,sha-9d2ac38
+final_commit,ac6699cee19f74e7d54a8365d41c7ba5d9e5f139

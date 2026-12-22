@@ -199,6 +199,8 @@ ok   self-test: 'the runner runs without --github' is detected
 ok   self-test: 'the scenario names a treatment' is detected
 ok   self-test: 'the scenario names a driver' is detected
 ok   self-test: 'the message of the change skips CI' is detected
+ok   self-test: 'the message of the bad release skips CI' is detected
+ok   self-test: 'the message of the invalid commit imitates the bot's' is detected
 ok   self-test: 'the message of the change imitates the bot's' is detected
 ok   self-test: 'the pull driver reads another workflow' is detected
 ok   self-test: 'the pull driver keeps the log of another job' is detected
@@ -228,3 +230,25 @@ ok   self-test: 'a cell that is not run names no treatment' is detected
 ok   self-test: 'the readme does not name the sampler' is detected
 ok   self-test: 'the registry lacks a drift' is detected
 ok   self-test: 'the rollback is not in the registry' is detected
+ok   self-test: 'the outage is not in the registry' is detected
+ok   self-test: 'a fault of the runner is not in the matrix' is detected
+ok   self-test: 'the window of the bad image differs from the matrix' is detected
+ok   self-test: 'the window of the invalid manifest differs from the matrix' is detected
+ok   self-test: 'the quiet time differs from the matrix' is detected
+ok   self-test: 'the outage of the runner differs from the matrix' is detected
+ok   self-test: 'the recovery limit of the matrix differs from the runner' is detected
+ok   self-test: 'the parameters table of the document lacks the outage' is detected
+ok   self-test: 'a fault scenario commits a second time' is detected
+ok   self-test: 'a fault scenario pushes by itself' is detected
+ok   self-test: 'a fault scenario brings the environment up itself' is detected
+ok   self-test: 'a fault scenario does not restore through the helper' is detected
+ok   self-test: 'the restore does not count the commits of a change that starts runs' is detected
+ok   self-test: 'the restore does not count the commits of a manifest-only change' is detected
+ok   self-test: 'the runner stops a container' is detected
+ok   self-test: 'the runner pauses a container a second time' is detected
+ok   self-test: 'the runner names the node container' is detected
+ok   self-test: 'the node is paused without the port being checked' is detected
+ok   self-test: 'the port of the node is not asked from docker' is detected
+ok   self-test: 'the outage is resumed outside a finally' is detected
+ok   self-test: 'the abort does not resume a paused node' is detected
+ok   self-test: 'the outage is paused twice' is detected

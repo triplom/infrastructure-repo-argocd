@@ -103,6 +103,18 @@ def take(ctx, app, t0, rows, env="dev"):
     return row
 
 
+def rollout_stuck(rows, new_tag):
+    """The Deployment names `new_tag` in a row and no row is a complete rollout of it: the release took hold and never became the running one (spec 013c). Absent and unreadable rows say nothing."""
+    named = [r for r in rows if r["state"] == "present" and r["tag"] == new_tag]
+    return bool(named) and not any(is_complete(r) for r in named)
+
+
+def held_baseline(rows, base):
+    """Every row is the Deployment of the baseline: the same object (uid), the same generation, tag and replicas. Its status may move (a pod restarts); an absent or unreadable row, or no row, does not hold."""
+    return bool(rows) and all(r["state"] == "present" and r["uid"] == base["uid"] and r["generation"] == base["generation"] and r["tag"] == base["tag"] and r["replicas"] == base["replicas"]
+                              for r in rows)
+
+
 def max_gap(rows):
     """The largest number of seconds between two consecutive rows (0 for fewer than two): a gap is a time in which the Deployment was not looked at."""
     return max([b["seconds"] - a["seconds"] for a, b in zip(rows, rows[1:])] + [0.0])
@@ -119,5 +131,17 @@ def sample_until(ctx, app, base, t0, limit, rows, env="dev"):
         if is_baseline(row, base):
             return row
         if ctx.clock.now() - t0 >= limit:
+            return None
+        ctx.clock.sleep(max(0.0, 1.0 - (ctx.clock.now() - started)))
+
+
+def sample_window(ctx, app, t0, window, rows, stop=None, env="dev"):
+    """Rows, one a second (the call and `stop` count in the second), until `stop(row)` is true (that row is returned) or `window` seconds have passed after `t0`; None at the end of the window."""
+    while True:
+        started = ctx.clock.now()
+        row = take(ctx, app, t0, rows, env)
+        if stop is not None and stop(row):
+            return row
+        if ctx.clock.now() - t0 >= window:
             return None
         ctx.clock.sleep(max(0.0, 1.0 - (ctx.clock.now() - started)))

@@ -1,0 +1,8 @@
+docker run -e LOG_LEVEL=debug stimuli-check/app1:bad -> exited after at most 40 s, exit code 3
+== stderr (last 6 lines)
+[2026-12-20 22:46:02 +0000] [1] [ERROR] Control server error: [Errno 13] Permission denied: '/.gunicorn'
+CRITICAL:root:spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets
+[2026-12-20 22:46:02 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-12-20 22:46:02 +0000] [1] [ERROR] Worker (pid:7) exited with code 3.
+[2026-12-20 22:46:02 +0000] [1] [ERROR] Shutting down: Master
+[2026-12-20 22:46:02 +0000] [1] [ERROR] Reason: Worker failed to boot.

@@ -1,0 +1,1 @@
+deployment.apps/app1 created (server dry run)
