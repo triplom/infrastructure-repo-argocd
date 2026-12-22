@@ -27,7 +27,7 @@
 - [x] T014b `experiments/tests/pause_check.sh` and its raw outputs (E3b): the pause of the control-plane container stops the API server and nothing on the workers (found with the first real `api-outage` cell)
 - [x] T015 Local: every CI step, parity, the tests with their defects
 ### Phase 6: Real runs and evidence
-- [ ] T016 Pull request; hosted CI
+- [x] T016 Pull request; hosted CI
 - [x] T017 The owner's go-ahead for the list of nine real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T018 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
+- [x] T018 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation (both repositories)
 - [ ] T019 The owner's go-ahead to merge
