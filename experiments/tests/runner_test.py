@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 import cell_tables  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_samples  # noqa: E402
-from xp import core, drivers, gitops, observe, results, sampler, scenarios  # noqa: E402
+from xp import core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
 from xp.core import Clock, Ctx, NoManualCorrection, Out, Refused  # noqa: E402
 
 E = core.E
@@ -548,16 +548,29 @@ class FakeDriver:
             ctx.check("the change is delivered", False)
         self.deployed = new_tag
 
+    apps = ("app1", "app2", "php-web-app")
+    extra_files = {}
+    ready_never = ()
+
+    def scale_files(self, ctx, work, names):
+        self.calls.append("scale_files")
+        self.scale_names = list(names)
+        return dict(self.extra_files)
+
     def first_deploy(self, ctx, work, base_sha):
         self.calls.append("first_deploy")
+        self.main_at_action = self.origin.head()
         self.acted_at = ctx.clock.utc_ms()
         ctx.clock.sleep(40)
         return self.first_run
 
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):
         self.calls.append("collect_first_deploy")
-        names = [("change_detected", 12, None), ("apply_started", 13, None), ("apply_finished", 20, "app1"), ("apply_finished", 21, "app2"), ("apply_finished", 22, "php-web-app"),
-                 ("ready", 30, "app1"), ("ready", 31, "app2"), ("ready", 32, "php-web-app"), ("all_ready", 32, None)]
+        if self.fail == "collect_first_deploy":
+            ctx.check("every application is Ready", False)
+            return
+        apps = [a for a in self.apps]
+        names = [("change_detected", 12, None), ("apply_started", 13, None)] + [("apply_finished", 20 + i, a) for i, a in enumerate(apps)] + [("ready", 30 + i, a) for i, a in enumerate(apps)] + [("all_ready", 29 + len(apps), None)]
         if run_id:
             names = [("build_started", 5, None), ("image_pushed", 9, None), ("manifest_committed", 10, None)] + names
         E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d), env="dev", app=a) for n, d, a in names])
@@ -2048,7 +2061,8 @@ class XpScenarioTests(unittest.TestCase):
 
     # -- the registry of the scenarios
     def test_every_scenario_of_013a_to_013c_is_registered_with_its_abort(self):
-        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "rollback"])
+        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "rollback",
+                                                       "scale-10", "scale-3", "scale-5"])
         for run_fn, abort_fn in scenarios.SCENARIOS.values():
             self.assertTrue(callable(run_fn) and callable(abort_fn))
 
@@ -4123,6 +4137,336 @@ class FaultScenarioTests(unittest.TestCase):
         work.clone()
         scenarios.SCENARIOS["api-outage"][1](ctx, self.drv, work, self.gh)
         self.assertNotIn("resume_cluster", self.drv.calls)
+
+
+def kustomize_bin():
+    for d in (os.path.join(SRC_ROOT, ".tools", "bin"), *os.environ.get("PATH", "").split(os.pathsep)):
+        f = os.path.join(d, "kustomize")
+        if os.path.isfile(f) and os.access(f, os.X_OK):
+            return f
+    raise AssertionError("kustomize is not installed (scripts/ci/install-tools.sh gates): the copies of the synthetic applications cannot be rendered")
+
+
+def scale_origin(tmp):
+    """The local origin with the real tree of `apps/app1` (base and dev overlay, the overlay's kustomization is the origin's own) and the order fixture of the root application."""
+    origin = Origin(tmp)
+    for rel in synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1")):
+        if rel != "overlays/dev/kustomization.yaml":
+            write(os.path.join(origin.seed, "apps", "app1", rel), real_text("apps", "app1", rel))
+    write(os.path.join(origin.seed, "root-app", "ci", "order-values.yaml"), real_text("root-app", "ci", "order-values.yaml"))
+    git("add", "-A", cwd=origin.seed)
+    git("commit", "-q", "-m", "the real tree of app1", cwd=origin.seed)
+    git("push", "-q", "origin", "HEAD:main", cwd=origin.seed)
+    return origin
+
+
+class SyntheticTests(unittest.TestCase):
+    """The generator of the synthetic applications (spec 013d, d2): pure functions, tested without a cluster."""
+
+    def source(self):
+        return synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1"))
+
+    def test_the_names_are_numbered_from_one_and_bounded(self):
+        self.assertEqual(synthetic.names(0), [])
+        self.assertEqual(synthetic.names(2), ["synth-01", "synth-02"])
+        self.assertEqual(synthetic.names(7)[-1], "synth-07")
+        for bad in (-1, 100):
+            with self.assertRaises(ValueError):
+                synthetic.names(bad)
+
+    def test_the_source_is_the_base_and_the_dev_overlay_of_app1_and_nothing_else(self):
+        self.assertEqual(sorted(self.source()), ["base/configmap.yaml", "base/deployment.yaml", "base/kustomization.yaml", "base/service-monitor.yaml", "base/service.yaml",
+                                                 "overlays/dev/httproute.yaml", "overlays/dev/kustomization.yaml", "overlays/dev/patches.yaml"])
+
+    def test_a_copy_is_the_same_bytes_every_time_in_the_directory_of_its_own_name(self):
+        a, b = synthetic.generate(self.source(), "synth-03"), synthetic.generate(self.source(), "synth-03")
+        self.assertEqual(a, b)
+        self.assertEqual(sorted(a), [f"apps/synth-03/{rel}" for rel in sorted(self.source())])
+
+    def test_nothing_says_app1_any_more_except_the_image_that_is_already_published(self):
+        for path, text in synthetic.generate(self.source(), "synth-01").items():
+            left = text.replace("ghcr.io/triplom/app1", "")
+            self.assertNotRegex(left, r"\bapp1\b", path)
+        overlay = synthetic.generate(self.source(), "synth-01")["apps/synth-01/overlays/dev/kustomization.yaml"]
+        self.assertIn("name: ghcr.io/triplom/app1\n", overlay)
+        self.assertRegex(overlay, r"newTag: sha-[0-9a-f]{7}")
+        self.assertIn("namespace: synth-01-dev", overlay)
+
+    def test_the_name_the_selector_the_service_and_the_host_are_the_copys(self):
+        out = synthetic.generate(self.source(), "synth-02")
+        self.assertIn("name: synth-02\n", out["apps/synth-02/base/deployment.yaml"])
+        self.assertIn("app: synth-02", out["apps/synth-02/base/service.yaml"])
+        self.assertIn("synth-02-dev.gitops.local", out["apps/synth-02/overlays/dev/httproute.yaml"])
+        self.assertIn("name: synth-02\n      port: 80", out["apps/synth-02/overlays/dev/httproute.yaml"])
+        self.assertIn("name: synth-02-config", out["apps/synth-02/base/configmap.yaml"])
+        self.assertIn("name: synth-02\n", out["apps/synth-02/overlays/dev/patches.yaml"])
+
+    def test_two_copies_share_no_name_namespace_or_host(self):
+        one, two = synthetic.generate(self.source(), "synth-01"), synthetic.generate(self.source(), "synth-02")
+        for rel in self.source():
+            self.assertNotEqual(one[f"apps/synth-01/{rel}"], two[f"apps/synth-02/{rel}"], rel) if rel != "base/kustomization.yaml" else None
+        self.assertEqual(one["apps/synth-01/base/kustomization.yaml"].replace("synth-01", "synth-02"), two["apps/synth-02/base/kustomization.yaml"])
+
+    def test_a_copy_renders_with_kustomize_into_objects_of_its_own_namespace_with_the_baseline_image(self):
+        with tempfile.TemporaryDirectory() as d:
+            for path, text in synthetic.generate(self.source(), "synth-04").items():
+                write(os.path.join(d, path), text)
+            r = subprocess.run([kustomize_bin(), "build", os.path.join(d, "apps", "synth-04", "overlays", "dev")], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        kinds = {}
+        for doc in r.stdout.split("\n---\n"):
+            kind = next(line.split(":", 1)[1].strip() for line in doc.splitlines() if line.startswith("kind:"))
+            name = next(line.split(":", 1)[1].strip() for line in doc.splitlines() if line.startswith("  name:"))
+            kinds[kind] = name
+            self.assertTrue(name.startswith("synth-04"), (kind, name))
+            if kind not in ("Namespace",):
+                self.assertIn("namespace: synth-04-dev", doc, kind)
+        self.assertEqual(sorted(kinds), ["ConfigMap", "Deployment", "HTTPRoute", "Service", "ServiceMonitor"])
+        self.assertIn("image: ghcr.io/triplom/app1:sha-", r.stdout)
+        self.assertIn("replicas: 1", r.stdout)
+
+    def test_a_name_that_is_not_synthetic_is_refused(self):
+        for bad in ("app2", "synth-1", "synth-001", "Synth-01", "synth-01/x", ""):
+            with self.assertRaises(ValueError):
+                synthetic.generate(self.source(), bad)
+
+    def test_the_values_file_keeps_the_fixture_of_the_measurement_environment_and_lists_the_applications(self):
+        order = real_text("root-app", "ci", "order-values.yaml")
+        apps = ["app1", "app2", "php-web-app", "synth-01", "synth-02"]
+        text = synthetic.values_file(order, apps)
+        self.assertTrue(text.startswith(order.rstrip("\n")), "the fixture is kept as it is")
+        self.assertIn("\napps:\n  - name: app1\n  - name: app2\n  - name: php-web-app\n  - name: synth-01\n  - name: synth-02\n", text)
+        self.assertEqual(text, synthetic.values_file(order, apps))
+        self.assertEqual(text.count("\napps:"), 1)
+        with self.assertRaises(ValueError):
+            synthetic.values_file(order + "apps:\n  - name: app1\n", apps)
+
+    def test_the_paths_that_a_stimulus_may_touch_are_the_synthetic_applications_and_the_values_file_of_the_scale(self):
+        for good in ("apps/synth-01/base/deployment.yaml", "apps/synth-99/overlays/dev/patches.yaml", "root-app/ci/scale-5-values.yaml", "root-app/ci/scale-10-values.yaml"):
+            self.assertTrue(synthetic.is_synthetic_path(good), good)
+        for bad in ("apps/app1/base/deployment.yaml", "apps/synth-1/base/x.yaml", "apps/synth-01/../app1/x", "root-app/values.yaml", "root-app/ci/order-values.yaml", "src/app1/app.py", "apps/synth-01"):
+            self.assertFalse(synthetic.is_synthetic_path(bad), bad)
+        self.assertEqual(synthetic.values_path(5), "root-app/ci/scale-5-values.yaml")
+
+
+class ScaleGitTests(unittest.TestCase):
+    """The stimulus of the scale scenarios (spec 013d, d3) against a local bare repository."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.origin = scale_origin(self.tmp)
+        self.work = gitops.Work(core.Sh(), self.origin.bare, os.path.join(self.tmp, "clone"), {"GIT_CONFIG_GLOBAL": "/dev/null"})
+        self.work.clone()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def files(self, n=2):
+        out = {}
+        for name in synthetic.names(n):
+            out.update(synthetic.generate(self.work.app_source("app1"), name))
+        return out
+
+    def test_the_source_of_a_copy_is_read_from_the_clone_of_main(self):
+        self.assertEqual(sorted(self.work.app_source("app1")), sorted(synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1"))))
+        with self.assertRaises(Refused):
+            self.work.app_source("app9")
+
+    def test_the_synthetic_applications_are_one_commit_pushed_to_main_and_counted(self):
+        base = self.work.head()
+        files = self.files(2)
+        sha = self.work.commit_synthetic(files, "test(013d): synthetic applications")
+        self.assertEqual(self.origin.head(), sha)
+        self.assertEqual(self.work.commits_since(base), 1)
+        self.assertEqual(self.work.numstat(sha)[0], len(files))
+        changed = git("show", "--name-only", "--format=", sha, cwd=self.origin.bare).split()
+        self.assertEqual(sorted(changed), sorted(files))
+        self.assertFalse(self.work.sources_equal(base, "apps"))
+
+    def test_the_values_file_goes_in_the_same_commit(self):
+        files = dict(self.files(2), **{synthetic.values_path(5): "apps: []\n"})
+        sha = self.work.commit_synthetic(files, "test(013d): synthetic applications")
+        self.assertIn(synthetic.values_path(5), git("show", "--name-only", "--format=", sha, cwd=self.origin.bare).split())
+
+    def test_a_path_that_is_not_synthetic_is_refused_and_nothing_is_committed_or_pushed(self):
+        base = self.work.head()
+        for bad in ("apps/app1/base/deployment.yaml", "root-app/values.yaml", "src/app1/app.py"):
+            with self.assertRaises(Refused):
+                self.work.commit_synthetic(dict(self.files(1), **{bad: "x\n"}), "test: no")
+        self.assertEqual(self.origin.head(), base)
+        self.assertEqual(git("status", "--porcelain", cwd=self.work.dir), "")
+
+    def test_nothing_to_commit_is_refused(self):
+        with self.assertRaises(Refused):
+            self.work.commit_synthetic({}, "test: nothing")
+
+    def test_a_revert_takes_the_synthetic_applications_away_and_main_holds_the_tree_it_held(self):
+        base = self.work.head()
+        sha = self.work.commit_synthetic(self.files(2), "test(013d): synthetic applications")
+        self.work.revert(sha)
+        self.assertTrue(self.work.sources_equal(base, "apps"))
+        self.assertTrue(self.work.sources_equal(base, "root-app"))
+        self.assertEqual(self.work.commits_since(base), 2)
+        self.assertEqual(git("rev-parse", "main^{tree}", cwd=self.origin.bare), git("rev-parse", f"{base}^{{tree}}", cwd=self.origin.bare))
+
+
+class ScaleScenarioTests(unittest.TestCase):
+    """The scenarios scale-3, scale-5 and scale-10 (spec 013d) against the fake world of the first deploy, with the real tree of app1 in the origin."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.origin = scale_origin(self.tmp)
+        self.uid = {"uid": "u1"}
+
+    tearDown = XpScenarioTests.tearDown
+    build = XpScenarioTests.build
+    run_scenario = XpScenarioTests.run_scenario
+    events = XpScenarioTests.events
+    names = XpScenarioTests.names
+
+    def checks(self, ctx):
+        return read_csv_rows(ctx.path("checks.tsv"))
+
+    def test_the_scale_scenarios_are_registered_with_the_synthetic_applications_of_the_matrix(self):
+        self.assertEqual(scenarios.SCALE_SYNTHETIC, {"scale-3": 0, "scale-5": 2, "scale-10": 7})
+        for s in scenarios.SCALE_SYNTHETIC:
+            run_fn, abort_fn = scenarios.SCENARIOS[s]
+            self.assertTrue(callable(run_fn) and callable(abort_fn))
+        params = json.loads(cat(os.path.join(SRC_ROOT, "experiments", "matrix.json")))["parameters"]
+        self.assertEqual(params["scale_synthetic"], scenarios.SCALE_SYNTHETIC)
+        self.assertEqual(params["scale_ready_limit_seconds"], scenarios.SCALE_READY_LIMIT)
+
+    def test_scale_3_is_the_first_deploy_of_the_three_applications_and_commits_nothing(self):
+        ctx, work, rc, before = self.run_scenario("scale-3")
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertEqual(self.origin.head(), before)
+        self.assertNotIn("scale_files", self.drv.calls)
+        self.assertEqual(tuple(self.drv.apps), ("app1", "app2", "php-web-app"))
+        r = read_json(ctx.path("result.json"))
+        self.assertEqual((r["scenario"], r["class"], r["reached"], len(r["manual_actions"]), r["files_touched"], r["lines_changed"]), ("scale-3", "needs-action", True, 1, 0, 0))
+
+    def test_scale_5_commits_two_synthetic_applications_before_the_action_and_takes_them_away_after(self):
+        ctx, work, rc, before = self.run_scenario("scale-5")
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertEqual(tuple(self.drv.apps), ("app1", "app2", "php-web-app", "synth-01", "synth-02"))
+        self.assertEqual(self.drv.scale_names, ["synth-01", "synth-02"])
+        log = git("log", "--format=%H", f"{before}..main", cwd=self.origin.bare).split()
+        self.assertEqual(len(log), 2, "the stimulus and its revert")
+        stimulus = log[-1]
+        self.assertEqual(self.drv.main_at_action, stimulus, "the stimulus is on main when the person acts")
+        changed = git("show", "--name-only", "--format=", stimulus, cwd=self.origin.bare).split()
+        self.assertTrue(changed and all(p.startswith(("apps/synth-01/", "apps/synth-02/")) for p in changed), changed)
+        self.assertEqual(git("rev-parse", "main^{tree}", cwd=self.origin.bare), git("rev-parse", f"{before}^{{tree}}", cwd=self.origin.bare), "main holds the tree it held")
+        order = self.drv.calls
+        self.assertLess(order.index("begin"), order.index("scale_files"))
+        self.assertLess(order.index("scale_files"), order.index("first_deploy"))
+        self.assertLess(order.index("collect_first_deploy"), order.index("down"))
+        r = read_json(ctx.path("result.json"))
+        self.assertEqual((r["scenario"], r["class"], r["files_touched"]), ("scale-5", "needs-action", len(changed)))
+        self.assertGreater(r["lines_changed"], 0)
+
+    def test_scale_10_with_a_values_file_commits_it_with_the_seven_applications(self):
+        values = {synthetic.values_path(10): synthetic.values_file(real_text("root-app", "ci", "order-values.yaml"), ["app1", "app2", "php-web-app"] + synthetic.names(7))}
+        ctx, work, rc, before = self.run_scenario("scale-10", extra_files=values)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertEqual(len(self.drv.apps), 10)
+        stimulus = git("log", "--format=%H", f"{before}..main", cwd=self.origin.bare).split()[-1]
+        changed = git("show", "--name-only", "--format=", stimulus, cwd=self.origin.bare).split()
+        self.assertIn(synthetic.values_path(10), changed)
+        self.assertEqual(len(changed), 7 * len(synthetic.source_files(os.path.join(SRC_ROOT, "apps", "app1"))) + 1)
+        self.assertEqual(read_json(ctx.path("result.json"))["files_touched"], len(changed))
+
+    def test_the_events_have_one_apply_finished_and_one_ready_for_every_application_and_validate_under_the_name_of_the_scale(self):
+        ctx, work, rc, before = self.run_scenario("scale-10")
+        rows = self.events(ctx)
+        for event in ("apply_finished", "ready"):
+            self.assertEqual(sorted(r["app"] for r in rows if r["event"] == event), sorted(self.drv.apps), event)
+        self.assertEqual([self.names(ctx).count(n) for n in ("manual_action", "all_ready")], [1, 1])
+        self.assertTrue(all(r["scenario"] == "scale-10" for r in rows))
+        self.assertIn("ok", [c["result"] for c in self.checks(ctx) if "validate --complete" in c["check"]])
+
+    def test_the_stimulus_is_recorded_so_that_the_abort_can_revert_it_without_waiting_for_a_run(self):
+        ctx, work = self.build("scale-5", fail="collect_first_deploy")
+        before = self.origin.head()
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["scale-5"][0](ctx, self.drv, work, self.gh)
+        st = ctx.load_state()
+        self.assertTrue(st.get("CHANGE_SHA"))
+        self.assertEqual(st.get("CHANGE_RUNS"), "0")
+        scenarios.abort(ctx, self.drv, work, self.gh)
+        self.assertTrue(work.sources_equal(before, "apps"), "the abort reverted the synthetic applications")
+        self.assertEqual(git("rev-list", "--count", f"{before}..main", cwd=self.origin.bare), "2")
+        self.assertIn("abort", self.drv.calls)
+
+    def test_a_cluster_that_never_converges_fails_the_cell_and_the_stimulus_is_still_reverted_by_the_abort(self):
+        ctx, work = self.build("scale-5", fail="collect_first_deploy")
+        before = self.origin.head()
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["scale-5"][0](ctx, self.drv, work, self.gh)
+        self.assertGreaterEqual(ctx.failed, 1)
+        self.assertNotEqual(self.origin.head(), before, "the stimulus is on main until the abort")
+
+    def test_the_commit_of_the_stimulus_is_one_commit_and_the_check_says_so(self):
+        ctx, work, rc, before = self.run_scenario("scale-5")
+        said = [c["check"] for c in self.checks(ctx)]
+        self.assertTrue(any("main moved by exactly one commit: the synthetic applications" in c for c in said), said)
+        self.assertTrue(any("main moved by exactly two commits: the synthetic applications and their revert" in c for c in said), said)
+        self.assertTrue(any("main holds the manifests of the baseline again" in c for c in said), said)
+
+
+class ScaleDriverTests(unittest.TestCase):
+    """The driver methods of the scale scenarios (spec 013d, d4): the applications are the scenario's."""
+    setUp = XpDriverTests.setUp
+    tearDown = XpDriverTests.tearDown
+    ctx = XpDriverTests.ctx
+    work = XpDriverTests.work
+    push = XpDriverTests.push
+    pull = XpDriverTests.pull
+
+    def test_the_applications_of_a_driver_are_the_three_real_ones_until_a_scenario_says_otherwise(self):
+        ctx = self.ctx("push")
+        self.assertEqual(tuple(self.push(ctx).apps), ("app1", "app2", "php-web-app"))
+        self.assertEqual(tuple(self.pull(ctx).apps), ("app1", "app2", "php-web-app"))
+
+    def test_push_reads_every_application_of_the_scale_from_the_dispatched_run_and_the_cluster(self):
+        ctx = self.ctx("push", scenario="scale-5")
+        drv = self.push(ctx)
+        drv.apps = ("app1", "app2", "php-web-app", "synth-01", "synth-02")
+        drv.collect_first_deploy(ctx, self.work(), "b" * 40, "101", "2026-01-01T00:00:00.000Z")
+        call = ctx.sh.seen("push_events.py", "github")[0][0]
+        self.assertEqual([call[i + 1] for i, x in enumerate(call) if x == "--app"], list(drv.apps))
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual([cluster[i + 1] for i, x in enumerate(cluster) if x == "--app"], list(drv.apps))
+        self.assertEqual(self.push(ctx).apps, ("app1", "app2", "php-web-app"), "another driver is not changed")
+
+    def clone_with_fixture(self):
+        w = self.work()
+        write(os.path.join(w.dir, "root-app", "ci", "order-values.yaml"), real_text("root-app", "ci", "order-values.yaml"))
+        return w
+
+    def test_the_pull_root_of_a_scale_is_started_with_the_values_file_that_lists_the_applications(self):
+        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else None], scenario="scale-5")
+        drv = self.pull(ctx)
+        files = drv.scale_files(ctx, self.clone_with_fixture(), synthetic.names(2))
+        self.assertEqual(list(files), [synthetic.values_path(5)])
+        self.assertIn("  - name: synth-02\n", files[synthetic.values_path(5)])
+        self.assertEqual(files[synthetic.values_path(5)], synthetic.values_file(real_text("root-app", "ci", "order-values.yaml"), ["app1", "app2", "php-web-app", "synth-01", "synth-02"]))
+        self.assertEqual(tuple(drv.apps), ("app1", "app2", "php-web-app", "synth-01", "synth-02"))
+        drv.first_deploy(ctx, self.work(), "b" * 40)
+        root = ctx.sh.seen("root.sh")[0][0]
+        self.assertEqual(root[root.index("--values") + 1], "ci/scale-5-values.yaml")
+
+    def test_the_push_scale_needs_no_extra_file_and_its_applications_are_discovered_by_the_directory(self):
+        ctx = self.ctx("push", scenario="scale-10")
+        drv = self.push(ctx)
+        self.assertEqual(drv.scale_files(ctx, self.work(), synthetic.names(7)), {})
+        self.assertEqual(len(drv.apps), 10)
+
+    def test_the_root_of_the_first_deploy_keeps_the_fixture_when_no_scale_says_otherwise(self):
+        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else None])
+        self.pull(ctx).first_deploy(ctx, self.work(), "b" * 40)
+        root = ctx.sh.seen("root.sh")[0][0]
+        self.assertEqual(root[root.index("--values") + 1], "ci/order-values.yaml")
 
 
 DEFECTS = [
