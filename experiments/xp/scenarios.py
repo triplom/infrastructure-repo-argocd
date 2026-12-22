@@ -49,7 +49,7 @@ APP = "app1"
 CHANGE_MESSAGE = "test(013a): a source change of app1 for the timing events of the incremental-change scenario (the same run reverts it)"
 BAD_MESSAGE = "test(013c): a bad release of app1 that does not start with LOG_LEVEL=debug (the same run reverts it)"
 INVALID_MESSAGE = "test(013c): an invalid imagePullPolicy in the base Deployment of app1 (the same run reverts it)"
-SCALE_MESSAGE = "test(013d): {n} synthetic applications, copies of app1, for the first deploy of {total} applications (the same run reverts it)"
+SCALE_MESSAGE = "test(013d): {n} synthetic applications, copies of app1, for the first deploy of {total} applications (the same run takes them away again)"
 OTHERS = ("app2", "php-web-app")
 ALL_APPS = ("app1", "app2", "php-web-app")
 
