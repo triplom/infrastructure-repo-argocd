@@ -1349,6 +1349,18 @@ class TableTests(unittest.TestCase):
         data["scenarios"][0]["not_run"] = ["push"]
         self.assertIn("`push`", matrix_tables.not_run_table(data))
 
+    def test_the_scale_parameters_and_the_cell_of_the_scales_that_is_not_run_are_in_the_tables(self):
+        data = matrix_tables.load()
+        params = matrix_tables.parameters_table(data)
+        self.assertIn("| `scale_ready_limit_seconds` | 900 |", params)
+        self.assertIn("| `scale_synthetic` | scale-3: 0, scale-5: 2, scale-10: 7 |", params)
+        data["parameters"]["scale_synthetic"] = {"scale-3": 0, "scale-5": 3, "scale-10": 7}
+        self.assertIn("| `scale_synthetic` | scale-3: 0, scale-5: 3, scale-10: 7 |", matrix_tables.parameters_table(data))
+        self.assertEqual(sorted(data["parameters"]), sorted(matrix_tables.PARAMETER_TEXT), "every parameter of the matrix has its meaning in the table, and no meaning is left without a parameter")
+        not_run = matrix_tables.not_run_table(matrix_tables.load())
+        self.assertIn("| `scale-3`, `scale-5`, `scale-10` | `pull-webhook` | hypothesis, no run tests it", not_run)
+        self.assertIn("first deploy of N applications detects nothing", not_run)
+
     def test_the_markers_of_each_table_are_required_and_each_block_is_read_back(self):
         data = matrix_tables.load()
         doc = "\n".join([matrix_tables.BEGIN, matrix_tables.table(data), matrix_tables.END, matrix_tables.P_BEGIN, matrix_tables.parameters_table(data), matrix_tables.P_END, matrix_tables.N_BEGIN,
@@ -4339,7 +4351,9 @@ class ScaleScenarioTests(unittest.TestCase):
     names = XpScenarioTests.names
 
     def checks(self, ctx):
-        return read_csv_rows(ctx.path("checks.tsv"))
+        import csv
+        with open(ctx.path("checks.tsv"), newline="") as f:
+            return list(csv.DictReader(f, delimiter="\t"))
 
     def test_the_scale_scenarios_are_registered_with_the_synthetic_applications_of_the_matrix(self):
         self.assertEqual(scenarios.SCALE_SYNTHETIC, {"scale-3": 0, "scale-5": 2, "scale-10": 7})
