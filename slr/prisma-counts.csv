@@ -1,0 +1,27 @@
+stage,count,notes
+identification_databases,267,Scopus 113; IEEE Xplore 106; Web of Science 44; ACM DL 4
+duplicates_removed,119,
+screened,148,
+excluded_EC4_type,39,
+assessed_IC1,109,
+excluded_EC1,28,
+gitops_studies_IC1,81,
+excluded_EC6_research_focus,61,kept as contextual background
+included_total_IC7,20,
+included_tier_A,15,
+included_tier_B,5,
+other_methods_snowballing_linked_works,446,backward+forward of the 20 database studies (OpenAlex); 27 GitOps-related and not already retrieved
+other_methods_openalex_hits,544,"GitOps terms, 2019-2026; 404 not already retrieved"
+other_methods_unique_records,431,
+other_excluded_EC4_type,245,
+other_excluded_EC2_language,16,
+other_excluded_EC1,115,
+other_not_assessable_no_abstract,7,
+other_assessed_IC7,48,
+other_excluded_EC6,43,
+other_included,5,S21-S25
+total_included_in_synthesis,25,20 databases + 5 other methods
+full_text_assessed,25,20 databases + 5 other methods
+full_text_excluded_quality_below_3_of_6,9,S01 S02 S12 S14 S15 S16 S17 S18 S20
+full_text_excluded_EC6,1,S07: Argo CD only a component of the benchmarked toolchain
+final_included_in_synthesis,15,S03 S04 S05 S06 S08 S09 S10(flag) S11 S13 S19 S21 S22 S23 S24 S25

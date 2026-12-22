@@ -1,0 +1,59 @@
+TY  - RPRT
+AU  - Kitchenham, Barbara
+AU  - Charters, Stuart
+TI  - Guidelines for performing systematic literature reviews in software engineering
+PY  - 2007
+PB  - Keele University and Durham University
+M3  - Technical Report EBSE-2007-01, version 2.3
+KW  - Thesis-v14-Chapters-2-3
+N1  - Thesis reference [11] (SLR method, Chapter 3)
+ER  - 
+
+TY  - JOUR
+AU  - Page, Matthew J.
+AU  - McKenzie, Joanne E.
+AU  - Bossuyt, Patrick M.
+AU  - Boutron, Isabelle
+AU  - Hoffmann, Tammy C.
+AU  - Mulrow, Cynthia D.
+AU  - Shamseer, Larissa
+AU  - Tetzlaff, Jennifer M.
+AU  - Akl, Elie A.
+AU  - Brennan, Sue E.
+AU  - Chou, Roger
+AU  - Glanville, Julie
+AU  - Grimshaw, Jeremy M.
+AU  - Hróbjartsson, Asbjørn
+AU  - Lalu, Manoj M.
+AU  - Li, Tianjing
+AU  - Loder, Elizabeth W.
+AU  - Mayo-Wilson, Evan
+AU  - McDonald, Steve
+AU  - McGuinness, Luke A.
+AU  - Stewart, Lesley A.
+AU  - Thomas, James
+AU  - Tricco, Andrea C.
+AU  - Welch, Vivian A.
+AU  - Whiting, Penny
+AU  - Moher, David
+TI  - The PRISMA 2020 statement: an updated guideline for reporting systematic reviews
+PY  - 2021
+T2  - BMJ
+VL  - 372
+SP  - n71
+DO  - 10.1136/bmj.n71
+UR  - https://doi.org/10.1136/bmj.n71
+KW  - Thesis-v14-Chapters-2-3
+N1  - Thesis reference [12] (SLR reporting, Chapter 3)
+ER  - 
+
+TY  - RPRT
+AU  - DORA
+TI  - 2018 Accelerate State of DevOps: Strategies for a New Economy
+PY  - 2018
+PB  - Google Cloud
+UR  - https://dora.dev/research/2018/dora-report/2018-dora-accelerate-state-of-devops-report.pdf
+Y2  - 2026/12/21
+KW  - Thesis-v14-Chapters-2-3
+N1  - Thesis reference [55] (DORA thresholds, Chapter 2, section 2.3; table on page 14)
+ER  - 
