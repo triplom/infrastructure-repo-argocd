@@ -198,6 +198,14 @@ def check_experiments(root, res):
     guard = method_source(code["experiments/xp/gitops.py"], "commit_synthetic")
     refuses = bool(guard) and "Refused" in guard and "is_synthetic_path" in guard and 'open(target, "w")' in guard and guard.index("is_synthetic_path") < guard.index('open(target, "w")')
     res.check(refuses, "commit_synthetic refuses a path that is not a synthetic one before it writes anything", "gitops.py commit_synthetic must call is_synthetic_path and raise Refused before it writes")
+    delete = method_source(code["experiments/xp/gitops.py"], "delete_branch")
+    drivers_text = code["experiments/xp/drivers.py"]
+    push_part = drivers_text.split("class PushDriver", 1)[1].split("class PullDriver", 1)[0] if "class PushDriver" in drivers_text else ""
+    pull_branch = method_source(drivers_text.split("class PullDriver", 1)[1] if "class PullDriver" in drivers_text else "", "stimulus_branch")
+    branch_ok = ("BRANCH_RE.match(branch)" in delete and "Refused" in delete and '"--delete"' in delete and first.count("work.delete_branch(") == 1
+                 and "def stimulus_branch" not in push_part and 'f"{ctx.run_id}-scale"' in pull_branch and "return None" in method_source(drivers_text, "stimulus_branch"))
+    res.check(branch_ok, "the stimulus of pull goes to a branch of the run (<run id>-scale) that the run deletes (only such a branch can be deleted, never main), the stimulus of push to main",
+              f"delete_branch {bool(delete)}; deletes once in first_deploy {first.count('work.delete_branch(')}; push overrides {'def stimulus_branch' in push_part}; pull {pull_branch.strip()[:60]!r}")
 
     fault_src = {fn: function_source(scen_code, fn) for fn in FAULTS}
     bad = [f"{fn}: {len(STIMULUS.findall(src))} stimulus commits" for fn, src in fault_src.items() if len(STIMULUS.findall(src)) != 1]
@@ -388,6 +396,10 @@ def mutations(sub, append, create):
         ("the stimulus writes before it checks the paths", sub("experiments/xp/gitops.py", r"bad = sorted\(p for p in files if not synthetic\.is_synthetic_path\(p\)\)", "bad = []")),
         ("the cell of the scales that is not run is lost", sub(MATRIX, r'("recorded": "the request to the last[^\n]*"),\s*"not_run": \[\s*"pull-webhook"\s*\],\s*"not_run_reason": "[^"]*"', r"\1")),
         ("the pull driver does not add the synthetic applications to the list", sub("experiments/xp/drivers.py", r"return \{synthetic\.APPS_LIST: synthetic\.add_apps\(", "return {synthetic.APPS_LIST: (")),
+        ("the stimulus of push goes to a branch", sub("experiments/xp/drivers.py", r"(class PushDriver\(Driver\):\n)", r"\1    def stimulus_branch(self, ctx):\n        return f\"{ctx.run_id}-scale\"\n\n")),
+        ("the stimulus of pull goes to main", sub("experiments/xp/drivers.py", r'self\.root_revision = f"\{ctx\.run_id\}-scale"', 'self.root_revision = "main"')),
+        ("a scale scenario does not delete its branch", sub("experiments/xp/scenarios.py", r"        work\.delete_branch\(branch\)\n", "")),
+        ("any branch can be deleted", sub("experiments/xp/gitops.py", r"(def delete_branch\(self, branch\):\n.*?\n)        if not BRANCH_RE\.match\(branch\) or \"\.\.\" in branch:", r"\1        if False:")),
         ("the readme does not name the generator", sub("experiments/README.md", r"synthetic\.py", "synth.py", 0)),
         ("the readme does not name the figure of the scales", sub("experiments/README.md", r"plot_scale\.py", "plot_scales.py", 0)),
         ("the runner stops a container", append("experiments/xp/drivers.py", '\nSTOP = ["docker", "stop", "x"]\n')),
