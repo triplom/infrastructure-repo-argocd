@@ -853,6 +853,23 @@ class FaultTest(unittest.TestCase):
             self.assertIn("change_detected->fault_reported", r.stdout)
 
 
+class RealFirstDeployScaleTest(unittest.TestCase):
+    """The real events of the first deploys of 013b validate under the names of the scale scenarios as under `first-deploy` (spec 013d): the new names change nothing that was validated."""
+    ROOT = RealWatchTest.ROOT
+
+    def test_the_real_first_deploys_validate_as_first_deploy_and_as_every_scale(self):
+        for treatment in ("push", "pull-polling"):
+            path = os.path.join(self.ROOT, "specs/013b-scenarios-drift-rollback-first-deploy/evidence/real/first-deploy", treatment, "events.jsonl")
+            with open(path) as f:
+                rows = [json.loads(line) for line in f if line.strip()]
+            self.assertTrue(any(r["event"] == "manual_action" for r in rows), treatment)
+            for scenario in ("first-deploy", "scale-3", "scale-5", "scale-10"):
+                with tempfile.TemporaryDirectory() as tmp:
+                    out = os.path.join(tmp, "e.jsonl")
+                    write(out, [dict(r, scenario=scenario) for r in rows])
+                    self.assertEqual(E.validate_file(out, complete=True), [], (treatment, scenario))
+
+
 class RealWatchFaultTest(unittest.TestCase):
     """The real watch files of the successful deliveries that earlier runs committed show no fault, and `events --allow-failed` reads them as `events` does."""
     ROOT = RealWatchTest.ROOT
