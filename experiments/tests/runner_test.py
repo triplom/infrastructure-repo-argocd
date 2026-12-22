@@ -309,6 +309,13 @@ class Origin:
     def head(self):
         return git("rev-parse", "main", cwd=self.bare)
 
+    def head_of(self, branch):
+        """The commit a branch of the bare repository points at, or None when there is no such branch."""
+        try:
+            return git("rev-parse", "--verify", "-q", f"refs/heads/{branch}", cwd=self.bare)
+        except RuntimeError:
+            return None
+
 
 class GitTests(unittest.TestCase):
     def setUp(self):
@@ -559,20 +566,31 @@ class FakeDriver:
         self.apps = ("app1", "app2", "php-web-app", *names)
         return dict(self.extra_files)
 
+    use_branch = False
+    branch = None
+    ready_offset = 0
+
+    def stimulus_branch(self, ctx):
+        self.calls.append("stimulus_branch")
+        self.branch = f"{ctx.run_id}-scale" if self.use_branch else None
+        return self.branch
+
     def first_deploy(self, ctx, work, base_sha):
         self.calls.append("first_deploy")
         self.main_at_action = self.origin.head()
+        self.branch_at_action = self.origin.head_of(self.branch) if self.branch else None
         self.acted_at = ctx.clock.utc_ms()
         ctx.clock.sleep(40)
         return self.first_run
 
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):
         self.calls.append("collect_first_deploy")
+        self.revision_collected = revision
         if self.fail == "collect_first_deploy":
             ctx.check("every application is Ready", False)
             return
         apps = [a for a in self.apps]
-        names = [("change_detected", 12, None), ("apply_started", 13, None)] + [("apply_finished", 20 + i, a) for i, a in enumerate(apps)] + [("ready", 30 + i, a) for i, a in enumerate(apps)] + [("all_ready", 29 + len(apps), None)]
+        names = [("change_detected", 12, None), ("apply_started", 13, None)] + [("apply_finished", 20 + i, a) for i, a in enumerate(apps)] + [("ready", 30 + i + self.ready_offset, a) for i, a in enumerate(apps)] + [("all_ready", 29 + len(apps) + self.ready_offset, None)]
         if run_id:
             names = [("build_started", 5, None), ("image_pushed", 9, None), ("manifest_committed", 10, None)] + names
         E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d), env="dev", app=a) for n, d, a in names])
@@ -4323,6 +4341,36 @@ class ScaleGitTests(unittest.TestCase):
         self.assertEqual(self.origin.head(), base)
         self.assertEqual(git("status", "--porcelain", cwd=self.work.dir), "")
 
+    def test_on_a_branch_the_synthetic_applications_are_one_commit_above_main_and_main_does_not_move(self):
+        base = self.work.head()
+        sha = self.work.commit_synthetic(self.files(2), "test(013d): synthetic applications", branch="r1-scale")
+        self.assertEqual(self.origin.head(), base)
+        self.assertEqual(self.origin.head_of("r1-scale"), sha)
+        self.assertEqual(git("rev-list", "--count", f"{base}..{sha}", cwd=self.origin.bare), "1")
+        self.assertEqual(self.work.commits_since(base), 0)
+        self.assertEqual(self.work.commits_since(base, "r1-scale"), 1)
+        self.assertEqual(git("status", "--porcelain", cwd=self.work.dir), "")
+        self.assertEqual(git("rev-parse", "--abbrev-ref", "HEAD", cwd=self.work.dir), "main", "the clone is back on main")
+        self.assertEqual(self.work.head(), base)
+
+    def test_a_branch_is_deleted_by_name_and_only_a_branch_of_a_scale_run(self):
+        self.work.commit_synthetic(self.files(1), "test(013d): synthetic applications", branch="r1-scale")
+        self.work.delete_branch("r1-scale")
+        self.assertIsNone(self.origin.head_of("r1-scale"))
+        for bad in ("main", "", "x/../y-scale", "r1", "--force", "r1-scale; rm", "-scale"):
+            with self.assertRaises(Refused, msg=bad):
+                self.work.delete_branch(bad)
+        self.assertIsNotNone(self.origin.head_of("main"))
+
+    def test_a_branch_that_exists_is_never_overwritten_and_main_is_not_a_branch_of_a_scale_run(self):
+        first = self.work.commit_synthetic(self.files(1), "test(013d): synthetic applications", branch="r1-scale")
+        with self.assertRaises(Exception):
+            self.work.commit_synthetic(self.files(2), "test(013d): again", branch="r1-scale")
+        self.assertEqual(self.origin.head_of("r1-scale"), first)
+        for bad in ("main", "r1", "x/../y-scale", "--delete"):
+            with self.assertRaises(Refused, msg=bad):
+                self.work.commit_synthetic(self.files(1), "test(013d): no", branch=bad)
+
     def test_nothing_to_commit_is_refused(self):
         with self.assertRaises(Refused):
             self.work.commit_synthetic({}, "test: nothing")
@@ -4435,6 +4483,60 @@ class ScaleScenarioTests(unittest.TestCase):
         self.assertGreaterEqual(ctx.failed, 1)
         self.assertNotEqual(self.origin.head(), before, "the stimulus is on main until the abort")
 
+    def test_a_stimulus_that_goes_to_a_branch_leaves_main_where_it_was_and_the_run_deletes_the_branch(self):
+        ctx, work, rc, before = self.run_scenario("scale-5", use_branch=True)
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        branch = f"{ctx.run_id}-scale"
+        self.assertEqual(self.origin.head(), before, "main did not move")
+        self.assertIsNone(self.origin.head_of(branch), "the branch is gone")
+        at = self.drv.branch_at_action
+        self.assertTrue(at and at != before, "the branch holds the stimulus when the person acts")
+        self.assertEqual(git("rev-list", "--count", f"{before}..{at}", cwd=self.origin.bare), "1")
+        changed = git("show", "--name-only", "--format=", at, cwd=self.origin.bare).split()
+        self.assertTrue(changed and all(p.startswith(("apps/synth-01/", "apps/synth-02/")) for p in changed), changed)
+        self.assertEqual(self.drv.main_at_action, before)
+        self.assertEqual(self.drv.revision_collected, at, "the collectors look for the revision of the branch")
+        r = read_json(ctx.path("result.json"))
+        self.assertEqual((r["class"], r["files_touched"]), ("needs-action", len(changed)))
+        said = [c["check"] for c in self.checks(ctx)]
+        self.assertTrue(any("the synthetic applications are one commit on a branch of their own and main did not move" in c for c in said), said)
+        self.assertTrue(any("the branch is deleted and main holds the manifests of the baseline" in c for c in said), said)
+        self.assertFalse(any("main moved by exactly" in c for c in said), said)
+
+    def test_the_revision_the_collectors_read_is_the_stimulus_commit_when_there_is_one_and_the_base_otherwise(self):
+        ctx, work, rc, before = self.run_scenario("scale-3")
+        self.assertEqual(self.drv.revision_collected, before)
+        self.tearDown()
+        self.setUp()
+        ctx, work, rc, before = self.run_scenario("scale-5")
+        stimulus = git("log", "--format=%H", f"{before}..main", cwd=self.origin.bare).split()[-1]
+        self.assertEqual(self.drv.revision_collected, stimulus)
+
+    def test_the_abort_deletes_the_branch_of_a_stimulus_that_was_not_taken_away_and_main_is_untouched(self):
+        ctx, work = self.build("scale-5", fail="collect_first_deploy", use_branch=True)
+        before = self.origin.head()
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["scale-5"][0](ctx, self.drv, work, self.gh)
+        branch = f"{ctx.run_id}-scale"
+        self.assertIsNotNone(self.origin.head_of(branch), "the branch is there until the abort")
+        self.assertEqual(ctx.load_state().get("CHANGE_BRANCH"), branch)
+        scenarios.abort(ctx, self.drv, work, self.gh)
+        self.assertIsNone(self.origin.head_of(branch))
+        self.assertEqual(self.origin.head(), before)
+        self.assertIn("abort", self.drv.calls)
+
+    def test_a_scale_whose_applications_are_not_all_ready_within_the_limit_fails_its_check_and_the_cell(self):
+        ctx, work = self.build("scale-5", ready_offset=scenarios.SCALE_READY_LIMIT)
+        with self.assertRaises(RuntimeError):
+            scenarios.SCENARIOS["scale-5"][0](ctx, self.drv, work, self.gh)
+        late = [c for c in self.checks(ctx) if "after the request at the latest" in c["check"]]
+        self.assertEqual([c["result"] for c in late], ["FAIL"], late)
+
+    def test_a_scale_within_the_limit_passes_that_check(self):
+        ctx, work, rc, before = self.run_scenario("scale-5")
+        late = [c for c in self.checks(ctx) if "after the request at the latest" in c["check"]]
+        self.assertEqual([c["result"] for c in late], ["ok"], late)
+
     def test_the_commit_of_the_stimulus_is_one_commit_and_the_check_says_so(self):
         ctx, work, rc, before = self.run_scenario("scale-5")
         said = [c["check"] for c in self.checks(ctx)]
@@ -4484,6 +4586,20 @@ class ScaleDriverTests(unittest.TestCase):
         root = ctx.sh.seen("root.sh")[0][0]
         self.assertEqual(root[root.index("--values") + 1], "ci/order-values.yaml", "root.sh wants the file in the tree it runs from: the fixture is the one of every scenario")
         self.assertEqual(self.pull(ctx).apps, ("app1", "app2", "php-web-app"), "another driver is not changed")
+
+    def test_the_pull_driver_follows_a_branch_of_the_run_and_the_push_driver_main(self):
+        routes = [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else None]
+        ctx = self.ctx("pull-polling", routes, scenario="scale-5")
+        drv = self.pull(ctx)
+        self.assertEqual(drv.stimulus_branch(ctx), f"{ctx.run_id}-scale")
+        drv.first_deploy(ctx, self.work(), "b" * 40)
+        root = ctx.sh.seen("root.sh")[0][0]
+        self.assertEqual(root[root.index("--revision") + 1], f"{ctx.run_id}-scale")
+        self.assertIsNone(self.push(self.ctx("push", scenario="scale-5")).stimulus_branch(ctx))
+        other = self.ctx("pull-polling", routes)
+        self.pull(other).first_deploy(other, self.work(), "b" * 40)
+        root = other.sh.seen("root.sh")[0][0]
+        self.assertEqual(root[root.index("--revision") + 1], "main", "a driver that was not told otherwise follows main")
 
     def test_the_push_scale_needs_no_extra_file_and_its_applications_are_discovered_by_the_directory(self):
         ctx = self.ctx("push", scenario="scale-10")
@@ -5064,6 +5180,34 @@ DEFECTS = [
     ("the pull driver does not pass on that no operation is needed", "drivers.py", 'observe.application(ctx, "app1-dev"), final_sha, operation)))', 'observe.application(ctx, "app1-dev"), final_sha)))'),
     ("the last state of the Application is kept under another name", "drivers.py", 'with open(ctx.path("applications-settled.json"), "w") as f:', 'with open(ctx.path("applications-settled-x.json"), "w") as f:'),
     ("the last state of the Application keeps the managed fields", "drivers.py", 'json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)\n\n    def remove_hooks', 'json.dump(observe.application(ctx, "app1-dev"), f, indent=2)\n\n    def remove_hooks'),
+    ('a copy renames the image too', 'synthetic.py', 'WORD = re.compile(r"(?<!ghcr\\.io/triplom/)\\bapp1\\b")', 'WORD = re.compile(r"\\bapp1\\b")'),
+    ('a hundred synthetic applications are accepted', 'synthetic.py', 'count > 99', 'count > 100'),
+    ('a name of one digit is a synthetic name', 'synthetic.py', 'NAME_RE = re.compile(r"^synth-\\d{2}$")', 'NAME_RE = re.compile(r"^synth-\\d+$")'),
+    ('the copy takes every overlay of app1', 'synthetic.py', 'SOURCE_DIRS = ("base", os.path.join("overlays", "dev"))', 'SOURCE_DIRS = ("base", "overlays")'),
+    ('the entries are put before the list', 'synthetic.py', 'return values_text[:block.end()] + ', 'return values_text[:block.start()] + '),
+    ('a name that is listed already is added again', 'synthetic.py', 'again = [n for n in names if n in listed]', 'again = []'),
+    ('the whole root-app directory may be touched', 'synthetic.py', 'or path == APPS_LIST)', 'or path.startswith("root-app/"))'),
+    ('a path with .. is a synthetic path', 'synthetic.py', 'return ".." not in path.split("/") and bool(', 'return bool('),
+    ('the paths of the stimulus are not checked', 'gitops.py', 'bad = sorted(p for p in files if not synthetic.is_synthetic_path(p))', 'bad = []'),
+    ('the clone stays on the branch of the stimulus', 'gitops.py', 'self.git("checkout", "-q", "main")', 'self.git("status", "-q")'),
+    ('any branch can be deleted', 'gitops.py', 'BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*-scale$")', 'BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")'),
+    ('main is pushed instead of the branch', 'gitops.py', 'self.git("push", "-q", "origin", branch or "main")', 'self.git("push", "-q", "origin", "main")'),
+    ('the commits of a branch are counted on main', 'gitops.py', 'f"{base}..origin/{branch}"', 'f"{base}..origin/main"'),
+    ('the stimulus is not recorded for the abort', 'scenarios.py', 'ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0, CHANGE_BRANCH=branch or "main")', 'ctx.save(CHANGE_RUNS=0)'),
+    ('the branch is not deleted at the end', 'scenarios.py', '        work.delete_branch(branch)\n        ctx.save(BRANCH_DELETED=1)', '        ctx.save(BRANCH_DELETED=1)'),
+    ('the collectors look for the base commit', 'scenarios.py', 'revision = change_sha or base_sha', 'revision = base_sha'),
+    ('the limit for all Ready is not enforced', 'scenarios.py', 'took <= SCALE_READY_LIMIT)', 'True)'),
+    ('the result names the first deploy', 'scenarios.py', 'result = results.make(ctx.run_id, scenario, ctx.treatment, drv.reported(ctx, conclusion)', 'result = results.make(ctx.run_id, FIRST_DEPLOY, ctx.treatment, drv.reported(ctx, conclusion)'),
+    ('pull follows main for the stimulus', 'drivers.py', 'self.root_revision = f"{ctx.run_id}-scale"', 'self.root_revision = "main"'),
+    ('a scale does not add the applications to the driver', 'drivers.py', '        self.apps = APPS + tuple(names)\n        return {}', '        return {}'),
+    ('the spread is last minus first', 'plot_scale.py', '"apply_spread": difference(f[0], f[-1])', '"apply_spread": difference(f[-1], f[0])'),
+    ("the offset is not applied to an event on GitHub's clock", 'plot_scale.py', 't -= (off[0] + off[1]) / 2', 't -= 0'),
+    ('the earliest event of an application stands for it', 'plot_scale.py', 'if r["app"] not in out or E.parse_ts(r["ts"]) >= E.parse_ts(out[r["app"]]["ts"]):', 'if r["app"] not in out or E.parse_ts(r["ts"]) <= E.parse_ts(out[r["app"]]["ts"]):'),
+    ('the trend is the time from the last apply to all ready', 'plot_scale.py', 'total, pm = read_intervals(os.path.join(cell, "intervals.csv"))["manual_action->all_ready"]', 'total, pm = read_intervals(os.path.join(cell, "intervals.csv"))["apply_finished->all_ready"]'),
+    ('the rows of a panel are in the order of the names', 'plot_scale.py', 'key=lambda t: (t[2], t[0]))', 'key=lambda t: (t[0],))'),
+    ('a cell with another number of applications is accepted', 'cell_tables.py', 'if got["applications"] != n:', 'if False:'),
+    ('the table of the totals shows the last apply to all ready twice', 'cell_tables.py', 'totals.append([name, t, n, pm(iv["manual_action->all_ready"])', 'totals.append([name, t, n, pm(iv["apply_finished->all_ready"])'),
+    ('a parameter that is a table is shown as it is', 'matrix_tables.py', 'value = ", ".join(f"{k}: {v}" for k, v in value.items()) if isinstance(value, dict) else value', 'value = value'),
 ]
 
 
@@ -5075,7 +5219,7 @@ def try_defect(case):
         shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
         for link in ("scripts", "argocd", "docs"):
             os.symlink(os.path.join(SRC_ROOT, link), os.path.join(d, link))
-        path = os.path.join(d, "experiments", fname if fname in ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py") else os.path.join("xp", fname))
+        path = os.path.join(d, "experiments", fname if fname in ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py", "plot_scale.py") else os.path.join("xp", fname))
         src = cat(path)
         if src.count(old) < 1:
             return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False
