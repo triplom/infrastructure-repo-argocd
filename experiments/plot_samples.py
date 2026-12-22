@@ -21,7 +21,7 @@ PODS = ("status_replicas", "pods that exist", (230, 120, 20), 1)
 MARKS = {"drift_detected": "detected", "manual_action": "manual action", "drift_corrected": "corrected"}
 FAULTS = ("bad-image", "invalid-manifest", "api-outage")
 FAULT_MARKS = {"change_detected": "change detected", "apply_finished": "sync finished", "fault_reported": "fault reported", "outage_started": "control plane paused", "outage_ended": "control plane resumed",
-               "manual_action": "manual action"}
+               "manual_action": "manual action", "all_ready": "all ready"}
 INTS = ("generation", "replicas", "status_replicas", "ready", "available", "updated", "call_ms")
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf"]
 
@@ -108,10 +108,27 @@ def layout(rows, events, scenario=""):
     return {"series": series, "bands": bands, "marks": marks, "x_min": x_min, "x_max": max([r["seconds"] for r in rows] + [m[0] for m in marks]), "y_max": top, "axis": axis_label(scenario)}
 
 
-def ticks(x_max, n=5):
-    """The ticks of the time axis: (seconds, label); whole seconds for a run of ten seconds or more, tenths for a shorter one."""
-    decimals = 0 if x_max >= 10 else 1
-    return [(x_max * k / n, f"{x_max * k / n:.{decimals}f}") for k in range(n + 1)]
+def ticks(x_max, n=5, x_min=0.0):
+    """The ticks of the time axis, from its start `x_min` to its end `x_max`: (seconds, label); whole seconds for a span of ten seconds or more, tenths for a shorter one."""
+    decimals = 0 if x_max - x_min >= 10 else 1
+    return [(x_min + (x_max - x_min) * k / n, f"{x_min + (x_max - x_min) * k / n:.{decimals}f}") for k in range(n + 1)]
+
+
+def text_x(x, right, wide):
+    """Where the text of a mark or of a band begins: just right of its line, and no further right than `wide` pixels before the right edge of the panel."""
+    return min(x + 3, right - wide)
+
+
+def axis_ticks(lay):
+    """The ticks of the panel of `lay`: from the start of its axis (the first sample, or the earliest mark or pause) to its end, which is at least a second."""
+    return ticks(max(lay["x_max"], 1.0), x_min=lay.get("x_min", 0.0))
+
+
+def drawn_marks(lay, rows=4):
+    """(x, text, row) of the marks whose text is written: a mark that a band already names is not written twice, and the texts go on `rows` rows in turn so that marks close together do not overlap."""
+    named = {b[0] for b in lay["bands"]}
+    shown = [(x, text) for x, text in lay["marks"] if text not in named]
+    return [(x, text, i % rows) for i, (x, text) in enumerate(shown)]
 
 
 def panel_label(res):
@@ -149,12 +166,12 @@ def render(panels, title, path):
         for name, a, b in lay["bands"]:
             fill = (252, 226, 226) if name == "another image" else (226, 226, 226)
             d.rectangle([px(a), y_lo, max(px(b), px(a) + 3), y_hi], fill=fill)
-            d.text((px(a) + 3, y_lo + 2), name, fill=(120, 60, 60), font=small)
+            d.text((text_x(px(a), x_hi, 100), y_lo + 2), name, fill=(120, 60, 60), font=small)
         d.rectangle([x_lo, y_lo, x_hi, y_hi], outline=(120, 120, 120))
         for v in range(0, int(y_max) + 1):
             d.line([x_lo - 4, py(v), x_lo, py(v)], fill=(120, 120, 120))
             d.text((x_lo - 24, py(v) - 7), str(v), fill=(60, 60, 60), font=small)
-        for x, text in ticks(x_max):
+        for x, text in axis_ticks(lay):
             d.line([px(x), y_hi, px(x), y_hi + 4], fill=(120, 120, 120))
             d.text((px(x) - 12, y_hi + 7), text, fill=(60, 60, 60), font=small)
         d.text((x_lo + (x_hi - x_lo) // 2 - 90, y_hi + 28), lay.get("axis", axis_label()), fill=(60, 60, 60), font=small)
@@ -167,9 +184,10 @@ def render(panels, title, path):
                 line.append((px(x), py(v)))
             if len(line) > 1:
                 d.line(line, fill=colour, width=width)
-        for x, text in lay["marks"]:
+        for x, _ in lay["marks"]:
             d.line([px(x), y_lo, px(x), y_hi], fill=(80, 80, 80), width=1)
-            d.text((min(px(x) + 3, x_hi - 90), y_lo + 18 + 14 * (len(text) % 3)), text, fill=(40, 40, 40), font=small)
+        for x, text, row in drawn_marks(lay):
+            d.text((text_x(px(x), x_hi, 150), y_lo + 18 + 14 * row), text, fill=(40, 40, 40), font=small)
         for k, (name, text, colour, width) in enumerate(drawn):
             d.line([x_hi - 150, y0 + 14 + 16 * k, x_hi - 126, y0 + 14 + 16 * k], fill=colour, width=width)
             d.text((x_hi - 120, y0 + 7 + 16 * k), text, fill=(40, 40, 40), font=small)

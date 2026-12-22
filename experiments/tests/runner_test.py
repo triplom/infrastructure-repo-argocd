@@ -2469,6 +2469,42 @@ class PlotTests(unittest.TestCase):
         self.assertEqual([name for name, *_ in plot_samples.series_of("bad-image")], ["replicas", "ready", "available", "status_replicas"])
         self.assertEqual([name for name, *_ in plot_samples.series_of("drift-scale")], ["replicas", "ready", "available"])
 
+    def test_the_ticks_of_an_axis_that_starts_before_the_first_sample_run_from_its_start_to_its_end(self):
+        """Found with the first real api-outage figure: the ticks ran from 0 to the end of the axis, so with a pause of 60 s before the first sample of a short panel they crowded at the right edge."""
+        t = plot_samples.ticks(1.5, x_min=-62.0)
+        self.assertEqual((t[0][0], round(t[-1][0], 6)), (-62.0, 1.5))
+        self.assertEqual([lab for _, lab in t], ["-62", "-49", "-37", "-24", "-11", "2"])
+        self.assertEqual([lab for _, lab in plot_samples.ticks(190.0, x_min=-180.0)], ["-180", "-106", "-32", "42", "116", "190"])
+        self.assertEqual([lab for _, lab in plot_samples.ticks(1.6, x_min=0.0)], [lab for _, lab in plot_samples.ticks(1.6)])
+        self.assertEqual([lab for _, lab in plot_samples.ticks(1.0, x_min=-1.0)], ["-1.0", "-0.6", "-0.2", "0.2", "0.6", "1.0"], "tenths for a span under ten seconds")
+        self.assertEqual([lab for _, lab in plot_samples.ticks(5.0, x_min=-10.0)], ["-10", "-7", "-4", "-1", "2", "5"], "whole seconds for a span of ten or more, whatever the end")
+
+    def test_a_text_that_would_run_over_the_right_edge_of_the_panel_is_moved_left(self):
+        self.assertEqual(plot_samples.text_x(100.0, 900, 150), 103.0)
+        self.assertEqual(plot_samples.text_x(800.0, 900, 150), 750)
+        self.assertEqual(plot_samples.text_x(747.0, 900, 150), 750)
+        self.assertEqual(plot_samples.text_x(746.9, 900, 150), 749.9)
+
+    def test_the_panel_draws_the_ticks_of_its_own_axis(self):
+        self.assertEqual([lab for _, lab in plot_samples.axis_ticks({"x_max": 1.5, "x_min": -62.0})], ["-62", "-49", "-37", "-24", "-11", "2"])
+        self.assertEqual([lab for _, lab in plot_samples.axis_ticks({"x_max": 0.5})], ["0.0", "0.2", "0.4", "0.6", "0.8", "1.0"], "an axis is at least a second long and starts at the first sample unless it says otherwise")
+
+    def test_the_end_of_a_delivery_is_a_mark_and_so_is_the_readiness_that_came_during_a_pause(self):
+        events = [{"event": "change_detected", "ts": "2026-01-01T00:08:58.000Z"}, {"event": "outage_started", "ts": "2026-01-01T00:09:00.000Z"}, {"event": "all_ready", "ts": "2026-01-01T00:09:30.000Z"},
+                  {"event": "outage_ended", "ts": "2026-01-01T00:10:00.000Z"}]
+        lay = plot_samples.layout(self.fault_rows(), events, "api-outage")
+        self.assertIn((-30.0, "all ready"), lay["marks"])
+        self.assertLess(lay["marks"].index((-30.0, "all ready")), lay["marks"].index((0.0, "control plane resumed")))
+
+    def test_a_mark_that_a_band_already_names_is_not_written_twice_and_the_texts_of_marks_close_together_are_on_different_rows(self):
+        lay = {"bands": [("control plane paused", -60.0, 0.0)], "marks": [(-62.0, "change detected"), (-60.0, "control plane paused"), (-59.0, "sync finished"), (-45.0, "all ready"), (0.0, "control plane resumed")]}
+        drawn = plot_samples.drawn_marks(lay)
+        self.assertEqual([t for _, t, _ in drawn], ["change detected", "sync finished", "all ready", "control plane resumed"])
+        self.assertEqual([r for _, _, r in drawn], [0, 1, 2, 3])
+        many = {"bands": [], "marks": [(float(i), f"m{i}") for i in range(6)]}
+        self.assertEqual([r for _, _, r in plot_samples.drawn_marks(many)], [0, 1, 2, 3, 0, 1], "four rows in turn")
+        self.assertEqual(plot_samples.drawn_marks({"bands": [], "marks": []}), [])
+
     def test_the_position_on_the_axis_puts_the_start_of_the_axis_at_its_left_edge_and_its_end_at_the_right(self):
         self.assertEqual(plot_samples.position(-60.0, -60.0, 300.0, 100, 460), 100)
         self.assertEqual(plot_samples.position(300.0, -60.0, 300.0, 100, 460), 460)
@@ -4270,7 +4306,7 @@ DEFECTS = [
     ("the run of the push correction may be an earlier one", "drivers.py", "run_id = self.gh.find_dispatched(self.workflow, above)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch", "run_id = self.gh.find_dispatched(self.workflow, 0)\n        ctx.check(f\"the dispatch of {self.workflow} on main started a run\", run_id is not None)\n        if run_id is None:\n            raise RuntimeError(\"the dispatch started no run\")\n        return run_id\n\n    def dispatch"),
     ("the push correction loses the id before the dispatch", "drivers.py", '        self.gh.dispatch(self.workflow, "main")\n        return above', '        self.gh.dispatch(self.workflow, "main")\n        return None'),
     ("the run of the manual action is the handle itself", "scenarios.py", "            run_id = drv.end_correction(ctx, work, handle)\n", "            run_id = handle\n"),
-    ("the ticks of a short run are whole seconds", "plot_samples.py", "decimals = 0 if x_max >= 10 else 1", "decimals = 0"),
+    ("the ticks of a short run are whole seconds", "plot_samples.py", "decimals = 0 if x_max - x_min >= 10 else 1", "decimals = 0"),
     ("the ticks do not reach the end of the run", "plot_samples.py", "for k in range(n + 1)]", "for k in range(n)]"),
     ("a service that was not observed is labelled kept", "plot_samples.py", '{True: "yes", False: "no", None: "not observed"}[res["service_kept"]]', '{True: "yes", False: "no", None: "yes"}[res["service_kept"]]'),
     ('the defect ends the process when the log level is not debug', 'gitops.py', 'if os.environ.get("LOG_LEVEL") == "debug":', 'if os.environ.get("LOG_LEVEL") != "debug":'),
@@ -4399,6 +4435,13 @@ DEFECTS = [
     ("the marks of a fault inside the run only are kept", "plot_samples.py", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)"),
     ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
     ("the watch is read once a second for the delivery moment of a pull", "drivers.py", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(0.25)", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(1)"),
+    ("the ticks start at zero whatever the axis", "plot_samples.py", 'return [(x_min + (x_max - x_min) * k / n, f"{x_min + (x_max - x_min) * k / n:.{decimals}f}") for k in range(n + 1)]', 'return [(x_max * k / n, f"{x_max * k / n:.{decimals}f}") for k in range(n + 1)]'),
+    ("the decimals of the ticks follow the end of the axis, not its length", "plot_samples.py", "decimals = 0 if x_max - x_min >= 10 else 1", "decimals = 0 if x_max >= 10 else 1"),
+    ("the panel draws the ticks of a drift axis", "plot_samples.py", 'return ticks(max(lay["x_max"], 1.0), x_min=lay.get("x_min", 0.0))', 'return ticks(max(lay["x_max"], 1.0))'),
+    ("the texts are not kept inside the panel", "plot_samples.py", "return min(x + 3, right - wide)", "return x + 3"),
+    ("the end of a delivery with every pod ready is not a mark", "plot_samples.py", ', "all_ready": "all ready"}', "}"),
+    ("a mark that a band names is written twice", "plot_samples.py", "shown = [(x, text) for x, text in lay[\"marks\"] if text not in named]", "shown = [(x, text) for x, text in lay[\"marks\"]]"),
+    ("the texts of the marks are all on one row", "plot_samples.py", "return [(x, text, i % rows) for i, (x, text) in enumerate(shown)]", "return [(x, text, 0) for i, (x, text) in enumerate(shown)]"),
     ("a revert that needed no operation still waits for a Succeeded one", "observe.py", '(not operation or s.get("operationState", {}).get("phase") == "Succeeded")', '(s.get("operationState", {}).get("phase") == "Succeeded")'),
     ("a revert that needed no operation is not told so", "scenarios.py", "drv.settle(ctx, work, final_sha, base_tag, operation=runs)", "drv.settle(ctx, work, final_sha, base_tag, operation=True)"),
     ("the pull driver does not pass on that no operation is needed", "drivers.py", 'observe.application(ctx, "app1-dev"), final_sha, operation)))', 'observe.application(ctx, "app1-dev"), final_sha)))'),
