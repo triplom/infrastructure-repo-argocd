@@ -1,0 +1,22 @@
+== experiments/tests/evidence.sh: exit codes
+suite	exit
+matrix and document agree	0
+runner tests	0
+runner self-test	0
+static checks	0
+static checks self-test	0
+
+== the tests of the runner
+wrote /tmp/tmp5bldpc21/a.png
+wrote /tmp/tmp5bldpc21/b.png
+written /tmp/tmprkkde30u/tables.md
+written /tmp/tmpfwgpwb86/tables.md
+== the deliberate defects of the runner
+349 defects caught
+none missed
+== the static checks
+argocd static checks: all passed
+== the static checks, deliberate drifts
+ok   self-test: 'the outage is resumed outside a finally' is detected
+ok   self-test: 'the abort does not resume a paused node' is detected
+ok   self-test: 'the outage is paused twice' is detected
