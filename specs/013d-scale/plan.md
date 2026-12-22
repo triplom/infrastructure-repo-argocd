@@ -42,4 +42,15 @@ Python 3.12 standard library (Pillow only for the figure and the terminal screen
 - **Network and quick-tunnel flakes** (webhook not run) and the host disturbed by other sessions: as in 013c (the sampler's gap check is not loosened; a disturbed run is repeated and the attempt is described in the pull request).
 
 ## Go-ahead list for the real runs (design D8; asked when the code is green)
-Six runs, one after the other, on one throw-away cluster each (filled in when the code is green).
+Six runs, one after the other (never two at the same time: one environment on the host), each on one throw-away KIND cluster with its own kubeconfig file; order: `pull-polling` N = 3, 5, 10, then `push` N = 3, 5, 10. The command of each: `python3 experiments/run.py --treatment T --scenario scale-N --github --evidence <abs dir> [--push-repo <clean clone of the push repository>]`. The self-hosted runner with the label `kind` is online and idle for the three push runs (as in 013b and 013c). The host must be quiet (MemAvailable at least 5500 MiB, load below 4), both tracked trees clean.
+
+| # | Treatment | Scenario | What it does on GitHub | What it does locally |
+|---|---|---|---|---|
+| 1 | pull-polling | scale-3 | nothing (the three real applications; no commit) | cluster, ArgoCD, root application on `main`, three children |
+| 2 | pull-polling | scale-5 | pushes the branch `<run id>-scale` (one commit: two synthetic applications and two lines in `root-app/values.yaml`) and deletes it at the end; `main` is not touched, no workflow starts | cluster, ArgoCD, root application on that branch, five children |
+| 3 | pull-polling | scale-10 | the same with seven synthetic applications | ten children |
+| 4 | push | scale-3 | one dispatched run of `deploy-apps` on `main` (the three real applications; no commit); its apply job runs on the self-hosted runner of the host | cluster, Gateway API CRDs, the kubeconfig published to the runner (loopback only), no application until the dispatch |
+| 5 | push | scale-5 | one commit (two synthetic applications) and its revert on `main` of the push repository (author `experiment-runner`); the runs of `cd-checks` and `quality-gates` that the two commits start; one dispatched `deploy-apps` run | five applications |
+| 6 | push | scale-10 | the same with seven synthetic applications | ten applications |
+
+Not done on GitHub: no image is built (the synthetic applications run the `app1` image of `main`), no webhook is created or used, no pull request, no force push, no commit on `main` of the pull repository. After the six runs one more run of `scale-10` in `pull-polling` with `--keep` for the screenshots of the ArgoCD UI (extra; its evidence is not a cell). Each run ends with the cluster torn down and the checks of the run (kubeconfig of the user unchanged, no leftover) printed. Time: about 15 to 25 minutes per cell, two to three hours in all. A run that fails because of the environment (not because of a finding) is repeated and the attempt is described in the pull request.
