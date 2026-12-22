@@ -1,0 +1,50 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   the stub of the ServiceMonitor CRD is applied
+ok   the pinned Gateway API CRDs are applied
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+-- 2. the observation of the treatment is started BEFORE the first deploy, and the clocks: GitHub's minus the host's, measured before the first deploy
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 2b. the stimulus: 7 synthetic applications (synth-01, synth-02, synth-03, synth-04, synth-05, synth-06, synth-07), copies of app1, committed to main before the person acts
+committed to main: 1da757f7b2a5ae62537293c8552c222f8f2f6667
+ok   main moved by exactly one commit: the synthetic applications
+ok   the driver deploys 10 applications
+-- 3. the first deploy: a person deploys the applications; the runner records the time before the request is sent
+ok   the dispatch of deploy-apps.yaml on main started a run
+ok   the manual_action event is written
+the action: dispatch of deploy-apps on main
+-- 4. the real deploy-apps.yaml run of the dispatch: nothing is built and nothing is committed, the treatment's delivery
+ok   the run ended with the conclusion success
+ok   the apply job ran on the self-hosted runner
+ok   the run built nothing: every image is reused (the images of main exist)
+ok   main moved by exactly one commit: the synthetic applications; the action commits nothing
+-- 5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered
+collected 15 events of the run of deploy-apps.yaml for 1da757f
+ok   push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run
+ok   events.py cluster: every rollout is complete and app1 runs the baseline image, ready and all_ready are written
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+ok   every application of the scale was Ready 900 s after the request at the latest (it was 190.3 s)
+ok   result.json is written and its class is needs-action (reached after the action of a person)
+-- 6. the synthetic applications are reverted (git revert): main holds what it held before; the cluster is removed right after
+ok   main moved by exactly two commits: the synthetic applications and their revert
+ok   main holds the manifests of the baseline again (git diff of apps/ and root-app/ is empty)
+-- 7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 36 checks, 0 failed

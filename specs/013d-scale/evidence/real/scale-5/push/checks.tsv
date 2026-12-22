@@ -1,0 +1,37 @@
+step	check	result
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	a self-hosted runner with the label kind is online	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the runner is idle	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the Environment dev exists and has no required reviewer (the job needs nobody's approval)	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the workflow deploy-apps is active on main and none of its runs is in progress or queued	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	no kubeconfig is published for the runner yet	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	this checkout is clean: the evidence comes from a committed tree	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the repository whose scripts the treatment runs is clean	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed	kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed	the stub of the ServiceMonitor CRD is applied	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed	the pinned Gateway API CRDs are applied	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed	runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)	ok
+2. the observation of the treatment is started BEFORE the first deploy, and the clocks: GitHub's minus the host's, measured before the first deploy	events.py clock-offset: a non-empty interval from the samples of the Date header	ok
+2b. the stimulus: 2 synthetic applications (synth-01, synth-02), copies of app1, committed to main before the person acts	main moved by exactly one commit: the synthetic applications	ok
+2b. the stimulus: 2 synthetic applications (synth-01, synth-02), copies of app1, committed to main before the person acts	the driver deploys 5 applications	ok
+3. the first deploy: a person deploys the applications; the runner records the time before the request is sent	the dispatch of deploy-apps.yaml on main started a run	ok
+3. the first deploy: a person deploys the applications; the runner records the time before the request is sent	the manual_action event is written	ok
+4. the real deploy-apps.yaml run of the dispatch: nothing is built and nothing is committed, the treatment's delivery	the run ended with the conclusion success	ok
+4. the real deploy-apps.yaml run of the dispatch: nothing is built and nothing is committed, the treatment's delivery	the apply job ran on the self-hosted runner	ok
+4. the real deploy-apps.yaml run of the dispatch: nothing is built and nothing is committed, the treatment's delivery	the run built nothing: every image is reused (the images of main exist)	ok
+4. the real deploy-apps.yaml run of the dispatch: nothing is built and nothing is committed, the treatment's delivery	main moved by exactly one commit: the synthetic applications; the action commits nothing	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	events.py cluster: every rollout is complete and app1 runs the baseline image, ready and all_ready are written	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	events.py clock-offset after the run: a non-empty interval	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	events.py validate --complete: every event of the chain, ordered (no event provably before its cause)	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	the intervals are tabulated with their uncertainty	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	every application of the scale was Ready 900 s after the request at the latest (it was 242.4 s)	ok
+5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered	result.json is written and its class is needs-action (reached after the action of a person)	ok
+6. the synthetic applications are reverted (git revert): main holds what it held before; the cluster is removed right after	main moved by exactly two commits: the synthetic applications and their revert	ok
+6. the synthetic applications are reverted (git revert): main holds what it held before; the cluster is removed right after	main holds the manifests of the baseline again (git diff of apps/ and root-app/ is empty)	ok
+7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged	the kubeconfig is no longer published	ok
+7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged	the Environments are exactly as before the run	ok
+7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged	no KIND cluster dev-cluster is left	ok
+7. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged	the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)	ok

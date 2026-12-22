@@ -1,0 +1,10 @@
+interval,seconds,plus_minus_seconds
+manual_action->build_started,10.133,0.783
+build_started->image_pushed,6.0,1.0
+image_pushed->manifest_committed,116.0,1.0
+manifest_committed->change_detected,4.0,1.0
+manual_action->change_detected,136.133,0.783
+change_detected->apply_started,9.0,1.0
+apply_started->apply_finished,13.452,0.5005
+apply_finished->all_ready,32.229,0.783
+manual_action->all_ready,190.815,0.5005
