@@ -389,7 +389,7 @@ def mutations(sub, append, create):
         ("the scales are not in the registry", sub("experiments/xp/scenarios.py", r"^SCENARIOS\.update\(\{name: \(functools\.partial\(first_deploy, scenario=name, synthetic_apps=count\), abort\) for name, count in SCALE_SYNTHETIC\.items\(\)\}\)\n", "")),
         ("a scale scenario commits a source change", sub("experiments/xp/scenarios.py", r"(?s)(def first_deploy\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r"\1    work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)\n")),
         ("the stimulus of a scale pushes by itself", sub("experiments/xp/scenarios.py", r"(?s)(def stimulus_synthetic\(.*?names = synthetic\.names\(count\)\n)", r'\1    work.git("push", "origin", "main")\n')),
-        ("a scale scenario does not revert its stimulus", sub("experiments/xp/scenarios.py", r"revert_sha = work\.revert\(change_sha\)", "revert_sha = change_sha")),
+        ("a scale scenario does not revert its stimulus", sub("experiments/xp/scenarios.py", r"^        revert_sha = work\.revert\(change_sha\)", "        revert_sha = change_sha")),
         ("a scale scenario reverts twice", sub("experiments/xp/scenarios.py", r"(        revert_sha = work\.revert\(change_sha\)\n)", r"\1        work.revert(revert_sha)\n")),
         ("the message of the synthetic applications skips CI", sub("experiments/xp/scenarios.py", r'^SCALE_MESSAGE = "test\(013d\)', 'SCALE_MESSAGE = "chore: x [skip ci] test(013d)')),
         ("the message of the synthetic applications imitates the bot's", sub("experiments/xp/scenarios.py", r'^SCALE_MESSAGE = "test\(013d\)', 'SCALE_MESSAGE = "chore: update dev image tags to x test(013d)')),
