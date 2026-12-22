@@ -1,0 +1,50 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   the stub of the ServiceMonitor CRD is applied
+ok   the pinned Gateway API CRDs are applied
+ok   apply-env.sh applies the baseline (main as it is) to dev: exit 0
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+-- 2. the observation of the treatment is started BEFORE the change, and the clocks: GitHub's minus the host's, measured before the change
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the baseline: the Deployment app1 of dev and the objects of app1-dev as they are before the commit
+-- 4. the invalid commit: an imagePullPolicy that is none of Always, IfNotPresent, Never; it changes no source, no overlay and no workflow; the runner records the time the transfer returns
+ok   the change_pushed event is written
+committed to main: c4210e2ba204f7cc9abc1ad9bad89e291734856c
+-- 5. nothing starts by itself: the Deployment is sampled for 60 s, no run may start; then a person starts the delivery and the window of 420 s begins
+ok   no run of deploy-apps.yaml started by itself for a commit that changes no source, no overlay and no workflow
+ok   the manual_action event is written
+ok   the dispatch of deploy-apps.yaml on main started a run
+ok   the apply job ran on the self-hosted runner
+ok   the sampler has no gap of more than 5 s between two rows (the Deployment was looked at the whole time)
+-- 6. the events of the fault: the treatment's own records and the report of the refusal; the clocks again
+collected 5 events of the run of deploy-apps.yaml for c4210e2
+ok   push_events.py reads the events the run has (the run failed: an apply that was refused has no apply_finished)
+collected 1 event of the run of deploy-apps.yaml for c4210e2: signal=step-failed, Apply to dev / Apply the dev overlays and wait for the
+ok   push_events.py fault reads the end of the first step that failed: fault_reported
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+result: class contained, reported failure, unchanged True, service kept True, 482 samples
+-- 7. the commit is reverted (git revert): no run starts; the treatment follows main back
+ok   main holds the manifests of the baseline again (git diff of apps/ is empty)
+ok   main moved by exactly two commits: the invalid change and its revert
+ok   dev runs the baseline image of app1 with a complete rollout again
+-- 8. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 35 checks, 0 failed

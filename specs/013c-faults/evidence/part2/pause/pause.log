@@ -1,0 +1,24 @@
+== pause check (spec 013c, E3b)
+-- 1. a throw-away dev-cluster (spec 002 scripts): one control plane, two workers
+ok   cluster created
+ok   cluster: one control-plane node and two workers
+ok   cluster: the control-plane container is dev-cluster-control-plane (the name the runner derives from the kubeconfig)
+-- 2. a ticking pod on a worker
+ok   ticker: the pod becomes Ready
+ok   ticker: it runs on a worker node, not on the control plane
+-- 3. docker pause of the control-plane container for 30 s
+ok   pause: the API server of the cluster is published on the loopback only
+ok   pause: the API server does not answer 3 s into the pause
+ok   pause: the control-plane container is paused
+ok   pause: neither worker container is paused
+ok   pause: the API server still does not answer at the end of the pause
+-- 4. after the unpause
+ok   unpause: the API server answers again within 120 s
+ticker: 36 ticks inside a pause of 37 s, gaps longer than 2 s: []
+ok   ticker: the pod on the worker went on ticking during the pause (at least 90 % of the seconds)
+ok   ticker: its log has no gap longer than 2 s
+ok   ticker: the pod is Running and was never restarted
+-- 5. tear down and check the user's kubeconfig
+ok   cleanup: the cluster is deleted
+ok   cleanup: the real ~/.kube/config is byte-identical
+== pause check: 15 checks, 0 failed

@@ -1,0 +1,9 @@
+what,value
+base_commit,26724928435a871a9ae0c6355fdade5f467a10c3
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+invalid_manifest_window_seconds,420
+changed_commit,c4210e2ba204f7cc9abc1ad9bad89e291734856c
+revert_commit,01d2bb8d9dbdc2934d000eabc305d1e1d50aa458
+final_tag_app1,sha-9d2ac38
+final_commit,01d2bb8d9dbdc2934d000eabc305d1e1d50aa458

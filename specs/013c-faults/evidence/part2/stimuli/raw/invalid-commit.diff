@@ -1,0 +1,12 @@
+diff --git a/apps/app1/base/deployment.yaml b/apps/app1/base/deployment.yaml
+index d29294a..bd162e7 100644
+--- a/apps/app1/base/deployment.yaml
++++ b/apps/app1/base/deployment.yaml
+@@ -21,6 +21,7 @@ spec:
+       containers:
+       - name: app1
+         image: ghcr.io/triplom/app1
++        imagePullPolicy: Sometimes
+         ports:
+         - containerPort: 8080
+           name: http

@@ -1,0 +1,16 @@
+subject	check	result	detail
+cluster	one control-plane node and two workers	ok	3 nodes
+cluster	the control-plane container is dev-cluster-control-plane (the name the runner derives from the kubeconfig)	ok	dev-cluster-control-plane
+ticker	the pod becomes Ready	ok	ok
+ticker	it runs on a worker node, not on the control plane	ok	dev-cluster-worker2
+pause	the API server of the cluster is published on the loopback only	ok	127.0.0.1:6443
+pause	the API server does not answer 3 s into the pause	ok	ok
+pause	the control-plane container is paused	ok	dev-cluster-control-plane paused=true
+pause	neither worker container is paused	ok	dev-cluster-worker paused=false dev-cluster-worker2 paused=false 
+pause	the API server still does not answer at the end of the pause	ok	ok
+unpause	the API server answers again within 120 s	ok	the API answered readyz 1 s after the unpause returned
+ticker	the pod on the worker went on ticking during the pause (at least 90 % of the seconds)	ok	36 ticks in 37 s
+ticker	its log has no gap longer than 2 s	ok	gaps []
+ticker	the pod is Running and was never restarted	ok	Running restarts=0
+cleanup	the cluster is deleted	ok	dev-cluster
+cleanup	the real ~/.kube/config is byte-identical	ok	sha256

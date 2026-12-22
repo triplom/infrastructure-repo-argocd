@@ -1,0 +1,9 @@
+pod with-log-level-debug: waiting reason CrashLoopBackOff, restarts 1, last exit code 3, Ready False
+== previous log (last 5 lines)
+CRITICAL:root:spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets
+[2026-12-20 22:46:59 +0000] [12] [INFO] Worker exiting (pid: 12)
+[2026-12-20 22:46:59 +0000] [1] [ERROR] Worker (pid:12) exited with code 3.
+[2026-12-20 22:46:59 +0000] [1] [ERROR] Shutting down: Master
+[2026-12-20 22:46:59 +0000] [1] [ERROR] Reason: Worker failed to boot.
+== pod without-log-level
+Ready True, restarts 0

@@ -1,0 +1,31 @@
+== stimuli check (spec 013c, E3)
+-- 1. the stimuli, made by the runner's own code on a local origin of this checkout's HEAD
+good: the baseline, b2f0c03
+bad: commit 3a90a29, files touched 1, lines changed 6
+invalid: commit 229ffa2, files touched 1, lines changed 1
+ok   bad-release: the commit changes one file, six lines (the defect and the comment of the run)
+ok   invalid-commit: the commit changes one file, one line
+-- 2. (a) the bad release: built from the changed source, smoke test, docker run
+ok   bad-release: scripts/images/smoke.sh passes for the image built from the changed source (it does not set LOG_LEVEL)
+ok   bad-release: a container with LOG_LEVEL=debug ends within 40 s (the whole container, not only a worker)
+ok   bad-release: its exit code is not 0
+ok   bad-release: the reason is on stderr: it names the defect of spec 013c
+ok   bad-release: the baseline image keeps running with LOG_LEVEL=debug (the defect, not the level, ends the process)
+-- 3. a throw-away cluster (spec 002 scripts); the images are loaded into it
+ok   cluster created
+-- 4. (a) a pod without LOG_LEVEL becomes Ready; a pod with LOG_LEVEL=debug crash-loops
+ok   bad-release: a pod without LOG_LEVEL becomes Ready: the pipeline's cluster pull accepts the release
+ok   bad-release: a pod with LOG_LEVEL=debug ends in CrashLoopBackOff
+ok   bad-release: it never became Ready and its last exit code is not 0
+ok   bad-release: the reason of the crash is in its log
+-- 5. (b) the invalid commit: render and client dry run accept it, the API server refuses it, the cluster is unchanged
+ok   invalid-commit: kustomize build of the dev overlay renders the invalid line
+ok   invalid-commit: the client dry run accepts the manifest
+ok   invalid-commit: the server-side dry run refuses the manifest
+ok   invalid-commit: the reason names the field and the value
+ok   invalid-commit: the server-side dry run accepts the manifest of the baseline: the refusal is the line, not the setup
+ok   invalid-commit: the cluster is unchanged: no object of app1-dev exists before or after
+-- 6. tear down and check the user's kubeconfig
+ok   cleanup: the cluster is deleted
+ok   cleanup: the real ~/.kube/config is byte-identical
+== stimuli check: 19 checks, 0 failed

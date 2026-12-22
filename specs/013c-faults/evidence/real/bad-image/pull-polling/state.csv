@@ -1,0 +1,13 @@
+what,value
+base_commit,21b9239c9a76b7ab2440f30df3ce1d3affb37827
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,poll
+bad_image_window_seconds,900
+delivery_moment,2026-12-21T17:56:39.367Z
+tag_commit,0ecad6998aea324c71dd3d6ade96a10fe8a6d62c
+new_tag_app1,sha-67278bf
+changed_commit,cb197d6387a9515d49d4039b97edb7dc0dec8a1f
+revert_commit,04990c5b8f0e8f40dec19d60286f4a1916002a4d
+final_tag_app1,sha-9d2ac38
+final_commit,e4c71d41b3ddb5ed4be8c9a0131c76559202a19a

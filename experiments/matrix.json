@@ -93,7 +93,7 @@
       "sub_spec": "013c",
       "stimulus": "a **bad release**: a source change of `app1` that builds, passes the smoke test and the pipeline's cluster pull (neither sets `LOG_LEVEL`) and exits at start when `LOG_LEVEL` is `debug`, which the Deployment of the dev overlay sets",
       "push": "the apply's rollout wait fails after its timeout, the job is red, the Deployment stays applied (`docs/cd.md`, push: \"A rollout that does not finish\")",
-      "pull": "the sync reports success, the new pods crash-loop, the Application is Progressing and then Degraded; the previous ReplicaSet keeps serving (a hypothesis: no document of this repository states it yet; the run documents it)",
+      "pull": "the sync reports success, the new pods crash-loop, the Application is Progressing and then Degraded; the previous ReplicaSet keeps serving (observed in 013c: the sync succeeds within a second of the delivery moment and the health turns Degraded after the progress deadline of the Deployment, 600 s)",
       "recorded": "`reported`, `reached`, `service_kept`, time to the report, manual actions (the revert)"
     },
     {
@@ -103,7 +103,7 @@
       "sub_spec": "013c",
       "stimulus": "a commit that changes only `apps/app1/base`: valid YAML that the API server refuses",
       "push": "nothing starts; a dispatch of `deploy-apps` is refused before the apply by the server-side dry run, the cluster unchanged (`docs/cd.md`, push: \"A failure before the apply leaves the objects unchanged\")",
-      "pull": "ArgoCD syncs by itself and the sync fails, with retries (5, backoff 5 s to 3 min, `root-app/templates/_helpers.tpl`); nothing is applied (a hypothesis to be observed)",
+      "pull": "ArgoCD syncs by itself and the sync fails, with retries (5, backoff 5 s to 3 min, `root-app/templates/_helpers.tpl`); nothing is applied (observed in 013c: the failure is reported within a second of the detection, the operation ends Failed after the fifth retry, about five minutes later)",
       "recorded": "as above"
     },
     {
@@ -113,7 +113,7 @@
       "sub_spec": "013c",
       "stimulus": "the control-plane node container of the throw-away cluster (API server, etcd, scheduler, controller manager; the two worker nodes go on) paused for a fixed time at the delivery moment of the treatment (push: the apply job has started; pull: the first record of `app1-dev` naming the new revision), during an `incremental-change`",
       "push": "the apply fails or waits; the run is red and a person re-runs it (`docs/cd.md`, push: \"Git is ahead of the cluster\")",
-      "pull": "ArgoCD retries and converges when the API is back (the retry policy is in `root-app/templates/_helpers.tpl`; the outcome is a hypothesis)",
+      "pull": "ArgoCD retries and converges when the API is back (the retry policy is in `root-app/templates/_helpers.tpl`; observed in 013c: it converged in both variants, with a retry only when the pause met the sync)",
       "recorded": "as above; the pause is recorded"
     },
     {

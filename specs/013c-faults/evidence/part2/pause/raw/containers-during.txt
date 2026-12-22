@@ -1,0 +1,3 @@
+dev-cluster-control-plane paused=true
+dev-cluster-worker paused=false
+dev-cluster-worker2 paused=false

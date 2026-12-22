@@ -1,0 +1,59 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   the workflow ci-pipeline is active on main and none of its runs is in progress or queued
+ok   no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002), ArgoCD (spec 004), the Gateway API CRDs (spec 008, no platform) and the root application (spec 005); ArgoCD follows main as it is
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   the no-platform fixture installs the pinned Gateway API CRDs and the test-only HTTPRoute health (exit 0)
+ok   argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)
+ok   argocd/set-detection.sh poll records the variant: ArgoCD as installed, no webhook (exit 0)
+ok   the recorded variant is poll and agrees with the live settings (--status exit 0)
+ok   app1-dev follows 21b9239 (main as it is): Synced, Healthy, operation Succeeded
+ok   app2-dev follows 21b9239 (main as it is): Synced, Healthy, operation Succeeded
+ok   php-web-app-dev follows 21b9239 (main as it is): Synced, Healthy, operation Succeeded
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+-- 2. the observation of the treatment is started BEFORE the change, and the clocks: GitHub's minus the host's, measured before the change
+ok   the watch has a first record of every application before anything is changed
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the baseline: the Deployment app1 of dev as it is before the change
+-- 4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns
+ok   the change_pushed event is written
+committed to main: cb197d6387a9515d49d4039b97edb7dc0dec8a1f
+-- 5. the real ci-pipeline.yaml run starts; the delivery moment is when the treatment starts to deliver
+ok   the bad release started a run of ci-pipeline.yaml
+ok   main holds a new dev tag for app1 (sha-9d2ac38 -> sha-67278bf) written by the pipeline
+-- 6. one row per second for 900 s from the delivery moment; the run is looked at every 10 rows without waiting for it
+ok   the release took hold: the Deployment names the new image and no sample is a complete rollout of it (a release that became ready is no bad release)
+ok   the sampler has no gap of more than 5 s between two rows (the Deployment was looked at the whole time)
+the run completed 9 s into the window: success
+-- 7. the events of the fault: the treatment's own records, the first signal of a fault, the clocks again; a chain without a signal is validated as not complete
+collected 3 events of the run of ci-pipeline.yaml for cb197d6; tag_commit=0ecad6998aea324c71dd3d6ade96a10fe8a6d62c
+ok   argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit
+ok   the tag commit is a 40-character sha and the head of main
+collected 3 events of ArgoCD for the revision 0ecad69
+ok   argocd_events.py events --allow-failed: change_detected and apply_started, and apply_finished when the operation succeeded
+collected 1 event of ArgoCD for the fault of app1-dev: signal=health-degraded
+ok   the watch has no gap outside the pause of the node
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+result: class degraded, reported failure, service kept True, 901 samples
+-- 8. the change is reverted (git revert): a second real run goes back to the old image, which exists; the treatment follows main back
+ok   the revert started a run of ci-pipeline.yaml
+ok   the run of the revert ended with the conclusion success
+ok   the run of the revert built nothing: the image of app1 is reused (state reused)
+ok   main holds the sources of the baseline again (git diff of src/ is empty)
+ok   main names the baseline dev tag of app1 again (sha-9d2ac38)
+ok   main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit
+ok   app1-dev follows the head of main again (e4c71d4): Synced, Healthy, operation Succeeded (within 15 minutes)
+ok   dev runs the baseline image of app1 with a complete rollout again
+-- 9. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 41 checks, 0 failed

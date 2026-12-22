@@ -1,0 +1,20 @@
+stimulus	check	result	detail
+bad-release	the commit changes one file, six lines (the defect and the comment of the run)	ok	1 6 (files, lines)
+invalid-commit	the commit changes one file, one line	ok	1 1 (files, lines)
+bad-release	scripts/images/smoke.sh passes for the image built from the changed source (it does not set LOG_LEVEL)	ok	exit 0
+bad-release	a container with LOG_LEVEL=debug ends within 40 s (the whole container, not only a worker)	ok	exited, exit code 3
+bad-release	its exit code is not 0	ok	exit code 3
+bad-release	the reason is on stderr: it names the defect of spec 013c	ok	stderr
+bad-release	the baseline image keeps running with LOG_LEVEL=debug (the defect, not the level, ends the process)	ok	running
+bad-release	a pod without LOG_LEVEL becomes Ready: the pipeline's cluster pull accepts the release	ok	ok
+bad-release	a pod with LOG_LEVEL=debug ends in CrashLoopBackOff	ok	reason CrashLoopBackOff, 1 restarts
+bad-release	it never became Ready and its last exit code is not 0	ok	ready False, exit 3
+bad-release	the reason of the crash is in its log	ok	log
+invalid-commit	kustomize build of the dev overlay renders the invalid line	ok	imagePullPolicy: Sometimes
+invalid-commit	the client dry run accepts the manifest	ok	exit 0
+invalid-commit	the server-side dry run refuses the manifest	ok	exit 1
+invalid-commit	the reason names the field and the value	ok	stderr
+invalid-commit	the server-side dry run accepts the manifest of the baseline: the refusal is the line, not the setup	ok	exit 0
+invalid-commit	the cluster is unchanged: no object of app1-dev exists before or after	ok	before 0, after 0
+cleanup	the cluster is deleted	ok	dev-cluster
+cleanup	the real ~/.kube/config is byte-identical	ok	sha256

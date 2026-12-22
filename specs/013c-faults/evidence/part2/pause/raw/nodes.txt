@@ -1,0 +1,3 @@
+node/dev-cluster-control-plane
+node/dev-cluster-worker
+node/dev-cluster-worker2
