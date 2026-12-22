@@ -1031,9 +1031,10 @@ def first_deploy_of(n, treatment):
     names = list(APPS) + [f"synth-{i:02d}" for i in range(1, n - len(APPS) + 1)] if n >= len(APPS) else list(APPS[:n])
     base = first_deploy_pull() if treatment == "pull-polling" else first_deploy_push()
     rows = [r for r in base if r["event"] not in ("apply_finished", "ready", "all_ready")]
-    rows += [ev("apply_finished", f"2026-12-17T10:01:{10 + i:02d}.000Z", "local", "argocd-api" if treatment == "pull-polling" else "github-log", env="dev", app=a) for i, a in enumerate(names)]
+    pull = treatment == "pull-polling"
+    rows += [ev("apply_finished", f"2026-12-17T10:01:{10 + i:02d}.000Z", "local" if pull else "github", "argocd-api" if pull else "github-log", env="dev", app=a) for i, a in enumerate(names)]
     rows += [ev("ready", f"2026-12-17T10:01:{30 + i:02d}.000Z", "local", "kubernetes-api", env="dev", app=a) for i, a in enumerate(names)]
-    rows.append(ev("all_ready", f"2026-12-17T10:01:{30 + len(names):02d}.000Z", "local", "kubernetes-api", env="dev"))
+    rows.append(ev("all_ready", f"2026-12-17T10:01:{30 + len(names) - 1:02d}.000Z", "local", "kubernetes-api", env="dev"))
     return rows, names
 
 
@@ -1286,6 +1287,10 @@ def report(path, module=None):
 
 
 DEFECTS = [
+    ("the scale scenarios have no chain of their own", "events.py", 'SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})', "pass"),
+    ("the scale scenarios have the chain of a delivery", "events.py", 'SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})', 'SCENARIO_CHAINS.update({f"scale-{n}": [(c, True) for c in CHAIN] for n in SCALES})'),
+    ("the scale scenarios have no pairs of their own", "events.py", 'SCENARIO_PAIRS.update({f"scale-{n}": FIRST_DEPLOY_PAIRS for n in SCALES})', "pass"),
+    ("the scale of ten applications is not a scenario", "events.py", "SCALES = (3, 5, 10)", "SCALES = (3, 5)"),
     ("the validator does not check the order", "events.py", 'if round(b_hi, 6) <= round(a_lo, 6):', "if False:"),
     ("the validator accepts an unknown event", "events.py", 'if e["event"] not in VOCABULARY:', "if False:"),
     ("the clock may be any clock for a source", "events.py", 'elif e["clock"] != SOURCES[e["source"]][0]:', "elif False:"),
