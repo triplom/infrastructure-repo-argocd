@@ -1,0 +1,32 @@
+== synthetic applications check (spec 013d, E3)
+-- 1. copies of the last commit of both repositories, and the ten applications of scale-10 generated into them
+56 files of 7 applications written into the pull copy
+56 files of 7 applications written into the push copy
+ok   stimulus: the stimulus commit of pull is 57 files (the 56 of the seven applications and the list of the root chart); that of push is the 56 files
+ok   stimulus: the only path of the pull stimulus that is not a synthetic application is root-app/values.yaml
+ok   stimulus: the edit of root-app/values.yaml is seven added lines and nothing else
+-- 2. equal in both copies, rendered, and through the gates and the static checks of both repositories
+ok   parity: the seven synthetic applications are the same files in both copies (the image tag masked, as scripts/parity-files.txt masks it)
+ok   render: the dev overlay of each of the ten applications renders with kustomize in both copies
+ok   render: every object of a synthetic application is in the namespace <name>-dev
+ok   render: a synthetic application runs the image of app1 at an immutable tag (ghcr.io/triplom/app1:sha-<7 hex>)
+ok   render: no rendering of a synthetic application names another one (names, namespaces, labels and host names are the copy's own)
+ok   render: no host name is shared by two synthetic applications
+ok   gates: the gates kustomize, kubeconform, yamllint and helm pass on the pull copy with the ten applications (the ratchet of the repository)
+ok   gates: the gates kustomize, kubeconform, yamllint and helm pass on the push copy with the ten applications (the ratchet of the repository)
+ok   static: the static checks of the pull copy report no failure of the dev environment or of a real application, only that the synthetic applications have no qa and prod overlay (why the stimulus of pull never goes to main)
+ok   static: the static checks of the push copy pass with ten applications
+ok   root: the root chart renders with the list of ten applications: every application has its child app1-dev ... synth-07-dev (the platform and monitoring fixtures come with them)
+-- 3. a throw-away dev-cluster: the push apply of one synthetic application, then of all ten
+ok   cluster created
+ok   cluster: the Gateway API CRDs and the stub of the ServiceMonitor CRD are installed (the objects of the applications are known to the API server)
+ok   push-apply: scripts/cd/apply-env.sh --env dev --app synth-01: the guards, the dry runs, the apply and the rollout wait pass
+ok   push-apply: synth-01 runs the image of app1 with an available replica
+ok   push-apply: scripts/cd/apply-env.sh --env dev --all deploys the ten applications (exit 0)
+ok   push-apply: every Deployment that the ten overlays render exists in its namespace <app>-dev and has all its replicas available (php-web-app has two Deployments: eleven for ten applications)
+ok   push-apply: every pod of the ten applications is Running with all its containers ready
+ok   pull-render: the server dry run of the rendering of the ten applications of the PULL copy is accepted
+-- 4. tear down and check the user's kubeconfig
+ok   cleanup: the cluster is deleted
+ok   cleanup: the real ~/.kube/config is byte-identical
+== synthetic applications check: 23 checks, 0 failed

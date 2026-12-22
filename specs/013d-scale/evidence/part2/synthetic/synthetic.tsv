@@ -1,0 +1,24 @@
+subject	check	result	detail
+stimulus	the stimulus commit of pull is 57 files (the 56 of the seven applications and the list of the root chart); that of push is the 56 files	ok	pull 57, push 56
+stimulus	the only path of the pull stimulus that is not a synthetic application is root-app/values.yaml	ok	root-app/values.yaml
+stimulus	the edit of root-app/values.yaml is seven added lines and nothing else	ok	7 changed lines
+parity	the seven synthetic applications are the same files in both copies (the image tag masked, as scripts/parity-files.txt masks it)	ok	diff -r -I newTag
+render	the dev overlay of each of the ten applications renders with kustomize in both copies	ok	20 renders
+render	every object of a synthetic application is in the namespace <name>-dev	ok	none wrong
+render	a synthetic application runs the image of app1 at an immutable tag (ghcr.io/triplom/app1:sha-<7 hex>)	ok	none wrong
+render	no rendering of a synthetic application names another one (names, namespaces, labels and host names are the copy's own)	ok	none foreign
+render	no host name is shared by two synthetic applications	ok	none shared
+gates	the gates kustomize, kubeconform, yamllint and helm pass on the pull copy with the ten applications (the ratchet of the repository)	ok	exit 0
+gates	the gates kustomize, kubeconform, yamllint and helm pass on the push copy with the ten applications (the ratchet of the repository)	ok	exit 0
+static	the static checks of the pull copy report no failure of the dev environment or of a real application, only that the synthetic applications have no qa and prod overlay (why the stimulus of pull never goes to main)	ok	expected 16 other 0 
+static	the static checks of the push copy pass with ten applications	ok	exit 0
+root	the root chart renders with the list of ten applications: every application has its child app1-dev ... synth-07-dev (the platform and monitoring fixtures come with them)	ok	exit 0, 12 Applications, 10 of the ten named
+cluster	the Gateway API CRDs and the stub of the ServiceMonitor CRD are installed (the objects of the applications are known to the API server)	ok	HTTPRoute, ServiceMonitor
+push-apply	scripts/cd/apply-env.sh --env dev --app synth-01: the guards, the dry runs, the apply and the rollout wait pass	ok	exit 0
+push-apply	synth-01 runs the image of app1 with an available replica	ok	ghcr.io/triplom/app1:sha-9d2ac38 available=1
+push-apply	scripts/cd/apply-env.sh --env dev --all deploys the ten applications (exit 0)	ok	exit 0
+push-apply	every Deployment that the ten overlays render exists in its namespace <app>-dev and has all its replicas available (php-web-app has two Deployments: eleven for ten applications)	ok	11 of 11 Deployments
+push-apply	every pod of the ten applications is Running with all its containers ready	ok	11 pods, none not ready
+pull-render	the server dry run of the rendering of the ten applications of the PULL copy is accepted	ok	exit 0
+cleanup	the cluster is deleted	ok	dev-cluster
+cleanup	the real ~/.kube/config is byte-identical	ok	sha256

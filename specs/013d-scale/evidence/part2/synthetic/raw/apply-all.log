@@ -1,0 +1,79 @@
+COMMIT 9433b94661f822a184a1ec4b922da2f398acb866
+TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
+APPLIED app1 configmap/app1-config serverside-applied
+APPLIED app1 service/app1 serverside-applied
+APPLIED app1 deployment.apps/app1 serverside-applied
+APPLIED app1 httproute.gateway.networking.k8s.io/app1 serverside-applied
+APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+APPLIED app2 configmap/app2-config serverside-applied
+APPLIED app2 service/app2 serverside-applied
+APPLIED app2 deployment.apps/app2 serverside-applied
+APPLIED app2 httproute.gateway.networking.k8s.io/app2 serverside-applied
+APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+APPLIED php-web-app service/nginx-service serverside-applied
+APPLIED php-web-app service/php-fpm-service serverside-applied
+APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
+APPLIED synth-01 configmap/synth-01-config serverside-applied
+APPLIED synth-01 service/synth-01 serverside-applied
+APPLIED synth-01 deployment.apps/synth-01 serverside-applied
+APPLIED synth-01 httproute.gateway.networking.k8s.io/synth-01 serverside-applied
+APPLIED synth-01 servicemonitor.monitoring.coreos.com/synth-01 serverside-applied
+APPLIED synth-02 configmap/synth-02-config serverside-applied
+APPLIED synth-02 service/synth-02 serverside-applied
+APPLIED synth-02 deployment.apps/synth-02 serverside-applied
+APPLIED synth-02 httproute.gateway.networking.k8s.io/synth-02 serverside-applied
+APPLIED synth-02 servicemonitor.monitoring.coreos.com/synth-02 serverside-applied
+APPLIED synth-03 configmap/synth-03-config serverside-applied
+APPLIED synth-03 service/synth-03 serverside-applied
+APPLIED synth-03 deployment.apps/synth-03 serverside-applied
+APPLIED synth-03 httproute.gateway.networking.k8s.io/synth-03 serverside-applied
+APPLIED synth-03 servicemonitor.monitoring.coreos.com/synth-03 serverside-applied
+APPLIED synth-04 configmap/synth-04-config serverside-applied
+APPLIED synth-04 service/synth-04 serverside-applied
+APPLIED synth-04 deployment.apps/synth-04 serverside-applied
+APPLIED synth-04 httproute.gateway.networking.k8s.io/synth-04 serverside-applied
+APPLIED synth-04 servicemonitor.monitoring.coreos.com/synth-04 serverside-applied
+APPLIED synth-05 configmap/synth-05-config serverside-applied
+APPLIED synth-05 service/synth-05 serverside-applied
+APPLIED synth-05 deployment.apps/synth-05 serverside-applied
+APPLIED synth-05 httproute.gateway.networking.k8s.io/synth-05 serverside-applied
+APPLIED synth-05 servicemonitor.monitoring.coreos.com/synth-05 serverside-applied
+APPLIED synth-06 configmap/synth-06-config serverside-applied
+APPLIED synth-06 service/synth-06 serverside-applied
+APPLIED synth-06 deployment.apps/synth-06 serverside-applied
+APPLIED synth-06 httproute.gateway.networking.k8s.io/synth-06 serverside-applied
+APPLIED synth-06 servicemonitor.monitoring.coreos.com/synth-06 serverside-applied
+APPLIED synth-07 configmap/synth-07-config serverside-applied
+APPLIED synth-07 service/synth-07 serverside-applied
+APPLIED synth-07 deployment.apps/synth-07 serverside-applied
+APPLIED synth-07 httproute.gateway.networking.k8s.io/synth-07 serverside-applied
+APPLIED synth-07 servicemonitor.monitoring.coreos.com/synth-07 serverside-applied
+Waiting for deployment "app1" rollout to finish: 0 of 1 updated replicas are available...
+deployment "app1" successfully rolled out
+ROLLOUT ok deployment/app1 app1-dev 10s
+Waiting for deployment "app2" rollout to finish: 0 of 1 updated replicas are available...
+deployment "app2" successfully rolled out
+ROLLOUT ok deployment/app2 app2-dev 9s
+deployment "nginx-deployment" successfully rolled out
+ROLLOUT ok deployment/nginx-deployment php-web-app-dev 0s
+deployment "php-fpm-deployment" successfully rolled out
+ROLLOUT ok deployment/php-fpm-deployment php-web-app-dev 1s
+deployment "synth-01" successfully rolled out
+ROLLOUT ok deployment/synth-01 synth-01-dev 0s
+deployment "synth-02" successfully rolled out
+ROLLOUT ok deployment/synth-02 synth-02-dev 0s
+deployment "synth-03" successfully rolled out
+ROLLOUT ok deployment/synth-03 synth-03-dev 1s
+deployment "synth-04" successfully rolled out
+ROLLOUT ok deployment/synth-04 synth-04-dev 0s
+Waiting for deployment "synth-05" rollout to finish: 0 of 1 updated replicas are available...
+deployment "synth-05" successfully rolled out
+ROLLOUT ok deployment/synth-05 synth-05-dev 2s
+deployment "synth-06" successfully rolled out
+ROLLOUT ok deployment/synth-06 synth-06-dev 0s
+Waiting for deployment "synth-07" rollout to finish: 0 of 1 updated replicas are available...
+deployment "synth-07" successfully rolled out
+ROLLOUT ok deployment/synth-07 synth-07-dev 1s
+RESULT ok env=dev commit=9433b94661f822a184a1ec4b922da2f398acb866 apps=app1,app2,php-web-app,synth-01,synth-02,synth-03,synth-04,synth-05,synth-06,synth-07

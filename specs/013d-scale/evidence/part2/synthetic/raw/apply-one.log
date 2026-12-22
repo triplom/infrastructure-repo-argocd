@@ -1,0 +1,11 @@
+COMMIT 9433b94661f822a184a1ec4b922da2f398acb866
+TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
+APPLIED synth-01 configmap/synth-01-config serverside-applied
+APPLIED synth-01 service/synth-01 serverside-applied
+APPLIED synth-01 deployment.apps/synth-01 serverside-applied
+APPLIED synth-01 httproute.gateway.networking.k8s.io/synth-01 serverside-applied
+APPLIED synth-01 servicemonitor.monitoring.coreos.com/synth-01 serverside-applied
+Waiting for deployment "synth-01" rollout to finish: 0 of 1 updated replicas are available...
+deployment "synth-01" successfully rolled out
+ROLLOUT ok deployment/synth-01 synth-01-dev 23s
+RESULT ok env=dev commit=9433b94661f822a184a1ec4b922da2f398acb866 apps=synth-01
