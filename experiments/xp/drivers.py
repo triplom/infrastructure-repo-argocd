@@ -8,7 +8,7 @@ import os
 import re
 import sys
 
-from xp import observe
+from xp import observe, synthetic
 from xp.core import REPO, NoManualCorrection, Refused, loopback_kubeconfig, wait_until
 
 import argocd_events  # noqa: E402  (scripts/events is on the path through xp.core)
@@ -184,6 +184,16 @@ class Driver:
     def first_deploy(self, ctx, work, base_sha):
         """The action of a person that deploys the applications on an empty environment; returns the id of the workflow run it started, or None."""
         raise NotImplementedError
+
+    def stimulus_branch(self, ctx):
+        """Where the stimulus of a scale is committed (spec 013d): None is main, which a treatment whose workflow runs on main only needs; a name is the branch of the run that the treatment follows."""
+        return None
+
+    def scale_files(self, ctx, work, names):
+        """The synthetic applications `names` are deployed too (spec 013d): the applications of the driver are the three real ones and these. Returns the files, besides the applications' own, that
+        the stimulus commit changes for this treatment ({path: text}); push discovers an application by its directory, so it needs none."""
+        self.apps = APPS + tuple(names)
+        return {}
 
     def begin_correction(self, ctx, work):
         """What a person does to correct a drift, started and not waited for (the sampler goes on looking at the Deployment meanwhile); returns what `end_correction` needs. NoManualCorrection when
@@ -457,8 +467,16 @@ class PullDriver(Driver):
         if rc != 0:
             raise Refused("the cluster, ArgoCD or the fixture failed")
 
+    root_revision = "main"
+
+    def stimulus_branch(self, ctx):
+        """Pull follows a revision, so the synthetic applications go to a branch of the run (`<run id>-scale`): no workflow of the repository watches it (the checks of main would fail on a list that
+        names applications without a qa and a prod overlay) and main is never touched. The root application is started on that branch."""
+        self.root_revision = f"{ctx.run_id}-scale"
+        return self.root_revision
+
     def root(self, ctx):
-        rc = self.logged(ctx, "root", ["bash", "argocd/root.sh", "--revision", "main", "--values", "ci/order-values.yaml", "--no-grafana-secret", "--timeout", "900", "dev"], timeout=1500)
+        rc = self.logged(ctx, "root", ["bash", "argocd/root.sh", "--revision", self.root_revision, "--values", "ci/order-values.yaml", "--no-grafana-secret", "--timeout", "900", "dev"], timeout=1500)
         ctx.check("argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)", rc == 0)
         return rc
 
@@ -496,6 +514,12 @@ class PullDriver(Driver):
             raise RuntimeError("the root application did not converge")
         self.detection(ctx)
         return None
+
+    def scale_files(self, ctx, work, names):
+        """In the pull repository an application is a directory and one entry of the list `apps:` of root-app/values.yaml (the fixture of the measurement environment, which has no list of its own,
+        leaves it as it is); the root application is started from main after the stimulus commit, so it deploys the synthetic applications too."""
+        super().scale_files(ctx, work, names)
+        return {synthetic.APPS_LIST: synthetic.add_apps(read_text(os.path.join(work.dir, synthetic.APPS_LIST)), list(names))}
 
     @staticmethod
     def _without_managed(app):

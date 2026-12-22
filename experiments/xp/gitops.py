@@ -6,6 +6,7 @@ import json
 import os
 import re
 
+from xp import synthetic
 from xp.core import Refused
 
 AUTHOR = ("experiment-runner", "experiment-runner@users.noreply.github.com")
@@ -14,6 +15,7 @@ DEFECT_ANCHOR = "APP_NAME ="
 DEFECT = ('if os.environ.get("LOG_LEVEL") == "debug":\n'
           '    logging.critical("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")\n'
           '    raise SystemExit(3)\n\n')
+BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*-scale$")
 INVALID_ANCHOR = "        image: ghcr.io/triplom/"
 INVALID_LINE = "        imagePullPolicy: Sometimes\n"
 
@@ -79,6 +81,51 @@ class Work:
         self.git("push", "-q", "origin", "main")
         return self.head()
 
+    def app_source(self, app):
+        """The base and the dev overlay of `app` in the clone, {path: text}, for the synthetic copies (spec 013d)."""
+        directory = os.path.join(self.dir, "apps", app)
+        if not os.path.isdir(directory):
+            raise Refused(f"apps/{app} does not exist in the clone")
+        return synthetic.source_files(directory)
+
+    def commit_synthetic(self, files, message, branch=None):
+        """The synthetic applications (spec 013d): `files` ({path: text}, every path a synthetic one) written, committed as ONE commit and pushed; returns the sha. It changes nothing the pipelines
+        of the push repository watch (no source, no overlay of a real application, no workflow). Without `branch` the commit is on main; with one (`<run id>-scale`, a new branch from origin/main that
+        no workflow watches) main is not touched, and a branch that exists is never overwritten (no force)."""
+        if branch is not None and (not BRANCH_RE.match(branch) or ".." in branch):
+            raise Refused(f"'{branch}' is not the name of the branch of a scale run (<run id>-scale)")
+        if not files:
+            raise Refused("no synthetic file to commit")
+        bad = sorted(p for p in files if not synthetic.is_synthetic_path(p))
+        if bad:
+            raise Refused(f"a stimulus of the scale scenarios may touch the synthetic applications only: {bad[:3]}")
+        if branch:
+            self.git("fetch", "-q", "origin", "main")
+            self.git("checkout", "-q", "-B", branch, "origin/main")
+        try:
+            for rel, text in files.items():
+                target = os.path.join(self.dir, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "w") as f:
+                    f.write(text)
+            self.git("add", "--", *files)
+            self.git("commit", "-q", "-m", message)
+            self.git("push", "-q", "origin", branch or "main")
+            return self.head()
+        finally:
+            if branch:
+                self.git("checkout", "-q", "main")
+
+    def branch_head(self, branch):
+        """The commit a scale branch has on origin, or None."""
+        return self.git("ls-remote", "--heads", "origin", branch).split("\t")[0] or None
+
+    def delete_branch(self, branch):
+        """The branch of a scale run is deleted from origin (a branch of a scale run only: never main)."""
+        if not BRANCH_RE.match(branch) or ".." in branch:
+            raise Refused(f"'{branch}' is not the name of the branch of a scale run (<run id>-scale): it is not deleted")
+        self.git("push", "-q", "origin", "--delete", branch)
+
     def commit_invalid(self, app, run_id, message):
         """A manifest that the API server refuses (spec 013c): an `imagePullPolicy` that is not one of Always, IfNotPresent or Never, one line below the image of apps/<app>/base/deployment.yaml; committed
         and pushed to main, returns the sha. It changes nothing the pipelines watch (no source, no overlay, no workflow)."""
@@ -110,9 +157,9 @@ class Work:
             self.git("pull", "-q", "--rebase", "origin", "main")
         return self.head()
 
-    def commits_since(self, base):
-        self.git("fetch", "-q", "origin", "main")
-        return int(self.git("rev-list", "--count", f"{base}..origin/main"))
+    def commits_since(self, base, branch="main"):
+        self.git("fetch", "-q", "origin", branch)
+        return int(self.git("rev-list", "--count", f"{base}..origin/{branch}"))
 
     def sources_equal(self, base, path="src"):
         self.git("fetch", "-q", "origin", "main")
