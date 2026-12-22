@@ -25,6 +25,7 @@ sys.path.insert(0, ROOT)
 import cell_tables  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_samples  # noqa: E402
+import plot_scale  # noqa: E402
 from xp import core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
 from xp.core import Clock, Ctx, NoManualCorrection, Out, Refused  # noqa: E402
 
@@ -4495,6 +4496,249 @@ class ScaleDriverTests(unittest.TestCase):
         self.pull(ctx).first_deploy(ctx, self.work(), "b" * 40)
         root = ctx.sh.seen("root.sh")[0][0]
         self.assertEqual(root[root.index("--values") + 1], "ci/order-values.yaml")
+
+
+def scale_events(treatment, n, offset=(800, 1400), finished=None, ready=None, started=10.0, detected=8.0, all_ready=None):
+    """The events of one scale cell, as the collectors write them: times in seconds after the request (the host's clock); the events of push on GitHub's clock are written as GitHub's clock shows them
+    (the offset is added)."""
+    t0 = 1767225600.0
+    import datetime
+
+    def ts(seconds, github=False):
+        t = t0 + seconds + (sum(offset) / 2000.0 if github else 0.0)
+        return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{int(round((t % 1) * 1000)):03d}Z"
+    apps = ["app1", "app2", "php-web-app"] + synthetic.names(n - 3)
+    finished = finished or [12.0 + 1.5 * i for i in range(n)]
+    ready = ready or [30.0 + 2.0 * i for i in range(n)]
+    github = treatment == "push"
+    scenario = f"scale-{n}"
+    base = {"schema": "gitops-events/1", "run_id": "r1", "scenario": scenario, "treatment": treatment}
+    out = [dict(base, event="clock_offset", ts=ts(-2.0), clock="local", source="harness", detail={"lo_ms": offset[0], "hi_ms": offset[1], "samples": 20}),
+           dict(base, event="manual_action", ts=ts(0.0), clock="local", source="harness", env="dev", detail={"action": "a person"})]
+    src_a, src_f = ("github-api", "github-log") if github else ("argocd-api", "argocd-api")
+    clock = "github" if github else "local"
+    out.append(dict(base, event="change_detected", ts=ts(detected, github), clock=clock, source=src_a, env="dev"))
+    out.append(dict(base, event="apply_started", ts=ts(started, github), clock=clock, source=src_a, env="dev"))
+    out += [dict(base, event="apply_finished", ts=ts(f, github), clock=clock, source=src_f, env="dev", app=a) for a, f in zip(apps, finished)]
+    out += [dict(base, event="ready", ts=ts(r), clock="local", source="kubernetes-api", env="dev", app=a) for a, r in zip(apps, ready)]
+    out.append(dict(base, event="all_ready", ts=ts(all_ready if all_ready is not None else max(ready)), clock="local", source="kubernetes-api", env="dev"))
+    return out
+
+
+def scale_cell(d, treatment, n, total=(50.5, 0.5), last_to_all=(21.0, 0.9), failed=0, files=0, lines=0, **kw):
+    """DIR/scale-N/TREATMENT/ as the runner leaves it: result.json, checks.tsv, intervals.csv, events.jsonl."""
+    cell = os.path.join(d, f"scale-{n}", treatment)
+    res = results.make("r1", f"scale-{n}", treatment, "success", True, False, None, [{"action": "a person", "ts": "2026-01-01T00:00:00.000Z"}], files, lines)
+    write(os.path.join(cell, "result.json"), json.dumps(res, indent=2, sort_keys=True) + "\n")
+    write(os.path.join(cell, "checks.tsv"), "step\tcheck\tresult\n" + "".join(f"1\tc{i}\t{'FAIL' if i < failed else 'ok'}\n" for i in range(40)))
+    intervals_file(os.path.join(cell, "intervals.csv"), (("manual_action->all_ready", *total), ("apply_finished->all_ready", *last_to_all)))
+    write(os.path.join(cell, "events.jsonl"), "".join(json.dumps(e) + "\n" for e in scale_events(treatment, n, **kw)))
+    return cell
+
+
+def scale_runs(d):
+    for n, tot, files, lines in ((3, 50.5, 0, 0), (5, 61.5, 18, 190), (10, 92.5, 58, 600)):
+        scale_cell(d, "push", n, total=(tot + 100.0, 0.5), files=files, lines=lines)
+        scale_cell(d, "pull-polling", n, total=(tot, 0.5), files=files + (1 if n > 3 else 0), lines=lines + (2 if n > 3 else 0), finished=[12.0] * n, ready=[30.0 + 3.0 * i for i in range(n)])
+
+
+class ScaleNumbersTests(unittest.TestCase):
+    """The figures of one cell that come from its events alone (spec 013d, d7): the same clock in each difference, so no clock offset enters."""
+
+    def test_the_apply_and_the_ready_events_are_spread_over_the_applications_in_the_same_clock(self):
+        n = plot_scale.numbers(scale_events("pull-polling", 5))
+        self.assertEqual(n["applications"], 5)
+        self.assertEqual(n["apply_to_first"], (2.0, 1.0))
+        self.assertEqual(n["apply_to_last"], (8.0, 1.0))
+        self.assertEqual(n["apply_spread"], (6.0, 1.0))
+        self.assertEqual(n["ready_spread"], (8.0, 1.0))
+
+    def test_in_push_the_apply_started_and_apply_finished_are_both_github_events_with_their_own_resolutions(self):
+        n = plot_scale.numbers(scale_events("push", 3))
+        self.assertAlmostEqual(n["apply_to_first"][0], 2.0 - 0.5 + 0.0005, places=2)
+        self.assertAlmostEqual(n["apply_spread"][0], 3.0, places=2)
+        self.assertAlmostEqual(n["apply_spread"][1], 0.001, places=3)
+        self.assertEqual(n["ready_spread"], (4.0, 1.0))
+
+    def test_apply_events_of_two_clocks_cannot_be_subtracted_without_an_offset_and_are_refused(self):
+        rows = scale_events("pull-polling", 3)
+        rows = [dict(r, clock="github") if r["event"] == "apply_started" else r for r in rows]
+        with self.assertRaises(ValueError):
+            plot_scale.numbers(rows)
+
+    def test_a_cell_without_an_event_it_needs_is_refused_naming_it(self):
+        for name in ("apply_started", "apply_finished", "ready"):
+            with self.assertRaises(ValueError, msg=name) as cm:
+                plot_scale.numbers([r for r in scale_events("pull-polling", 3) if r["event"] != name])
+            self.assertIn(name, str(cm.exception))
+
+    def test_the_latest_apply_finished_of_an_application_stands_for_it(self):
+        rows = scale_events("pull-polling", 3)
+        rows.append(dict(next(r for r in rows if r["event"] == "apply_finished" and r["app"] == "app1"), ts="2026-01-01T00:00:40.000Z"))
+        n = plot_scale.numbers(rows)
+        self.assertEqual((n["apply_to_last"][0], n["apply_spread"][0]), (30.0, 26.5))
+        self.assertEqual(plot_scale.numbers(rows)["applications"], 3)
+
+
+class ScaleTableTests(unittest.TestCase):
+    """`cell_tables.py scale DIR` (spec 013d, d9): the tables of the six cells from their raw files, nothing typed by hand."""
+
+    def tables(self, d):
+        return cat(cell_tables.scale_tables(d))
+
+    def test_the_cells_are_listed_by_scale_and_then_by_treatment(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            text = self.tables(d)
+        order = [text.index(f"| scale-{n} | {t} |") for n in (3, 5, 10) for t in ("push", "pull-polling")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("Generated by `experiments/cell_tables.py scale`", text)
+
+    def test_the_time_to_all_ready_and_the_last_apply_to_all_ready_are_the_intervals_of_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            text = self.tables(d)
+        self.assertIn("| scale-3 | push | 3 | 150.5 ± 0.5 | 21.0 ± 0.9 |", text)
+        self.assertIn("| scale-10 | pull-polling | 10 | 92.5 ± 0.5 | 21.0 ± 0.9 |", text)
+
+    def test_the_spread_of_the_applications_is_computed_from_the_events(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            text = self.tables(d)
+        self.assertIn("| scale-5 | pull-polling | 5 | 2.0 ± 1.0 | 2.0 ± 1.0 | 0.0 ± 1.0 | 12.0 ± 1.0 |", text)
+        self.assertIn("| scale-10 | pull-polling | 10 | 2.0 ± 1.0 | 2.0 ± 1.0 | 0.0 ± 1.0 | 27.0 ± 1.0 |", text)
+        self.assertRegex(text, r"\| scale-10 \| push \| 10 \| 1\.5 ± 0\.5 \| 15\.0 ± 0\.5 \| 13\.5 ± 0\.0 \| 18\.0 ± 1\.0 \|")
+
+    def test_the_files_and_lines_of_the_stimulus_are_those_of_the_result_of_each_cell(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            text = self.tables(d)
+        self.assertIn("| scale-3 | push | 3 | 0 | 0 |", text)
+        self.assertIn("| scale-10 | push | 10 | 58 | 600 |", text)
+        self.assertIn("| scale-10 | pull-polling | 10 | 59 | 602 |", text)
+
+    def test_the_result_and_the_checks_of_each_cell_are_in_the_tables(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            scale_cell(d, "push", 3, failed=2)
+            text = self.tables(d)
+        self.assertIn("| push | scale-3 | needs-action | success | yes | no | not observed | a person | 0 | 0 |", text)
+        self.assertIn("| scale-3 | push | 40 | 38 | 2 |", text)
+        self.assertIn("| scale-10 | pull-polling | 40 | 40 | 0 |", text)
+
+    def test_a_cell_whose_events_name_another_number_of_applications_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            scale_cell(d, "push", 5)
+            path = os.path.join(d, "scale-5", "push", "events.jsonl")
+            rows = [json.loads(line) for line in cat(path).splitlines()]
+            drop = next(r["app"] for r in rows if r["event"] == "ready" and r["app"].startswith("synth"))
+            write(path, "".join(json.dumps(r) + "\n" for r in rows if r.get("app") != drop))
+            with self.assertRaises(SystemExit) as cm:
+                cell_tables.scale_tables(d)
+        self.assertIn("scale-5/push", str(cm.exception))
+        self.assertIn("4 applications", str(cm.exception))
+
+    def test_no_run_at_all_and_a_missing_file_are_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                cell_tables.scale_tables(d)
+            scale_runs(d)
+            os.remove(os.path.join(d, "scale-5", "pull-polling", "events.jsonl"))
+            with self.assertRaises(SystemExit) as cm:
+                cell_tables.scale_tables(d)
+        self.assertIn("scale-5/pull-polling", str(cm.exception))
+
+    def test_a_cell_of_a_treatment_that_was_not_run_is_left_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            shutil.rmtree(os.path.join(d, "scale-10", "pull-polling"))
+            text = self.tables(d)
+        self.assertNotIn("| scale-10 | pull-polling |", text)
+        self.assertIn("| scale-10 | push |", text)
+
+    def test_the_command_line_knows_the_scale_tables(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            self.assertEqual(cell_tables.main(["scale", d]), 0)
+            self.assertTrue(os.path.isfile(os.path.join(d, "tables.md")))
+        self.assertEqual(cell_tables.main(["scale"]), 2)
+
+
+class ScaleFigureTests(unittest.TestCase):
+    """The figure of the scales (spec 013d, E5): the layout is data, tested without an image library."""
+
+    def cell(self, treatment="pull-polling", n=5, **kw):
+        events = scale_events(treatment, n, **kw)
+        res = results.make("r1", f"scale-{n}", treatment, "success", True, False, None, [], 0, 0)
+        return events, res
+
+    def test_the_panel_of_a_cell_has_a_row_per_application_with_its_apply_and_ready_seconds_after_the_request(self):
+        events, res = self.cell(n=3)
+        lay = plot_scale.cell_layout(events, res)
+        self.assertEqual([a[0] for a in lay["apps"]], ["app1", "app2", "php-web-app"])
+        self.assertEqual([(a[1], a[2]) for a in lay["apps"]], [(12.0, 30.0), (13.5, 32.0), (15.0, 34.0)])
+        self.assertEqual(lay["marks"], [(8.0, "change detected"), (10.0, "apply started"), (34.0, "all ready")])
+        self.assertEqual(lay["x_max"], 34.0)
+
+    def test_the_events_on_github_clock_are_drawn_on_the_clock_of_the_host_with_the_offset_of_the_run(self):
+        events, res = self.cell("push", 3)
+        lay = plot_scale.cell_layout(events, res)
+        for (_, applied, ready), want in zip(lay["apps"], (12.0, 13.5, 15.0)):
+            self.assertAlmostEqual(applied, want, delta=0.01)
+        self.assertAlmostEqual(lay["marks"][1][0], 10.0, delta=0.01)
+
+    def test_the_rows_are_in_the_order_the_applications_became_ready(self):
+        events, res = self.cell(n=3, ready=[40.0, 30.0, 35.0])
+        lay = plot_scale.cell_layout(events, res)
+        self.assertEqual([a[0] for a in lay["apps"]], ["app2", "php-web-app", "app1"])
+
+    def test_the_trend_is_the_time_to_all_ready_against_the_number_of_applications_for_each_treatment(self):
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            cells = plot_scale.scale_cells(d)
+            trend = plot_scale.trend(cells)
+        self.assertEqual([(n, t) for n, t, _ in cells], [(3, "push"), (3, "pull-polling"), (5, "push"), (5, "pull-polling"), (10, "push"), (10, "pull-polling")])
+        self.assertEqual(trend["series"]["push"], [(3, 150.5, 0.5), (5, 161.5, 0.5), (10, 192.5, 0.5)])
+        self.assertEqual(trend["series"]["pull-polling"], [(3, 50.5, 0.5), (5, 61.5, 0.5), (10, 92.5, 0.5)])
+        self.assertEqual(trend["x_ticks"], [3, 5, 10])
+        self.assertGreaterEqual(trend["y_max"], 192.5)
+
+    def test_a_directory_without_cells_is_an_error_and_a_cell_without_its_events_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                plot_scale.scale_cells(d)
+            scale_runs(d)
+            os.remove(os.path.join(d, "scale-3", "push", "intervals.csv"))
+            with self.assertRaises(ValueError) as cm:
+                plot_scale.scale_cells(d)
+        self.assertIn("scale-3/push", str(cm.exception))
+
+    def test_the_picture_has_the_size_of_its_panels_and_is_not_blank(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            out = os.path.join(d, "figures", "scale.png")
+            self.assertEqual(plot_scale.main(["--out", out, "--title", "scale", d]), 0)
+            with Image.open(out) as img:
+                self.assertEqual(img.size, (plot_scale.WIDTH, plot_scale.TOP + plot_scale.TREND + 6 * plot_scale.PANEL))
+                self.assertGreater(len(img.convert("L").getcolors(1 << 16)), 8)
+
+    def test_the_same_data_give_the_same_file(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        with tempfile.TemporaryDirectory() as d:
+            scale_runs(d)
+            a, b = os.path.join(d, "a.png"), os.path.join(d, "b.png")
+            plot_scale.main(["--out", a, "--title", "scale", d])
+            plot_scale.main(["--out", b, "--title", "scale", d])
+            with open(a, "rb") as fa, open(b, "rb") as fb:
+                self.assertEqual(fa.read(), fb.read())
 
 
 DEFECTS = [
