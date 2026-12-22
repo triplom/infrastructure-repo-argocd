@@ -9,8 +9,12 @@ Spec 013c adds: the parameters of the faults are one value in the runner and in 
 commands are the three of the pause of the node (`port`, `pause`, `unpause`), `pause` is behind the port check, the node is never named by a literal, every pause is resumed in a `finally` and
 in the abort.
 
+Spec 013d adds: the scale parameters are one value in the runner and in the matrix; the scale scenarios commit their one stimulus through `commit_synthetic` only and revert it once; the scales
+are in the registry; the cell of the scales that is not run says why.
+
 Called by static_checks.py (run_checks); `mutations()` gives the deliberate drifts of its self-test. No cluster and no network needed.
 """
+import ast
 import json
 import os
 import re
@@ -20,13 +24,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "experiments")))
 
 RUN = "experiments/run.py"
-XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/sampler.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py")
+XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/sampler.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py",
+      "experiments/xp/synthetic.py")
 PLOT = "experiments/plot_samples.py"
-IMPLEMENTED = ("013a", "013b", "013c")
+PLOT_SCALE = "experiments/plot_scale.py"
+IMPLEMENTED = ("013a", "013b", "013c", "013d")
 FAULTS = ("bad_image", "invalid_manifest", "api_outage")
-SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "drift", *FAULTS)
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS)
 PARAMETERS = {"DRIFT_WINDOW": "drift_window_seconds", "DRIFT_LIMIT": "drift_limit_seconds", "BAD_IMAGE_WINDOW": "bad_image_window_seconds", "INVALID_MANIFEST_WINDOW": "invalid_manifest_window_seconds",
-              "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds"}
+              "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds", "SCALE_READY_LIMIT": "scale_ready_limit_seconds"}
+COMMITS_BY_HAND = re.compile(r"commit_change|commit_invalid|work\.git\(|work\.run\(|\"push\"|\"commit\"")
 STIMULUS = re.compile(r"\bwork\.commit_(?:change|invalid)\(")
 GIT_BY_HAND = re.compile(r"work\.(?:git|run)\(|\.revert\(")
 DOCKER_COMMANDS = {"port", "pause", "unpause"}
@@ -37,7 +44,7 @@ TABLES = "experiments/matrix_tables.py"
 DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
-FILES = (RUN, *XP, PLOT, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
+FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
          "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
@@ -103,8 +110,21 @@ def implemented_scenarios(code):
     names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE) = "([^"]+)"', code, re.M)}
     kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
     names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
-    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)'))
+    scales = scale_synthetic(code)
+    names |= set(scales)
+    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
+                                   "SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})")) and bool(scales)
     return names, registry
+
+
+def scale_synthetic(code):
+    """The dict SCALE_SYNTHETIC of scenarios.py, read as a literal ({} when it is missing or is not one)."""
+    m = re.search(r"^SCALE_SYNTHETIC = (\{[^}]*\})$", code, re.M)
+    try:
+        value = ast.literal_eval(m.group(1)) if m else {}
+    except (ValueError, SyntaxError):
+        value = {}
+    return value if isinstance(value, dict) else {}
 
 
 def check_sources(root, res, data):
@@ -165,8 +185,19 @@ def check_experiments(root, res):
               f"{stray or 'a scenario function is missing'}")
     drift_src = function_source(scen_code, "drift")
     res.check(bool(drift_src) and not COMMITS.search(drift_src), "the drifts commit nothing: the drift scenario never commits, reverts or pushes (FR-005)", f"drift() has {COMMITS.findall(drift_src)}")
-    msgs = {n: constant(code["experiments/xp/scenarios.py"], n) for n in ("CHANGE_MESSAGE", "BAD_MESSAGE", "INVALID_MESSAGE")}
-    res.check(all(msgs.values()) and all("skip ci" not in m and "update dev image tags" not in m for m in msgs.values()), "the messages of the changes (the change, the bad release, the invalid commit) neither skip CI nor imitate the tag commit of the pipeline's bot", f"messages {msgs}")
+    msgs = {n: constant(code["experiments/xp/scenarios.py"], n) for n in ("CHANGE_MESSAGE", "BAD_MESSAGE", "INVALID_MESSAGE", "SCALE_MESSAGE")}
+    res.check(all(msgs.values()) and all("skip ci" not in m and "update dev image tags" not in m for m in msgs.values()), "the messages of the changes (the change, the bad release, the invalid commit, the synthetic applications) neither skip CI nor imitate the tag commit of the pipeline's bot", f"messages {msgs}")
+
+    # 2a. the scale scenarios (013d): one stimulus, through the one method, reverted once
+    first, stimulus = function_source(scen_code, "first_deploy"), function_source(scen_code, "stimulus_synthetic")
+    by_hand = [name for name, src in (("first_deploy", first), ("stimulus_synthetic", stimulus)) if COMMITS_BY_HAND.search(src)]
+    only_one = code_only(scen_code).count("commit_synthetic(") == 1 and stimulus.count("commit_synthetic(") == 1 and first.count("stimulus_synthetic(") == 1
+    reverted = first.count(".revert(") == 1 and "REVERT_SHA" in first and first.index("stimulus_synthetic(") < first.index(".revert(")
+    res.check(bool(first and stimulus) and only_one and reverted and not by_hand, "a scale scenario commits its one stimulus through commit_synthetic only (no commit or push by hand) and reverts it once, after the events are collected",
+              f"one commit_synthetic {only_one}; one revert after the stimulus {reverted}; by hand: {by_hand}")
+    guard = method_source(code["experiments/xp/gitops.py"], "commit_synthetic")
+    refuses = bool(guard) and "Refused" in guard and "is_synthetic_path" in guard and 'open(target, "w")' in guard and guard.index("is_synthetic_path") < guard.index('open(target, "w")')
+    res.check(refuses, "commit_synthetic refuses a path that is not a synthetic one before it writes anything", "gitops.py commit_synthetic must call is_synthetic_path and raise Refused before it writes")
 
     fault_src = {fn: function_source(scen_code, fn) for fn in FAULTS}
     bad = [f"{fn}: {len(STIMULUS.findall(src))} stimulus commits" for fn, src in fault_src.items() if len(STIMULUS.findall(src)) != 1]
@@ -252,6 +283,8 @@ def check_experiments(root, res):
               f"scenarios.py DRIFT_WINDOW {window}, DRIFT_LIMIT {limit}; matrix.json {params}")
     wrong = {c: (constant(code["experiments/xp/scenarios.py"], c), params.get(k)) for c, k in PARAMETERS.items() if constant(code["experiments/xp/scenarios.py"], c) != str(params.get(k))}
     res.check(not wrong, "every window, quiet time and outage time of the runner is the value of matrix.json (one value, in the runner and in the matrix)", f"(runner, matrix): {wrong}")
+    scales = scale_synthetic(code["experiments/xp/scenarios.py"])
+    res.check(bool(scales) and scales == params.get("scale_synthetic"), "the synthetic applications of each scale are the values of matrix.json (one value, in the runner and in the matrix)", f"scenarios.py SCALE_SYNTHETIC {scales}; matrix.json {params.get('scale_synthetic')}")
     try:
         params_in_doc = M.document_parameters(doc)
     except ValueError as e:
@@ -259,8 +292,15 @@ def check_experiments(root, res):
     res.check(params_in_doc == M.parameters_table(data), "the parameters table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
     unexplained = [s["ids"][0] for s in data["scenarios"] if s.get("not_run") and (not set(s["not_run"]) <= {"push", "pull-polling", "pull-webhook"} or "hypothesis" not in s.get("not_run_reason", ""))]
     res.check(not unexplained and any(s.get("not_run") for s in data["scenarios"]), "a cell that is not run names a treatment and says why, as a hypothesis that no run tests", f"scenarios with a bad or unexplained not_run: {unexplained}")
+    scale_rows = [s for s in data["scenarios"] if "scale-3" in s["ids"]]
+    res.check(len(scale_rows) == 1 and scale_rows[0].get("not_run") == ["pull-webhook"] and "detects nothing" in scale_rows[0].get("not_run_reason", ""),
+              "the cell of the scales that is not run is pull-webhook, and the reason is that the first deploy of N applications detects nothing", f"scale rows {[(s['ids'], s.get('not_run')) for s in scale_rows]}")
+    push_cls, pull_cls = drv.split("class PushDriver", 1)[1].split("class PullDriver", 1)[0], drv.split("class PullDriver", 1)[1]
+    pull_scale = method_source(pull_cls, "scale_files")
+    res.check("def scale_files" not in push_cls and "synthetic.add_apps(" in pull_scale and "synthetic.APPS_LIST" in pull_scale and "def scale_files" in drv.split("class PushDriver", 1)[0],
+              "a driver gets the applications of a scale from the scenario: the base class sets them, push needs no more (it discovers a directory), pull adds them to the list `apps:` of root-app/values.yaml", "drivers.py scale_files")
     readme = read(root, "experiments/README.md")
-    unnamed = [os.path.basename(f) for f in (*XP, PLOT) if os.path.basename(f) not in readme]
+    unnamed = [os.path.basename(f) for f in (*XP, PLOT, PLOT_SCALE) if os.path.basename(f) not in readme]
     res.check(not unnamed, "experiments/README.md names every module of the runner and the figure generator", f"not named: {unnamed}")
     check_sources(root, res, data)
     from xp import results as R
@@ -335,6 +375,21 @@ def mutations(sub, append, create):
         ("a fault scenario does not restore through the helper", sub("experiments/xp/scenarios.py", r"(?s)(def invalid_manifest\(.*?)restore\(", r"\1restored(")),
         ("the restore does not count the commits of a change that starts runs", sub("experiments/xp/scenarios.py", r"(?s)(def restore\(.*?)commits_since", r"\1commit_count")),
         ("the restore does not count the commits of a manifest-only change", sub("experiments/xp/scenarios.py", r"(?s)(def restore\(.*?commits_since.*?)commits_since", r"\1commit_count")),
+        ("the scale limit of the runner differs from the matrix", sub("experiments/xp/scenarios.py", r"^SCALE_READY_LIMIT = 900", "SCALE_READY_LIMIT = 901")),
+        ("the scale limit of the matrix differs from the runner", sub(MATRIX, r'"scale_ready_limit_seconds": 900', '"scale_ready_limit_seconds": 800')),
+        ("the synthetic applications of a scale differ from the matrix", sub("experiments/xp/scenarios.py", r'"scale-5": 2', '"scale-5": 3')),
+        ("the scales are not in the registry", sub("experiments/xp/scenarios.py", r"^SCENARIOS\.update\(\{name: \(functools\.partial\(first_deploy, scenario=name, synthetic_apps=count\), abort\) for name, count in SCALE_SYNTHETIC\.items\(\)\}\)\n", "")),
+        ("a scale scenario commits a source change", sub("experiments/xp/scenarios.py", r"(?s)(def first_deploy\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r"\1    work.commit_change(APP, ctx.run_id, CHANGE_MESSAGE)\n")),
+        ("the stimulus of a scale pushes by itself", sub("experiments/xp/scenarios.py", r"(?s)(def stimulus_synthetic\(.*?names = synthetic\.names\(count\)\n)", r'\1    work.git("push", "origin", "main")\n')),
+        ("a scale scenario does not revert its stimulus", sub("experiments/xp/scenarios.py", r"revert_sha = work\.revert\(change_sha\)", "revert_sha = change_sha")),
+        ("a scale scenario reverts twice", sub("experiments/xp/scenarios.py", r"(        revert_sha = work\.revert\(change_sha\)\n)", r"\1        work.revert(revert_sha)\n")),
+        ("the message of the synthetic applications skips CI", sub("experiments/xp/scenarios.py", r'^SCALE_MESSAGE = "test\(013d\)', 'SCALE_MESSAGE = "chore: x [skip ci] test(013d)')),
+        ("the message of the synthetic applications imitates the bot's", sub("experiments/xp/scenarios.py", r'^SCALE_MESSAGE = "test\(013d\)', 'SCALE_MESSAGE = "chore: update dev image tags to x test(013d)')),
+        ("the stimulus writes before it checks the paths", sub("experiments/xp/gitops.py", r"bad = sorted\(p for p in files if not synthetic\.is_synthetic_path\(p\)\)", "bad = []")),
+        ("the cell of the scales that is not run is lost", sub(MATRIX, r'("recorded": "the request to the last[^\n]*"),\s*"not_run": \[\s*"pull-webhook"\s*\],\s*"not_run_reason": "[^"]*"', r"\1")),
+        ("the pull driver does not add the synthetic applications to the list", sub("experiments/xp/drivers.py", r"return \{synthetic\.APPS_LIST: synthetic\.add_apps\(", "return {synthetic.APPS_LIST: (")),
+        ("the readme does not name the generator", sub("experiments/README.md", r"synthetic\.py", "synth.py", 0)),
+        ("the readme does not name the figure of the scales", sub("experiments/README.md", r"plot_scale\.py", "plot_scales.py", 0)),
         ("the runner stops a container", append("experiments/xp/drivers.py", '\nSTOP = ["docker", "stop", "x"]\n')),
         ("the runner pauses a container a second time", append("experiments/xp/drivers.py", '\nPAUSE_AGAIN = ["docker", "pause", "x"]\n')),
         ("the runner names the node container", append("experiments/xp/drivers.py", '\nNODE = "dev-cluster-control-plane"\n')),
