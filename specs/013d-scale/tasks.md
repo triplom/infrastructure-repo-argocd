@@ -23,7 +23,7 @@
 - [x] T012 `experiments/matrix.json`, `docs/validation-matrix.md` (parameters, the cells that are not run, expectations stay hypotheses until the runs)
 - [x] T013 Local: every CI step, parity, the tests with their defects
 ### Phase 5: Real runs and evidence
-- [ ] T014 Pull request (draft) in this repository; hosted CI
+- [x] T014 Pull request (draft) in this repository; hosted CI
 - [x] T015 The owner's go-ahead for the list of six real runs (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T016 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation
+- [x] T016 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation
 - [ ] T017 The owner's go-ahead to merge both pull requests; `parity-check --other` on both mains; #87 and #59 closed; #15 commented
