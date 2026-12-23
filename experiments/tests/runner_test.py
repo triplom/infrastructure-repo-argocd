@@ -2093,8 +2093,8 @@ class XpScenarioTests(unittest.TestCase):
         return [r["event"] for r in self.events(ctx)]
 
     # -- the registry of the scenarios
-    def test_every_scenario_of_013a_to_013d_is_registered_with_its_abort(self):
-        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "rollback",
+    def test_every_scenario_of_013a_to_013e_is_registered_with_its_abort(self):
+        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "promotion", "rollback",
                                                        "scale-10", "scale-3", "scale-5"])
         for run_fn, abort_fn in scenarios.SCENARIOS.values():
             self.assertTrue(callable(run_fn) and callable(abort_fn))
@@ -5489,6 +5489,911 @@ class EnvironmentTests(unittest.TestCase):
             drv.preflight(ctx)
             self.assertEqual(ctx.failed, ok, env)
             self.assertIn(f"the Environment {env} exists and has no required reviewer", read_text_of(ctx.path("checks.tsv")))
+
+
+PROMO_TAGS = {"app1": "sha-a000001", "app2": "sha-b000002", "php-web-app": "sha-c000003"}
+PROMO_LAG = "sha-9422a87"
+PROMO_OVERLAY = "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nresources:\n  - ../../base\nimages:\n  - name: ghcr.io/triplom/{app}\n    newTag: {tag}\n"
+LAG_FILE = "apps/app2/overlays/qa/kustomization.yaml"
+BOT = {"GIT_AUTHOR_NAME": "github-actions[bot]", "GIT_AUTHOR_EMAIL": "bot@example.invalid", "GIT_COMMITTER_NAME": "github-actions[bot]", "GIT_COMMITTER_EMAIL": "bot@example.invalid"}
+
+
+def promotion_origin(tmp, tags=None):
+    """The local origin of the promotion scenario: three applications with the overlays dev, qa and prod on the same tags (as main has them), and the real scripts/promote/promote.py."""
+    origin = Origin(tmp)
+    for app, tag in (tags or PROMO_TAGS).items():
+        for env in ("dev", "qa", "prod"):
+            write(os.path.join(origin.seed, "apps", app, "overlays", env, "kustomization.yaml"), PROMO_OVERLAY.format(app=app, tag=tag))
+    write(os.path.join(origin.seed, "scripts", "promote", "promote.py"), real_text("scripts", "promote", "promote.py"))
+    git("add", "-A", cwd=origin.seed)
+    git("commit", "-q", "-m", "the overlays of the promotion", cwd=origin.seed)
+    git("push", "-q", "origin", "HEAD:main", cwd=origin.seed)
+    return origin
+
+
+def qa_tags(origin, ref="main"):
+    out = {}
+    for app in PROMO_TAGS:
+        text = git("show", f"{ref}:apps/{app}/overlays/qa/kustomization.yaml", cwd=origin.bare)
+        out[app] = text.split("newTag:")[1].split()[0]
+    return out
+
+
+class PromotionDriver(FakeDriver):
+    """A treatment that promotes: what the workflow does is done for real (the real promote.py in a clone of the origin, a commit of the bot, a branch, a merge), what the cluster does is a table of
+    tags. `pull` is the mechanism of pull (a pull request that the runner merges), otherwise push (one job that commits to main and applies). The switches break one step at a time."""
+    workflow = "promote-apps.yaml"
+    manual_action = "the dispatch of the promotion workflow"
+    promotion_job = "Promote all dev to qa"
+    head_branch = "promote/qa-all-700"
+    no_change = False
+    handoff_error = None
+    restart = None
+    pr_base = None
+
+    def __init__(self, origin, tmp, pull=False, fail=None):
+        super().__init__(origin, fail)
+        self.tmp, self.pull = tmp, pull
+        self.treatment = "pull-polling" if pull else "push"
+        self.promotion_commits = 3 if pull else 2
+        self.live, self.dispatched, self.merged, self.uids = {}, [], [], {}
+        self.at = {}
+
+    def promotion_preflight(self, ctx):
+        self.calls.append("promotion_preflight")
+        ctx.check("the promotion workflow is idle", self.fail != "promotion_preflight")
+
+    def base_branch(self, ctx):
+        self.calls.append("base_branch")
+        return f"promo-{ctx.run_id}" if self.pull else None
+
+    def ref(self, branch):
+        return branch or "main"
+
+    def bring_up(self, ctx, work):
+        self.calls.append("bring_up")
+        self.at["bring_up"] = qa_tags(self.origin)["app2"]
+
+    def deploy_baseline(self, ctx, work, base_sha):
+        self.calls.append("deploy_baseline")
+        self.baseline_sha = base_sha
+        branch = next((b for b in (f"promo-{ctx.run_id}",) if self.origin.head_of(b)), None)
+        self.live = qa_tags(self.origin, branch or "main")
+        self.at["baseline"] = dict(self.live)
+        self.uids = {a: f"u-{a}" for a in self.live}
+        return self.live["app1"]
+
+    def run_git(self, d, *args, bot=False):
+        env = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", **(BOT if bot else {"GIT_AUTHOR_NAME": "seed", "GIT_AUTHOR_EMAIL": "seed@example.invalid", "GIT_COMMITTER_NAME": "seed", "GIT_COMMITTER_EMAIL": "seed@example.invalid"}))
+        r = subprocess.run(["git", *args], cwd=d, env=env, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr)
+        return r.stdout.strip()
+
+    def workflow_commit(self, ref, push_to):
+        """What promote.py of the workflow does: the real script on a clone of `ref`, one commit of the bot, pushed to `push_to`; None when there was nothing to promote."""
+        d = tempfile.mkdtemp(dir=self.tmp)
+        self.run_git(d, "clone", "-q", self.origin.bare, ".")
+        self.run_git(d, "checkout", "-q", ref)
+        if push_to != ref:
+            self.run_git(d, "checkout", "-q", "-b", push_to)
+        r = subprocess.run([sys.executable, os.path.join(d, "scripts", "promote", "promote.py"), "--from", "dev", "--to", "qa", "--all"], cwd=d, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr)
+        self.run_git(d, "add", "-A")
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=d).returncode == 0 or self.no_change:
+            return None
+        self.run_git(d, "commit", "-q", "-m", "promote(all): dev -> qa", bot=True)
+        self.run_git(d, "push", "-q", "origin", f"HEAD:refs/heads/{push_to}")
+        return self.run_git(d, "rev-parse", "HEAD")
+
+    def promote_dispatch(self, ctx, work, branch, source, target, applications):
+        self.calls.append("promote_dispatch")
+        self.dispatched.append({"branch": branch, "source": source, "target": target, "applications": applications})
+        self.at["main_at_dispatch"] = self.origin.head()
+        ctx.clock.sleep(20)
+        if self.pull:
+            self.head_sha = self.workflow_commit(branch, self.head_branch)
+        else:
+            self.head_sha = self.workflow_commit("main", "main")
+            if self.head_sha:
+                self.live = qa_tags(self.origin)
+        if self.restart:
+            self.uids[self.restart] = "u-restarted"
+        return "700"
+
+    def promote_handoff(self, ctx, work, branch, run_id):
+        self.calls.append("promote_handoff")
+        if self.handoff_error:
+            raise self.handoff_error
+        if not self.pull:
+            return {}
+        d = tempfile.mkdtemp(dir=self.tmp)
+        self.run_git(d, "clone", "-q", self.origin.bare, ".")
+        self.run_git(d, "checkout", "-q", branch)
+        ctx.clock.sleep(15)
+        ts = ctx.clock.utc_ms()
+        self.run_git(d, "merge", "-q", "--no-ff", "-m", "Merge pull request #7", f"origin/{self.head_branch}")
+        self.run_git(d, "push", "-q", "origin", f"HEAD:refs/heads/{branch}")
+        self.live = qa_tags(self.origin, branch)
+        return {"number": 7, "head": self.head_branch, "head_sha": self.head_sha, "commit": self.run_git(d, "rev-parse", "HEAD"), "merged_at": ts, "action": "the merge of the pull request", "ts": ts}
+
+    def promotion_commit(self, ctx, work, prep_sha, promo):
+        self.calls.append("promotion_commit")
+        return promo["head_sha"] if self.pull else self.origin.head()
+
+    def collect_promotion(self, ctx, work, run_id, ts_action, promo, commit, dev_tag):
+        self.calls.append("collect_promotion")
+        self.collected = (run_id, promo, commit, dev_tag)
+        self.at["tree_at_collect"] = git("rev-parse", f"{self.ref(self.pull and f'promo-{ctx.run_id}')}^{{tree}}", cwd=self.origin.bare)
+        order = ([("manifest_committed", 55), ("change_detected", 170), ("apply_started", 171), ("apply_finished", 175), ("ready", 185), ("all_ready", 185)] if self.pull else
+                 [("change_detected", 12), ("manifest_committed", 15), ("apply_started", 16), ("apply_finished", 20), ("ready", 30), ("all_ready", 30)])
+        E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d), env=ctx.env, app="app2" if n in ("apply_finished", "ready") else None) for n, d in order])
+
+    def promotion_cleanup(self, ctx, work, branch, promo):
+        self.calls.append("promotion_cleanup")
+        if self.pull:
+            git("push", "-q", "origin", "--delete", self.head_branch, cwd=self.origin.seed)
+
+    def promotion_checks(self, ctx, run_id):
+        self.calls.append("promotion_checks")
+
+    def abort(self, ctx):
+        self.calls.append("abort")
+        if self.pull and self.origin.head_of(self.head_branch):
+            git("push", "-q", "origin", "--delete", self.head_branch, cwd=self.origin.seed)
+
+    def reported(self, ctx, conclusion):
+        return "success"
+
+
+class PromotionScenarioTests(unittest.TestCase):
+    """The scenario `promotion` (spec 013e) against a fake world in which the workflow of each treatment really runs promote.py on a local origin, with a cluster that is a table of tags."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.origin = promotion_origin(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def build(self, treatment="push", fail=None, missing=(), dry_run=None, tags=None, **driver):
+        pull = treatment != "push"
+        self.drv = PromotionDriver(self.origin, self.tmp, pull=pull, fail=fail)
+        for k, v in driver.items():
+            setattr(self.drv, k, v)
+        sh = FakeSh()
+        ctx = make_ctx(self.tmp, sh, treatment=treatment, scenario="promotion", env="qa")
+        ctx.repo = os.path.join(self.tmp, "repo")
+        self.namespaces = set()
+        self.missing = set(missing)
+        drv = self.drv
+
+        def kube(a, c, e):
+            if a[0] != "kubectl" or "-n" not in a:
+                return None
+            ns = a[a.index("-n") + 1]
+            self.namespaces.add(ns)
+            app = ns.rsplit("-", 1)[0]
+            if "deployment" in a:
+                return Out(0, json.dumps(deployment(tag=drv.live[app])), "") if app in drv.live else Out(1, "", "NotFound")
+            if "pods" in a:
+                return Out(0, json.dumps({"items": [{"metadata": {"uid": drv.uids.get(app, "u")}}]}), "")
+            return None
+
+        def promote_py(a, c, e):
+            if len(a) > 1 and a[1].endswith(os.path.join("scripts", "promote", "promote.py")):
+                if dry_run is not None:
+                    return Out(0, dry_run, "")
+                r = subprocess.run(a, capture_output=True, text=True, cwd=c)
+                return Out(r.returncode, r.stdout, r.stderr)
+            return None
+
+        sh.routes.append(lambda a, c, e: Out(0, "", "") if a[:2] == ["git", "-C"] and "status" in a else None)
+        sh.routes.append(lambda a, c, e: (Out(1, "", "not found") if a[-1] in self.missing else Out(0, "sha256:x\n", "")) if "registry-exists.sh" in " ".join(a) else None)
+        sh.routes.append(promote_py)
+        sh.routes.append(kube)
+        sh.routes.append(world_routes(self.origin, self.drv, {"uid": "u"}))
+        self.sh = sh
+        work = gitops.Work(core.Sh(), self.origin.bare, os.path.join(self.tmp, "work", "clone"), {"GIT_CONFIG_GLOBAL": "/dev/null"})
+        self.gh = FakeGh(self.origin, work.dir)
+        self.gh.clock, self.gh.commits_tag = ctx.clock, False
+        return ctx, work
+
+    def run_scenario(self, treatment="push", **kw):
+        ctx, work = self.build(treatment, **kw)
+        before = self.origin.head()
+        rc = scenarios.promotion(ctx, self.drv, work, self.gh)
+        return ctx, work, rc, before
+
+    def events(self, ctx):
+        return read_rows(ctx.events)
+
+    def names(self, ctx):
+        return [r["event"] for r in self.events(ctx)]
+
+    def failed_checks(self, ctx):
+        return [line for line in cat(ctx.path("checks.tsv")).splitlines() if line.endswith("FAIL")]
+
+    def tree(self, ref):
+        return git("rev-parse", f"{ref}^{{tree}}", cwd=self.origin.bare)
+
+    # -- the registry
+    def test_promotion_is_registered_with_its_abort_and_runs_on_qa_with_the_parameters_of_the_matrix(self):
+        run_fn, abort_fn = scenarios.SCENARIOS["promotion"]
+        self.assertTrue(callable(run_fn) and callable(abort_fn))
+        self.assertIsNot(abort_fn, scenarios.abort)
+        self.assertEqual(scenarios.ENVIRONMENTS, {"promotion": "qa"})
+        self.assertEqual((scenarios.environment("promotion"), scenarios.environment("rollback"), scenarios.environment("scale-10")), ("qa", "dev", "dev"))
+        params = json.loads(cat(os.path.join(SRC_ROOT, "experiments", "matrix.json")))["parameters"]["promotion"]
+        self.assertEqual(params, {"source": scenarios.PROMOTION_SOURCE, "target": "qa", "lag_app": scenarios.PROMOTION_LAG_APP, "lag_tag": scenarios.PROMOTION_LAG_TAG, "ready_limit_seconds": scenarios.PROMOTION_READY_LIMIT})
+        self.assertEqual((scenarios.PROMOTION_SOURCE, scenarios.PROMOTION_LAG_APP, scenarios.PROMOTION_LAG_TAG), ("dev", "app2", "sha-9422a87"))
+
+    def test_run_py_makes_the_context_of_the_environment_of_the_scenario(self):
+        text = cat(os.path.join(SRC_ROOT, "experiments", "run.py"))
+        self.assertIn("env=scenarios.environment(a.scenario)", text)
+
+    # -- push
+    def test_push_prepares_main_promotes_by_the_workflow_and_ends_with_the_tree_it_started_with(self):
+        ctx, work, rc, before = self.run_scenario("push")
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        log = git("log", "--format=%H|%an|%s", f"{before}..main", cwd=self.origin.bare).split("\n")
+        self.assertEqual(len(log), 2, "the preparation and the promotion")
+        (promo, promo_author, _), (prep, prep_author, prep_subject) = [l.split("|", 2) for l in log]
+        self.assertEqual((prep_author, promo_author), ("experiment-runner", "github-actions[bot]"))
+        self.assertEqual(git("show", "--name-only", "--format=", prep, cwd=self.origin.bare).split(), [LAG_FILE])
+        self.assertEqual(git("show", "--numstat", "--format=", prep, cwd=self.origin.bare).split()[:2], ["1", "1"])
+        self.assertNotRegex(git("log", "-1", "--format=%B", prep, cwd=self.origin.bare), r"(?i)skip[ -]?ci")
+        self.assertEqual(self.tree("main"), self.tree(before), "the promotion undid the preparation: nothing is reverted")
+        self.assertEqual(self.drv.dispatched, [{"branch": None, "source": "dev", "target": "qa", "applications": "all"}])
+        self.assertEqual(self.drv.at["bring_up"], PROMO_LAG, "the cluster is built after the preparation is on main")
+        self.assertEqual(self.drv.at["baseline"]["app2"], PROMO_LAG)
+        self.assertEqual(self.drv.baseline_sha, prep)
+        order = self.drv.calls
+        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "connect", "begin", "promote_dispatch", "promote_handoff", "collect_promotion", "promotion_cleanup", "down"]
+        self.assertEqual([c for c in order if c in want], want)
+        self.assertEqual(self.drv.collected[3], PROMO_TAGS["app2"])
+        for c in self.sh.seen("promote.py"):
+            self.assertIn("--dry-run", c[0], "the stimulus is the workflow, never the script run by hand")
+        self.assertEqual(self.namespaces, {"app1-qa", "app2-qa", "php-web-app-qa"})
+
+    def test_push_result_is_needs_action_with_one_manual_action_and_one_file_two_lines(self):
+        ctx, work, rc, before = self.run_scenario("push")
+        r = read_json(ctx.path("result.json"))
+        self.assertEqual((r["scenario"], r["treatment"], r["class"], r["reported"], r["reached"], r["service_kept"], len(r["manual_actions"]), r["files_touched"], r["lines_changed"]),
+                         ("promotion", "push", "needs-action", "success", True, True, 1, 1, 2))
+        self.assertEqual(r["manual_actions"][0]["action"], self.drv.manual_action)
+        state = cat(ctx.path("state.csv"))
+        for key in ("base_commit,", "preparation_commit,", "lag_app,app2", f"lag_tag,{PROMO_LAG}", f"promoted_tag,{PROMO_TAGS['app2']}", "promotion_commit,"):
+            self.assertIn(key, state)
+
+    # -- pull
+    def test_pull_prepares_a_branch_merges_the_pull_request_and_leaves_main_and_the_branches_as_they_were(self):
+        ctx, work, rc, before = self.run_scenario("pull-polling")
+        self.assertEqual((rc, ctx.failed), (0, 0), cat(ctx.path("checks.tsv")))
+        self.assertEqual(self.origin.head(), before, "main of the repository is never touched")
+        self.assertIsNone(self.origin.head_of(f"promo-{ctx.run_id}"), "the base branch of the run is deleted")
+        self.assertIsNone(self.origin.head_of("promote/qa-all-700"), "the promotion branch of the run is deleted")
+        self.assertEqual(self.drv.dispatched, [{"branch": f"promo-{ctx.run_id}", "source": "dev", "target": "qa", "applications": "all"}])
+        self.assertEqual(self.drv.at["main_at_dispatch"], before)
+        self.assertEqual(self.drv.at["tree_at_collect"], self.tree(before), "the base branch holds the tree main held, once the promotion is merged")
+        self.assertEqual(self.drv.at["bring_up"], PROMO_TAGS["app2"], "main was not prepared: the preparation is on the branch")
+        self.assertEqual(self.drv.at["baseline"]["app2"], PROMO_LAG)
+        order = self.drv.calls
+        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "begin", "promote_dispatch", "promote_handoff", "collect_promotion", "promotion_cleanup", "down"]
+        self.assertEqual([c for c in order if c in want], want)
+
+    def test_pull_result_has_two_manual_actions_the_dispatch_and_the_merge_and_records_the_pull_request(self):
+        ctx, work, rc, before = self.run_scenario("pull-polling")
+        r = read_json(ctx.path("result.json"))
+        self.assertEqual((r["scenario"], r["treatment"], r["class"], r["reached"], len(r["manual_actions"]), r["files_touched"], r["lines_changed"]), ("promotion", "pull-polling", "needs-action", True, 2, 1, 2))
+        self.assertEqual([a["action"] for a in r["manual_actions"]], [self.drv.manual_action, "the merge of the pull request"])
+        self.assertLess(r["manual_actions"][0]["ts"], r["manual_actions"][1]["ts"])
+        state = cat(ctx.path("state.csv"))
+        for key in ("base_branch,promo-run-1", "pull_request,7", "merge_commit,", "promotion_commit,", "variant,poll"):
+            self.assertIn(key, state)
+        self.assertEqual(self.names(ctx).count("manual_action"), 1, "the merge is in manual_actions, not an event of the chain")
+
+    # -- the events
+    def events_of(self, treatment):
+        ctx, work, rc, before = self.run_scenario(treatment)
+        rows = self.events(ctx)
+        self.assertEqual({r["env"] for r in rows if r["event"] != "clock_offset"}, {"qa"}, treatment)
+        self.assertEqual([r["app"] for r in rows if r["event"] in ("apply_finished", "ready")], ["app2", "app2"], treatment)
+        self.assertIn("valid and complete", cat(ctx.path("validate.txt")), treatment)
+        self.assertIn("manual_action->all_ready", cat(ctx.path("intervals.csv")), treatment)
+        self.assertEqual(self.names(ctx).count("manual_action"), 1, treatment)
+        return [r["event"] for r in rows if r["event"] in ("manifest_committed", "change_detected")]
+
+    def test_the_events_of_push_are_valid_complete_in_qa_and_only_the_promoted_application_has_apply_finished_and_ready(self):
+        self.assertEqual(self.events_of("push"), ["change_detected", "manifest_committed"], "the job starts, then it commits")
+
+    def test_the_events_of_pull_are_valid_complete_in_qa_and_the_merge_comes_before_the_detection(self):
+        self.assertEqual(self.events_of("pull-polling"), ["manifest_committed", "change_detected"])
+
+    # -- what is refused before anything is published
+    def refused(self, treatment="push", **kw):
+        ctx, work = self.build(treatment, **kw)
+        before = self.origin.head()
+        with self.assertRaises(Refused) as cm:
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(self.origin.head(), before, "nothing is published")
+        self.assertNotIn("bring_up", self.drv.calls)
+        self.assertEqual(self.drv.dispatched, [])
+        self.assertEqual(os.path.isfile(ctx.state_file) and "PREP_SHA" in cat(ctx.state_file), False)
+        return str(cm.exception)
+
+    def test_a_lagging_tag_that_is_not_in_the_registry_is_refused(self):
+        self.assertIn(PROMO_LAG, self.refused(missing={PROMO_LAG}))
+
+    def test_a_lagging_tag_that_is_the_tag_of_dev_is_refused(self):
+        for env in ("dev", "qa", "prod"):
+            write(os.path.join(self.origin.seed, "apps", "app2", "overlays", env, "kustomization.yaml"), PROMO_OVERLAY.format(app="app2", tag=PROMO_LAG))
+        git("add", "-A", cwd=self.origin.seed)
+        git("commit", "-q", "-m", "app2 is on the lagging tag", cwd=self.origin.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.origin.seed)
+        self.assertIn("differs", self.refused())
+
+    def test_a_qa_that_is_not_the_dev_of_main_is_refused_because_the_promotion_would_not_undo_the_preparation(self):
+        write(os.path.join(self.origin.seed, "apps", "app1", "overlays", "qa", "kustomization.yaml"), PROMO_OVERLAY.format(app="app1", tag="sha-d000004"))
+        git("add", "-A", cwd=self.origin.seed)
+        git("commit", "-q", "-m", "qa is behind dev on app1", cwd=self.origin.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.origin.seed)
+        self.assertIn("nothing to undo", self.refused())
+
+    def test_a_dry_run_that_plans_anything_but_one_change_is_refused_before_the_preparation_is_published(self):
+        for plan in ("RESULT nothing to promote: qa already has the tags of dev\n", f"CHANGE app2 ghcr.io/triplom/app2 {PROMO_LAG} -> {PROMO_TAGS['app2']}\nCHANGE app1 ghcr.io/triplom/app1 x -> y\nRESULT 2\n",
+                     f"CHANGE app1 ghcr.io/triplom/app1 x -> y\nRESULT 1\n"):
+            self.tearDown()
+            self.setUp()
+            self.refused(dry_run=plan)
+
+    # -- what fails after it is published ends in the abort, which restores the tree
+    def test_a_promotion_that_changes_nothing_fails_and_the_abort_reverts_the_preparation_on_main(self):
+        ctx, work = self.build("push", no_change=True)
+        before = self.origin.head()
+        base_tree = self.tree(before)
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("moved by exactly two commits", "\n".join(self.failed_checks(ctx)))
+        self.assertNotEqual(self.tree("main"), base_tree)
+        rc = scenarios.abort_promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.tree("main"), base_tree)
+        self.assertEqual(git("log", "-1", "--format=%an", cwd=self.origin.bare), "experiment-runner")
+        self.assertIn("abort", self.drv.calls)
+        self.assertFalse(os.path.isfile(ctx.state_file))
+
+    def test_a_pull_request_that_never_appears_fails_and_the_abort_deletes_the_branches_and_touches_main_not_at_all(self):
+        ctx, work = self.build("pull-polling", handoff_error=RuntimeError("no pull request of the run appeared within 300 s"))
+        before = self.origin.head()
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIsNotNone(self.origin.head_of(f"promo-{ctx.run_id}"))
+        rc = scenarios.abort_promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.origin.head(), before)
+        self.assertIsNone(self.origin.head_of(f"promo-{ctx.run_id}"))
+        self.assertIsNone(self.origin.head_of("promote/qa-all-700"))
+        self.assertIn("abort", self.drv.calls)
+
+    def test_a_merge_that_is_refused_ends_in_the_same_abort(self):
+        ctx, work = self.build("pull-polling", handoff_error=RuntimeError("gh pr merge 7 failed: not mergeable"))
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        scenarios.abort_promotion(ctx, self.drv, work, self.gh)
+        self.assertIsNone(self.origin.head_of(f"promo-{ctx.run_id}"))
+        self.assertIsNone(self.origin.head_of("promote/qa-all-700"))
+
+    def test_an_abort_after_a_finished_push_run_changes_nothing_and_an_abort_before_the_preparation_neither(self):
+        ctx, work, rc, before = self.run_scenario("push")
+        head = self.origin.head()
+        self.assertEqual(scenarios.abort_promotion(ctx, self.drv, work, self.gh), 0)
+        self.assertEqual(self.origin.head(), head)
+        ctx, work = self.build("push")
+        self.assertEqual(scenarios.abort_promotion(ctx, self.drv, work, self.gh), 0)
+        self.assertEqual(self.origin.head(), head)
+
+    def test_the_abort_while_the_promotion_commit_is_on_main_leaves_it_because_the_tree_is_the_one_before(self):
+        ctx, work = self.build("push", handoff_error=RuntimeError("the run was cancelled"))
+        before = self.origin.head()
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(self.tree("main"), self.tree(before), "the dispatched job had promoted")
+        count = int(git("rev-list", "--count", "main", cwd=self.origin.bare))
+        scenarios.abort_promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(int(git("rev-list", "--count", "main", cwd=self.origin.bare)), count, "nothing is added when the trees are equal")
+
+    # -- what the promotion must not do
+    def test_an_application_that_was_restarted_by_the_promotion_fails_the_cell(self):
+        ctx, work, rc, before = self.run_scenario("push", restart="app1")
+        self.assertEqual(rc, 1)
+        self.assertIn("were not restarted", "\n".join(self.failed_checks(ctx)))
+
+    def test_the_promotion_of_another_tag_than_the_one_of_dev_fails_the_cell(self):
+        ctx, work = self.build("push")
+        orig = self.drv.promote_dispatch
+
+        def wrong(ctx, work, branch, source, target, applications):
+            run = orig(ctx, work, branch, source, target, applications)
+            self.drv.live["app2"] = "sha-eeeeeee"
+            return run
+        self.drv.promote_dispatch = wrong
+        rc = scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(rc, 1)
+        self.assertIn("runs the tag of dev", "\n".join(self.failed_checks(ctx)))
+
+
+class PromotionGitTests(unittest.TestCase):
+    """The preparation of the promotion (spec 013e, e2) against a local bare repository: one commit of one file and two lines, not published until the checks have looked at it."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.origin = promotion_origin(self.tmp)
+        self.work = gitops.Work(core.Sh(), self.origin.bare, os.path.join(self.tmp, "clone"), {"GIT_CONFIG_GLOBAL": "/dev/null"})
+        self.work.clone()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def lag(self, **kw):
+        args = dict(app="app2", env="qa", tag=PROMO_LAG, message="test(013e): the qa tag of app2 one release behind")
+        args.update(kw)
+        return self.work.commit_lag(args["app"], args["env"], args["tag"], args["message"], args.get("branch"))
+
+    def test_the_lag_is_one_commit_of_one_file_and_two_lines_by_the_runner_and_is_published_when_asked(self):
+        base = self.work.head()
+        sha = self.lag()
+        self.assertEqual(self.origin.head(), base, "committed, not published")
+        self.assertEqual(self.work.numstat(sha), (1, 2))
+        self.assertEqual(self.work.changed_files(sha), [LAG_FILE])
+        self.assertEqual(git("log", "-1", "--format=%an", sha, cwd=self.work.dir), "experiment-runner")
+        self.assertEqual(self.work.publish_lag(None), sha)
+        self.assertEqual(self.origin.head(), sha)
+        self.assertEqual(self.work.overlay_tag("app2", "qa"), PROMO_LAG)
+        self.assertEqual(self.work.overlay_tag("app2"), PROMO_TAGS["app2"], "the dev overlay is untouched")
+
+    def test_on_a_branch_main_does_not_move_and_the_clone_is_back_on_main(self):
+        base = self.origin.head()
+        sha = self.lag(branch="promo-run-1")
+        self.assertIsNone(self.origin.head_of("promo-run-1"))
+        self.assertEqual(self.work.publish_lag("promo-run-1"), sha)
+        self.assertEqual((self.origin.head(), self.origin.head_of("promo-run-1")), (base, sha))
+        self.assertEqual(git("rev-parse", "--abbrev-ref", "HEAD", cwd=self.work.dir), "main")
+        self.assertEqual(self.work.overlay_tag("app2", "qa", "promo-run-1"), PROMO_LAG)
+        self.assertEqual(self.work.overlay_tag("app2", "qa"), PROMO_TAGS["app2"])
+        self.assertEqual(git("rev-parse", f"{sha}^", cwd=self.work.dir), base)
+
+    def test_what_is_not_a_lag_is_refused_and_nothing_is_committed_or_published(self):
+        base, head = self.origin.head(), self.work.head()
+        for bad in (dict(tag="latest"), dict(tag="sha-ABCDEF0"), dict(tag="sha-123"), dict(tag=PROMO_TAGS["app2"]), dict(app="app9"), dict(env="dev"), dict(env="staging"),
+                    dict(message="test: x [skip ci]"), dict(message="test: x [ci skip]"), dict(message="test: x\n\nskip-ci"), dict(branch="main"), dict(branch="feature/x"), dict(branch="promo-"), dict(branch="promo-a..b"),
+                    dict(branch="promo-x y")):
+            with self.assertRaises(Refused, msg=str(bad)):
+                self.lag(**bad)
+            self.assertEqual((self.origin.head(), self.work.head(), git("status", "--porcelain", cwd=self.work.dir)), (base, head, ""), str(bad))
+
+    def test_a_branch_that_exists_on_origin_is_never_overwritten(self):
+        self.lag(branch="promo-run-1")
+        self.work.publish_lag("promo-run-1")
+        again = gitops.Work(core.Sh(), self.origin.bare, os.path.join(self.tmp, "clone2"), {"GIT_CONFIG_GLOBAL": "/dev/null"})
+        again.clone()
+        with self.assertRaises(Refused):
+            again.commit_lag("app2", "qa", PROMO_LAG, "test: again", "promo-run-1")
+
+    def test_the_tree_and_the_commits_after_a_commit_are_read_from_origin(self):
+        base = self.work.head()
+        self.assertEqual(self.work.tree_of("main"), self.tree_of(base))
+        self.assertEqual(self.work.commits_after(base), [])
+        prep = self.lag()
+        self.work.publish_lag(None)
+        d = tempfile.mkdtemp(dir=self.tmp)
+        PromotionDriver(self.origin, self.tmp).run_git(d, "clone", "-q", self.origin.bare, ".")
+        bot = PromotionDriver(self.origin, self.tmp).workflow_commit("main", "main")
+        self.assertEqual(self.work.commits_after(base), [prep, bot])
+        self.assertEqual(self.work.commits_after(prep), [bot])
+        self.assertEqual(self.work.tree_of("main"), self.tree_of(base), "the promotion undid the preparation")
+
+    def tree_of(self, sha):
+        return git("rev-parse", f"{sha}^{{tree}}", cwd=self.origin.bare)
+
+    def test_only_a_promotion_branch_of_a_run_is_deleted(self):
+        self.lag(branch="promo-run-1")
+        self.work.publish_lag("promo-run-1")
+        for bad in ("main", "promote/qa-all-1", "promo-", "promo-a..b", "run-1-scale", ""):
+            with self.assertRaises(Refused, msg=bad):
+                self.work.delete_promotion_branch(bad)
+        self.assertIsNotNone(self.origin.head_of("promo-run-1"))
+        self.work.delete_promotion_branch("promo-run-1")
+        self.assertIsNone(self.origin.head_of("promo-run-1"))
+
+
+class PromotionDriverTests(unittest.TestCase):
+    """The promotion methods of the drivers against a fake command runner: the commands they give GitHub, the cluster and the collectors, and what they refuse to do."""
+    REPO_PULL = "triplom/infrastructure-repo-argocd"
+    HEAD = "promote/qa-all-700"
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "push"))
+        os.makedirs(os.path.join(self.tmp, "pull"))
+        self.prs, self.merge_rc, self.setting, self.dispatches, self.ref_deleted, self.run_state, self.merged = [], 0, False, [], [], ("in_progress", ""), False
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def pr(self, number=7, head=HEAD, base="promo-run-1", draft=False, oid="d" * 40):
+        return {"number": number, "headRefName": head, "baseRefName": base, "isDraft": draft, "state": "OPEN", "headRefOid": oid}
+
+    def world(self, a, c, e):
+        cmd = " ".join(a)
+        if "workflow-prs.sh" in cmd:
+            if "--on" in a:
+                self.setting = True
+            elif "--off" in a:
+                self.setting = False
+            return Out(0, json.dumps({"repository": self.REPO_PULL, "can_approve_pull_request_reviews": self.setting}) + "\n", "")
+        if a[:3] == ["gh", "workflow", "run"]:
+            self.dispatches.append(a[3:])
+            return Out(0, "", "")
+        if a[:3] == ["gh", "run", "list"] and "workflow_dispatch" in cmd:
+            return Out(0, "701\n", "")
+        if a[:3] == ["gh", "run", "list"]:
+            return Out(0, "700\n", "")
+        if a[:3] == ["gh", "run", "view"]:
+            return Out(0, "\t".join(self.run_state) + "\n", "")
+        if a[:3] == ["gh", "pr", "list"]:
+            return Out(0, json.dumps(self.prs), "")
+        if a[:3] == ["gh", "pr", "merge"]:
+            self.merged = self.merge_rc == 0
+            return Out(self.merge_rc, "", "not mergeable" if self.merge_rc else "")
+        if a[:3] == ["gh", "pr", "view"]:
+            return Out(0, json.dumps({"state": "MERGED" if self.merged else "OPEN", "mergedAt": "2026-12-23T10:00:07Z" if self.merged else None, "mergeCommit": {"oid": "e" * 40} if self.merged else None}), "")
+        if a[:2] == ["gh", "api"] and "-X" in a and "DELETE" in a:
+            self.ref_deleted.append(a[-1])
+            return Out(0, "", "")
+        return None
+
+    def ctx(self, treatment, routes=()):
+        ctx = make_ctx(self.tmp, FakeSh([self.world, *routes]), treatment=treatment, push_repo=os.path.join(self.tmp, "push"), scenario="promotion", env="qa")
+        ctx.step("test")
+        return ctx
+
+    def push(self, ctx):
+        drv = drivers.PushDriver(None, os.path.join(self.tmp, "pull"), os.path.join(self.tmp, "push"))
+        drv.gh = gitops.Gh(ctx.sh, ctx.clock, drv.github_repo)
+        return drv
+
+    def pull(self, ctx):
+        drv = drivers.PullPollDriver(None, SRC_ROOT, "")
+        drv.gh = gitops.Gh(ctx.sh, ctx.clock, drv.github_repo)
+        return drv
+
+    def work(self, commits=("c" * 40,)):
+        tmp = self.tmp
+
+        class W:
+            dir = os.path.join(tmp, "clone")
+
+            def commits_after(self, base, ref="main"):
+                return list(commits)
+
+            def overlay_tag(self, app, env="dev", ref="main"):
+                return "sha-aaaaaa1"
+
+            def origin_main(self):
+                return "c" * 40
+        return W()
+
+    # -- push
+    def test_push_dispatches_promote_apps_on_main_with_the_inputs_and_finds_its_run(self):
+        ctx = self.ctx("push")
+        drv = self.push(ctx)
+        self.assertEqual(drv.promote_dispatch(ctx, self.work(), None, "dev", "qa", "all"), "701")
+        self.assertEqual(self.dispatches, [["promote-apps.yaml", "--repo", "triplom/infrastructure-repo", "--ref", "main", "-f", "source=dev", "-f", "target=qa", "-f", "applications=all"]])
+        self.assertEqual(drv.promotion_job, "Promote all dev to qa")
+        self.assertEqual(ctx.sh.seen("workflow-prs.sh"), [], "push needs no repository setting")
+
+    def test_push_has_nothing_to_hand_over_and_the_commit_of_the_promotion_is_the_only_one_after_the_preparation(self):
+        ctx = self.ctx("push")
+        drv = self.push(ctx)
+        before = len(ctx.sh.calls)
+        self.assertEqual(drv.promote_handoff(ctx, self.work(), None, "701"), {})
+        self.assertEqual(len(ctx.sh.calls), before)
+        self.assertEqual(drv.promotion_commit(ctx, self.work(), "p" * 40, {}), "c" * 40)
+        for commits in ((), ("a" * 40, "b" * 40)):
+            with self.assertRaises(RuntimeError):
+                drv.promotion_commit(ctx, self.work(commits), "p" * 40, {})
+        self.assertEqual((drv.promotion_commits, drv.promotion_workflow, drv.base_branch(ctx)), (2, "promote-apps.yaml", None))
+
+    def test_push_checks_that_the_promotion_job_ran_on_the_self_hosted_runner(self):
+        ctx = self.ctx("push", [lambda a, c, e: Out(0, json.dumps({"jobs": [{"name": "Promote all dev to qa", "labels": ["self-hosted", "linux", "kind"]}]}), "") if a[:2] == ["gh", "api"] and "jobs" in a[2] else None])
+        drv = self.push(ctx)
+        drv.promotion_job = "Promote all dev to qa"
+        drv.gh = gitops.Gh(ctx.sh, ctx.clock, drv.github_repo)
+        drv.promotion_checks(ctx, "701")
+        self.assertEqual(ctx.failed, 0)
+        drv.promotion_job = "Promote app2 dev to qa"
+        drv.promotion_checks(ctx, "701")
+        self.assertEqual(ctx.failed, 1)
+
+    def test_push_collects_the_promotion_run_and_the_cluster_of_qa(self):
+        ctx = self.ctx("push")
+        drv = self.push(ctx)
+        drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+        drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "sha-bbbbbb2")
+        pe = ctx.sh.seen("push_events.py", "promotion")[0][0]
+        self.assertEqual(pe[2:4], ["promotion", "--repo"])
+        for flag, value in (("--repo", "triplom/infrastructure-repo"), ("--commit", "c" * 40), ("--source", "dev"), ("--env", "qa"), ("--app", "app2"), ("--applications", "all"), ("--workflow-run", "701"), ("--run-id", "run-1"),
+                            ("--scenario", "promotion")):
+            self.assertEqual(pe[pe.index(flag) + 1], value, flag)
+        self.assertEqual(pe.count("--app"), 1)
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual((cluster[cluster.index("--env") + 1], cluster[cluster.index("--expect-image") + 1], cluster[cluster.index("--kubeconfig") + 1]), ("qa", "ghcr.io/triplom/app2:sha-bbbbbb2", ctx.kubeconfig))
+        self.assertEqual(cluster.count("--app"), 1)
+        self.assertEqual(cluster[cluster.index("--app") + 1], "app2")
+        self.assertEqual(ctx.failed, 0)
+
+    def test_push_preflight_of_the_promotion_asks_that_promote_apps_is_active_and_idle(self):
+        wf = lambda state, runs: (lambda a, c, e: Out(0, json.dumps({"workflows": [{"path": ".github/workflows/promote-apps.yaml", "state": state}]}), "") if a[:2] == ["gh", "api"] and "actions/workflows" in a[2] else (
+            Out(0, json.dumps(runs), "") if a[:3] == ["gh", "run", "list"] else None))
+        for state, runs, failed in (("active", [], 0), ("active", [{"status": "completed"}], 0), ("active", [{"status": "queued"}], 1), ("disabled_manually", [], 1)):
+            ctx = self.ctx("push", [wf(state, runs)])
+            self.push(ctx).promotion_preflight(ctx)
+            self.assertEqual(ctx.failed, failed, (state, runs))
+            self.assertIn("promote-apps", cat(ctx.path("checks.tsv")))
+
+    # -- pull
+    def test_pull_names_the_base_branch_after_the_run_and_the_root_application_follows_it(self):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        self.assertEqual(drv.base_branch(ctx), "promo-run-1")
+        self.assertEqual(drv.root_revision, "promo-run-1")
+        self.assertEqual((drv.promotion_commits, drv.promotion_workflow), (3, "promote.yaml"))
+
+    def test_pull_preflight_records_the_setting_as_found_and_asks_that_promote_yaml_is_active_and_idle(self):
+        wf = lambda a, c, e: Out(0, json.dumps({"workflows": [{"path": ".github/workflows/promote.yaml", "state": "active"}]}), "") if a[:2] == ["gh", "api"] and "actions/workflows" in a[2] else (
+            Out(0, "[]", "") if a[:3] == ["gh", "run", "list"] else None)
+        ctx = self.ctx("pull-polling", [wf])
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        self.assertEqual(ctx.failed, 0, cat(ctx.path("checks.tsv")))
+        self.assertEqual(json.loads(cat(ctx.path("settings-before.json"))), {"repository": self.REPO_PULL, "can_approve_pull_request_reviews": False})
+        call = ctx.sh.seen("workflow-prs.sh")[0][0]
+        self.assertEqual((call[-3:], call[call.index("--repo") + 1]), (["--repo", self.REPO_PULL, "--status"], self.REPO_PULL))
+        self.assertEqual(ctx.sh.seen("workflow-prs.sh", "--on"), [], "the pre-flight changes nothing")
+
+    def test_pull_switches_the_setting_on_just_before_the_dispatch_and_dispatches_on_the_base_branch(self):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        self.assertEqual(drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all"), "701")
+        self.assertLess(ctx.sh.index("workflow-prs.sh", "--on"), ctx.sh.index("gh", "workflow", "run"))
+        self.assertEqual(self.dispatches, [["promote.yaml", "--repo", self.REPO_PULL, "--ref", "promo-run-1", "-f", "source=dev", "-f", "target=qa", "-f", "applications=all", "-f", "base_branch=promo-run-1"]])
+        self.assertTrue(self.setting)
+        st = ctx.load_state()
+        self.assertEqual((st["SETTING_BEFORE"], st["SETTING_CHANGED"], st["PROMO_RUN"], st["PROMO_HEAD"]), ("false", "1", "701", "promote/qa-all-701"))
+
+    def test_a_setting_that_was_on_already_is_left_on_and_is_not_recorded_as_changed(self):
+        self.setting = True
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+        self.assertEqual(ctx.sh.seen("workflow-prs.sh", "--on"), [])
+        drv.restore_setting(ctx)
+        self.assertEqual(ctx.sh.seen("workflow-prs.sh", "--off"), [])
+        self.assertTrue(self.setting)
+
+    def handoff(self, prs, **kw):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+        drv.promotion_head = self.HEAD
+        self.prs = prs
+        for k, v in kw.items():
+            setattr(self, k, v)
+        return ctx, drv
+
+    def test_pull_merges_the_pull_request_of_the_run_and_no_other(self):
+        decoys = [self.pr(5, head="promote/qa-all-699"), self.pr(6, base="main"), self.pr(8, head="feature/x"), self.pr(9, draft=True)]
+        ctx, drv = self.handoff(decoys + [self.pr(7, oid="d" * 40)])
+        promo = drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        merges = ctx.sh.seen("gh", "pr", "merge")
+        self.assertEqual(len(merges), 1)
+        self.assertEqual(merges[0][0][3:], ["7", "--repo", self.REPO_PULL, "--merge", "--match-head-commit", "d" * 40])
+        self.assertEqual((promo["number"], promo["head"], promo["head_sha"], promo["commit"], promo["merged_at"]), (7, self.HEAD, "d" * 40, "e" * 40, "2026-12-23T10:00:07.000Z"))
+        self.assertEqual(promo["action"], "the merge of the pull request promote/qa-all-700 into promo-run-1")
+        self.assertRegex(promo["ts"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+        self.assertFalse(self.setting, "the setting is off again as soon as the pull request exists")
+        self.assertLess(ctx.sh.index("workflow-prs.sh", "--off"), ctx.sh.index("gh", "pr", "merge"))
+        self.assertEqual(ctx.load_state()["PROMO_PR"], "7")
+
+    def test_a_pull_request_that_the_run_did_not_open_is_never_merged_and_the_wait_is_bounded(self):
+        ctx, drv = self.handoff([self.pr(5, head="promote/qa-all-699"), self.pr(6, base="main")])
+        with self.assertRaises(RuntimeError) as cm:
+            drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertIn("no pull request", str(cm.exception))
+        self.assertEqual(ctx.sh.seen("gh", "pr", "merge"), [])
+        self.assertLessEqual(ctx.clock.now() - 1_800_000_000.0, 400)
+
+    def test_a_run_that_ended_without_a_pull_request_is_reported_at_once(self):
+        ctx, drv = self.handoff([], run_state=("completed", "failure"))
+        with self.assertRaises(RuntimeError) as cm:
+            drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertIn("failure", str(cm.exception))
+        self.assertEqual(ctx.sh.seen("gh", "pr", "merge"), [])
+        self.assertLess(ctx.clock.now() - 1_800_000_000.0, 60)
+
+    def test_a_merge_that_is_refused_is_one_attempt_and_an_error(self):
+        ctx, drv = self.handoff([self.pr(7)], merge_rc=1)
+        with self.assertRaises(RuntimeError) as cm:
+            drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertIn("not mergeable", str(cm.exception))
+        self.assertEqual(len(ctx.sh.seen("gh", "pr", "merge")), 1)
+        self.assertFalse(self.setting)
+
+    def test_the_commit_of_the_promotion_is_the_head_of_the_pull_request_and_the_state_after_the_run_is_checked_against_the_state_before(self):
+        ctx, drv = self.handoff([self.pr(7)])
+        promo = drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertEqual(drv.promotion_commit(ctx, self.work(), "p" * 40, promo), "d" * 40)
+        drv.post_checks(ctx)
+        self.assertEqual(ctx.failed, 0, cat(ctx.path("checks.tsv")))
+        self.assertEqual(cat(ctx.path("settings-before.json")), cat(ctx.path("settings-after.json")))
+        self.setting = True
+        drv.post_checks(ctx)
+        self.assertEqual(ctx.failed, 1)
+
+    def test_cleanup_deletes_the_promotion_branch_of_the_run_and_nothing_else(self):
+        ctx, drv = self.handoff([self.pr(7)])
+        promo = drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        drv.promotion_cleanup(ctx, self.work(), "promo-run-1", promo)
+        self.assertEqual(self.ref_deleted, [f"repos/{self.REPO_PULL}/git/refs/heads/{self.HEAD}"])
+        for bad in ("main", "promo-run-1", "promote/qa-all-700/../main", "feature/x"):
+            drv.promotion_head = bad
+            with self.assertRaises(Refused, msg=bad):
+                drv.promotion_cleanup(ctx, self.work(), "promo-run-1", promo)
+        self.assertEqual(len(self.ref_deleted), 1)
+
+    def test_the_abort_restores_the_setting_and_deletes_the_branch_the_state_names(self):
+        ctx, drv = self.handoff([])
+        self.assertTrue(self.setting)
+        fresh = self.pull(ctx)
+        fresh.abort(ctx)
+        self.assertFalse(self.setting, "restored to the state before the run")
+        self.assertEqual(self.ref_deleted, [f"repos/{self.REPO_PULL}/git/refs/heads/promote/qa-all-701"])
+        self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
+        self.assertEqual(ctx.load_state()["SETTING_CHANGED"], "")
+
+    def test_the_abort_of_a_run_that_changed_nothing_touches_no_setting_and_no_branch(self):
+        ctx = self.ctx("pull-polling")
+        self.pull(ctx).abort(ctx)
+        self.assertEqual((ctx.sh.seen("workflow-prs.sh"), self.ref_deleted), ([], []))
+
+    def test_pull_collects_the_merge_the_application_of_qa_and_the_cluster(self):
+        merge = "e" * 40
+        routes = [lambda a, c, e: Out(0, json.dumps(application(rev=merge)), "") if "application" in a else (Out(0, json.dumps(deployment(tag="sha-bbbbbb2")), "") if "deployment" in a else None)]
+        ctx = self.ctx("pull-polling", routes)
+        drv = self.pull(ctx)
+        write(ctx.path("watch.jsonl"), "")
+        drv.watchf = ctx.path("watch.jsonl")
+        promo = {"number": 7, "head": self.HEAD, "head_sha": "d" * 40, "commit": merge, "merged_at": "2026-12-23T10:00:07.000Z", "action": "x", "ts": "2026-12-23T10:00:06.000Z"}
+        ts_action = "2026-12-23T09:58:00.000Z"
+        drv.collect_promotion(ctx, self.work(), "701", ts_action, promo, "d" * 40, "sha-bbbbbb2")
+        emit = ctx.sh.seen("events.py", "emit")[0][0]
+        for flag, value in (("--event", "manifest_committed"), ("--source", "github-api"), ("--env", "qa"), ("--ts", "2026-12-23T10:00:07.000Z")):
+            self.assertEqual(emit[emit.index(flag) + 1], value, flag)
+        self.assertEqual(json.loads(emit[emit.index("--detail") + 1]), {"pull_request": 7, "merge_commit": merge, "promotion_commit": "d" * 40})
+        ev = ctx.sh.seen("argocd_events.py", "events")[0][0]
+        for flag, value in (("--revision", merge), ("--since", ts_action), ("--env", "qa"), ("--app", "app2")):
+            self.assertEqual(ev[ev.index(flag) + 1], value, flag)
+        self.assertEqual((ev.count("--app"), "--created" in ev), (1, False))
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual((cluster[cluster.index("--env") + 1], cluster[cluster.index("--app") + 1], cluster[cluster.index("--expect-image") + 1]), ("qa", "app2", "ghcr.io/triplom/app2:sha-bbbbbb2"))
+        self.assertEqual(ctx.failed, 0, cat(ctx.path("checks.tsv")))
+        self.assertEqual(json.loads(cat(ctx.path("applications-after.json")))["status"]["sync"]["revision"], merge)
+        self.assertEqual(drv.reported(ctx, "success"), "success")
+
+
+PROMOTION_PUSH = (("manual_action->manifest_committed", 31.2, 1.0), ("manual_action->change_detected", 9.8, 1.0), ("change_detected->apply_started", 22.4, 0.5), ("manifest_committed->apply_started", 1.0, 0.001),
+                  ("apply_started->apply_finished", 6.1, 0.001), ("apply_finished->all_ready", 4.0, 1.0), ("manual_action->all_ready", 41.5, 1.5))
+PROMOTION_PULL = (("manual_action->manifest_committed", 58.0, 1.0), ("manifest_committed->change_detected", 92.4, 1.5), ("manual_action->change_detected", 150.4, 1.5), ("change_detected->apply_started", 0.8, 1.0),
+                  ("manifest_committed->apply_started", 93.2, 1.5), ("apply_started->apply_finished", 2.0, 1.0), ("apply_finished->all_ready", 9.0, 1.0), ("manual_action->all_ready", 161.4, 1.5))
+
+
+def promotion_cell(d, treatment, rows=None, scenario="promotion", failed=0, actions=None, files=1, lines=2, reached=True):
+    """DIR/promotion/TREATMENT/ as the runner leaves it: result.json, checks.tsv, intervals.csv."""
+    cell = os.path.join(d, "promotion", treatment)
+    actions = actions if actions is not None else ([{"action": "the dispatch of promote-apps", "ts": "2026-12-23T10:00:00.000Z"}] if treatment == "push" else
+                                                   [{"action": "the dispatch of promote.yaml", "ts": "2026-12-23T10:00:00.000Z"}, {"action": "the merge of the pull request", "ts": "2026-12-23T10:00:58.000Z"}])
+    res = results.make("r1", scenario, treatment, "success", reached, False, True, actions, files, lines)
+    write(os.path.join(cell, "result.json"), json.dumps(res, indent=2, sort_keys=True) + "\n")
+    write(os.path.join(cell, "checks.tsv"), "step\tcheck\tresult\n" + "".join(f"1\tc{i}\t{'FAIL' if i < failed else 'ok'}\n" for i in range(30)))
+    intervals_file(os.path.join(cell, "intervals.csv"), rows if rows is not None else (PROMOTION_PUSH if treatment == "push" else PROMOTION_PULL))
+    return cell
+
+
+class PromotionTableTests(unittest.TestCase):
+    """`cell_tables.py promotion DIR` (spec 013e, T010): the cells of the promotion from their raw files, nothing typed by hand."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def three(self):
+        for t in ("push", "pull-polling", "pull-webhook"):
+            promotion_cell(self.tmp, t)
+
+    def tables(self):
+        return cat(cell_tables.promotion_tables(self.tmp))
+
+    def row(self, text, label):
+        line = next(l for l in text.splitlines() if l.startswith(f"| {label}"))
+        return [c.strip() for c in line.strip("|").split("|")]
+
+    def test_the_stages_are_rows_and_the_treatments_are_columns_with_the_uncertainty(self):
+        self.three()
+        text = self.tables()
+        self.assertIn("Generated by `experiments/cell_tables.py promotion`", text)
+        head = next(l for l in text.splitlines() if l.startswith("| Stage"))
+        self.assertEqual([c.strip() for c in head.strip("|").split("|")], ["Stage", "push", "pull-polling", "pull-webhook"])
+        self.assertEqual(self.row(text, "Request to the commit of the tags")[1:], ["31.2 ± 1.0", "58.0 ± 1.0", "58.0 ± 1.0"])
+        self.assertEqual(self.row(text, "Request to Ready")[1:], ["41.5 ± 1.5", "161.4 ± 1.5", "161.4 ± 1.5"])
+        self.assertEqual(self.row(text, "The commit to the start of the apply")[1:], ["1.0 ± 0.0", "93.2 ± 1.5", "93.2 ± 1.5"])
+
+    def test_a_stage_that_a_treatment_does_not_have_is_a_dash_not_a_zero(self):
+        self.three()
+        text = self.tables()
+        self.assertEqual(self.row(text, "The merge to the detection")[1:], ["-", "92.4 ± 1.5", "92.4 ± 1.5"])
+        self.assertIn("a dash is a stage the treatment does not have", text)
+
+    def test_the_manual_actions_the_files_and_the_lines_are_listed_per_treatment(self):
+        self.three()
+        text = self.tables()
+        rows = {}
+        for line in text.splitlines():
+            cols = [c.strip() for c in line.strip("|").split("|")]
+            if len(cols) == 5 and "the dispatch" in cols[2]:
+                rows[cols[0]] = cols
+        self.assertEqual(rows["push"][1:], ["1", "the dispatch of promote-apps", "1", "2"])
+        self.assertEqual(rows["pull-polling"][1:], ["2", "the dispatch of promote.yaml, the merge of the pull request", "1", "2"])
+        self.assertEqual(sorted(rows), ["pull-polling", "pull-webhook", "push"])
+
+    def test_the_result_and_the_checks_of_each_cell_are_tabulated(self):
+        self.three()
+        promotion_cell(self.tmp, "push", failed=2)
+        text = self.tables()
+        self.assertIn("needs-action", text)
+        self.assertRegex(text, r"\| promotion \| push \| 30 \| 28 \| 2 \|")
+        self.assertLess(text.index("| promotion | push |"), text.index("| promotion | pull-polling |"))
+
+    def test_a_directory_without_a_cell_is_refused(self):
+        with self.assertRaises(SystemExit):
+            cell_tables.promotion_tables(self.tmp)
+
+    def test_a_cell_of_another_scenario_a_missing_total_or_a_cell_that_did_not_reach_is_refused_naming_it(self):
+        for kw, why in ((dict(scenario="first-deploy"), "scenario"), (dict(rows=PROMOTION_PUSH[:-1]), "manual_action->all_ready"), (dict(reached=False), "reached")):
+            shutil.rmtree(self.tmp)
+            self.tmp = tempfile.mkdtemp()
+            promotion_cell(self.tmp, "push", **kw)
+            with self.assertRaises(SystemExit, msg=why) as cm:
+                cell_tables.promotion_tables(self.tmp)
+            self.assertIn(why, str(cm.exception))
+            self.assertIn("push", str(cm.exception))
+
+    def test_a_cell_with_the_wrong_number_of_manual_actions_is_refused(self):
+        promotion_cell(self.tmp, "push", actions=[])
+        with self.assertRaises(SystemExit) as cm:
+            cell_tables.promotion_tables(self.tmp)
+        self.assertIn("manual action", str(cm.exception))
+
+    def test_the_command_line_has_the_subcommand(self):
+        self.three()
+        self.assertEqual(cell_tables.main(["promotion", self.tmp]), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "tables.md")))
 
 
 def try_defect(case):

@@ -28,9 +28,10 @@ XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/obse
       "experiments/xp/synthetic.py")
 PLOT = "experiments/plot_samples.py"
 PLOT_SCALE = "experiments/plot_scale.py"
-IMPLEMENTED = ("013a", "013b", "013c", "013d")
+IMPLEMENTED = ("013a", "013b", "013c", "013d", "013e")
 FAULTS = ("bad_image", "invalid_manifest", "api_outage")
-SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS)
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS, "promotion")
+PROMOTION_PARAMETERS = {"PROMOTION_SOURCE": "source", "PROMOTION_LAG_APP": "lag_app", "PROMOTION_LAG_TAG": "lag_tag", "PROMOTION_READY_LIMIT": "ready_limit_seconds"}
 PARAMETERS = {"DRIFT_WINDOW": "drift_window_seconds", "DRIFT_LIMIT": "drift_limit_seconds", "BAD_IMAGE_WINDOW": "bad_image_window_seconds", "INVALID_MANIFEST_WINDOW": "invalid_manifest_window_seconds",
               "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds", "SCALE_READY_LIMIT": "scale_ready_limit_seconds"}
 COMMITS_BY_HAND = re.compile(r"commit_change|commit_invalid|work\.git\(|work\.run\(|\"push\"|\"commit\"")
@@ -107,12 +108,12 @@ def method_source(code, name):
 
 def implemented_scenarios(code):
     """The scenarios the registry of scenarios.py names, read from its text: the constants, the kinds of drift and the registry lines."""
-    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE) = "([^"]+)"', code, re.M)}
+    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE|PROMOTION) = "([^"]+)"', code, re.M)}
     kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
     names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
     scales = scale_synthetic(code)
     names |= set(scales)
-    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
+    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
                                    "SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})")) and bool(scales)
     return names, registry
 
@@ -163,6 +164,40 @@ def check_environment(code, res):
     bad = [f"{f}:{line} {text!r}" for f in sorted(code) for line, text in dev_literals(code[f])]
     res.check(not bad, "no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)",
               f"{len(bad)} place(s) name dev without a reason, the first: {bad[:4]}")
+
+
+def check_promotion(code, data, res):
+    """The scenario `promotion` (spec 013e): its parameters are the matrix's, it prepares with one commit of the one overlay of the lagging application, the stimulus is the workflow (the script is run only
+    to plan), the one merge of the runner is the guarded one of the pull driver, and nothing is deleted that the run did not create."""
+    scen, gitw, drv, run = code["experiments/xp/scenarios.py"], code["experiments/xp/gitops.py"], code["experiments/xp/drivers.py"], code[RUN]
+    params = data.get("parameters", {}).get("promotion", {})
+    wrong = {c: (constant(scen, c).strip('"'), params.get(k)) for c, k in PROMOTION_PARAMETERS.items() if constant(scen, c).strip('"') != str(params.get(k))}
+    target = re.search(r'^ENVIRONMENTS = \{PROMOTION: "([^"]+)"\}$', scen, re.M)
+    res.check(not wrong and bool(params) and bool(target) and target.group(1) == params.get("target"), "the source, the lagging application and tag, the limit and the target environment of the promotion are the values of matrix.json (one value, in the runner and in the matrix)",
+              f"(runner, matrix): {wrong}; ENVIRONMENTS {target.group(1) if target else None}, matrix target {params.get('target')}")
+    src, plan = code_only(function_source(scen, "promotion")), code_only(function_source(scen, "promotion_plan"))
+    one_commit = src.count("work.commit_lag(PROMOTION_LAG_APP,") == 1 and src.count("work.publish_lag(") == 1 and src.count("commit_lag(") == 1 and not COMMITS_BY_HAND.search(src)
+    res.check(bool(src) and one_commit, "the promotion scenario commits one thing, through commit_lag, on the overlay of the lagging application, and publishes it once (no commit or push by hand)",
+              f"commit_lag calls {src.count('commit_lag(')}; publish_lag {src.count('work.publish_lag(')}; by hand {COMMITS_BY_HAND.findall(src)}")
+    script = code_only(scen).count("promote.py")
+    res.check(script == 1 and bool(plan) and "promote.py" in plan and '"--dry-run"' in plan and "ctx.sh.run" in plan and "promotion_plan(" in src,
+              "the stimulus of the promotion is the workflow of the treatment: promote.py is run once by the runner, with --dry-run, to plan", f"promote.py named {script} times; in promotion_plan with --dry-run {'--dry-run' in plan}")
+    lag = method_source(gitw, "commit_lag")
+    guards = [lag.find(x) for x in ("Refused", "LAG_TAG_RE", "SKIP_CI_RE", "PROMO_BRANCH_RE")]
+    res.check(bool(lag) and all(i >= 0 for i in guards) and max(guards) < lag.find('"commit"') and "--force" not in lag, "commit_lag refuses a tag that is not immutable, a message that skips CI and a branch that is not a promotion branch of a run before it commits",
+              f"commit_lag guards at {guards}")
+    delete = method_source(gitw, "delete_promotion_branch")
+    res.check(bool(delete) and "PROMO_BRANCH_RE.match(branch)" in delete and "Refused" in delete and '"--delete"' in delete, "only a promotion branch of a run (promo-<run id>) can be deleted from the repository, never main", "gitops.py delete_promotion_branch")
+    pull = drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else ""
+    handoff, cleanup = method_source(pull, "promote_handoff"), method_source(pull, "promotion_cleanup")
+    merges = code_only(drv).count('"merge"')
+    ok = merges == 1 and '"--match-head-commit"' in handoff and "headRefName" in handoff and "baseRefName" in handoff and "isDraft" in handoff and '"merge"' in handoff and handoff.count("merge") >= 1
+    res.check(ok and not re.search(r'"pr",\s*"(close|edit|review|ready|reopen)"', drv), "the one merge of the runner is the one of the pull driver: the pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, at the commit that was looked at",
+              f"merge appears {merges} times; guards in promote_handoff {'--match-head-commit' in handoff}")
+    res.check(bool(cleanup) and "Refused" in cleanup and 'startswith("promote/")' in cleanup and cleanup.count('"DELETE"') == 1, "the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API", "drivers.py promotion_cleanup")
+    msg = constant(scen, "LAG_MESSAGE")
+    res.check(bool(msg) and not re.search(r"(?i)skip[ -]?ci", msg) and "update dev image tags" not in msg, "the message of the preparation neither skips CI nor imitates the tag commit of the pipeline's bot", f"LAG_MESSAGE {msg!r}")
+    res.check("env=scenarios.environment(a.scenario)" in run and "def environment(" in scen and 'ENVIRONMENTS = {PROMOTION: "qa"}' in scen, "the context of a run takes the environment from the registry of the scenario (promotion runs on qa, every other scenario on dev)", "run.py must build the Ctx with env=scenarios.environment(a.scenario)")
 
 
 def check_sources(root, res, data):
@@ -322,7 +357,7 @@ def check_experiments(root, res):
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
-    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a, 013b, 013c), each in the registry",
+    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013e), each in the registry",
               f"registry {registry}; implemented {sorted(implemented)}; rows of {IMPLEMENTED}: {sorted(rows)}")
     params = data.get("parameters", {})
     window, limit = constant(code["experiments/xp/scenarios.py"], "DRIFT_WINDOW"), constant(code["experiments/xp/scenarios.py"], "DRIFT_LIMIT")
@@ -350,6 +385,7 @@ def check_experiments(root, res):
     unnamed = [os.path.basename(f) for f in (*XP, PLOT, PLOT_SCALE) if os.path.basename(f) not in readme]
     res.check(not unnamed, "experiments/README.md names every module of the runner and the figure generator", f"not named: {unnamed}")
     check_sources(root, res, data)
+    check_promotion(code, data, res)
     from xp import results as R
     undocumented = [k for k in R.FIELDS if f"`{k}`" not in doc]
     res.check(not undocumented, "every field of result.json is described in docs/validation-matrix.md", f"undocumented: {undocumented}")
