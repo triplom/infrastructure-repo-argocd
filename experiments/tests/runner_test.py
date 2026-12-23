@@ -3,7 +3,7 @@
 sequence of each driver against a fake command runner, and the scenario `incremental-change` end to end against a fake world (a local origin, a fake pipeline, a fake treatment) including
 every failure path that must end in the abort phase. No network, no cluster, no GitHub.
 
-usage: runner_test.py [--report FILE] | --self-test [TEXT]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
+usage: runner_test.py [--report FILE] | --self-test [TEXT] [--learn]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
 """
 import concurrent.futures
 import contextlib
@@ -6921,9 +6921,29 @@ def expanded_defects():
     return cases
 
 
-def try_defect(case):
-    """One deliberate defect in its own copy of the code: (message, ok)."""
+HINTS_FILE = os.path.join(HERE, "defect-hints.json")
+FAILED_TEST = re.compile(r"^(?:FAIL|ERROR): (\w+) \(__main__\.(\w+)\.\w+\)", re.M)
+
+
+def load_hints():
+    """defect -> the test that failed for it the last time (`--self-test --learn` writes the file). A hint only says which test to run first: the defect is caught only if THAT test fails in the copy
+    (it passes in an unmodified copy: the control), and when it does not, the whole suite runs as before. A stale hint costs time, never a wrong answer."""
+    try:
+        with open(HINTS_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def first_failure(stderr):
+    m = FAILED_TEST.search(stderr)
+    return f"{m.group(2)}.{m.group(1)}" if m else None
+
+
+def try_defect(case, hints=None):
+    """One deliberate defect in its own copy of the code: (message, ok, the test that failed, or None)."""
     name, fname, old, new, k = case
+    hint = (hints or {}).get(name)
     d = tempfile.mkdtemp()
     try:
         code_copy(d)
@@ -6931,45 +6951,63 @@ def try_defect(case):
         src = cat(path)
         found = occurrences(src, old)
         if k >= len(found):
-            return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False
+            return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False, None
         write(path, src[:found[k]] + new + src[found[k] + len(old):])
+        broken = ("ModuleNotFoundError", "ImportError", "SyntaxError", "IndentationError")
+        if hint:
+            try:
+                r = run_in_copy(d, hint, "-f")
+            except subprocess.TimeoutExpired:
+                r = None
+            if r is not None and r.returncode != 0 and first_failure(r.stderr) == hint and not any(x in r.stderr for x in broken):
+                return f"ok   self-test: '{name}' is caught", True, hint
         try:
             r = run_in_copy(d, "-f")
         except subprocess.TimeoutExpired:
             print(f"note: with '{name}' the tests do not end (a wait that nothing bounds): caught by the time limit", file=sys.stderr)
-            return f"ok   self-test: '{name}' is caught", True
+            return f"ok   self-test: '{name}' is caught", True, None
         if r.returncode == 0:
-            return f"FAIL self-test: the tests did not catch '{name}'", False
-        if any(x in r.stderr for x in ("ModuleNotFoundError", "ImportError", "SyntaxError", "IndentationError")):
-            return f"FAIL self-test: the defect '{name}' breaks the code instead of failing a test", False
-        return f"ok   self-test: '{name}' is caught", True
+            return f"FAIL self-test: the tests did not catch '{name}'", False, None
+        if any(x in r.stderr for x in broken):
+            return f"FAIL self-test: the defect '{name}' breaks the code instead of failing a test", False, None
+        return f"ok   self-test: '{name}' is caught", True, first_failure(r.stderr)
     finally:
         shutil.rmtree(d)
 
 
-def run_self_test(only=None):
+def run_self_test(only=None, learn=False):
     """Every defect on its own copy, a few at a time (XP_JOBS, at most the CPUs), each run stopping at its first failing test; the lines come out in the order of DEFECTS. Before any defect the tests
-    must pass in an UNMODIFIED copy: a copy in which they fail for another reason would 'catch' every defect (that was so for 013a to 013d, until 013e). `only` keeps the defects whose name has that text."""
-    base = subprocess.run([sys.executable, os.path.abspath(__file__)], capture_output=True, text=True, env=dict(os.environ))
-    if base.returncode != 0:
-        print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-800:])
-        return 1
+    must pass in an UNMODIFIED copy: a copy in which they fail for another reason would 'catch' every defect (that was so for 013a to 013d, until 013e). `only` keeps the defects whose name has that text.
+    The test that failed for each defect is tried first the next time (defect-hints.json, written with `learn`): about three seconds a defect instead of about a minute."""
     d = tempfile.mkdtemp()
     try:
         code_copy(d)
-        control = run_in_copy(d)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pair:
+            in_place = pair.submit(subprocess.run, [sys.executable, os.path.abspath(__file__)], capture_output=True, text=True, env=dict(os.environ))
+            in_copy = pair.submit(run_in_copy, d)
+            base, control = in_place.result(), in_copy.result()
     finally:
         shutil.rmtree(d)
+    if base.returncode != 0:
+        print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-800:])
+        return 1
     if control.returncode != 0:
         print("FAIL self-test: the tests fail in an UNMODIFIED copy of the code, so every defect would be 'caught' for no reason\n" + control.stderr[-800:])
         return 1
     cases = [c for c in expanded_defects() if only is None or only in c[0]]
+    hints = load_hints()
     jobs = int(os.environ.get("XP_JOBS", min(4, os.cpu_count() or 1)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        outcomes = list(pool.map(try_defect, cases))
-    for message, _ in outcomes:
+        outcomes = list(pool.map(lambda c: try_defect(c, hints), cases))
+    for message, _, _ in outcomes:
         print(message)
-    return 0 if all(ok for _, ok in outcomes) else 1
+    if learn:
+        learned = dict(hints) if only is not None else {}
+        learned.update({c[0]: t for c, (_, ok, t) in zip(cases, outcomes) if ok and t})
+        with open(HINTS_FILE, "w") as f:
+            json.dump(learned, f, indent=1, sort_keys=True)
+            f.write("\n")
+    return 0 if all(ok for _, ok, _ in outcomes) else 1
 
 
 def report(path):
@@ -6984,8 +7022,8 @@ def report(path):
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
-        rest = sys.argv[sys.argv.index("--self-test") + 1:]
-        sys.exit(run_self_test(rest[0] if rest else None))
+        rest = [a for a in sys.argv[sys.argv.index("--self-test") + 1:] if a != "--learn"]
+        sys.exit(run_self_test(rest[0] if rest else None, "--learn" in sys.argv))
     if "--report" in sys.argv:
         report(sys.argv[sys.argv.index("--report") + 1])
         sys.argv = [a for i, a in enumerate(sys.argv) if a != "--report" and (i == 0 or sys.argv[i - 1] != "--report")]
