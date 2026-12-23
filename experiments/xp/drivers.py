@@ -287,7 +287,7 @@ class PushDriver(Driver):
         rc = self.logged(ctx, "apply-baseline", ["bash", os.path.join(self.push_repo, "scripts", "cd", "apply-env.sh"), "--env", ctx.env, "--all", "--kubeconfig", ctx.kubeconfig, "--rollout-timeout", "240", "--verify-registry"],
                          cwd=work.dir, timeout=900)
         ctx.check(f"apply-env.sh applies the baseline (main as it is) to {ctx.env}: exit 0", rc == 0)
-        base_tag = work.overlay_tag("app1")
+        base_tag = work.overlay_tag("app1", ctx.env)
         ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
         return base_tag
 
@@ -321,7 +321,7 @@ class PushDriver(Driver):
         r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", revision, *ctx.base_args, *apps, "--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run", r.rc == 0)
-        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}")
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1', ctx.env)}")
         ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready and all_ready are written", r.rc == 0)
 
     def collect_drift(self, ctx, work, app, ts_injected, run_id, conclusion):
@@ -486,7 +486,7 @@ class PullDriver(Driver):
         self.detection(ctx)
         for a in self.apps:
             ctx.check(f"{ctx.app_name(a)} follows {base_sha[:7]} (main as it is): Synced, Healthy, operation Succeeded", lambda a=a: observe.converged(observe.application(ctx, ctx.app_name(a)), base_sha))
-        base_tag = work.overlay_tag("app1")
+        base_tag = work.overlay_tag("app1", ctx.env)
         ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
         with open(ctx.path("applications-before.json"), "w") as f:
             json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
@@ -634,7 +634,7 @@ class PullDriver(Driver):
         apps = [x for a in self.apps for x in ("--app", a)]
 
         def cluster():
-            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}").rc == 0
+            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1', ctx.env)}").rc == 0
         ctx.check("every rollout is complete and app1 runs the baseline image: ready and all_ready are written (events.py cluster, within 2 minutes)", lambda: wait_until(ctx.clock, 120, cluster))
         ctx.clock.sleep(5)
         self.stop_watch()

@@ -4972,7 +4972,7 @@ DEFECTS = [
     ("a dispatch without a run is not an error", "drivers.py", '        if run_id is None:\n            raise RuntimeError("the dispatch started no run")', '        if False:\n            raise RuntimeError("the dispatch started no run")'),
     ("the push collector of a first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n        r = ctx.sh.run([sys.executable, pe,', '        apps = ["--app", "app1"]\n        r = ctx.sh.run([sys.executable, pe,'),
     ("the push collector of a first deploy reads a push run", "drivers.py", '"--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started', '"--workflow-run", str(run_id), "--event", "push"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started'),
-    ("the push collector of a first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}")\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready', '*apps)\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready'),
+    ("the push collector of a first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}")\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready', '*apps)\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready'),
     ("the push collector of a drift reads every application", "drivers.py", '"--commit", work.origin_main(), *ctx.base_args, "--app", app,', '"--commit", work.origin_main(), *ctx.base_args, "--app", "app1", "--app", "app2",'),
     ("a push drift without a run reads one", "drivers.py", '        if run_id is None:\n            return "none"\n        pe =', '        if False:\n            return "none"\n        pe ='),
     ("the push report ignores the conclusion", "drivers.py", '        return "success" if conclusion == "success" else "failure"\n', '        return "success"\n'),
@@ -4984,7 +4984,7 @@ DEFECTS = [
     ("the watch of a first deploy waits for Applications that do not exist", "drivers.py", "        if not existing:\n            ctx.clock.sleep(5)\n            return\n", ""),
     ("the pull first deploy reads Applications that existed before", "drivers.py", '"--since", ts_action, "--created", *ctx.args, *apps]', '"--since", ts_action, *ctx.args, *apps]'),
     ("the pull first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n\n        def cluster():', '        apps = ["--app", "app1"]\n\n        def cluster():'),
-    ("the pull first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}").rc == 0\n        ctx.check("every rollout', '*apps).rc == 0\n        ctx.check("every rollout'),
+    ("the pull first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}").rc == 0\n        ctx.check("every rollout', '*apps).rc == 0\n        ctx.check("every rollout'),
     ("the pull first deploy accepts any revision", "drivers.py", "all(observe.converged(observe.application(ctx, ctx.app_name(a)), revision) for a in self.apps)", "all(True for a in self.apps)"),
     ("the pull drift is read for another application", "drivers.py", '"--since", ts_injected, "--app", app, *ctx.args]', '"--since", ts_injected, "--app", "app2", *ctx.args]'),
     ("a drift that ArgoCD did not notice is a failed check", "drivers.py", '        if r.rc == 3:\n            ctx.out("note: the watch reports no sign of the drift: ArgoCD did not notice it")\n            return "none"', '        if False:\n            return "none"'),
@@ -5227,6 +5227,12 @@ DEFECTS = [
     ('the baseline of pull is read from the Applications of dev', 'drivers.py', 'ctx.app_name(a)', 'f"{a}-dev"'),
     ('a node container of another cluster is accepted', 'drivers.py', '        if not m or m.group(1) != ctx.cluster:', '        if not m:'),
     ('the pre-flight asks for the Environment dev', 'drivers.py', 'e["name"] == ctx.env', 'e["name"] == "dev"'),
+    ("the first step of an empty environment is not filled in", "scenarios.py", "ctx.step(drv.empty_step.format(cluster=ctx.cluster))", "ctx.step(drv.empty_step)"),
+    ('the baseline tag of the push driver is the one of the overlay of dev', 'drivers.py', '        base_tag = work.overlay_tag("app1", ctx.env)\n        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)\n        return base_tag', '        base_tag = work.overlay_tag("app1")\n        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)\n        return base_tag'),
+    ('the baseline tag of the pull driver is the one of the overlay of dev', 'drivers.py', '        base_tag = work.overlay_tag("app1", ctx.env)\n        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)\n        with open', '        base_tag = work.overlay_tag("app1")\n        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)\n        with open'),
+    ('the push first deploy expects the image of the overlay of dev', 'drivers.py', '"--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}")\n        ctx.check("events.py cluster: every rollout', '"--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}")\n        ctx.check("events.py cluster: every rollout'),
+    ('the pull first deploy expects the image of the overlay of dev', 'drivers.py', 'f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}").rc == 0', 'f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}").rc == 0'),
+    ('the empty environment has the baseline tag of the overlay of dev', 'scenarios.py', '        base_tag = work.overlay_tag("app1", ctx.env)\n    if ctx.failed:', '        base_tag = work.overlay_tag("app1")\n    if ctx.failed:'),
 ]
 
 
@@ -5336,6 +5342,68 @@ class EnvironmentTests(unittest.TestCase):
                 self.assertEqual(ctx.sh.seen(script)[0][0][-1], "qa", script)
             watch = ctx.sh.seen("argocd_events.py", "watch")[0][0]
             self.assertEqual(watch[watch.index("--env") + 1], "qa")
+
+    def test_the_first_step_of_an_empty_environment_names_the_cluster_of_the_run(self):
+        class Work:
+            def clone(self):
+                pass
+
+            def head(self):
+                return "b" * 40
+
+            def overlay_tag(self, app, env="dev"):
+                return "sha-1234567"
+
+        for treatment, make in (("push", self.push), ("pull-polling", self.pull)):
+            ctx = self.ctx(treatment)
+            drv = make(ctx)
+            drv.bring_up = drv.connect = lambda *a: None
+            lines = []
+            ctx.out = lines.append
+            scenarios.start(ctx, drv, Work(), baseline=False)
+            step = next(l for l in lines if l.startswith("-- 1."))
+            self.assertIn("a throw-away qa-cluster", step, treatment)
+            self.assertNotIn("{", step, treatment)
+
+    def test_the_baseline_tag_is_the_one_of_the_overlay_of_the_environment_of_the_run(self):
+        class Work:
+            dir = os.path.join(self.tmp, "clone")
+            asked = []
+
+            def clone(self):
+                pass
+
+            def head(self):
+                return "b" * 40
+
+            def overlay_tag(self, app, env="dev"):
+                self.asked.append(env)
+                return {"dev": "sha-dddddd0", "qa": "sha-aaaaaa1"}[env]
+
+            def origin_main(self):
+                return "b" * 40
+
+        routes = [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else (
+            Out(0, json.dumps(application(rev="b" * 40)), "") if "application" in a else (Out(0, json.dumps(deployment(tag="sha-aaaaaa1")), "") if "deployment" in a else None))]
+        for treatment, make in (("push", self.push), ("pull-polling", self.pull)):
+            ctx = self.ctx(treatment, routes)
+            drv, work = make(ctx), Work()
+            work.asked = []
+            self.assertEqual(drv.deploy_baseline(ctx, work, "b" * 40), "sha-aaaaaa1", treatment)
+            self.assertEqual((set(work.asked), ctx.failed), ({"qa"}, 0), treatment)
+        ctx = self.ctx("push", routes)
+        work = Work()
+        work.asked = []
+        self.push(ctx).collect_first_deploy(ctx, work, "b" * 40, "7", ctx.clock.utc_ms())
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual((cluster[cluster.index("--expect-image") + 1], set(work.asked)), ("ghcr.io/triplom/app1:sha-aaaaaa1", {"qa"}))
+        ctx = self.ctx("push", routes)
+        work = Work()
+        work.asked = []
+        drv = self.push(ctx)
+        drv.bring_up = drv.connect = lambda *a: None
+        base_sha, base_tag = scenarios.start(ctx, drv, work, baseline=False)
+        self.assertEqual((base_tag, set(work.asked)), ("sha-aaaaaa1", {"qa"}))
 
     def test_the_abort_of_both_drivers_removes_the_cluster_and_the_file_of_the_environment_of_the_run(self):
         ctx = self.ctx("push")

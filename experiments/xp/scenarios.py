@@ -113,10 +113,10 @@ def start(ctx, drv, work, baseline=True):
     if baseline:
         base_tag = drv.up(ctx, work, base_sha)
     else:
-        ctx.step(drv.empty_step)
+        ctx.step(drv.empty_step.format(cluster=ctx.cluster))
         drv.bring_up(ctx, work)
         drv.connect(ctx)
-        base_tag = work.overlay_tag("app1")
+        base_tag = work.overlay_tag("app1", ctx.env)
     if ctx.failed:
         raise Refused("the environment could not be brought up")
     return base_sha, base_tag
