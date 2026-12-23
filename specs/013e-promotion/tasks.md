@@ -4,11 +4,11 @@
 
 ## Part 1: the shared events rule and the push collector (the push repository)
 ### Phase 1: Checks first
-- [ ] T001 `scripts/events/tests/events_test.py` (shared, identical in both repositories): `promotion` has the chain of `first-deploy`; the pair `manifest_committed`, `change_detected` is not ordered for it (push: the job starts before it commits; pull: the merge comes before the detection); a complete promotion sequence of each mechanism validates, a sequence in which `all_ready` precedes `apply_finished` is rejected; with the deliberate defects
-- [ ] T002 `argocd/tests/events_checks.py` (pull) and `scripts/cd/tests/events_checks.py` (push): `docs/events.md` equals the generated tables, with their deliberate drifts
-- [ ] T003 push `scripts/events/tests/` (or the push suite's own place): `push_events.py promotion` against canned API and log files of a run of `promote-apps.yaml` (job name built from its inputs, one step, the lines `PUSHED`, `TARGET`, `APPLIED`); a missing line, a failed run, a wrong job name; a regression on the canned run of `deploy-apps` (read exactly as before); the checks of `scripts/cd/tests/events_checks.py` that pin the job and step names learn the new names; with deliberate defects
+- [x] T001 `scripts/events/tests/events_test.py` (shared, identical in both repositories): `promotion` has the chain of `first-deploy`; the pair `manifest_committed`, `change_detected` is not ordered in push (the job starts before it commits) and ordered in pull (the merge comes before the detection); a complete promotion sequence of each mechanism validates, a sequence in which `all_ready` precedes `apply_finished` is rejected; with the deliberate defects
+- [x] T002 `argocd/tests/events_checks.py` (pull) and `scripts/cd/tests/events_checks.py` (push): `docs/events.md` equals the generated tables, with their deliberate drifts
+- [x] T003 push `scripts/events/tests/` (or the push suite's own place): `push_events.py promotion` against canned API and log files of a run of `promote-apps.yaml` (job name built from its inputs, one step, the lines `PUSHED`, `TARGET`, `APPLIED`); a missing line, a failed run, a wrong job name; a regression on the canned run of `deploy-apps` (read exactly as before); the checks of `scripts/cd/tests/events_checks.py` that pin the job and step names learn the new names; with deliberate defects
 ### Phase 2: Implementation
-- [ ] T004 `scripts/events/events.py` and `docs/events.md` (shared), `scripts/events/push_events.py` (push only), tables regenerated
+- [x] T004 `scripts/events/events.py` and `docs/events.md` (shared), `scripts/events/push_events.py` (push only), tables regenerated
 - [ ] T005 Issue and pull request in the push repository (the shared files and the collector); parity identical after both merges
 
 ## Part 2: the runner and the scenario (this repository)
