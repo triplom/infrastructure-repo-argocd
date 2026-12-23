@@ -4918,15 +4918,15 @@ DEFECTS = [
     ("a run that did not succeed is accepted", "scenarios.py", 'ctx.check("the run ended with the conclusion success", conclusion == "success")', 'ctx.check("the run ended with the conclusion success", True)'),
     ("the change is not reverted", "scenarios.py", "    revert_sha = work.revert(change_sha)", '    revert_sha = work.head()'),
     ("the kubeconfig of the user is not compared", "scenarios.py", "real_kube_sha() == kube_before)", "True)"),
-    ("a cluster that is left is not noticed", "scenarios.py", 'ctx.check("no KIND cluster dev-cluster is left", lambda: drv.no_clusters(ctx))', 'ctx.check("no KIND cluster dev-cluster is left", True)'),
-    ("a kept cluster is looked for", "scenarios.py", "    if not ctx.keep:\n        ctx.check(\"no KIND cluster", "    if True:\n        ctx.check(\"no KIND cluster"),
+    ("a cluster that is left is not noticed", "scenarios.py", 'ctx.check(f"no KIND cluster {ctx.cluster} is left", lambda: drv.no_clusters(ctx))', 'ctx.check(f"no KIND cluster {ctx.cluster} is left", True)'),
+    ("a kept cluster is looked for", "scenarios.py", "    if not ctx.keep:\n        ctx.check(f\"no KIND cluster", "    if True:\n        ctx.check(f\"no KIND cluster"),
     ("the cluster is not removed at the end", "scenarios.py", "    drv.down(ctx)\n    drv.post_checks(ctx)", "    drv.post_checks(ctx)"),
     ("the push apply does not verify the registry", "drivers.py", '"--rollout-timeout", "240", "--verify-registry"]', '"--rollout-timeout", "240"]'),
     ("the push apply runs outside the clone", "drivers.py", "                         cwd=work.dir, timeout=900)", "                         timeout=900)"),
     ("the kubeconfig is published before the baseline", "drivers.py", '        rc = self.logged(ctx, "apply-baseline"', '        self.logged(ctx, "publish0", ["bash", "runner/publish-kubeconfigs.sh", "--src-dir", ctx.kube_dir, "dev"])\n        rc = self.logged(ctx, "apply-baseline"'),
     ("the push abort leaves the kubeconfig published", "drivers.py", "    def abort(self, ctx):\n        self.unpause_node(ctx)\n        self.unpublish(ctx)\n        self.teardown_cluster(ctx)", "    def abort(self, ctx):\n        self.unpause_node(ctx)\n        self.teardown_cluster(ctx)"),
     ("the webhook does not wait for the name of the tunnel", "drivers.py", 'env={"DETECTION_DNS_WAIT": "720"}, ', ""),
-    ("the polling variant is recorded as the webhook", "drivers.py", '"argocd/set-detection.sh", "poll", "dev"]', '"argocd/set-detection.sh", "webhook", "dev"]'),
+    ("the polling variant is recorded as the webhook", "drivers.py", '"argocd/set-detection.sh", "poll", ctx.env]', '"argocd/set-detection.sh", "webhook", ctx.env]'),
     ("the recorded variant is not compared", "drivers.py", 'status.get("recorded_variant") == self.variant and status.get("consistent") is True', "True"),
     ("the pull abort leaves the webhook", "drivers.py", "        self.stop_watch()\n        self.remove_hooks(ctx)\n        self.teardown_cluster(ctx)", "        self.stop_watch()\n        self.teardown_cluster(ctx)"),
     ("the watch is not stopped", "drivers.py", "    def stop_watch(self):\n        if self.watch is not None:\n            self.watch.stop()", "    def stop_watch(self):\n        if self.watch is not None:\n            pass"),
@@ -4985,12 +4985,12 @@ DEFECTS = [
     ("the pull first deploy reads Applications that existed before", "drivers.py", '"--since", ts_action, "--created", *ctx.args, *apps]', '"--since", ts_action, *ctx.args, *apps]'),
     ("the pull first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n\n        def cluster():', '        apps = ["--app", "app1"]\n\n        def cluster():'),
     ("the pull first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}").rc == 0\n        ctx.check("every rollout', '*apps).rc == 0\n        ctx.check("every rollout'),
-    ("the pull first deploy accepts any revision", "drivers.py", "all(observe.converged(observe.application(ctx, f\"{a}-dev\"), revision) for a in self.apps)", "all(True for a in self.apps)"),
+    ("the pull first deploy accepts any revision", "drivers.py", "all(observe.converged(observe.application(ctx, ctx.app_name(a)), revision) for a in self.apps)", "all(True for a in self.apps)"),
     ("the pull drift is read for another application", "drivers.py", '"--since", ts_injected, "--app", app, *ctx.args]', '"--since", ts_injected, "--app", "app2", *ctx.args]'),
     ("a drift that ArgoCD did not notice is a failed check", "drivers.py", '        if r.rc == 3:\n            ctx.out("note: the watch reports no sign of the drift: ArgoCD did not notice it")\n            return "none"', '        if False:\n            return "none"'),
     ("a drift reported but not corrected is a success", "drivers.py", 'return "none" if r.rc != 0 or "no sync operation" in r.out else "success"', 'return "success"'),
-    ("the watch is not stopped when the drift is collected", "drivers.py", "        ctx.clock.sleep(5)\n        self.stop_watch()\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, f\"{app}-dev\")), f, indent=2)", "        ctx.clock.sleep(5)\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, f\"{app}-dev\")), f, indent=2)"),
-    ("the pull delivery is not awaited", "drivers.py", 'lambda: observe.converged(observe.application(ctx, "app1-dev"), revision)', "lambda: True"),
+    ("the watch is not stopped when the drift is collected", "drivers.py", "        ctx.clock.sleep(5)\n        self.stop_watch()\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)", "        ctx.clock.sleep(5)\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)"),
+    ("the pull delivery is not awaited", "drivers.py", 'lambda: observe.converged(observe.application(ctx, ctx.app_name("app1")), revision)', "lambda: True"),
     ("the first deploy observes Applications that do not exist yet", "scenarios.py", 'observe_start(ctx, drv, what="the first deploy", existing=False)', 'observe_start(ctx, drv, what="the first deploy")'),
     ("the first deploy starts from the baseline", "scenarios.py", "start(ctx, drv, work, baseline=False)", "start(ctx, drv, work)"),
     ("the manual action of a first deploy is recorded after the request", "scenarios.py", "    ts_action = ctx.clock.utc_ms()\n    run_id = drv.first_deploy(ctx, work, revision)", "    run_id = drv.first_deploy(ctx, work, revision)\n    ts_action = ctx.clock.utc_ms()"),
@@ -5086,7 +5086,7 @@ DEFECTS = [
     ('the push delivery is polled every twenty seconds', 'drivers.py', '            ctx.clock.sleep(2)', '            ctx.clock.sleep(20)'),
     ('a job that was skipped is a delivery', 'drivers.py', 'job.get("conclusion") in ("skipped", "cancelled")', 'job.get("conclusion") in ("skipped-never",)'),
     ('the push delivery has no limit', 'drivers.py', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT:\n                raise RuntimeError(f"the job', 'if ctx.clock.now() - t0 >= DELIVERY_LIMIT * 100:\n                raise RuntimeError(f"the job'),
-    ('the pull delivery is the first record of the watch', 'drivers.py', 'while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):', 'while not read_jsonl(self.watchf):'),
+    ('the pull delivery is the first record of the watch', 'drivers.py', 'while not any(r.get("app") == ctx.app_name("app1") and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):', 'while not read_jsonl(self.watchf):'),
     ('the pull delivery follows the commit and not the tag commit', 'drivers.py', '                    revision = head\n', '                    revision = change_sha\n'),
     ('the pull delivery takes any head of main for the tag commit', 'drivers.py', '.startswith(message):', '!= "":'),
     ('the events of a fault are collected without --allow-failed', 'drivers.py', '"--app", "app1", "--allow-failed"], timeout=300)', '"--app", "app1"], timeout=300)'),
@@ -5120,8 +5120,8 @@ DEFECTS = [
     ('the bad release is not reverted', 'scenarios.py', '    restore(ctx, drv, work, gh, change_sha, base_sha, base_tag)\n    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)', '    ctx.host_row("after-revert")\n    return finish(ctx, drv, kube_before, 9)'),
     ('the restore does not count the commits of a change that starts runs', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 4)\n    else:', 'lambda: True)\n    else:'),
     ('the restore of a manifest expects four commits', 'scenarios.py', 'lambda: work.commits_since(base_sha) == 2)', 'lambda: work.commits_since(base_sha) == 4)'),
-    ('the restore does not wait for the treatment to follow main back', 'scenarios.py', '    drv.settle(ctx, work, final_sha, base_tag, operation=runs)\n    ctx.check("dev runs the baseline image of app1 with a complete rollout again"', '    ctx.check("dev runs the baseline image of app1 with a complete rollout again"'),
-    ('the restore does not look at the Deployment', 'scenarios.py', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))', 'ctx.check("dev runs the baseline image of app1 with a complete rollout again", True)'),
+    ('the restore does not wait for the treatment to follow main back', 'scenarios.py', '    drv.settle(ctx, work, final_sha, base_tag, operation=runs)\n    ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again"', '    ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again"'),
+    ('the restore does not look at the Deployment', 'scenarios.py', 'ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))', 'ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again", True)'),
     ('the invalid commit is a source change', 'scenarios.py', 'work.commit_invalid(APP, ctx.run_id, INVALID_MESSAGE)', 'work.commit_change(APP, ctx.run_id, INVALID_MESSAGE)'),
     ('the invalid commit does not say that it starts no run', 'scenarios.py', 'ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0)', 'ctx.save(CHANGE_SHA=change_sha)'),
     ('a treatment that does not start by itself is not left alone', 'scenarios.py', '        sampler.sample_window(ctx, APP, t0, QUIET_SECONDS, rows)', '        sampler.sample_window(ctx, APP, t0, 0, rows)'),
@@ -5167,7 +5167,7 @@ DEFECTS = [
     ("the panel is drawn without the start of the axis", "plot_samples.py", 'x_min, x_max, y_max = lay.get("x_min", 0.0),', "x_min, x_max, y_max = 0.0,"),
     ("the pods that exist are not drawn", "plot_samples.py", "drawn = [s for s in SERIES + (PODS,) if s[0] in lay[\"series\"]]", "drawn = list(SERIES)"),
     ("the marks of a fault inside the run only are kept", "plot_samples.py", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items())", "marks = sorted((x, FAULT_MARKS[name]) for name, x in at.items() if x >= 0)"),
-    ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
+    ("the delivery of a pull is the first record of any application that names the revision", "drivers.py", 'r.get("app") == ctx.app_name("app1") and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)', "argocd_events.names(r, revision) for r in read_jsonl(self.watchf)"),
     ("the watch is read once a second for the delivery moment of a pull", "drivers.py", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(0.25)", "within {DELIVERY_LIMIT} s: ArgoCD did not notice the change\")\n            ctx.clock.sleep(1)"),
     ("the ticks start at zero whatever the axis", "plot_samples.py", 'return [(x_min + (x_max - x_min) * k / n, f"{x_min + (x_max - x_min) * k / n:.{decimals}f}") for k in range(n + 1)]', 'return [(x_max * k / n, f"{x_max * k / n:.{decimals}f}") for k in range(n + 1)]'),
     ("the decimals of the ticks follow the end of the axis, not its length", "plot_samples.py", "decimals = 0 if x_max - x_min >= 10 else 1", "decimals = 0 if x_max >= 10 else 1"),
@@ -5178,9 +5178,9 @@ DEFECTS = [
     ("the texts of the marks are all on one row", "plot_samples.py", "return [(x, text, i % rows) for i, (x, text) in enumerate(shown)]", "return [(x, text, 0) for i, (x, text) in enumerate(shown)]"),
     ("a revert that needed no operation still waits for a Succeeded one", "observe.py", '(not operation or s.get("operationState", {}).get("phase") == "Succeeded")', '(s.get("operationState", {}).get("phase") == "Succeeded")'),
     ("a revert that needed no operation is not told so", "scenarios.py", "drv.settle(ctx, work, final_sha, base_tag, operation=runs)", "drv.settle(ctx, work, final_sha, base_tag, operation=True)"),
-    ("the pull driver does not pass on that no operation is needed", "drivers.py", 'observe.application(ctx, "app1-dev"), final_sha, operation)))', 'observe.application(ctx, "app1-dev"), final_sha)))'),
+    ("the pull driver does not pass on that no operation is needed", "drivers.py", 'observe.application(ctx, ctx.app_name("app1")), final_sha, operation)))', 'observe.application(ctx, ctx.app_name("app1")), final_sha)))'),
     ("the last state of the Application is kept under another name", "drivers.py", 'with open(ctx.path("applications-settled.json"), "w") as f:', 'with open(ctx.path("applications-settled-x.json"), "w") as f:'),
-    ("the last state of the Application keeps the managed fields", "drivers.py", 'json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)\n\n    def remove_hooks', 'json.dump(observe.application(ctx, "app1-dev"), f, indent=2)\n\n    def remove_hooks'),
+    ("the last state of the Application keeps the managed fields", "drivers.py", 'json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)\n\n    def remove_hooks', 'json.dump(observe.application(ctx, ctx.app_name("app1")), f, indent=2)\n\n    def remove_hooks'),
     ('a copy renames the image too', 'synthetic.py', 'WORD = re.compile(r"(?<!ghcr\\.io/triplom/)\\bapp1\\b")', 'WORD = re.compile(r"\\bapp1\\b")'),
     ('a hundred synthetic applications are accepted', 'synthetic.py', 'count > 99', 'count > 100'),
     ('a name of one digit is a synthetic name', 'synthetic.py', 'NAME_RE = re.compile(r"^synth-\\d{2}$")', 'NAME_RE = re.compile(r"^synth-\\d+$")'),
@@ -5209,6 +5209,24 @@ DEFECTS = [
     ('a cell with another number of applications is accepted', 'cell_tables.py', 'if got["applications"] != n:', 'if False:'),
     ('the table of the totals shows the last apply to all ready twice', 'cell_tables.py', 'totals.append([name, t, n, pm(iv["manual_action->all_ready"])', 'totals.append([name, t, n, pm(iv["apply_finished->all_ready"])'),
     ('a parameter that is a table is shown as it is', 'matrix_tables.py', 'value = ", ".join(f"{k}: {v}" for k, v in value.items()) if isinstance(value, dict) else value', 'value = value'),
+    ('the context names the cluster of dev whatever the environment', 'core.py', 'self.kubeconfig = os.path.join(self.kube_dir, f"{self.cluster}.kubeconfig")', 'self.kubeconfig = os.path.join(self.kube_dir, "dev-cluster.kubeconfig")'),
+    ('an environment that is not one is accepted', 'core.py', '        if env not in ENVIRONMENTS:', '        if False:'),
+    ('the Application of a run is always the one of dev', 'core.py', 'return f"{app}-{self.env}"', 'return f"{app}-dev"'),
+    ('the observers read the namespace of dev', 'observe.py', 'return f"{app}-{env or ctx.env}"', 'return f"{app}-{env or \'dev\'}"'),
+    ('the sampler reads the namespace of dev', 'sampler.py', 'observe.namespace(ctx, app, env), "get", "deployment"', 'f"{app}-dev", "get", "deployment"'),
+    ('the push bring-up creates the cluster of dev', 'drivers.py', '["kind/setup-kind.sh", "--timeout", "420", ctx.env]', '["kind/setup-kind.sh", "--timeout", "420", "dev"]'),
+    ('the push apply of the baseline names dev', 'drivers.py', '"--env", ctx.env, "--all"', '"--env", "dev", "--all"'),
+    ('the push publication names dev', 'drivers.py', '"--src-dir", ctx.kube_dir, ctx.env]', '"--src-dir", ctx.kube_dir, "dev"]'),
+    ('the push unpublish removes the file of dev', 'drivers.py', '"--remove", ctx.env]', '"--remove", "dev"]'),
+    ('the teardown removes the cluster of dev', 'drivers.py', '"teardown-kind.sh"), ctx.env])', '"teardown-kind.sh"), "dev"])'),
+    ('the pull bootstrap installs ArgoCD in dev', 'drivers.py', '"argocd/bootstrap.sh", ctx.env]', '"argocd/bootstrap.sh", "dev"]'),
+    ('the root application is started in dev', 'drivers.py', '"--timeout", "900", ctx.env]', '"--timeout", "900", "dev"]'),
+    ('the detection variant is set in dev', 'drivers.py', '"poll", ctx.env]', '"poll", "dev"]'),
+    ('the status of the detection is read in dev', 'drivers.py', '"--status", ctx.env]', '"--status", "dev"]'),
+    ('the watch is of dev', 'drivers.py', '"--env", ctx.env, "--out"', '"--env", "dev", "--out"'),
+    ('the baseline of pull is read from the Applications of dev', 'drivers.py', 'ctx.app_name(a)', 'f"{a}-dev"'),
+    ('a node container of another cluster is accepted', 'drivers.py', '        if not m or m.group(1) != ctx.cluster:', '        if not m:'),
+    ('the pre-flight asks for the Environment dev', 'drivers.py', 'e["name"] == ctx.env', 'e["name"] == "dev"'),
 ]
 
 
@@ -5275,7 +5293,7 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(make_ctx(self.tmp, env="prod").cluster, "prod-cluster")
 
     def test_the_observers_read_the_namespace_of_the_environment(self):
-        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps(deployment()), "") if "deployment" in a else Out(0, json.dumps({"items": []}), "")])
+        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps(deployment()), "") if a[a.index("get") + 1:a.index("get") + 3] == ["deployment", "app1"] else Out(0, json.dumps({"items": []}), "")])
         observe.dep_tag(ctx, "app1")
         observe.pod_uids(ctx, "app1")
         observe.snapshot(ctx, "app1")
@@ -5342,7 +5360,7 @@ class EnvironmentTests(unittest.TestCase):
 
         def route(a, c, e):
             cmd = " ".join(a)
-            if a[:2] == ["gh", "api"] and cmd.endswith("/environments"):
+            if a[:2] == ["gh", "api"] and "/environments" in cmd:
                 return Out(0, envs, "")
             if a[:2] == ["gh", "api"] and "actions/runners" in cmd:
                 return Out(0, "1" if "online" in cmd else "0", "")

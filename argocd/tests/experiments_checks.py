@@ -82,7 +82,7 @@ def push_repo(root):
 
 def constant(code, name):
     m = re.search(rf'^\s*{name}\s*=\s*(.+)$', code, re.M)
-    return m.group(1).strip() if m else ""
+    return re.sub(r"\s+#\s.*$", "", m.group(1)).strip() if m else ""
 
 
 def strip_comment_lines(text):
@@ -363,6 +363,11 @@ def check_experiments(root, res):
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("a driver names dev in a command", sub("experiments/xp/drivers.py", r'"argocd/bootstrap\.sh", ctx\.env\]', '"argocd/bootstrap.sh", "dev"]')),
+        ("a place bound to dev gives no reason", sub("experiments/xp/drivers.py", r"# dev: the job of deploy-apps, which applies to dev only", "# dev:")),
+        ("a scenario names the namespace of dev", sub("experiments/xp/scenarios.py", r"ns = ctx\.app_name\(APP\)", 'ns = f"{APP}-dev"')),
+        ("the context names the kubeconfig of dev", sub("experiments/xp/core.py", r'f"\{self\.cluster\}\.kubeconfig"', '"dev-cluster.kubeconfig"')),
+        ("a check names the cluster of dev", sub("experiments/xp/scenarios.py", r'f"no KIND cluster \{ctx\.cluster\} is left"', '"no KIND cluster dev-cluster is left"')),
         ("the runner forces a push", append("experiments/xp/gitops.py", '\nFORCED = ["git", "push", "--force"]\n')),
         ("the runner changes the kubectl context", append("experiments/xp/drivers.py", "\n# kubectl config use-context kind-dev-cluster\n")),
         ("the runner masks a failure", append("experiments/run.py", '\nMASK = "kind get clusters || true"\n')),

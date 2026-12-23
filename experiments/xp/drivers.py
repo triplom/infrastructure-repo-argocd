@@ -79,10 +79,10 @@ class Driver:
         return not re.search(r"^(dev|qa|prod)-cluster$", r.out, re.M)
 
     def teardown_cluster(self, ctx):
-        rc = self.logged(ctx, "teardown", ["bash", os.path.join(self.scripts_repo, "kind", "teardown-kind.sh"), "dev"])
+        rc = self.logged(ctx, "teardown", ["bash", os.path.join(self.scripts_repo, "kind", "teardown-kind.sh"), ctx.env])
         ctx.sh.run(["rm", "-rf", ctx.kube_dir])
         if rc != 0:
-            ctx.out("WARNING: could not remove dev-cluster", )
+            ctx.out(f"WARNING: could not remove {ctx.cluster}")
         return rc == 0
 
     # -- the interface of the scenarios
@@ -122,8 +122,8 @@ class Driver:
         loopback_kubeconfig(ctx.kubeconfig)
         with open(ctx.kubeconfig) as f:
             m = re.search(r"^current-context:\s*kind-((?:dev|qa|prod)-cluster)\s*$", f.read(), re.M)
-        if not m:
-            raise Refused(f"the kubeconfig {ctx.kubeconfig} is not the one of an experiment cluster: its current context is not kind-dev-cluster, kind-qa-cluster or kind-prod-cluster")
+        if not m or m.group(1) != ctx.cluster:
+            raise Refused(f"the kubeconfig {ctx.kubeconfig} is not the one of the cluster of this run: its current context is not kind-{ctx.cluster}")
         return f"{m.group(1)}-control-plane"
 
     def published_port(self, ctx, container):
@@ -235,11 +235,11 @@ class PushDriver(Driver):
     treatment = "push"
     github_repo = "triplom/infrastructure-repo"
     workflow = "deploy-apps.yaml"
-    log_job = "Apply to dev"
+    log_job = "Apply to dev"  # dev: the job of deploy-apps, which applies to dev only
     workflow_re = "deploy-apps"
     manual_action = "dispatch of deploy-apps on main"
     person_starts = True
-    empty_step = "1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed"
+    empty_step = "1. a throw-away {cluster} (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed"
 
     def __init__(self, gh, repo=REPO, push_repo=""):
         super().__init__(gh, repo, push_repo)
@@ -260,21 +260,21 @@ class PushDriver(Driver):
         settings = self.settings()
         with open(ctx.path("settings-before.json"), "w") as f:
             f.write(settings + "\n")
-        ctx.check("the Environment dev exists and has no required reviewer (the job needs nobody's approval)", lambda: [e for e in json.loads(settings) if e["name"] == "dev"][0]["reviewers"] == 0)
+        ctx.check(f"the Environment {ctx.env} exists and has no required reviewer (the job needs nobody's approval)", lambda: [e for e in json.loads(settings) if e["name"] == ctx.env][0]["reviewers"] == 0)
         active, idle = self.gh.workflows_idle(self.workflow, self.workflow_re)
         ctx.check("the workflow deploy-apps is active on main and none of its runs is in progress or queued", active and idle)
         ctx.check("no kubeconfig is published for the runner yet", self.published_empty())
         ctx.check("no KIND cluster dev-cluster, qa-cluster or prod-cluster exists", lambda: self.no_clusters(ctx))
 
     def up(self, ctx, work, base_sha):
-        ctx.step("1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner")
+        ctx.step(f"1. a throw-away {ctx.cluster} (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner")
         self.bring_up(ctx, work)
         base_tag = self.deploy_baseline(ctx, work, base_sha)
         self.connect(ctx)
         return base_tag
 
     def bring_up(self, ctx, work):
-        rc = self.logged(ctx, "setup-dev", ["kind/setup-kind.sh", "--timeout", "420", "dev"])
+        rc = self.logged(ctx, f"setup-{ctx.env}", ["kind/setup-kind.sh", "--timeout", "420", ctx.env])
         ctx.check("kind/setup-kind.sh creates the cluster (exit 0)", rc == 0)
         if rc != 0:
             raise Refused("the cluster could not be created")
@@ -284,16 +284,16 @@ class PushDriver(Driver):
         ctx.check("the pinned Gateway API CRDs are applied", rc == 0)
 
     def deploy_baseline(self, ctx, work, base_sha):
-        rc = self.logged(ctx, "apply-baseline", ["bash", os.path.join(self.push_repo, "scripts", "cd", "apply-env.sh"), "--env", "dev", "--all", "--kubeconfig", ctx.kubeconfig, "--rollout-timeout", "240", "--verify-registry"],
+        rc = self.logged(ctx, "apply-baseline", ["bash", os.path.join(self.push_repo, "scripts", "cd", "apply-env.sh"), "--env", ctx.env, "--all", "--kubeconfig", ctx.kubeconfig, "--rollout-timeout", "240", "--verify-registry"],
                          cwd=work.dir, timeout=900)
-        ctx.check("apply-env.sh applies the baseline (main as it is) to dev: exit 0", rc == 0)
+        ctx.check(f"apply-env.sh applies the baseline (main as it is) to {ctx.env}: exit 0", rc == 0)
         base_tag = work.overlay_tag("app1")
-        ctx.check(f"dev runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
         return base_tag
 
     def connect(self, ctx):
-        rc = self.logged(ctx, "publish", ["bash", "runner/publish-kubeconfigs.sh", "--src-dir", ctx.kube_dir, "dev"])
-        ctx.check("runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)", lambda: rc == 0 and oct(os.stat(os.path.join(PUBLISHED, "dev-cluster.kubeconfig")).st_mode & 0o777) == "0o640")
+        rc = self.logged(ctx, "publish", ["bash", "runner/publish-kubeconfigs.sh", "--src-dir", ctx.kube_dir, ctx.env])
+        ctx.check("runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)", lambda: rc == 0 and oct(os.stat(os.path.join(PUBLISHED, f"{ctx.cluster}.kubeconfig")).st_mode & 0o777) == "0o640")
 
     def begin_correction(self, ctx, work):
         """The action of a person: `deploy-apps` is run on main by hand, once. What is kept is the highest run id before the request."""
@@ -321,7 +321,7 @@ class PushDriver(Driver):
         r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", revision, *ctx.base_args, *apps, "--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run", r.rc == 0)
-        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}")
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}")
         ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready and all_ready are written", r.rc == 0)
 
     def collect_drift(self, ctx, work, app, ts_injected, run_id, conclusion):
@@ -379,7 +379,7 @@ class PushDriver(Driver):
         self.collect_fault(ctx, work, change_sha, run_id, ts_push, "failure")
         r = self.pe_call(ctx, "github", work.origin_main(), retry_run_id, "workflow_dispatch", "--events", "apply_finished")
         ctx.check("push_events.py reads apply_finished from the dispatched run", r.rc == 0)
-        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
         ctx.check("events.py cluster: the rollout of app1 is complete, its pods run the new image, ready and all_ready are written", r.rc == 0)
         return "failure"
 
@@ -388,7 +388,7 @@ class PushDriver(Driver):
         r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run", r.rc == 0)
-        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
         ctx.check("events.py cluster: the rollout of app1 is complete, its pods run the new image (--expect-image), ready and all_ready are written", r.rc == 0)
         return None
 
@@ -413,8 +413,8 @@ class PushDriver(Driver):
 
     def unpublish(self, ctx):
         if os.path.isdir(PUBLISHED):
-            if self.logged(ctx, "unpublish", ["bash", "runner/publish-kubeconfigs.sh", "--remove", "dev"]) != 0:
-                ctx.out("WARNING: could not unpublish the kubeconfig of dev (runner/publish-kubeconfigs.sh --remove dev)")
+            if self.logged(ctx, "unpublish", ["bash", "runner/publish-kubeconfigs.sh", "--remove", ctx.env]) != 0:
+                ctx.out(f"WARNING: could not unpublish the kubeconfig of {ctx.env} (runner/publish-kubeconfigs.sh --remove {ctx.env})")
 
     def down(self, ctx):
         self.unpublish(ctx)
@@ -433,7 +433,7 @@ class PullDriver(Driver):
     workflow_re = "ci-pipeline"
     variant = "poll"
     manual_action = "argocd/root.sh (the root application is started by hand)"
-    empty_step = "1. a throw-away dev-cluster (spec 002), ArgoCD (spec 004) and the Gateway API CRDs (spec 008, no platform); no root application is started, so ArgoCD follows nothing"
+    empty_step = "1. a throw-away {cluster} (spec 002), ArgoCD (spec 004) and the Gateway API CRDs (spec 008, no platform); no root application is started, so ArgoCD follows nothing"
 
     def __init__(self, gh, repo=REPO, push_repo=""):
         super().__init__(gh, repo, push_repo)
@@ -453,14 +453,14 @@ class PullDriver(Driver):
         ctx.check("no KIND cluster dev-cluster, qa-cluster or prod-cluster exists", lambda: self.no_clusters(ctx))
 
     def up(self, ctx, work, base_sha):
-        ctx.step("1. a throw-away dev-cluster (spec 002), ArgoCD (spec 004), the Gateway API CRDs (spec 008, no platform) and the root application (spec 005); ArgoCD follows main as it is")
+        ctx.step(f"1. a throw-away {ctx.cluster} (spec 002), ArgoCD (spec 004), the Gateway API CRDs (spec 008, no platform) and the root application (spec 005); ArgoCD follows main as it is")
         self.bring_up(ctx, work)
         return self.deploy_baseline(ctx, work, base_sha)
 
     def bring_up(self, ctx, work):
-        rc = self.logged(ctx, "setup-dev", ["kind/setup-kind.sh", "--timeout", "420", "dev"])
+        rc = self.logged(ctx, f"setup-{ctx.env}", ["kind/setup-kind.sh", "--timeout", "420", ctx.env])
         ctx.check("kind/setup-kind.sh creates the cluster (exit 0)", rc == 0)
-        rc = self.logged(ctx, "bootstrap", ["bash", "argocd/bootstrap.sh", "dev"]) if rc == 0 else 1
+        rc = self.logged(ctx, "bootstrap", ["bash", "argocd/bootstrap.sh", ctx.env]) if rc == 0 else 1
         ctx.check("argocd/bootstrap.sh installs ArgoCD (exit 0)", rc == 0)
         rc = self.logged(ctx, "no-platform", ["bash", "argocd/tests/fixtures/no-platform.sh", "--kubeconfig", ctx.kubeconfig]) if rc == 0 else 1
         ctx.check("the no-platform fixture installs the pinned Gateway API CRDs and the test-only HTTPRoute health (exit 0)", rc == 0)
@@ -476,7 +476,7 @@ class PullDriver(Driver):
         return self.root_revision
 
     def root(self, ctx):
-        rc = self.logged(ctx, "root", ["bash", "argocd/root.sh", "--revision", self.root_revision, "--values", "ci/order-values.yaml", "--no-grafana-secret", "--timeout", "900", "dev"], timeout=1500)
+        rc = self.logged(ctx, "root", ["bash", "argocd/root.sh", "--revision", self.root_revision, "--values", "ci/order-values.yaml", "--no-grafana-secret", "--timeout", "900", ctx.env], timeout=1500)
         ctx.check("argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)", rc == 0)
         return rc
 
@@ -485,23 +485,23 @@ class PullDriver(Driver):
             raise Refused("the root application did not converge")
         self.detection(ctx)
         for a in self.apps:
-            ctx.check(f"{a}-dev follows {base_sha[:7]} (main as it is): Synced, Healthy, operation Succeeded", lambda a=a: observe.converged(observe.application(ctx, f"{a}-dev"), base_sha))
+            ctx.check(f"{ctx.app_name(a)} follows {base_sha[:7]} (main as it is): Synced, Healthy, operation Succeeded", lambda a=a: observe.converged(observe.application(ctx, ctx.app_name(a)), base_sha))
         base_tag = work.overlay_tag("app1")
-        ctx.check(f"dev runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+        ctx.check(f"{ctx.env} runs the tag the overlay of main names: app1 {base_tag}", lambda: observe.dep_tag(ctx, "app1") == base_tag)
         with open(ctx.path("applications-before.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
         return base_tag
 
     def detection(self, ctx):
         if self.variant == "webhook":
-            rc = self.logged(ctx, "set-detection", ["bash", "argocd/set-detection.sh", "webhook", "dev"], env={"DETECTION_DNS_WAIT": "720"}, timeout=1500)
+            rc = self.logged(ctx, "set-detection", ["bash", "argocd/set-detection.sh", "webhook", ctx.env], env={"DETECTION_DNS_WAIT": "720"}, timeout=1500)
             ctx.check("argocd/set-detection.sh webhook deploys the relay and creates the GitHub webhook of its quick tunnel (exit 0)", rc == 0)
         else:
-            rc = self.logged(ctx, "set-detection", ["bash", "argocd/set-detection.sh", "poll", "dev"])
+            rc = self.logged(ctx, "set-detection", ["bash", "argocd/set-detection.sh", "poll", ctx.env])
             ctx.check("argocd/set-detection.sh poll records the variant: ArgoCD as installed, no webhook (exit 0)", rc == 0)
         if rc != 0:
             raise Refused("the detection variant could not be set")
-        r = ctx.sh.run(["bash", "argocd/set-detection.sh", "--status", "dev"], cwd=self.repo, env=tools_env(self.repo, ctx), timeout=300)
+        r = ctx.sh.run(["bash", "argocd/set-detection.sh", "--status", ctx.env], cwd=self.repo, env=tools_env(self.repo, ctx), timeout=300)
         with open(ctx.path("detection-status.json"), "w") as f:
             f.write(r.out)
         status = json.loads(r.out) if r.out.strip() else {}
@@ -531,14 +531,14 @@ class PullDriver(Driver):
 
     def begin(self, ctx, existing=True):
         self.watchf = ctx.path("watch.jsonl")
-        self.watch = ctx.sh.spawn([sys.executable, self.argoev, "watch", "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--out", self.watchf], ctx.path("watch.err"), ctx.path("watch.err"), env=tools_env(self.repo, ctx))
+        self.watch = ctx.sh.spawn([sys.executable, self.argoev, "watch", "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--out", self.watchf], ctx.path("watch.err"), ctx.path("watch.err"), env=tools_env(self.repo, ctx))
         if not existing:
             ctx.clock.sleep(5)
             return
 
         def watched():
             rows = read_jsonl(self.watchf)
-            return all(any(r.get("app") == f"{a}-dev" for r in rows) for a in self.apps)
+            return all(any(r.get("app") == ctx.app_name(a) for r in rows) for a in self.apps)
         ctx.check("the watch has a first record of every application before anything is changed", lambda: wait_until(ctx.clock, 60, watched))
 
     def stop_watch(self):
@@ -551,7 +551,7 @@ class PullDriver(Driver):
         the change, the commit itself."""
         t0, revision = ctx.clock.now(), change_sha
         if run_id is not None:
-            message = f"chore: update dev image tags to {change_sha} sources"
+            message = f"chore: update dev image tags to {change_sha} sources"  # dev: the commit message of the pipeline that tags the dev overlay
             revision = None
             while revision is None:
                 head = work.origin_main()
@@ -561,7 +561,7 @@ class PullDriver(Driver):
                     raise RuntimeError(f"no tag commit for {change_sha[:7]} on main within {DELIVERY_LIMIT} s: ArgoCD has nothing to follow")
                 else:
                     ctx.clock.sleep(2)
-        while not any(r.get("app") == "app1-dev" and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
+        while not any(r.get("app") == ctx.app_name("app1") and argocd_events.names(r, revision) for r in read_jsonl(self.watchf)):
             if ctx.clock.now() - t0 >= DELIVERY_LIMIT:
                 raise RuntimeError(f"no record of the watch names {revision[:7]} within {DELIVERY_LIMIT} s: ArgoCD did not notice the change")
             ctx.clock.sleep(0.25)
@@ -584,7 +584,7 @@ class PullDriver(Driver):
         ctx.clock.sleep(5)
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
         r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--app", "app1", "--allow-failed"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events --allow-failed: change_detected and apply_started, and apply_finished when the operation succeeded", r.rc == 0)
@@ -609,15 +609,15 @@ class PullDriver(Driver):
         ctx.check("the tag commit is a 40-character sha and the head of main", bool(c2) and work.origin_main() == c2)
         if not c2:
             raise Refused("no tag commit: ArgoCD has nothing to follow")
-        ctx.check(f"app1-dev follows the tag commit {c2[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)", lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), c2)))
+        ctx.check(f"{ctx.app_name('app1')} follows the tag commit {c2[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)", lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, ctx.app_name("app1")), c2)))
 
         def cluster():
-            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}").rc == 0
+            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}").rc == 0
         ctx.check("the pods of app1 run the new image and the rollout is complete: ready and all_ready are written (events.py cluster, within 2 minutes)", lambda: wait_until(ctx.clock, 120, cluster))
         ctx.clock.sleep(5)
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
         r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", c2, "--since", ts_push, *ctx.args, "--app", "app1"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events: change_detected (the first record that names the revision), apply_started and apply_finished", r.rc == 0)
@@ -625,21 +625,21 @@ class PullDriver(Driver):
         return c2
 
     def await_delivered(self, ctx, work, revision, new_tag):
-        ctx.check(f"app1-dev follows {revision[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)",
-                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), revision)))
+        ctx.check(f"{ctx.app_name('app1')} follows {revision[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)",
+                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, ctx.app_name("app1")), revision)))
 
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):
         ctx.check(f"every Application follows {revision[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)",
-                  lambda: wait_until(ctx.clock, 900, lambda: all(observe.converged(observe.application(ctx, f"{a}-dev"), revision) for a in self.apps)))
+                  lambda: wait_until(ctx.clock, 900, lambda: all(observe.converged(observe.application(ctx, ctx.app_name(a)), revision) for a in self.apps)))
         apps = [x for a in self.apps for x in ("--app", a)]
 
         def cluster():
-            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", "dev", *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}").rc == 0
+            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1')}").rc == 0
         ctx.check("every rollout is complete and app1 runs the baseline image: ready and all_ready are written (events.py cluster, within 2 minutes)", lambda: wait_until(ctx.clock, 120, cluster))
         ctx.clock.sleep(5)
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
         r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_action, "--created", *ctx.args, *apps], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events --created: the Applications were created after the action and watched from their creation; change_detected, apply_started and apply_finished", r.rc == 0)
@@ -649,7 +649,7 @@ class PullDriver(Driver):
         ctx.clock.sleep(5)
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, f"{app}-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)
         r = ctx.sh.run([sys.executable, self.argoev, "drift", "--watch", self.watchf, "--since", ts_injected, "--app", app, *ctx.args], timeout=300)
         ctx.out((r.out + r.err).strip())
         if r.rc == 3:
@@ -666,10 +666,10 @@ class PullDriver(Driver):
 
     def settle(self, ctx, work, final_sha, base_tag, operation=True):
         what = "operation Succeeded" if operation else "no operation pending (the change was never applied, so its revert needs none)"
-        ctx.check(f"app1-dev follows the head of main again ({final_sha[:7]}): Synced, Healthy, {what} (within 15 minutes)",
-                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, "app1-dev"), final_sha, operation)))
+        ctx.check(f"{ctx.app_name('app1')} follows the head of main again ({final_sha[:7]}): Synced, Healthy, {what} (within 15 minutes)",
+                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, ctx.app_name("app1")), final_sha, operation)))
         with open(ctx.path("applications-settled.json"), "w") as f:
-            json.dump(self._without_managed(observe.application(ctx, "app1-dev")), f, indent=2)
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
 
     def remove_hooks(self, ctx):
         rc = self.logged(ctx, "cleanup-hooks", ["bash", "argocd/set-detection.sh", "--cleanup-hooks", "--yes"])

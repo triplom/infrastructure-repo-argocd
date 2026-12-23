@@ -5,15 +5,20 @@ The reading functions take the context (its kubeconfig is an explicit file of th
 import json
 
 
-def dep_tag(ctx, app, env="dev"):
+def namespace(ctx, app, env=None):
+    """The namespace (and the Application) of `app`: in the environment of the run unless another is named."""
+    return f"{app}-{env or ctx.env}"
+
+
+def dep_tag(ctx, app, env=None):
     """The tag of the first container's image of the Deployment `app` in `<app>-<env>`."""
-    d = ctx.kubectl_json("-n", f"{app}-{env}", "get", "deployment", app)
+    d = ctx.kubectl_json("-n", namespace(ctx, app, env), "get", "deployment", app)
     return d["spec"]["template"]["spec"]["containers"][0]["image"].rsplit(":", 1)[-1]
 
 
-def pod_uids(ctx, app, env="dev"):
+def pod_uids(ctx, app, env=None):
     """The sorted UIDs of the pods of `<app>-<env>`, as one string: equal before and after means the application was not restarted."""
-    items = ctx.kubectl_json("-n", f"{app}-{env}", "get", "pods")["items"]
+    items = ctx.kubectl_json("-n", namespace(ctx, app, env), "get", "pods")["items"]
     return ",".join(sorted(p["metadata"]["uid"] for p in items))
 
 
@@ -37,16 +42,16 @@ KINDS = ("deployment", "service", "configmap", "httproute", "servicemonitor")
 NO_KIND = "the server doesn't have a resource type"
 
 
-def snapshot(ctx, app, env="dev"):
+def snapshot(ctx, app, env=None):
     """The objects of `<app>-<env>` that a change of the manifests would touch, as {"kind/name": {"uid", "version"}}: the version is the generation where the kind has one and the resourceVersion
     where not (a status write moves the resourceVersion of a Deployment and is no change). A kind the server does not have is left out; any other failure of kubectl is an error."""
     out = {}
     for kind in KINDS:
-        r = ctx.kubectl("-n", f"{app}-{env}", "get", kind, "-o", "json")
+        r = ctx.kubectl("-n", namespace(ctx, app, env), "get", kind, "-o", "json")
         if r.rc != 0:
             if NO_KIND in r.err:
                 continue
-            raise RuntimeError(f"kubectl get {kind} of {app}-{env} failed: {r.err.strip()[:200]}")
+            raise RuntimeError(f"kubectl get {kind} of {namespace(ctx, app, env)} failed: {r.err.strip()[:200]}")
         for item in json.loads(r.out)["items"]:
             meta = item["metadata"]
             version = f"generation {meta['generation']}" if "generation" in meta else f"resourceVersion {meta['resourceVersion']}"

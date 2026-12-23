@@ -81,7 +81,7 @@ def all_images(ctx, label):
 
 
 def emit(ctx, event, ts, detail, source="harness", app=None):
-    args = ["emit", *ctx.args, "--event", event, "--source", source, "--env", "dev", "--ts", ts, "--detail", json.dumps(detail)]
+    args = ["emit", *ctx.args, "--event", event, "--source", source, "--env", ctx.env, "--ts", ts, "--detail", json.dumps(detail)]
     if app:
         args += ["--app", app]
     r = ctx.events_py(*args)
@@ -145,7 +145,7 @@ def finish(ctx, drv, kube_before, n=7):
     drv.down(ctx)
     drv.post_checks(ctx)
     if not ctx.keep:
-        ctx.check("no KIND cluster dev-cluster is left", lambda: drv.no_clusters(ctx))
+        ctx.check(f"no KIND cluster {ctx.cluster} is left", lambda: drv.no_clusters(ctx))
     ctx.check("the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)", real_kube_sha() == kube_before)
     ctx.out(f"== run: {ctx.checks} checks, {ctx.failed} failed")
     return 0 if ctx.failed == 0 else 1
@@ -196,7 +196,7 @@ def run(ctx, drv, work, gh):
     change_sha = work.commit_change("app1", ctx.run_id, CHANGE_MESSAGE)
     ts_change = ctx.clock.utc_ms()
     ctx.save(CHANGE_SHA=change_sha)
-    r = ctx.events_py("emit", *ctx.args, "--event", "change_pushed", "--source", "harness", "--env", "dev", "--ts", ts_change, "--detail", json.dumps({"commit": change_sha}))
+    r = ctx.events_py("emit", *ctx.args, "--event", "change_pushed", "--source", "harness", "--env", ctx.env, "--ts", ts_change, "--detail", json.dumps({"commit": change_sha}))
     ctx.check("the change_pushed event is written", r.rc == 0)
     ctx.out(f"committed to main: {change_sha}")
     files, lines = work.numstat(change_sha)
@@ -208,7 +208,7 @@ def run(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the build made a new image of app1 (state built, not an existing tag)", lambda: image_state(ctx, "run-change")["state"] == "built")
     new_tag = work.overlay_tag("app1")
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])  # dev: the pipeline of the build writes the dev overlay
     if ctx.failed:
         raise RuntimeError("the change did not go through the pipeline")
 
@@ -240,11 +240,11 @@ def run(ctx, drv, work, gh):
     ctx.check("the run of the revert ended with the conclusion success", conclusion == "success")
     ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
     ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag)
-    ctx.check("dev runs the baseline image of app1 again", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+    ctx.check(f"{ctx.env} runs the baseline image of app1 again", lambda: observe.dep_tag(ctx, "app1") == base_tag)
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
     ctx.host_row("after-revert")
@@ -266,11 +266,11 @@ def rollback(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the build made a new image of app1 (state built, not an existing tag)", lambda: image_state(ctx, "run-change")["state"] == "built")
     new_tag = work.overlay_tag("app1")
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly two commits: the change and the pipeline's tag commit", lambda: work.commits_since(base_sha) == 2)
     ctx.append_csv("state.csv", f"new_tag_app1,{new_tag}")
     drv.await_delivered(ctx, work, work.origin_main(), new_tag)
-    ctx.check(f"dev runs the changed image of app1 ({new_tag}) with a complete rollout", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == new_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
+    ctx.check(f"{ctx.env} runs the changed image of app1 ({new_tag}) with a complete rollout", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == new_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
     if ctx.failed:
         raise RuntimeError("the change was not delivered: there is nothing to roll back")
     uids = {a: observe.pod_uids(ctx, a) for a in OTHERS}
@@ -295,7 +295,7 @@ def rollback(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
     ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     if ctx.failed:
         raise RuntimeError("the revert did not go through the pipeline")
@@ -318,7 +318,7 @@ def rollback(ctx, drv, work, gh):
     ctx.check("result.json is written and its class is converged (reached, no manual action)", result["class"] == "converged")
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag)
-    ctx.check("dev runs the baseline image of app1", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+    ctx.check(f"{ctx.env} runs the baseline image of app1", lambda: observe.dep_tag(ctx, "app1") == base_tag)
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
     return finish(ctx, drv, kube_before, 7)
@@ -433,12 +433,12 @@ def other_tag(ctx, work, base):
             return tag
         if r.rc != 1:
             raise RuntimeError(f"the registry could not say whether {APP}:{tag} exists (exit {r.rc}): {r.err.strip()[:200]}")
-    raise Refused(f"no dev tag of {APP} other than {base['tag']} in the history of main exists in the registry: `kubectl set image` has no image to set")
+    raise Refused(f"no dev tag of {APP} other than {base['tag']} in the history of main exists in the registry: `kubectl set image` has no image to set")  # dev: the history of the dev overlay
 
 
 def injection(ctx, work, kind, base):
     """The command a person types, as the arguments of kubectl, and a description of it."""
-    ns = f"{APP}-dev"
+    ns = ctx.app_name(APP)
     if kind == "scale":
         return ["-n", ns, "scale", f"deployment/{APP}", "--replicas=5"], "kubectl scale deployment/app1 --replicas=5"
     if kind == "edit":
@@ -456,7 +456,7 @@ def drift(ctx, drv, work, gh, kind):
         ctx.append_csv("state.csv", f"{k},{v}")
     observe_start(ctx, drv, what="the injection")
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before anything is injected")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before anything is injected")
     base = sampler.baseline(ctx, APP)
     ctx.out(f"baseline: replicas {base['replicas']}, image tag {base['tag']}, generation {base['generation']}")
     command, text = injection(ctx, work, kind, base)
@@ -535,14 +535,14 @@ def restore(ctx, drv, work, gh, change_sha, base_sha, base_tag, runs=True):
         ctx.check("the run of the revert ended with the conclusion success", conclusion == "success")
         ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
         ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-        ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+        ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
         ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     else:
         ctx.check("main holds the manifests of the baseline again (git diff of apps/ is empty)", lambda: work.sources_equal(base_sha, "apps"))
         ctx.check("main moved by exactly two commits: the invalid change and its revert", lambda: work.commits_since(base_sha) == 2)
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag, operation=runs)
-    ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
+    ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
 
@@ -574,10 +574,10 @@ def bad_image(ctx, drv, work, gh):
     ctx.append_csv("state.csv", f"bad_image_window_seconds,{BAD_IMAGE_WINDOW}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before the change")
     base = sampler.baseline(ctx, APP)
 
-    ctx.step("4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns")
+    ctx.step("4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns")  # dev: the overlay the bad release reaches
     change_sha = work.commit_change(APP, ctx.run_id, BAD_MESSAGE, defect=True)
     ts_change = ctx.clock.utc_ms()
     ctx.save(CHANGE_SHA=change_sha)
@@ -593,7 +593,7 @@ def bad_image(ctx, drv, work, gh):
     ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
     ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
     new_tag = work.overlay_tag(APP)
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)  # dev: the pipeline of the build writes the dev overlay
 
     ctx.step(f"6. one row per second for {BAD_IMAGE_WINDOW} s from the delivery moment; the run is looked at every {POLL_ROWS} rows without waiting for it")
     rows, finished = [], []
@@ -652,7 +652,7 @@ def invalid_manifest(ctx, drv, work, gh):
     ctx.append_csv("state.csv", f"invalid_manifest_window_seconds,{INVALID_MANIFEST_WINDOW}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev and the objects of app1-dev as they are before the commit")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} and the objects of {ctx.app_name('app1')} as they are before the commit")
     base = sampler.baseline(ctx, APP)
     before = observe.snapshot(ctx, APP)
     above = gh.latest_run_id(drv.workflow) if drv.person_starts else None
@@ -730,7 +730,7 @@ def api_outage(ctx, drv, work, gh):
         ctx.append_csv("state.csv", f"{k},{v}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before the change")
     sampler.baseline(ctx, APP)
 
     ctx.step("4. the change: a source change of app1 is committed to main; the runner records the time the transfer returns")
@@ -749,7 +749,7 @@ def api_outage(ctx, drv, work, gh):
     ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
     ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
     new_tag = work.overlay_tag(APP)
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)  # dev: the pipeline of the build writes the dev overlay
     ts_paused, container = drv.pause_cluster(ctx)
     ctx.save(PAUSED=container)
     emit(ctx, "outage_started", ts_paused, {"seconds": OUTAGE_SECONDS, "container": container})

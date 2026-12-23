@@ -7,12 +7,12 @@ import os
 import re
 
 from xp import synthetic
-from xp.core import Refused
+from xp.core import DEFAULT_ENV, Refused
 
 AUTHOR = ("experiment-runner", "experiment-runner@users.noreply.github.com")
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
 DEFECT_ANCHOR = "APP_NAME ="
-DEFECT = ('if os.environ.get("LOG_LEVEL") == "debug":\n'
+DEFECT = ('if os.environ.get("LOG_LEVEL") == "debug":\n'  # dev: the deliberate defect of 013c fails in the overlay that sets the level, which is the dev one
           '    logging.critical("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")\n'
           '    raise SystemExit(3)\n\n')
 BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*-scale$")
@@ -49,7 +49,7 @@ class Work:
         self.git("fetch", "-q", "origin", "main")
         return self.git("rev-parse", "origin/main")
 
-    def overlay_tag(self, app, env="dev"):
+    def overlay_tag(self, app, env=DEFAULT_ENV):
         """The newTag the overlay of `app` names on origin/main."""
         self.git("fetch", "-q", "origin", "main")
         text = self.git("show", f"origin/main:apps/{app}/overlays/{env}/kustomization.yaml")
@@ -165,7 +165,7 @@ class Work:
         self.git("fetch", "-q", "origin", "main")
         return self.run("diff", "--quiet", base, "origin/main", "--", path).rc == 0
 
-    def dev_tag_history(self, app, env="dev"):
+    def dev_tag_history(self, app, env=DEFAULT_ENV):
         """The tags the overlay of `app` in `env` named in the history of origin/main, the newest first, each once."""
         self.git("fetch", "-q", "origin", "main")
         path = f"apps/{app}/overlays/{env}/kustomization.yaml"
