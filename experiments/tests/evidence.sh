@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Evidence of the tests of the experiment runner (spec 013a, 013b and 013c, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
+# Evidence of the tests of the experiment runner (spec 013a to 013e, E1 to E3): the catalogue, every case of the runner's tests, the deliberate defects of the runner and of the repository and that each is
 # caught, from a clean committed tree. No cluster, no network, no GitHub.
 #
 #   experiments/tests/evidence.sh --out DIR
@@ -35,6 +35,8 @@ run() { # NAME LOGFILE COMMAND...: the exit code is recorded, the log kept
 run "matrix and document agree" matrix-check.log python3 "${REPO}/experiments/matrix_tables.py" --check
 run "runner tests" runner-tests.log python3 "${REPO}/experiments/tests/runner_test.py" --report "${OUT}/cases-runner.tsv"
 run "runner self-test" runner-selftest.log python3 "${REPO}/experiments/tests/runner_test.py" --self-test
+run "workflow-prs stub test" workflow-prs-test.log python3 "${REPO}/argocd/tests/workflow_prs_test.py"
+run "workflow-prs self-test" workflow-prs-selftest.log python3 "${REPO}/argocd/tests/workflow_prs_test.py" --self-test
 run "static checks" static-checks.log "${REPO}/argocd/tests/static-checks.sh"
 run "static checks self-test" static-selftest.log "${REPO}/argocd/tests/static-checks.sh" --self-test
 python3 "${REPO}/experiments/matrix_tables.py" --print >"${OUT}/catalogue.md"

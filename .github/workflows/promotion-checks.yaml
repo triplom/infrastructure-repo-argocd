@@ -59,3 +59,8 @@ jobs:
         run: |
           python3 argocd/tests/promotion_stub_test.py
           python3 argocd/tests/promotion_stub_test.py --self-test
+
+      - name: Stub test of workflow-prs.sh (the one repository setting a promotion pull request needs; fake gh) and proof that it fails when the script is defective
+        run: |
+          python3 argocd/tests/workflow_prs_test.py
+          python3 argocd/tests/workflow_prs_test.py --self-test

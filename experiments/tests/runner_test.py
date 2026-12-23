@@ -6488,8 +6488,11 @@ def code_copy(d):
         os.symlink(os.path.join(SRC_ROOT, link), os.path.join(d, link))
 
 
+COPY_TIMEOUT = 400  # seconds: the whole suite takes about 70 s alone and about 150 s with four copies at once
+
+
 def run_in_copy(d, *args):
-    return subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=900)
+    return subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=COPY_TIMEOUT)
 
 
 def try_defect(case):
@@ -6503,7 +6506,11 @@ def try_defect(case):
         if src.count(old) < 1:
             return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False
         write(path, src.replace(old, new, 1))
-        r = run_in_copy(d, "-f")
+        try:
+            r = run_in_copy(d, "-f")
+        except subprocess.TimeoutExpired:
+            print(f"note: with '{name}' the tests do not end (a wait that nothing bounds): caught by the time limit", file=sys.stderr)
+            return f"ok   self-test: '{name}' is caught", True
         if r.returncode == 0:
             return f"FAIL self-test: the tests did not catch '{name}'", False
         if any(x in r.stderr for x in ("ModuleNotFoundError", "ImportError", "SyntaxError", "IndentationError")):
