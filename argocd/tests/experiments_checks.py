@@ -189,12 +189,17 @@ def check_promotion(code, data, res):
     delete = method_source(gitw, "delete_promotion_branch")
     res.check(bool(delete) and "PROMO_BRANCH_RE.match(branch)" in delete and "Refused" in delete and '"--delete"' in delete, "only a promotion branch of a run (promo-<run id>) can be deleted from the repository, never main", "gitops.py delete_promotion_branch")
     pull = drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else ""
-    handoff, cleanup = method_source(pull, "promote_handoff"), method_source(pull, "promotion_cleanup")
-    merges = code_only(drv).count('"merge"')
-    ok = merges == 1 and '"--match-head-commit"' in handoff and "headRefName" in handoff and "baseRefName" in handoff and "isDraft" in handoff and '"merge"' in handoff and handoff.count("merge") >= 1
-    res.check(ok and not re.search(r'"pr",\s*"(close|edit|review|ready|reopen)"', drv), "the one merge of the runner is the one of the pull driver: the pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, at the commit that was looked at",
-              f"merge appears {merges} times; guards in promote_handoff {'--match-head-commit' in handoff}")
-    res.check(bool(cleanup) and "Refused" in cleanup and 'startswith("promote/")' in cleanup and cleanup.count('"DELETE"') == 1, "the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API", "drivers.py promotion_cleanup")
+    gh = gitw.split("class Gh", 1)[1] if "class Gh" in gitw else ""
+    handoff, find, cleanup = method_source(pull, "promote_handoff"), method_source(pull, "find_promotion_pr"), method_source(pull, "promotion_cleanup")
+    merge, delete_ref = method_source(gh, "merge_pr"), method_source(gh, "delete_ref")
+    merges = code_only(gitw).count('"merge"') + code_only(drv).count('"merge"')
+    looked_at = all(x in find for x in ("headRefName", "baseRefName", "isDraft", "self.promotion_head")) and "find_promotion_pr(" in handoff and "headRefOid" in handoff and "merge_pr(" in handoff
+    ok = merges == 1 and '"--match-head-commit"' in merge and '"merge"' in merge and looked_at
+    res.check(ok and not re.search(r'"pr",\s*"(close|edit|review|ready|reopen)"', code_only(gitw) + code_only(drv)), "the one merge of the runner is `Gh.merge_pr`, called by the pull driver for the one pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, not a draft, at the commit that was looked at",
+              f"merge appears {merges} times; --match-head-commit in merge_pr {'--match-head-commit' in merge}; the pull request is looked at {looked_at}")
+    deletes = code_only(gitw).count('"DELETE"') + code_only(drv).count('"DELETE"')
+    res.check(bool(cleanup) and "Refused" in cleanup and 'startswith("promote/")' in cleanup and "delete_ref(" in cleanup and deletes == 1 and '"DELETE"' in delete_ref,
+              "the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API", f"drivers.py promotion_cleanup; DELETE appears {deletes} times")
     msg = constant(scen, "LAG_MESSAGE")
     res.check(bool(msg) and not re.search(r"(?i)skip[ -]?ci", msg) and "update dev image tags" not in msg, "the message of the preparation neither skips CI nor imitates the tag commit of the pipeline's bot", f"LAG_MESSAGE {msg!r}")
     res.check("env=scenarios.environment(a.scenario)" in run and "def environment(" in scen and 'ENVIRONMENTS = {PROMOTION: "qa"}' in scen, "the context of a run takes the environment from the registry of the scenario (promotion runs on qa, every other scenario on dev)", "run.py must build the Ctx with env=scenarios.environment(a.scenario)")

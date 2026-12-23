@@ -13,7 +13,14 @@
       "scale-5": 2,
       "scale-10": 7
     },
-    "scale_ready_limit_seconds": 900
+    "scale_ready_limit_seconds": 900,
+    "promotion": {
+      "source": "dev",
+      "target": "qa",
+      "lag_app": "app2",
+      "lag_tag": "sha-9422a87",
+      "ready_limit_seconds": 900
+    }
   },
   "scenarios": [
     {
@@ -143,16 +150,16 @@
         "promotion"
       ],
       "sub_spec": "013e",
-      "stimulus": "`dev` to `qa` (and `qa` to `prod`, once, with the owner's approval of the Environment)",
+      "stimulus": "the applications of `dev` promoted to `qa` by the promotion workflow of the treatment, from a baseline in which `qa` lags one release behind `dev` for one application (the preparation: one commit of the runner); `qa` to `prod` is not a cell (its gate is the approval of the owner, `docs/promotion.md`)",
       "push": "`promote-apps` after the Environment gate: one job commits the target overlay and applies (`docs/cd.md`, push)",
       "pull": "a pull request that changes the target overlay only; ArgoCD applies it after the merge (`docs/promotion.md`)",
-      "recorded": "files and lines per promotion; manual actions"
+      "recorded": "the stages from the request to Ready (commit or merge, detection, apply); files and lines per promotion; manual actions"
     },
     {
       "ids": [
         "bootstrap"
       ],
-      "sub_spec": "013e",
+      "sub_spec": "013f",
       "stimulus": "an empty host: cluster, the delivery mechanism, platform, monitoring, applications",
       "push": "the sequence of the push specs 002 to 007 (`docs/kind-clusters.md`, `docs/runner.md`, push)",
       "pull": "the sequence of the pull specs 002 to 008 (`docs/kind-clusters.md`, `docs/argocd.md`)",

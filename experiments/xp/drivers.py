@@ -218,6 +218,52 @@ class Driver:
     def post_checks(self, ctx):
         pass
 
+    # -- the promotion (spec 013e)
+    promotion_workflow = ""
+    promotion_commits = 0
+    promotion_job = ""
+    promotion_inputs = None
+
+    def promotion_preflight(self, ctx):
+        """What the promotion needs besides the environment: its workflow is active and idle."""
+        raise NotImplementedError
+
+    def base_branch(self, ctx):
+        """The branch the preparation and the promotion go to: None is main (a treatment whose workflow commits to main), a name is a throw-away base branch of the run that main is never touched by."""
+        return None
+
+    def dispatch_promotion(self, ctx, ref, source, target, applications, extra=None):
+        """The action of a person: the promotion workflow is dispatched on `ref` with its inputs, once. Returns the id of the run the dispatch started; what is kept is the highest run id before it."""
+        above = self.gh.latest_run_id(self.promotion_workflow)
+        self.gh.dispatch(self.promotion_workflow, ref, {"source": source, "target": target, "applications": applications, **(extra or {})})
+        run_id = self.gh.find_dispatched(self.promotion_workflow, above)
+        ctx.check(f"the dispatch of {self.promotion_workflow} on {ref} started a run", run_id is not None)
+        if run_id is None:
+            raise RuntimeError("the dispatch started no run")
+        self.promotion_inputs = {"source": source, "target": target, "applications": applications}
+        self.promotion_job = f"Promote {applications} {source} to {target}"
+        ctx.save(PROMO_RUN=run_id)
+        return run_id
+
+    def promote_dispatch(self, ctx, work, branch, source, target, applications):
+        raise NotImplementedError
+
+    def promote_handoff(self, ctx, work, branch, run_id):
+        """What a person does after the dispatch, if anything (pull: the merge of the pull request); returns what the scenario records of it, {} when there is nothing."""
+        return {}
+
+    def promotion_checks(self, ctx, run_id):
+        pass
+
+    def promotion_commit(self, ctx, work, prep_sha, promo):
+        raise NotImplementedError
+
+    def collect_promotion(self, ctx, work, run_id, ts_action, promo, commit, app, tag):
+        raise NotImplementedError
+
+    def promotion_cleanup(self, ctx, work, branch, promo):
+        pass
+
     def down(self, ctx):
         raise NotImplementedError
 
@@ -323,6 +369,38 @@ class PushDriver(Driver):
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run", r.rc == 0)
         r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1', ctx.env)}")
         ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready and all_ready are written", r.rc == 0)
+
+    promotion_workflow = "promote-apps.yaml"
+    promotion_commits = 2
+
+    def promotion_preflight(self, ctx):
+        active, idle = self.gh.workflows_idle(self.promotion_workflow, r"promote-apps\.yaml$")
+        ctx.check("the workflow promote-apps is active on main and none of its runs is in progress or queued", active and idle)
+
+    def promote_dispatch(self, ctx, work, branch, source, target, applications):
+        """One manual action: the workflow on main; the Environment of the target is its gate (qa: main only, no reviewer)."""
+        return self.dispatch_promotion(ctx, "main", source, target, applications)
+
+    def promotion_checks(self, ctx, run_id):
+        jobs = self.gh.jobs(run_id)
+        ctx.check("the promotion job ran on the self-hosted runner", any(j["name"] == self.promotion_job and "self-hosted" in j.get("labels", []) for j in jobs))
+
+    def promotion_commit(self, ctx, work, prep_sha, promo):
+        """The one commit the job made on main above the preparation (the bot's)."""
+        shas = work.commits_after(prep_sha)
+        if len(shas) != 1:
+            raise RuntimeError(f"main holds {len(shas)} commits above the preparation, the promotion is one")
+        return shas[0]
+
+    def collect_promotion(self, ctx, work, run_id, ts_action, promo, commit, app, tag):
+        pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
+        given = self.promotion_inputs
+        r = ctx.sh.run([sys.executable, pe, "promotion", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--source", given["source"], "--env", ctx.env, "--app", app, "--applications", given["applications"],
+                        "--workflow-run", str(run_id)], timeout=300)
+        ctx.out((r.out + r.err).strip())
+        ctx.check("push_events.py promotion reads change_detected (the job starts), manifest_committed (PUSHED), apply_started (TARGET) and apply_finished (APPLIED) from the run", r.rc == 0)
+        r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", app, "--expect-image", f"ghcr.io/triplom/{app}:{tag}")
+        ctx.check(f"events.py cluster: the rollout of {app} is complete and its pods run the promoted image, ready and all_ready are written", r.rc == 0)
 
     def collect_drift(self, ctx, work, app, ts_injected, run_id, conclusion):
         if run_id is None:
@@ -645,6 +723,133 @@ class PullDriver(Driver):
         ctx.check("argocd_events.py events --created: the Applications were created after the action and watched from their creation; change_detected, apply_started and apply_finished", r.rc == 0)
         ctx.check("the watch has no gap", lambda: not any(r.get("gap") is True for r in read_jsonl(self.watchf)))
 
+    # -- the promotion (spec 013e): a pull request that the workflow opens and the runner merges
+    promotion_workflow = "promote.yaml"
+    promotion_commits = 3
+    promotion_head = ""
+    setting_before = None
+
+    def workflow_prs(self, ctx, *flags):
+        """The one repository setting a workflow needs to open a pull request, through scripts/promote/workflow-prs.sh."""
+        return ctx.sh.run(["bash", os.path.join(self.repo, "scripts", "promote", "workflow-prs.sh"), "--repo", self.github_repo, *flags], cwd=self.repo, env=tools_env(self.repo, ctx), timeout=120)
+
+    def promotion_preflight(self, ctx):
+        active, idle = self.gh.workflows_idle(self.promotion_workflow, r"promote\.yaml$")
+        ctx.check("the workflow promote is active on main and none of its runs is in progress or queued", active and idle)
+        r = self.workflow_prs(ctx, "--status")
+        with open(ctx.path("settings-before.json"), "w") as f:
+            f.write(r.out)
+        try:
+            state = json.loads(r.out)["can_approve_pull_request_reviews"] if r.rc == 0 else None
+        except (ValueError, KeyError):
+            state = None
+        ctx.check("the repository setting 'workflows may create pull requests' can be read (the run switches it ON for the dispatch only, and back to what it was)", isinstance(state, bool))
+        self.setting_before = state if isinstance(state, bool) else None
+
+    def base_branch(self, ctx):
+        """A throw-away branch of the run, `promo-<run id>`, a copy of main that carries the preparation; the root application of the cluster follows it, main is never touched."""
+        self.root_revision = f"promo-{ctx.run_id}"
+        return self.root_revision
+
+    def restore_setting(self, ctx):
+        """The setting is what it was before the run: switched back as soon as it is not needed (and by the abort). A setting that was ON already was never changed, so it is left as it is."""
+        state = ctx.state
+        if not state.get("SETTING_CHANGED"):
+            return True
+        r = self.workflow_prs(ctx, "--on" if state.get("SETTING_BEFORE") == "true" else "--off", "--yes")
+        if r.rc != 0:
+            ctx.out("WARNING: the repository setting could not be put back: run scripts/promote/workflow-prs.sh --repo " + self.github_repo + " --off --yes")
+            return False
+        ctx.save(SETTING_CHANGED="")
+        return True
+
+    def promote_dispatch(self, ctx, work, branch, source, target, applications):
+        """The first manual action: the setting is switched ON, the workflow is dispatched on the base branch of the run (a copy of main) with that branch as the one its pull request targets."""
+        if self.setting_before is None:
+            raise Refused("the pre-flight did not read the repository setting")
+        if self.setting_before is False:
+            r = self.workflow_prs(ctx, "--on", "--yes")
+            ctx.check("scripts/promote/workflow-prs.sh --on switches the setting ON (it is switched back as soon as the pull request exists)", r.rc == 0)
+            if r.rc != 0:
+                raise RuntimeError("the repository setting could not be switched on")
+            ctx.save(SETTING_BEFORE="false", SETTING_CHANGED="1")
+        run_id = self.dispatch_promotion(ctx, branch, source, target, applications, {"base_branch": branch})
+        slug = "all" if applications == "all" else applications.replace(",", "-")
+        self.promotion_head = f"promote/{target}-{slug}-{run_id}"
+        ctx.save(PROMO_HEAD=self.promotion_head)
+        return run_id
+
+    PR_LIMIT = 300
+    MERGE_LIMIT = 120
+
+    def find_promotion_pr(self, branch):
+        matches = [p for p in self.gh.open_prs(branch) if p["headRefName"] == self.promotion_head and p["baseRefName"] == branch and not p["isDraft"]]
+        if len(matches) > 1:
+            raise RuntimeError(f"{len(matches)} open pull requests have the head {self.promotion_head} and the base {branch}")
+        return matches[0] if matches else None
+
+    def promote_handoff(self, ctx, work, branch, run_id):
+        """The second manual action: the pull request that the run opened (its head is the branch of THIS dispatch, its base the base branch of the run, not a draft) is merged, once, at the commit that was
+        looked at, as soon as it exists; nothing else is merged. The setting is back to what it was before the merge."""
+        t0 = ctx.clock.now()
+        pr = self.find_promotion_pr(branch)
+        while pr is None:
+            status, conclusion = self.gh.run_status(run_id)
+            if status == "completed":
+                pr = self.find_promotion_pr(branch)
+                if pr is None:
+                    raise RuntimeError(f"the run {run_id} ended ({conclusion or 'no conclusion'}) and opened no pull request {self.promotion_head} into {branch}")
+            elif ctx.clock.now() - t0 >= self.PR_LIMIT:
+                raise RuntimeError(f"no pull request {self.promotion_head} into {branch} appeared within {self.PR_LIMIT} s")
+            else:
+                ctx.clock.sleep(2)
+                pr = self.find_promotion_pr(branch)
+        ctx.save(PROMO_PR=pr["number"])
+        self.restore_setting(ctx)
+        ts = ctx.clock.utc_ms()
+        self.gh.merge_pr(pr["number"], pr["headRefOid"])
+        t1 = ctx.clock.now()
+        view = self.gh.pr_view(pr["number"])
+        while view.get("state") != "MERGED":
+            if ctx.clock.now() - t1 >= self.MERGE_LIMIT:
+                raise RuntimeError(f"the pull request {pr['number']} is {view.get('state')} {self.MERGE_LIMIT} s after the merge was requested")
+            ctx.clock.sleep(2)
+            view = self.gh.pr_view(pr["number"])
+        return {"number": pr["number"], "head": pr["headRefName"], "head_sha": pr["headRefOid"], "commit": view["mergeCommit"]["oid"], "merged_at": E.from_github_ts(view["mergedAt"]),
+                "action": f"the merge of the pull request {pr['headRefName']} into {branch}", "ts": ts}
+
+    def promotion_commit(self, ctx, work, prep_sha, promo):
+        """The commit of the promotion is the head of the pull request (the merge is a commit of its own)."""
+        return promo["head_sha"]
+
+    def collect_promotion(self, ctx, work, run_id, ts_action, promo, commit, app, tag):
+        merge = promo["commit"]
+        r = ctx.events_py("emit", *ctx.args, "--event", "manifest_committed", "--source", "github-api", "--env", ctx.env, "--ts", promo["merged_at"],
+                          "--detail", json.dumps({"pull_request": promo["number"], "merge_commit": merge, "promotion_commit": commit}))
+        ctx.check("the manifest_committed event is written: the merge of the pull request (merged_at, whole seconds)", r.rc == 0)
+        ctx.check(f"{ctx.app_name(app)} follows the merge commit {merge[:7]}: Synced, Healthy, operation Succeeded (within 15 minutes)",
+                  lambda: wait_until(ctx.clock, 900, lambda: observe.converged(observe.application(ctx, ctx.app_name(app)), merge)))
+
+        def cluster():
+            return ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", app, "--expect-image", f"ghcr.io/triplom/{app}:{tag}").rc == 0
+        ctx.check(f"the pods of {app} run the promoted image and the rollout is complete: ready and all_ready are written (events.py cluster, within 2 minutes)", lambda: wait_until(ctx.clock, 120, cluster))
+        ctx.clock.sleep(5)
+        self.stop_watch()
+        with open(ctx.path("applications-after.json"), "w") as f:
+            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)
+        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", merge, "--since", ts_action, *ctx.args, "--env", ctx.env, "--app", app], timeout=300)
+        ctx.out(r.out.strip())
+        ctx.check("argocd_events.py events: change_detected (the first record that names the merge commit), apply_started and apply_finished", r.rc == 0)
+        ctx.check("the watch has no gap", lambda: not any(x.get("gap") is True for x in read_jsonl(self.watchf)))
+
+    def promotion_cleanup(self, ctx, work, branch, promo):
+        """The promotion branch of this run's dispatch (promote/...) is deleted; nothing else, and only through the API of the repository."""
+        head = self.promotion_head
+        if not head.startswith("promote/") or not re.fullmatch(r"promote/[A-Za-z0-9][A-Za-z0-9._-]*", head):
+            raise Refused(f"'{head}' is not the promotion branch of a run (promote/...): it is not deleted")
+        self.gh.delete_ref(head)
+        ctx.save(PROMO_HEAD="")
+
     def collect_drift(self, ctx, work, app, ts_injected, run_id, conclusion):
         ctx.clock.sleep(5)
         self.stop_watch()
@@ -680,6 +885,11 @@ class PullDriver(Driver):
         if self.variant == "webhook":
             self.remove_hooks(ctx)
             ctx.check("no webhook of the repository points at a quick tunnel any more", lambda: self.gh.quick_tunnel_hooks() == 0)
+        if self.setting_before is not None:
+            r = self.workflow_prs(ctx, "--status")
+            with open(ctx.path("settings-after.json"), "w") as f:
+                f.write(r.out)
+            ctx.check("the repository setting 'workflows may create pull requests' is as it was before the run", lambda: read_text(ctx.path("settings-before.json")) == read_text(ctx.path("settings-after.json")))
 
     def down(self, ctx):
         self.stop_watch()
@@ -688,9 +898,22 @@ class PullDriver(Driver):
             return
         self.teardown_cluster(ctx)
 
+    def abort_promotion(self, ctx):
+        """What a promotion run may have left on GitHub: the repository setting (put back to the state the run recorded) and the promotion branch of its dispatch."""
+        state = ctx.load_state()
+        self.restore_setting(ctx)
+        if state.get("PROMO_HEAD"):
+            self.promotion_head = state["PROMO_HEAD"]
+            try:
+                self.promotion_cleanup(ctx, None, None, None)
+                ctx.out(f"abort: the promotion branch {state['PROMO_HEAD']} is deleted")
+            except (RuntimeError, Refused) as x:
+                ctx.out(f"abort: the promotion branch {state['PROMO_HEAD']} could not be deleted (perhaps it is gone): {x}")
+
     def abort(self, ctx):
         self.unpause_node(ctx)
         self.stop_watch()
+        self.abort_promotion(ctx)
         self.remove_hooks(ctx)
         self.teardown_cluster(ctx)
 

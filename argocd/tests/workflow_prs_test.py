@@ -158,24 +158,26 @@ class WorkflowPrs(unittest.TestCase):
             self.run_script("--repo", SLUG, *args)
         for call in self.calls():
             self.assertRegex(call, r"^api( -X PUT)? repos/o/r/actions/permissions/workflow( -F can_approve_pull_request_reviews=(true|false))?$")
-        script = read(SCRIPT)
-        self.assertNotIn("default_workflow_permissions", script.replace('"default_workflow_permissions"', ""))
+        code = "\n".join(l for l in read(SCRIPT).splitlines() if not l.lstrip().startswith("#"))
+        self.assertNotIn("default_workflow_permissions", code)
         for word in ("branches/", "protection", "--force", "git push"):
-            self.assertNotIn(word, script)
+            self.assertNotIn(word, code)
 
 
 def mutations():
     """One defect at a time in a copy of the script: (name, old, new). The self-test requires the tests to fail for each."""
     return [
-        ("the script changes without --yes", 'if [ "${MODE}" != status ] && [ "${YES}" != 1 ]; then', 'if false; then'),
-        ("the script sets a field it must not", "-F can_approve_pull_request_reviews=${WANT}", "-F can_approve_pull_request_reviews=${WANT} -F default_workflow_permissions=write"),
-        ("the script sets the setting again when it is as wanted", 'if [ "${NOW}" = "${WANT}" ]; then', 'if false; then'),
-        ("the script does not read the state after the change", 'AFTER="$(read_state)"', 'AFTER="${WANT}"'),
-        ("the script leaves the setting on when it cannot confirm it", 'if [ "${WANT}" = true ]; then put false || true; fi', ':'),
-        ("the script accepts a repository that is not OWNER/NAME", r'[[ "${REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]', 'true'),
+        ("the script changes without --yes", 'if [ "${MODE}" != status ] && [ "${YES}" != 1 ]; then die', 'if false; then die'),
+        ("the script sets a field it must not", '-F "can_approve_pull_request_reviews=$1" >/dev/null', '-F "can_approve_pull_request_reviews=$1" -F default_workflow_permissions=write >/dev/null'),
+        ("the script sets the setting again when it is as wanted", 'if [ "${NOW}" != "${WANT}" ]; then', 'if true; then'),
+        ("the script does not read the state after the change", '    AFTER="$(read_state || echo unknown)"\n', '    AFTER="${WANT}"\n'),
+        ("the script leaves the setting on when it cannot confirm it", 'if [ "${WANT}" = true ]; then put false || echo "WARNING: the setting of ${REPO} may be ON: switch it off with --off --yes" >&2; fi\n      die 1 "the change', 'die 1 "the change'),
+        ("the script accepts a repository that is not OWNER/NAME", '[[ "${REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die 2 "--repo must be OWNER/NAME"', 'true'),
         ("the script ignores a failed read", 'NOW="$(read_state)" || die 1 "the setting of ${REPO} could not be read"', 'NOW="$(read_state)" || NOW=false'),
-        ("the script does not name the repository", "repos/${REPO}/actions/permissions/workflow", "repos/{owner}/{repo}/actions/permissions/workflow"),
-        ("the script accepts two modes", '[ -z "${MODE}" ] || die 2 "choose one of --status, --on and --off"', ':'),
+        ("the script does not name the repository", 'json="$(gh api "repos/${REPO}/actions/permissions/workflow")"', 'json="$(gh api "repos/{owner}/{repo}/actions/permissions/workflow")"'),
+        ("the script accepts two modes", '      [ -z "${MODE}" ] || die 2 "choose one of --status, --on and --off"\n', ''),
+        ("the file of --out holds something else", 'printf \'%s\\n\' "${LINE}" >"${OUT}"', ': >"${OUT}"'),
+        ("a status changes the setting", 'if [ "${MODE}" != status ]; then\n  WANT=false', 'if true; then\n  WANT=false'),
     ]
 
 
