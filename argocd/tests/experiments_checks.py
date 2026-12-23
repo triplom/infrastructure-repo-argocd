@@ -403,6 +403,7 @@ def check_experiments(root, res):
 
     # 5. the workflow runs the tests
     wf = strip_comment_lines(read(root, WORKFLOW_FILE))
+    res.check(re.search(r"pip\" install [^\n]*\"Pillow==\d+\.\d+\.\d+\"", wf) is not None, "the workflow experiments-checks.yaml installs a pinned Pillow (the tests that draw the figures are skipped without it, and their defects are not caught)", f"{WORKFLOW_FILE} must install Pillow==<version> before the tests")
     res.check("experiments/tests/runner_test.py" in wf and "--self-test" in wf and "argocd/tests/static-checks.sh" in wf, "the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks", f"{WORKFLOW_FILE} must run runner_test.py, --self-test and static-checks.sh")
 
 
@@ -445,6 +446,8 @@ def mutations(sub, append, create):
         ("a field of the result is not described", sub(DOC, r"`lines_changed`", "`lines`", 0)),
         ("an outcome class is not defined", sub(DOC, r"false-success", "false-win", 0)),
         ("the workflow does not run the self-test", sub(WORKFLOW_FILE, r"--self-test", "--list", 0)),
+        ("the workflow does not install Pillow", sub(WORKFLOW_FILE, r"\"Pillow==12\.1\.1\"", "tqdm")),
+        ("the workflow installs an unpinned Pillow", sub(WORKFLOW_FILE, r"Pillow==12\.1\.1", "Pillow")),
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"argocd/tests/static-checks\.sh", "argocd/tests/none.sh", 0)),
         ("the sampler names a treatment", append("experiments/xp/sampler.py", '\nT = "push"\n')),
         ("the sampler calls kubectl without a kubeconfig", append("experiments/xp/sampler.py", '\nBARE = ["kubectl", "get", "pods"]\n')),

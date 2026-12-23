@@ -5689,10 +5689,17 @@ class EnvironmentTests(unittest.TestCase):
                 self.assertEqual(args[args.index("--env") + 1], "qa", treatment)
 
     def test_the_abort_of_both_drivers_removes_the_cluster_and_the_file_of_the_environment_of_the_run(self):
-        ctx = self.ctx("push")
-        self.push(ctx).abort(ctx)
-        self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
-        self.assertEqual(self.where_dev(ctx), [])
+        pub = os.path.join(self.tmp, "published")
+        os.makedirs(pub)
+        old, drivers.PUBLISHED = drivers.PUBLISHED, pub
+        try:
+            ctx = self.ctx("push")
+            self.push(ctx).abort(ctx)
+            self.assertTrue(ctx.sh.seen("publish-kubeconfigs.sh", "--remove", "qa"))
+            self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
+            self.assertEqual(self.where_dev(ctx), [])
+        finally:
+            drivers.PUBLISHED = old
         ctx = self.ctx("pull-polling")
         self.pull(ctx).abort(ctx)
         self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
