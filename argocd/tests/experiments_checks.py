@@ -161,7 +161,12 @@ def dev_literals(text):
 
 
 def check_environment(code, res):
-    bad = [f"{f}:{line} {text!r}" for f in sorted(code) for line, text in dev_literals(code[f])]
+    bad = []
+    for f in sorted(code):
+        try:
+            bad += [f"{f}:{line} {text!r}" for line, text in dev_literals(code[f])]
+        except SyntaxError as x:
+            bad.append(f"{f}:{x.lineno} does not parse ({x.msg})")
     res.check(not bad, "no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)",
               f"{len(bad)} place(s) name dev without a reason, the first: {bad[:4]}")
 
@@ -481,7 +486,7 @@ def mutations(sub, append, create):
         ("the stimulus writes before it checks the paths", sub("experiments/xp/gitops.py", r"bad = sorted\(p for p in files if not synthetic\.is_synthetic_path\(p\)\)", "bad = []")),
         ("the cell of the scales that is not run is lost", sub(MATRIX, r'("recorded": "the request to the last[^\n]*"),\s*"not_run": \[\s*"pull-webhook"\s*\],\s*"not_run_reason": "[^"]*"', r"\1")),
         ("the pull driver does not add the synthetic applications to the list", sub("experiments/xp/drivers.py", r"return \{synthetic\.APPS_LIST: synthetic\.add_apps\(", "return {synthetic.APPS_LIST: (")),
-        ("the stimulus of push goes to a branch", sub("experiments/xp/drivers.py", r"(class PushDriver\(Driver\):\n)", r"\1    def stimulus_branch(self, ctx):\n        return f\"{ctx.run_id}-scale\"\n\n")),
+        ("the stimulus of push goes to a branch", sub("experiments/xp/drivers.py", r"(class PushDriver\(Driver\):\n)", r"\1    def stimulus_branch(self, ctx):\n        return f'{ctx.run_id}-scale'\n\n")),
         ("the stimulus of pull goes to main", sub("experiments/xp/drivers.py", r'self\.root_revision = f"\{ctx\.run_id\}-scale"', 'self.root_revision = "main"')),
         ("a scale scenario does not delete its branch", sub("experiments/xp/scenarios.py", r"        work\.delete_branch\(branch\)\n", "")),
         ("any branch can be deleted", sub("experiments/xp/gitops.py", r"(def delete_branch\(self, branch\):\n.*?\n)        if not BRANCH_RE\.match\(branch\) or \"\.\.\" in branch:", r"\1        if False:")),
@@ -516,4 +521,5 @@ def mutations(sub, append, create):
         ("the message of the preparation skips CI", sub("experiments/xp/scenarios.py", r'^LAG_MESSAGE = "test\(013e\)', 'LAG_MESSAGE = "chore: skip-ci test(013e)')),
         ("the message of the preparation imitates the bot's", sub("experiments/xp/scenarios.py", r'^LAG_MESSAGE = "test\(013e\)', 'LAG_MESSAGE = "chore: update dev image tags to x test(013e)')),
         ("run.py builds the context without the environment of the scenario", sub("experiments/run.py", r", env=scenarios\.environment\(a\.scenario\)\)", ")")),
+        ("a module of the runner does not parse", append("experiments/xp/drivers.py", "\ndef (:\n")),
     ]
