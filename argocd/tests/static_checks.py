@@ -198,7 +198,7 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "Makefile", "README.md"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "specs/013d-scale/evidence/real/tables.md", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
             if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))

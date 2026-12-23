@@ -7,7 +7,13 @@
     "invalid_manifest_window_seconds": 420,
     "quiet_seconds": 60,
     "outage_seconds": 60,
-    "outage_recovery_seconds": 300
+    "outage_recovery_seconds": 300,
+    "scale_synthetic": {
+      "scale-3": 0,
+      "scale-5": 2,
+      "scale-10": 7
+    },
+    "scale_ready_limit_seconds": 900
   },
   "scenarios": [
     {
@@ -123,10 +129,14 @@
         "scale-10"
       ],
       "sub_spec": "013d",
-      "stimulus": "the first deploy of N applications (the three real ones, and synthetic copies for 5 and 10)",
-      "push": "one apply of `--all`, applications in sequence (`docs/cd.md`, push)",
-      "pull": "the controller syncs the Applications, in parallel where the waves allow (`docs/argocd.md`)",
-      "recorded": "time to all Ready; the work of the delivery mechanism over the interval"
+      "stimulus": "the first deploy of N applications on an empty dev cluster: the three real ones, and for 5 and 10 two and seven synthetic copies of `app1` (`synth-01`...), committed before the request: push to `main`, reverted after it; pull to a throw-away branch of the run that the root application follows (with their entries in the list `apps:` of `root-app/values.yaml`), deleted after it",
+      "push": "one dispatch of `deploy-apps` that applies `--all` (`docs/cd.md`, push); observed in 013d (tables of the pull repository, specs/013d-scale/evidence/real/tables.md, one run a cell): the apply of all the applications took 6.8, 9.8 and 13.5 s for 3, 5 and 10 applications and finished within 3 s of each other, the last pod became Ready 27 to 53 s later, and the request to the last Ready took 191 to 243 s, most of it the stages of the run before the apply, which do not depend on N",
+      "pull": "the root application renders one child per entry of the list `apps:` (`docs/argocd.md`, \"The root application\") and the controller syncs the children in parallel, with the 10 operation processors it has by default; observed in 013d (`specs/013d-scale/evidence/real/tables.md`, one run a cell): the first child finished its apply 2 s after `apply_started` in every cell, the last 2, 3 and 8 s after it for 3, 5 and 10 applications, the last pod became Ready 16 to 38 s after that, and the request to the last Ready took 116, 65 and 100 s; whether the operation processors limit anything at 10 is not shown by one run",
+      "recorded": "the request to the last `all_ready` (T_total(N)), when each application finished its apply and became Ready and how spread out those events are, the files and lines of the stimulus commit",
+      "not_run": [
+        "pull-webhook"
+      ],
+      "not_run_reason": "hypothesis, no run tests it: the relay sends a refresh when a push reaches Git (docs/detection.md); the first deploy of N applications detects nothing, so pull-webhook would behave as pull-polling"
     },
     {
       "ids": [

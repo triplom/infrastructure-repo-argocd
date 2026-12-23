@@ -1,0 +1,1 @@
+metrics are not installed in the throw-away cluster

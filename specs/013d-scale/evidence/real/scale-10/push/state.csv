@@ -1,0 +1,8 @@
+what,value
+base_commit,3c4e1fd108d4d62edd6b6a9784194824f3fd813f
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+scale_applications,10
+stimulus_commit,1da757f7b2a5ae62537293c8552c222f8f2f6667
+stimulus_branch,main
+revert_commit,9f1414c9b30c9abf8995633666859fdad926d367

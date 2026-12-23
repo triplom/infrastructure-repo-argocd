@@ -14,6 +14,10 @@ different a person corrects it, when the treatment has an action for that. Nothi
 and the old one keeps serving; the Deployment is sampled for a window and the report of the mechanism is read afterwards. `invalid_manifest` (013c): a manifest that the API server refuses; nothing
 may change in the cluster. `api_outage` (013c): the control plane of the cluster is paused when the treatment starts to deliver an ordinary change.
 
+`first_deploy` with `synthetic_apps` (013d, the scenarios scale-3, scale-5 and scale-10): the first deploy of 3, 5 or 10 applications; the extra applications are synthetic copies of app1 that the
+stimulus commits before the person acts, to main (push: its workflow runs on main only) or to a branch of the run (pull: the root application follows a revision), and that the same run takes away
+again: a revert on main, or the deletion of the branch.
+
 The stages (`preflight`, `start`, `record_state`, `observe_start`, `finish`) are the only place the scenarios get their environment from.
 """
 import functools
@@ -21,7 +25,7 @@ import json
 import os
 import tempfile
 
-from xp import observe, results, sampler
+from xp import observe, results, sampler, synthetic
 from xp.core import E, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
 
 NAME = "incremental-change"
@@ -30,6 +34,8 @@ FIRST_DEPLOY = "first-deploy"
 BAD_IMAGE = "bad-image"
 INVALID_MANIFEST = "invalid-manifest"
 API_OUTAGE = "api-outage"
+SCALE_SYNTHETIC = {"scale-3": 0, "scale-5": 2, "scale-10": 7}
+SCALE_READY_LIMIT = 900
 DRIFT_KINDS = ("scale", "edit", "delete")
 DRIFT_WINDOW = 240
 DRIFT_LIMIT = 300
@@ -43,6 +49,7 @@ APP = "app1"
 CHANGE_MESSAGE = "test(013a): a source change of app1 for the timing events of the incremental-change scenario (the same run reverts it)"
 BAD_MESSAGE = "test(013c): a bad release of app1 that does not start with LOG_LEVEL=debug (the same run reverts it)"
 INVALID_MESSAGE = "test(013c): an invalid imagePullPolicy in the base Deployment of app1 (the same run reverts it)"
+SCALE_MESSAGE = "test(013d): {n} synthetic applications, copies of app1, for the first deploy of {total} applications (the same run takes them away again)"
 OTHERS = ("app2", "php-web-app")
 ALL_APPS = ("app1", "app2", "php-web-app")
 
@@ -317,16 +324,22 @@ def rollback(ctx, drv, work, gh):
     return finish(ctx, drv, kube_before, 7)
 
 
-def first_deploy(ctx, drv, work, gh):
-    """The scenario `first-deploy`: no application exists; a person deploys them. The class is needs-action by construction: the data are the time and the action."""
+def first_deploy(ctx, drv, work, gh, scenario=FIRST_DEPLOY, synthetic_apps=0):
+    """The scenario `first-deploy`: no application exists; a person deploys them. The class is needs-action by construction: the data are the time and the action.
+    With `synthetic_apps` (the scale scenarios of 013d) the stimulus commits that many synthetic applications to main first, and the run reverts them at the end."""
     kube_before = preflight(ctx, drv, work)
     base_sha, base_tag = start(ctx, drv, work, baseline=False)
     record_state(ctx, drv, work, base_sha, base_tag)
     observe_start(ctx, drv, what="the first deploy", existing=False)
 
+    change_sha, branch, files, lines = None, None, 0, 0
+    if synthetic_apps:
+        change_sha, branch, files, lines = stimulus_synthetic(ctx, drv, work, base_sha, synthetic_apps)
+    revision = change_sha or base_sha
+
     ctx.step("3. the first deploy: a person deploys the applications; the runner records the time before the request is sent")
     ts_action = ctx.clock.utc_ms()
-    run_id = drv.first_deploy(ctx, work, base_sha)
+    run_id = drv.first_deploy(ctx, work, revision)
     emit(ctx, "manual_action", ts_action, {"action": drv.manual_action})
     ctx.out(f"the action: {drv.manual_action}")
 
@@ -338,25 +351,75 @@ def first_deploy(ctx, drv, work, gh):
         ctx.check("the run ended with the conclusion success", conclusion == "success")
         drv.run_checks(ctx, run_id)
         ctx.check("the run built nothing: every image is reused (the images of main exist)", lambda: all(i["state"] == "reused" for i in all_images(ctx, "run-first-deploy")))
-    ctx.check("main is where it was: the first deploy commits nothing", lambda: work.commits_since(base_sha) == 0)
+    if change_sha is None:
+        ctx.check("main is where it was: the first deploy commits nothing", lambda: work.commits_since(base_sha) == 0)
+    elif branch is None:
+        ctx.check("main moved by exactly one commit: the synthetic applications; the action commits nothing", lambda: work.commits_since(base_sha) == 1)
+    else:
+        ctx.check("main is where it was and the branch holds exactly the one commit of the synthetic applications; the action commits nothing", lambda: work.commits_since(base_sha) == 0 and work.commits_since(base_sha, branch) == 1)
     if ctx.failed:
         raise RuntimeError("the first deploy did not go as a first deploy must")
 
     ctx.step("5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered")
     failed_before = ctx.failed
-    drv.collect_first_deploy(ctx, work, base_sha, run_id, ts_action)
+    drv.collect_first_deploy(ctx, work, revision, run_id, ts_action)
     r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
     ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
     validate_events(ctx)
     tabulate(ctx)
     ctx.host_row("after-sync")
+    if scenario in SCALE_SYNTHETIC and event_ts(ctx, "all_ready"):
+        took = seconds_between(ts_action, event_ts(ctx, "all_ready"))
+        ctx.check(f"every application of the scale was Ready {SCALE_READY_LIMIT} s after the request at the latest (it was {took} s)", took <= SCALE_READY_LIMIT)
     reached = ctx.failed == failed_before and observe.dep_tag(ctx, "app1") == base_tag
     if ctx.failed:
         raise RuntimeError("the events of the first deploy are not usable")
-    result = results.make(ctx.run_id, FIRST_DEPLOY, ctx.treatment, drv.reported(ctx, conclusion), reached, False, None, [{"action": drv.manual_action, "ts": ts_action}], 0, 0)
+    result = results.make(ctx.run_id, scenario, ctx.treatment, drv.reported(ctx, conclusion), reached, False, None, [{"action": drv.manual_action, "ts": ts_action}], files, lines)
     results.write(ctx.path("result.json"), result)
     ctx.check("result.json is written and its class is needs-action (reached after the action of a person)", result["class"] == "needs-action")
-    return finish(ctx, drv, kube_before, 6)
+    n = 6
+    if change_sha is not None and branch is None:
+        ctx.step("6. the synthetic applications are reverted (git revert): main holds what it held before; the cluster is removed right after")
+        revert_sha = work.revert(change_sha)
+        ctx.save(REVERT_SHA=revert_sha)
+        ctx.append_csv("state.csv", f"revert_commit,{revert_sha}")
+        ctx.check("main moved by exactly two commits: the synthetic applications and their revert", lambda: work.commits_since(base_sha) == 2)
+        ctx.check("main holds the manifests of the baseline again (git diff of apps/ and root-app/ is empty)", lambda: work.sources_equal(base_sha, "apps") and work.sources_equal(base_sha, "root-app"))
+        n = 7
+    elif change_sha is not None:
+        ctx.step("6. the branch of the synthetic applications is deleted: main was never touched; the cluster is removed right after")
+        work.delete_branch(branch)
+        ctx.save(BRANCH_DELETED=1)
+        ctx.check("the branch is deleted and main holds the manifests of the baseline", lambda: work.branch_head(branch) is None and work.commits_since(base_sha) == 0 and work.sources_equal(base_sha, "apps") and work.sources_equal(base_sha, "root-app"))
+        n = 7
+    return finish(ctx, drv, kube_before, n)
+
+
+def stimulus_synthetic(ctx, drv, work, base_sha, count):
+    """The synthetic applications of a scale, as ONE commit on main or on the branch of the run that the driver names; returns (its sha, the branch or None, files touched, lines changed). Nothing
+    the push pipeline watches is touched."""
+    names = synthetic.names(count)
+    branch = drv.stimulus_branch(ctx)
+    where = "main" if branch is None else f"the branch {branch}, which no workflow watches and main does not hold"
+    ctx.step(f"2b. the stimulus: {count} synthetic applications ({', '.join(names)}), copies of app1, committed to {where} before the person acts")
+    extra = drv.scale_files(ctx, work, names)
+    source = work.app_source("app1")
+    generated = {}
+    for name in names:
+        generated.update(synthetic.generate(source, name))
+    change_sha = work.commit_synthetic({**generated, **extra}, SCALE_MESSAGE.format(n=count, total=count + len(ALL_APPS)), branch)
+    ctx.save(CHANGE_SHA=change_sha, CHANGE_RUNS=0, CHANGE_BRANCH=branch or "main")
+    ctx.append_csv("state.csv", f"scale_applications,{len(drv.apps)}")
+    ctx.append_csv("state.csv", f"stimulus_commit,{change_sha}")
+    ctx.append_csv("state.csv", f"stimulus_branch,{branch or 'main'}")
+    ctx.out(f"committed to {branch or 'main'}: {change_sha}")
+    if branch is None:
+        ctx.check("main moved by exactly one commit: the synthetic applications", lambda: work.commits_since(base_sha) == 1)
+    else:
+        ctx.check("the synthetic applications are one commit on a branch of their own and main did not move", lambda: work.commits_since(base_sha, branch) == 1 and work.commits_since(base_sha) == 0)
+    ctx.check(f"the driver deploys {len(ALL_APPS) + count} applications", len(drv.apps) == len(ALL_APPS) + count)
+    files, lines = work.numstat(change_sha)
+    return change_sha, branch, files, lines
 
 
 def other_tag(ctx, work, base):
@@ -768,7 +831,12 @@ def abort(ctx, drv, work, gh):
     if st.get("PAUSED"):
         ctx.out(f"abort: the node {st['PAUSED']} is paused: it is unpaused first")
         drv.resume_cluster(ctx, st["PAUSED"])
-    if st.get("CHANGE_SHA") and not st.get("REVERT_SHA") and os.path.isdir(os.path.join(work.dir, ".git")):
+    branch = st.get("CHANGE_BRANCH", "main")
+    if st.get("CHANGE_SHA") and branch != "main" and not st.get("BRANCH_DELETED") and os.path.isdir(os.path.join(work.dir, ".git")):
+        if work.branch_head(branch):
+            ctx.out(f"abort: the branch {branch} of the synthetic applications is deleted (main was never touched)")
+            work.delete_branch(branch)
+    elif st.get("CHANGE_SHA") and not st.get("REVERT_SHA") and os.path.isdir(os.path.join(work.dir, ".git")):
         ctx.out(f"abort: the change {st['CHANGE_SHA']} is reverted so that main holds what it held before")
         revert = work.revert(st["CHANGE_SHA"])
         run_id = gh.find_run(drv.workflow, revert) if st.get("CHANGE_RUNS") != "0" else None
@@ -782,4 +850,5 @@ def abort(ctx, drv, work, gh):
 
 
 SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}
+SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})
 SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort) for k in DRIFT_KINDS})

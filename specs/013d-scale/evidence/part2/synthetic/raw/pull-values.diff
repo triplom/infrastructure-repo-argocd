@@ -1,0 +1,18 @@
+diff --git a/root-app/values.yaml b/root-app/values.yaml
+index c2d49a6..5c4cff1 100644
+--- a/root-app/values.yaml
++++ b/root-app/values.yaml
+@@ -72,6 +72,13 @@ apps:
+   - name: app1
+   - name: app2
+   - name: php-web-app
++  - name: synth-01
++  - name: synth-02
++  - name: synth-03
++  - name: synth-04
++  - name: synth-05
++  - name: synth-06
++  - name: synth-07
+ 
+ # What each layer may create: exactly the kinds that its pinned charts and paths render (helm template --include-crds, kustomize build), nothing else, no wildcard.
+ # argocd/tests/static-checks.sh renders every child and compares both ways: a kind that is rendered and not listed fails the sync, a kind that is listed and not rendered is a permission without a reason.

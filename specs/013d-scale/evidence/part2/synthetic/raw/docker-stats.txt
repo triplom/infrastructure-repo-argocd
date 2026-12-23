@@ -1,0 +1,3 @@
+dev-cluster-control-plane 1012MiB / 15.62GiB
+dev-cluster-worker 510.5MiB / 15.62GiB
+dev-cluster-worker2 553.2MiB / 15.62GiB

@@ -1,0 +1,8 @@
+
+gate               targets  units  pass  known  stale  FAIL
+kustomize               36     36    36      0      0     0
+kubeconform             36     36    36      0      0     0
+yamllint               140    140   140      0      0     0
+helm                     0      0     0      0      0     0
+
+OK: 0 unexpected, 0 known failure(s) in the baseline; 33s; report: <tmp>/gates-push.json

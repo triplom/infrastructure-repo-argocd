@@ -9,13 +9,17 @@ experiments/run.py --treatment push        --scenario incremental-change --githu
 experiments/run.py --treatment pull-polling --scenario incremental-change --github --evidence DIR --phase abort   # after a crash: revert and clean up
 experiments/run.py --treatment pull-polling --scenario drift-scale --github --evidence DIR/drift-scale/pull-polling   # also: rollback, first-deploy, drift-edit, drift-delete
 experiments/run.py --treatment pull-polling --scenario bad-image --github --evidence DIR/bad-image/pull-polling       # also: invalid-manifest, api-outage
+experiments/run.py --treatment push --scenario scale-10 --github --evidence DIR/scale-10/push --push-repo ../../push-based/infrastructure-repo   # also: scale-3, scale-5
+experiments/tests/synthetic_check.sh --push-repo ../../push-based/infrastructure-repo --evidence DIR   # the ten applications of scale-10, rendered, checked and deployed in a throw-away cluster, before any real run
 experiments/tests/stimuli_check.sh --evidence DIR   # the two stimuli of 013c against docker and a throw-away cluster, before any real run
 experiments/tests/pause_check.sh --evidence DIR     # what the pause of the control plane does (the API stops, a pod on a worker goes on), before any real run of api-outage
 ```
 
-The scenarios the runner implements are `incremental-change` (013a), `rollback`, `first-deploy`, `drift-scale`, `drift-edit` and `drift-delete` (013b) and `bad-image`, `invalid-manifest` and `api-outage` (013c). The drifts and the first deploy commit nothing; in `push` they dispatch `deploy-apps` on `main` once, the manual action of a person; `pull-webhook` is not run for them (`docs/validation-matrix.md`, "Cells that are not run").
+The scenarios the runner implements are `incremental-change` (013a), `rollback`, `first-deploy`, `drift-scale`, `drift-edit` and `drift-delete` (013b) and `bad-image`, `invalid-manifest` and `api-outage` (013c) and `scale-3`, `scale-5` and `scale-10` (013d). The drifts and the first deploy commit nothing; in `push` they dispatch `deploy-apps` on `main` once, the manual action of a person; `pull-webhook` is not run for them (`docs/validation-matrix.md`, "Cells that are not run").
 
 The faults (013c) commit one stimulus and revert it (`restore()`): `bad-image` a release that the pipeline verifies and that ends when `LOG_LEVEL` is `debug`, the level of the dev overlay (the Deployment is sampled for `bad_image_window_seconds` from the delivery moment); `invalid-manifest` an `imagePullPolicy` that the API server refuses (nothing may change; in `push` nothing starts by itself, so a person dispatches after `quiet_seconds`); `api-outage` an ordinary change during which the control plane of the cluster is paused for `outage_seconds` at the delivery moment (`docker pause` of the control-plane node container named by the kubeconfig of the run, resumed in a `finally`, by the abort and by the driver's abort; the two worker nodes, and what runs on them, go on).
+
+The scales (013d) are the first deploy of 3, 5 and 10 applications: the three real ones and, for 5 and 10, two and seven synthetic copies of `app1` (`synth-01`...). The stimulus commits the copies before the request, in push to `main` (the workflow runs for `main` only) and the same run reverts them, in pull to a throw-away branch `<run id>-scale` that the root application follows (with their entries in the list `apps:` of `root-app/values.yaml`) and that the run deletes, so `main` of the pull repository is never touched; `scale-3` commits nothing.
 
 Every real run commits to a public repository (a source change and its revert, and the tag commits of the pipeline's bot), runs its real workflow and creates one cluster: it refuses without `--github` and needs the owner's go-ahead. It refuses to write evidence from a dirty tracked tree.
 
@@ -23,18 +27,21 @@ Every real run commits to a public repository (a source change and its revert, a
 |---|---|
 | `run.py` | the command line; the parent writes the evidence (manifest, transcript, tables, screenshots, leak scan, checksums), the child runs the scenario |
 | `xp/core.py` | `Sh` (every external command goes through it), the clock, the context with its checks, the guards (quiet host, loopback kubeconfig, `~/.kube/config` unchanged) |
-| `xp/gitops.py` | the work clone (a source change, the bad release, the invalid commit, `git revert`, never a force push) and `gh` with its retries |
+| `xp/gitops.py` | the work clone (a source change, the bad release, the invalid commit, the synthetic applications, `git revert`, never a force push) and `gh` with its retries |
 | `xp/observe.py` | what is read from the cluster, the same in every treatment (and the snapshot of the objects of an application, to say that nothing changed) |
 | `xp/sampler.py` | the one-second sampler of a Deployment (rows in `samples.csv`) and the pure functions that judge them: took hold, corrected, service kept, rollout stuck, baseline held; the window loop of the faults |
 | `xp/results.py` | `result.json` and the outcome class (D5 of the design) |
 | `xp/drivers.py` | what differs between the treatments: the environment from the scripts of the repository, the delivery moment, the pause of the control plane, the treatment's records and their reports, the teardown |
+| `xp/synthetic.py` | the synthetic applications of the scales: deterministic copies of `apps/app1`, the entries of the list `apps:` of the root chart, the paths a stimulus may touch (pure functions) |
 | `xp/scenarios.py` | the scenarios, built from stages (preflight, start, record the state, observe, finish); they never name a treatment |
 | `matrix.json`, `matrix_tables.py` | the catalogue; the table of the document is generated from it |
-| `cell_tables.py`, `compare_real.sh` | the table of a run (`result.json`, checks), the comparison of the runs with the earlier runs of specs 008 and 009, and the cells of `real/<scenario>/<treatment>/` side by side |
+| `cell_tables.py`, `compare_real.sh` | the table of a run (`result.json`, checks), the comparison of the runs with the earlier runs of specs 008 and 009, and the cells of `real/<scenario>/<treatment>/` side by side, and (`scale`) the cells of `real/scale-N/<treatment>/` |
+| `plot_scale.py` | the figure of the scales: the time from the request to the last `all_ready` against the number of applications for each treatment, and one panel per cell with the moment each application finished its apply and became Ready (Pillow); `cell_tables.py scale` is its table |
 | `plot_samples.py` | the figure of the samples of a drift or a fault: replicas, ready and available against the seconds after the injection (from the first sample for a fault), the marks of the events and the pause of the node, one panel per run (Pillow) |
 | `tests/runner_test.py` | the tests with fakes, `--self-test` mutates the code and requires the tests to fail |
 | `tests/evidence.sh` | the evidence of the tests (cases, defects, static checks) from a clean tree |
 | `tests/pause_check.sh` | what `docker pause` of the control-plane container does in a throw-away cluster of one control plane and two workers: the API server does not answer, a ticking pod on a worker goes on without a gap, the API answers again after the unpause |
+| `tests/synthetic_check.sh` | the ten applications of the largest scale generated into copies of both repositories: equal files, every overlay rendered, the gates and the static checks of both repositories, and in a throw-away cluster the push apply of one synthetic application and then of all ten (nothing is pushed to GitHub) |
 | `tests/stimuli_check.sh` | the two stimuli of the faults against docker and a throw-away cluster: the smoke test and a pod without `LOG_LEVEL` pass, a pod with `LOG_LEVEL=debug` crash-loops; the invalid commit renders, passes the client dry run and is refused by the server |
 
 The static checks of the runner are `argocd/tests/experiments_checks.py` (run by `argocd/tests/static-checks.sh`, with deliberate drifts in its `--self-test`).

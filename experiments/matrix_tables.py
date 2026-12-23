@@ -27,6 +27,8 @@ PARAMETER_TEXT = {
     "quiet_seconds": "how long a treatment that does not start by itself is left alone after an invalid commit, to show that no run starts, before a person dispatches",
     "outage_seconds": "how long the control plane of the throw-away cluster is paused: longer than the 20-s readiness probe of the push apply, shorter than the retry budget of an Application (about 155 s)",
     "outage_recovery_seconds": "how long after the resume the API must answer and the changed image must run with a complete rollout (a run, a sync and the pods), or the cell says it did not recover",
+    "scale_synthetic": "how many synthetic copies of app1 the stimulus adds to the three real applications for each scale: scale-3 deploys the three, scale-5 adds two and scale-10 adds seven (synth-01 to synth-07), which makes 3, 5 and 10",
+    "scale_ready_limit_seconds": "how long after the request every application of a scale must be Ready (the last all_ready), or the cell fails: 900 s is the wait of the root application and of the collector for the first deploy, far more than three applications need, so a scale that is not Ready by then did not converge",
 }
 
 
@@ -46,7 +48,9 @@ def table(data):
 def parameters_table(data):
     rows = ["| Parameter | Value | Meaning |", "|---|---|---|"]
     for name, meaning in sorted(PARAMETER_TEXT.items()):
-        rows.append(f"| `{name}` | {data['parameters'][name]} | {meaning} |")
+        value = data["parameters"][name]
+        value = ", ".join(f"{k}: {v}" for k, v in value.items()) if isinstance(value, dict) else value
+        rows.append(f"| `{name}` | {value} | {meaning} |")
     return "\n".join(rows)
 
 

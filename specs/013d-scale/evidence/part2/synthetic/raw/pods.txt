@@ -1,0 +1,11 @@
+app1-dev             app1-6c68d57bdd-9w5hs                               1/1   Running   0     34s
+app2-dev             app2-5c5f4d757d-rkn4g                               1/1   Running   0     34s
+php-web-app-dev      nginx-deployment-6f857454c9-r5svk                   1/1   Running   0     33s
+php-web-app-dev      php-fpm-deployment-6555f5bdb9-vzkb6                 1/1   Running   0     33s
+synth-01-dev         synth-01-7474478f88-znhgr                           1/1   Running   0     85s
+synth-02-dev         synth-02-7884c4fccb-qq4x6                           1/1   Running   0     32s
+synth-03-dev         synth-03-5db7b8f748-5q74n                           1/1   Running   0     32s
+synth-04-dev         synth-04-5bcb7cf69b-vsnmv                           1/1   Running   0     31s
+synth-05-dev         synth-05-98bf6d9d8-lqm7t                            1/1   Running   0     29s
+synth-06-dev         synth-06-59b6c6f48-27qnr                            1/1   Running   0     28s
+synth-07-dev         synth-07-79ffff8d8d-4klt6                           1/1   Running   0     26s
