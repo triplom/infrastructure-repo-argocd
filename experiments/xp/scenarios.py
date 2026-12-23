@@ -924,12 +924,13 @@ def promotion(ctx, drv, work, gh):
     observe_start(ctx, drv, what="the promotion", n=3)
 
     ctx.step(f"4. the promotion: a person dispatches the promotion workflow ({source} to {target}, every application){', and merges its pull request' if drv.promotion_commits == 3 else ''}; the runner records the time before each action")
+    action = f"dispatch of {drv.promotion_workflow} on {ref}"
     ts_action = ctx.clock.utc_ms()
     run_id = drv.promote_dispatch(ctx, work, branch, source, target, "all")
-    emit(ctx, "manual_action", ts_action, {"action": drv.manual_action})
-    ctx.out(f"the action: {drv.manual_action}")
+    emit(ctx, "manual_action", ts_action, {"action": action})
+    ctx.out(f"the action: {action}")
     promo = drv.promote_handoff(ctx, work, branch, run_id)
-    actions = [{"action": drv.manual_action, "ts": ts_action}] + ([{"action": promo["action"], "ts": promo["ts"]}] if promo else [])
+    actions = [{"action": action, "ts": ts_action}] + ([{"action": promo["action"], "ts": promo["ts"]}] if promo else [])
 
     ctx.step(f"5. the real {drv.promotion_workflow} run: collected; what the promotion did to Git is checked before anything of it is read")
     conclusion = gh.wait_run(run_id)

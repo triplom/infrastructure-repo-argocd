@@ -5417,6 +5417,9 @@ DEFECTS = [
     ('the setting is not switched on', 'drivers.py', '        if self.setting_before is False:', '        if False:'),
     ('a setting that is on already is switched anyway', 'drivers.py', '        if self.setting_before is False:', '        if True:'),
     ('the setting is never put back', 'drivers.py', '        if not state.get("SETTING_CHANGED"):\n            return True', '        if True:\n            return True'),
+    ('the seconds the setting was on are not recorded', 'drivers.py', '        ctx.append_csv("state.csv", f"setting_on_seconds,{seconds:.1f}")\n', ''),
+    ('the setting that is still on is checked as put back', 'drivers.py', 'ctx.check(f"the setting is back to what it was (it was on for {seconds:.1f} s)", back)', 'ctx.check(f"the setting is back to what it was (it was on for {seconds:.1f} s)", True)'),
+    ('the time the setting was on starts at zero', 'drivers.py', 'SETTING_ON_AT=repr(ctx.clock.now())', 'SETTING_ON_AT="0"'),
     ('the setting is put back on', 'drivers.py', '"--on" if state.get("SETTING_BEFORE") == "true" else "--off", "--yes")', '"--on", "--yes")'),
     ('a pull request of another base is merged', 'drivers.py', ' and p["baseRefName"] == branch and not p["isDraft"]]', ' and not p["isDraft"]]'),
     ('a draft pull request is merged', 'drivers.py', ' and p["baseRefName"] == branch and not p["isDraft"]]', ' and p["baseRefName"] == branch]'),
@@ -5455,6 +5458,8 @@ DEFECTS = [
     ('the time to Ready is not limited', 'scenarios.py', 'took <= PROMOTION_READY_LIMIT)', 'True)'),
     ('the pods that were not promoted are not compared', 'scenarios.py', '    kept = all(observe.pod_uids(ctx, a) == uids[a] for a in PROMOTION_KEPT)', '    kept = True'),
     ('the goal of the promotion is not checked', 'scenarios.py', ' and observe.dep_tag(ctx, app) == dev_tags[app]\n    if ctx.failed:', '\n    if ctx.failed:'),
+    ('the promotion names the action of the first deploy', 'scenarios.py', '    emit(ctx, "manual_action", ts_action, {"action": action})\n    ctx.out(f"the action: {action}")\n    promo = drv.promote_handoff', '    emit(ctx, "manual_action", ts_action, {"action": drv.manual_action})\n    ctx.out(f"the action: {drv.manual_action}")\n    promo = drv.promote_handoff'),
+    ('the result of the promotion names the action of the first deploy', 'scenarios.py', 'actions = [{"action": action, "ts": ts_action}]', 'actions = [{"action": drv.manual_action, "ts": ts_action}]'),
     ('the merge is not a manual action', 'scenarios.py', '+ ([{"action": promo["action"], "ts": promo["ts"]}] if promo else [])', ''),
     ('the base branch is not deleted', 'scenarios.py', '        work.delete_promotion_branch(branch)\n        ctx.save(PREP_BRANCH_DELETED=1)', '        ctx.save(PREP_BRANCH_DELETED=1)'),
     ('the repository cleanup of the driver is skipped', 'scenarios.py', '    drv.promotion_cleanup(ctx, work, branch, promo)', '    pass'),
@@ -5773,7 +5778,7 @@ class PromotionDriver(FakeDriver):
     """A treatment that promotes: what the workflow does is done for real (the real promote.py in a clone of the origin, a commit of the bot, a branch, a merge), what the cluster does is a table of
     tags. `pull` is the mechanism of pull (a pull request that the runner merges), otherwise push (one job that commits to main and applies). The switches break one step at a time."""
     workflow = "promote-apps.yaml"
-    manual_action = "the dispatch of the promotion workflow"
+    manual_action = "THE ACTION OF A FIRST DEPLOY (a promotion must not use it)"
     promotion_job = "Promote all dev to qa"
     head_branch = "promote/qa-all-700"
     no_change = False
@@ -6033,7 +6038,7 @@ class PromotionScenarioTests(unittest.TestCase):
         r = read_json(ctx.path("result.json"))
         self.assertEqual((r["scenario"], r["treatment"], r["class"], r["reported"], r["reached"], r["service_kept"], len(r["manual_actions"]), r["files_touched"], r["lines_changed"]),
                          ("promotion", "push", "needs-action", "success", True, True, 1, 1, 2))
-        self.assertEqual(r["manual_actions"][0]["action"], self.drv.manual_action)
+        self.assertEqual(r["manual_actions"][0]["action"], "dispatch of promote-apps.yaml on main")
         state = cat(ctx.path("state.csv"))
         for key in ("base_commit,", "preparation_commit,", "lag_app,app2", f"lag_tag,{PROMO_LAG}", f"promoted_tag,{PROMO_TAGS['app2']}", "promotion_commit,"):
             self.assertIn(key, state)
@@ -6058,12 +6063,26 @@ class PromotionScenarioTests(unittest.TestCase):
         ctx, work, rc, before = self.run_scenario("pull-polling")
         r = read_json(ctx.path("result.json"))
         self.assertEqual((r["scenario"], r["treatment"], r["class"], r["reached"], len(r["manual_actions"]), r["files_touched"], r["lines_changed"]), ("promotion", "pull-polling", "needs-action", True, 2, 1, 2))
-        self.assertEqual([a["action"] for a in r["manual_actions"]], [self.drv.manual_action, "the merge of the pull request"])
+        self.assertEqual([a["action"] for a in r["manual_actions"]], [f"dispatch of promote.yaml on promo-{ctx.run_id}", "the merge of the pull request"])
         self.assertLess(r["manual_actions"][0]["ts"], r["manual_actions"][1]["ts"])
         state = cat(ctx.path("state.csv"))
         for key in ("base_branch,promo-run-1", "pull_request,7", "merge_commit,", "promotion_commit,", "variant,poll"):
             self.assertIn(key, state)
         self.assertEqual(self.names(ctx).count("manual_action"), 1, "the merge is in manual_actions, not an event of the chain")
+
+    def manual_action_event(self, treatment, want):
+        ctx, work, rc, before = self.run_scenario(treatment)
+        action = [r for r in self.events(ctx) if r["event"] == "manual_action"]
+        self.assertEqual(len(action), 1, treatment)
+        self.assertEqual(action[0]["detail"]["action"], want(ctx), treatment)
+        self.assertNotIn("first deploy", cat(ctx.path("result.json")).lower(), treatment)
+        self.assertNotIn("root.sh", cat(ctx.path("result.json")), treatment)
+
+    def test_the_manual_action_event_of_push_names_the_dispatch_of_the_promotion_workflow_on_main_and_not_the_action_of_a_first_deploy(self):
+        self.manual_action_event("push", lambda ctx: "dispatch of promote-apps.yaml on main")
+
+    def test_the_manual_action_event_of_pull_names_the_dispatch_of_the_promotion_workflow_on_the_base_branch_and_not_the_action_of_a_first_deploy(self):
+        self.manual_action_event("pull-polling", lambda ctx: f"dispatch of promote.yaml on promo-{ctx.run_id}")
 
     # -- the events
     def events_of(self, treatment):
@@ -6428,7 +6447,8 @@ class PromotionDriverTests(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "push"))
         os.makedirs(os.path.join(self.tmp, "pull"))
         self.prs, self.merge_rc, self.setting, self.dispatches, self.ref_deleted, self.run_state, self.merged = [], 0, False, [], [], ("in_progress", ""), False
-        self.views_open, self.never_merges, self.dispatch_empty, self.list_empty = 0, False, False, 0
+        self.views_open, self.never_merges, self.dispatch_empty, self.list_empty, self.off_rc = 0, False, False, 0, 0
+        self.off_ignored = False
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -6442,7 +6462,9 @@ class PromotionDriverTests(unittest.TestCase):
             if "--on" in a:
                 self.setting = True
             elif "--off" in a:
-                self.setting = False
+                if self.off_rc:
+                    return Out(self.off_rc, "", "cannot switch the setting off")
+                self.setting = self.setting and self.off_ignored
             return Out(0, json.dumps({"repository": self.REPO_PULL, "can_approve_pull_request_reviews": self.setting}) + "\n", "")
         if a[:3] == ["gh", "workflow", "run"]:
             self.dispatches.append(a[3:])
@@ -6617,6 +6639,41 @@ class PromotionDriverTests(unittest.TestCase):
         self.assertTrue(self.setting)
         st = ctx.load_state()
         self.assertEqual((st["SETTING_BEFORE"], st["SETTING_CHANGED"], st["PROMO_RUN"], st["PROMO_HEAD"]), ("false", "1", "701", "promote/qa-all-701"))
+
+    def test_the_seconds_the_setting_was_on_are_recorded_and_checked_when_it_is_put_back(self):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+        ctx.clock.sleep(37)
+        self.assertTrue(drv.restore_setting(ctx))
+        self.assertFalse(self.setting)
+        rows = [l.split(",", 1) for l in cat(ctx.path("state.csv")).splitlines() if l.startswith("setting_on_seconds,")]
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(37 <= float(rows[0][1]) < 40, rows)
+        self.assertRegex(cat(ctx.path("checks.tsv")), r"the setting is back to what it was \(it was on for [0-9.]+ s\)\tok")
+        self.assertEqual(ctx.failed, 0)
+
+    def test_a_setting_that_the_script_reports_as_still_on_after_the_switch_off_fails_the_check(self):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+        self.off_ignored = True
+        drv.restore_setting(ctx)
+        self.assertEqual(ctx.failed, 1)
+        self.assertRegex(cat(ctx.path("checks.tsv")), r"the setting is back to what it was \(it was on for [0-9.]+ s\)\tFAIL")
+
+    def test_a_setting_that_could_not_be_put_back_fails_a_check_and_records_no_seconds(self):
+        ctx = self.ctx("pull-polling")
+        drv = self.pull(ctx)
+        drv.promotion_preflight(ctx)
+        drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+        self.off_rc = 1
+        self.assertFalse(drv.restore_setting(ctx))
+        self.assertTrue(self.setting)
+        self.assertNotIn("setting_on_seconds", cat(ctx.path("state.csv")) if os.path.exists(ctx.path("state.csv")) else "")
+        self.assertEqual(ctx.load_state()["SETTING_CHANGED"], "1", "the abort must still know that the setting is changed")
 
     def test_a_setting_that_was_on_already_is_left_on_and_is_not_recorded_as_changed(self):
         self.setting = True

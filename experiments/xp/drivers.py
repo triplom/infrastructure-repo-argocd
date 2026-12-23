@@ -761,6 +761,13 @@ class PullDriver(Driver):
             ctx.out("WARNING: the repository setting could not be put back: run scripts/promote/workflow-prs.sh --repo " + self.github_repo + " --off --yes")
             return False
         ctx.save(SETTING_CHANGED="")
+        seconds = ctx.clock.now() - float(state.get("SETTING_ON_AT") or ctx.clock.now())
+        try:
+            back = json.loads(r.out)["can_approve_pull_request_reviews"] == (state.get("SETTING_BEFORE") == "true")
+        except (ValueError, KeyError):
+            back = False
+        ctx.append_csv("state.csv", f"setting_on_seconds,{seconds:.1f}")
+        ctx.check(f"the setting is back to what it was (it was on for {seconds:.1f} s)", back)
         return True
 
     def promote_dispatch(self, ctx, work, branch, source, target, applications):
@@ -772,7 +779,7 @@ class PullDriver(Driver):
             ctx.check("scripts/promote/workflow-prs.sh --on switches the setting ON (it is switched back as soon as the pull request exists)", r.rc == 0)
             if r.rc != 0:
                 raise RuntimeError("the repository setting could not be switched on")
-            ctx.save(SETTING_BEFORE="false", SETTING_CHANGED="1")
+            ctx.save(SETTING_BEFORE="false", SETTING_CHANGED="1", SETTING_ON_AT=repr(ctx.clock.now()))
         run_id = self.dispatch_promotion(ctx, branch, source, target, applications, {"base_branch": branch})
         slug = "all" if applications == "all" else applications.replace(",", "-")
         self.promotion_head = f"promote/{target}-{slug}-{run_id}"
