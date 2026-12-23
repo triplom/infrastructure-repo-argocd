@@ -1,0 +1,250 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/sync-wave": "10",
+      "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app2-qa",
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app2-qa\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"qa\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app2-qa\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app2-qa\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app2/overlays/qa\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"promo-xp-20261223T222943Z\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+    },
+    "creationTimestamp": "2026-12-23T22:32:39Z",
+    "finalizers": [
+      "resources-finalizer.argocd.argoproj.io"
+    ],
+    "generation": 20,
+    "labels": {
+      "app.kubernetes.io/part-of": "root-app",
+      "gitops.thesis/environment": "qa",
+      "gitops.thesis/layer": "apps"
+    },
+    "name": "app2-qa",
+    "namespace": "argocd",
+    "resourceVersion": "1839",
+    "uid": "002ee032-aa2c-40b4-bc2f-5b048e6163c7"
+  },
+  "spec": {
+    "destination": {
+      "namespace": "app2-qa",
+      "server": "https://kubernetes.default.svc"
+    },
+    "project": "apps",
+    "source": {
+      "path": "apps/app2/overlays/qa",
+      "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+      "targetRevision": "promo-xp-20261223T222943Z"
+    },
+    "syncPolicy": {
+      "automated": {
+        "prune": true,
+        "selfHeal": true
+      },
+      "retry": {
+        "backoff": {
+          "duration": "5s",
+          "factor": 2,
+          "maxDuration": "3m"
+        },
+        "limit": 5
+      },
+      "syncOptions": [
+        "CreateNamespace=true"
+      ]
+    }
+  },
+  "status": {
+    "controllerNamespace": "argocd",
+    "health": {
+      "lastTransitionTime": "2026-12-23T22:36:33Z",
+      "status": "Healthy"
+    },
+    "history": [
+      {
+        "deployStartedAt": "2026-12-23T22:32:41Z",
+        "deployedAt": "2026-12-23T22:32:42Z",
+        "id": 0,
+        "initiatedBy": {
+          "automated": true
+        },
+        "revision": "4278ffcd3bbcd03829e94940cc5820d17cb6ff34",
+        "source": {
+          "path": "apps/app2/overlays/qa",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "promo-xp-20261223T222943Z"
+        }
+      },
+      {
+        "deployStartedAt": "2026-12-23T22:36:01Z",
+        "deployedAt": "2026-12-23T22:36:01Z",
+        "id": 1,
+        "initiatedBy": {
+          "automated": true
+        },
+        "revision": "9d51284fa71c2c64304337a7d509146ef77170a5",
+        "source": {
+          "path": "apps/app2/overlays/qa",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "promo-xp-20261223T222943Z"
+        }
+      }
+    ],
+    "operationState": {
+      "finishedAt": "2026-12-23T22:36:01Z",
+      "message": "successfully synced (all tasks run)",
+      "operation": {
+        "initiatedBy": {
+          "automated": true
+        },
+        "retry": {
+          "backoff": {
+            "duration": "5s",
+            "factor": 2,
+            "maxDuration": "3m"
+          },
+          "limit": 5
+        },
+        "sync": {
+          "prune": true,
+          "revision": "9d51284fa71c2c64304337a7d509146ef77170a5",
+          "source": {
+            "path": "apps/app2/overlays/qa",
+            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+            "targetRevision": "promo-xp-20261223T222943Z"
+          },
+          "syncOptions": [
+            "CreateNamespace=true"
+          ]
+        }
+      },
+      "phase": "Succeeded",
+      "startedAt": "2026-12-23T22:36:01Z",
+      "syncResult": {
+        "resources": [
+          {
+            "group": "",
+            "hookPhase": "Running",
+            "kind": "ConfigMap",
+            "message": "configmap/app2-config unchanged",
+            "name": "app2-config",
+            "namespace": "app2-qa",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "",
+            "hookPhase": "Running",
+            "kind": "Service",
+            "message": "service/app2 unchanged",
+            "name": "app2",
+            "namespace": "app2-qa",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "apps",
+            "hookPhase": "Running",
+            "images": [
+              "ghcr.io/triplom/app2:sha-2b010fa"
+            ],
+            "kind": "Deployment",
+            "message": "deployment.apps/app2 configured",
+            "name": "app2",
+            "namespace": "app2-qa",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "monitoring.coreos.com",
+            "hookPhase": "Running",
+            "kind": "ServiceMonitor",
+            "message": "servicemonitor.monitoring.coreos.com/app2 unchanged",
+            "name": "app2",
+            "namespace": "app2-qa",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "gateway.networking.k8s.io",
+            "hookPhase": "Running",
+            "kind": "HTTPRoute",
+            "message": "httproute.gateway.networking.k8s.io/app2 configured",
+            "name": "app2",
+            "namespace": "app2-qa",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          }
+        ],
+        "revision": "9d51284fa71c2c64304337a7d509146ef77170a5",
+        "source": {
+          "path": "apps/app2/overlays/qa",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "promo-xp-20261223T222943Z"
+        }
+      }
+    },
+    "reconciledAt": "2026-12-23T22:36:02Z",
+    "resourceHealthSource": "appTree",
+    "resources": [
+      {
+        "kind": "ConfigMap",
+        "name": "app2-config",
+        "namespace": "app2-qa",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "kind": "Service",
+        "name": "app2",
+        "namespace": "app2-qa",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "apps",
+        "kind": "Deployment",
+        "name": "app2",
+        "namespace": "app2-qa",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "gateway.networking.k8s.io",
+        "kind": "HTTPRoute",
+        "name": "app2",
+        "namespace": "app2-qa",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "monitoring.coreos.com",
+        "kind": "ServiceMonitor",
+        "name": "app2",
+        "namespace": "app2-qa",
+        "status": "Synced",
+        "version": "v1"
+      }
+    ],
+    "sourceHydrator": {},
+    "sourceType": "Kustomize",
+    "summary": {},
+    "sync": {
+      "comparedTo": {
+        "destination": {
+          "namespace": "app2-qa",
+          "server": "https://kubernetes.default.svc"
+        },
+        "source": {
+          "path": "apps/app2/overlays/qa",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "promo-xp-20261223T222943Z"
+        }
+      },
+      "revision": "9d51284fa71c2c64304337a7d509146ef77170a5",
+      "status": "Synced"
+    }
+  }
+}

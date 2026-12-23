@@ -1,0 +1,52 @@
+{
+    "branch": "promo-xp-20261223T223721Z",
+    "commit": "a295b00c281bbfccddda9b7596ed5ecacb76584a",
+    "conclusion": "success",
+    "created_utc": "2026-12-23T22:42:09Z",
+    "event": "workflow_dispatch",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-23T22:42:31Z",
+            "conclusion": "success",
+            "name": "Promote all dev to qa",
+            "started_utc": "2026-12-23T22:42:17Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout the base branch",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Open the promotion pull request",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout the base branch",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51455794173/job/159008395752"
+        }
+    ],
+    "run_id": 51455794173,
+    "status": "completed",
+    "updated_utc": "2026-12-23T22:42:32Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51455794173"
+}
