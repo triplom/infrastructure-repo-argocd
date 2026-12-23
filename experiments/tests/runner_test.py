@@ -5417,6 +5417,10 @@ DEFECTS = [
     ('the setting is not switched on', 'drivers.py', '        if self.setting_before is False:', '        if False:'),
     ('a setting that is on already is switched anyway', 'drivers.py', '        if self.setting_before is False:', '        if True:'),
     ('the setting is never put back', 'drivers.py', '        if not state.get("SETTING_CHANGED"):\n            return True', '        if True:\n            return True'),
+    ('the collector is asked for the run of the commit the job made', 'drivers.py', '"promotion", "--repo", self.github_repo, "--commit", head,', '"promotion", "--repo", self.github_repo, "--commit", commit,'),
+    ('the pushed line is not compared with the commit of the job', 'drivers.py', 'ctx.check(f"the PUSHED line names the commit the job added to main ({commit[:7]})", pushed == [commit])', 'ctx.check(f"the PUSHED line names the commit the job added to main ({commit[:7]})", True)'),
+    ('the pushed line is compared when the collector failed', 'drivers.py', '        if r.rc == 0:\n            pushed = [x.get("detail", {})', '        if True:\n            pushed = [x.get("detail", {})'),
+    ('a promotion without the preparation is looked up all the same', 'drivers.py', '        if not head:\n            raise Refused("the state has no preparation commit', '        if False:\n            raise Refused("the state has no preparation commit'),
     ('the seconds the setting was on are not recorded', 'drivers.py', '        ctx.append_csv("state.csv", f"setting_on_seconds,{seconds:.1f}")\n', ''),
     ('the setting that is still on is checked as put back', 'drivers.py', 'ctx.check(f"the setting is back to what it was (it was on for {seconds:.1f} s)", back)', 'ctx.check(f"the setting is back to what it was (it was on for {seconds:.1f} s)", True)'),
     ('the time the setting was on starts at zero', 'drivers.py', 'SETTING_ON_AT=repr(ctx.clock.now())', 'SETTING_ON_AT="0"'),
@@ -6560,14 +6564,20 @@ class PromotionDriverTests(unittest.TestCase):
         drv.promotion_checks(ctx, "701")
         self.assertEqual(ctx.failed, 1)
 
+    def pushed(self, ctx, sha):
+        """What push_events.py promotion wrote for the PUSHED line of the log (the real collector is not run here)."""
+        write(ctx.events, json.dumps({"event": "manifest_committed", "detail": {"commit": sha}}) + "\n")
+
     def test_push_collects_the_promotion_run_and_the_cluster_of_qa(self):
         ctx = self.ctx("push")
         drv = self.push(ctx)
         drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+        ctx.save(PREP_SHA="p" * 40)
+        self.pushed(ctx, "c" * 40)
         drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "app2", "sha-bbbbbb2")
         pe = ctx.sh.seen("push_events.py", "promotion")[0][0]
         self.assertEqual(pe[2:4], ["promotion", "--repo"])
-        for flag, value in (("--repo", "triplom/infrastructure-repo"), ("--commit", "c" * 40), ("--source", "dev"), ("--env", "qa"), ("--app", "app2"), ("--applications", "all"), ("--workflow-run", "701"), ("--run-id", "run-1"),
+        for flag, value in (("--repo", "triplom/infrastructure-repo"), ("--commit", "p" * 40), ("--source", "dev"), ("--env", "qa"), ("--app", "app2"), ("--applications", "all"), ("--workflow-run", "701"), ("--run-id", "run-1"),
                             ("--scenario", "promotion")):
             self.assertEqual(pe[pe.index(flag) + 1], value, flag)
         self.assertEqual(pe.count("--app"), 1)
@@ -6576,6 +6586,47 @@ class PromotionDriverTests(unittest.TestCase):
         self.assertEqual(cluster.count("--app"), 1)
         self.assertEqual(cluster[cluster.index("--app") + 1], "app2")
         self.assertEqual(ctx.failed, 0)
+
+    def test_the_run_of_a_promotion_is_looked_up_by_the_commit_main_had_at_the_dispatch_and_not_by_the_commit_the_job_made(self):
+        """A dispatched run has the head_sha of the ref at the dispatch (the preparation); the commit that the job adds to main is another one. The first real push run found it: the collector was asked for
+        the run of the promotion commit and found none."""
+        ctx = self.ctx("push")
+        drv = self.push(ctx)
+        drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+        ctx.save(PREP_SHA="p" * 40)
+        self.pushed(ctx, "c" * 40)
+        drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "app2", "sha-bbbbbb2")
+        pe = ctx.sh.seen("push_events.py", "promotion")[0][0]
+        self.assertNotEqual(pe[pe.index("--commit") + 1], "c" * 40)
+        self.assertEqual(pe[pe.index("--commit") + 1], "p" * 40)
+
+    def test_the_pushed_line_of_the_log_must_name_the_commit_the_job_added_to_main(self):
+        for pushed, failed in (("c" * 40, 0), ("e" * 40, 1)):
+            ctx = self.ctx("push")
+            drv = self.push(ctx)
+            drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+            ctx.save(PREP_SHA="p" * 40)
+            self.pushed(ctx, pushed)
+            drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "app2", "sha-bbbbbb2")
+            self.assertEqual(ctx.failed, failed, pushed)
+        self.assertIn("the PUSHED line names the commit the job added to main", "\n".join(l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")))
+
+    def test_a_collector_that_failed_is_one_failed_check_and_the_pushed_line_is_not_compared_with_nothing(self):
+        ctx = self.ctx("push", [lambda a, c, e: Out(1, "", "no run") if "push_events.py" in " ".join(a) else None])
+        drv = self.push(ctx)
+        drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+        ctx.save(PREP_SHA="p" * 40)
+        drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "app2", "sha-bbbbbb2")
+        self.assertEqual(ctx.failed, 1)
+        self.assertNotIn("the PUSHED line names", cat(ctx.path("checks.tsv")))
+
+    def test_a_promotion_without_the_preparation_in_the_state_is_refused_before_anything_is_collected(self):
+        ctx = self.ctx("push")
+        drv = self.push(ctx)
+        drv.promotion_inputs = {"source": "dev", "target": "qa", "applications": "all"}
+        with self.assertRaises(Refused):
+            drv.collect_promotion(ctx, self.work(), "701", ctx.clock.utc_ms(), {}, "c" * 40, "app2", "sha-bbbbbb2")
+        self.assertEqual(ctx.sh.seen("push_events.py"), [])
 
     def test_push_preflight_of_the_promotion_asks_that_promote_apps_is_active_and_idle(self):
         wf = lambda state, runs: (lambda a, c, e: Out(0, json.dumps({"workflows": [{"path": ".github/workflows/promote-apps.yaml", "state": state}]}), "") if a[:2] == ["gh", "api"] and "actions/workflows" in a[2] else (

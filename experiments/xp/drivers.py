@@ -395,10 +395,16 @@ class PushDriver(Driver):
     def collect_promotion(self, ctx, work, run_id, ts_action, promo, commit, app, tag):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
         given = self.promotion_inputs
-        r = ctx.sh.run([sys.executable, pe, "promotion", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--source", given["source"], "--env", ctx.env, "--app", app, "--applications", given["applications"],
+        head = ctx.state.get("PREP_SHA")
+        if not head:
+            raise Refused("the state has no preparation commit: the run of the promotion cannot be looked up (a dispatched run has the head of main at the dispatch, which is the preparation)")
+        r = ctx.sh.run([sys.executable, pe, "promotion", "--repo", self.github_repo, "--commit", head, *ctx.base_args, "--source", given["source"], "--env", ctx.env, "--app", app, "--applications", given["applications"],
                         "--workflow-run", str(run_id)], timeout=300)
         ctx.out((r.out + r.err).strip())
         ctx.check("push_events.py promotion reads change_detected (the job starts), manifest_committed (PUSHED), apply_started (TARGET) and apply_finished (APPLIED) from the run", r.rc == 0)
+        if r.rc == 0:
+            pushed = [x.get("detail", {}).get("commit") for x in read_jsonl(ctx.events) if x.get("event") == "manifest_committed"]
+            ctx.check(f"the PUSHED line names the commit the job added to main ({commit[:7]})", pushed == [commit])
         r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", app, "--expect-image", f"ghcr.io/triplom/{app}:{tag}")
         ctx.check(f"events.py cluster: the rollout of {app} is complete and its pods run the promoted image, ready and all_ready are written", r.rc == 0)
 
