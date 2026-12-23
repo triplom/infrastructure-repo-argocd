@@ -4903,9 +4903,9 @@ DEFECTS = [
     ("the wrong revision is converged", "observe.py", ' and s.get("sync", {}).get("revision") == revision', ""),
     ("the pods are not sorted", "observe.py", 'return ",".join(sorted(p["metadata"]["uid"] for p in items))', 'return ",".join(p["metadata"]["uid"] for p in items)'),
     ("the validation output names the absolute path of the evidence", "scenarios.py", 'ctx.events_py("validate", "events.jsonl", *(["--complete"] if complete else []), cwd=ctx.evid)', 'ctx.events_py("validate", ctx.events, *(["--complete"] if complete else []))'),
-    ("the push collector is given a treatment", "drivers.py", '"--commit", change_sha, *ctx.base_args, "--app", "app1"', '"--commit", change_sha, *ctx.args, "--app", "app1"'),
-    ("the pull collector is given a flag it does not know", "drivers.py", '"--since", ts_push, *ctx.args, "--app", "app1"', '"--sincee", ts_push, *ctx.args, "--app", "app1"'),
-    ("the pull collector is not given a treatment", "drivers.py", '"--commit", change_sha, *ctx.args, "--workflow-run"', '"--commit", change_sha, *ctx.base_args, "--workflow-run"'),
+    ("the push collector is given a treatment", "drivers.py", '"--commit", change_sha, *ctx.base_args, "--env", ctx.env, "--app", "app1"', '"--commit", change_sha, *ctx.args, "--env", ctx.env, "--app", "app1"'),
+    ("the pull collector is given a flag it does not know", "drivers.py", '"--since", ts_push, *ctx.args, "--env", ctx.env, "--app", "app1"', '"--sincee", ts_push, *ctx.args, "--env", ctx.env, "--app", "app1"'),
+    ("the pull collector is not given a treatment", "drivers.py", '"--commit", change_sha, *ctx.args, "--env", ctx.env, "--workflow-run"', '"--commit", change_sha, *ctx.base_args, "--env", ctx.env, "--workflow-run"'),
     ("the pre-flight failure does not stop the run", "scenarios.py", '    if ctx.failed:\n        raise Refused("pre-flight failed: nothing was changed")', "    if False:\n        raise Refused"),
     ("the observation of the treatment is never started", "scenarios.py", "    drv.begin(ctx, **kw)\n", ""),
     ("the abort does not revert the change", "scenarios.py", 'if st.get("CHANGE_SHA") and not st.get("REVERT_SHA")', 'if False and st.get("CHANGE_SHA")'),
@@ -4973,7 +4973,7 @@ DEFECTS = [
     ("the push collector of a first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n        r = ctx.sh.run([sys.executable, pe,', '        apps = ["--app", "app1"]\n        r = ctx.sh.run([sys.executable, pe,'),
     ("the push collector of a first deploy reads a push run", "drivers.py", '"--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started', '"--workflow-run", str(run_id), "--event", "push"], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("push_events.py reads build_started'),
     ("the push collector of a first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}")\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready', '*apps)\n        ctx.check("events.py cluster: every rollout is complete and app1 runs the baseline image, ready'),
-    ("the push collector of a drift reads every application", "drivers.py", '"--commit", work.origin_main(), *ctx.base_args, "--app", app,', '"--commit", work.origin_main(), *ctx.base_args, "--app", "app1", "--app", "app2",'),
+    ("the push collector of a drift reads every application", "drivers.py", '"--commit", work.origin_main(), *ctx.base_args, "--env", ctx.env, "--app", app,', '"--commit", work.origin_main(), *ctx.base_args, "--env", ctx.env, "--app", "app1", "--app", "app2",'),
     ("a push drift without a run reads one", "drivers.py", '        if run_id is None:\n            return "none"\n        pe =', '        if False:\n            return "none"\n        pe ='),
     ("the push report ignores the conclusion", "drivers.py", '        return "success" if conclusion == "success" else "failure"\n', '        return "success"\n'),
     ("a run that does not exist is a failure", "drivers.py", '        if conclusion is None:\n            return "none"', "        if False:\n            return \"none\""),
@@ -4982,11 +4982,11 @@ DEFECTS = [
     ("a root application that did not converge is not an error in a first deploy", "drivers.py", '        if self.root(ctx) != 0:\n            raise RuntimeError("the root application did not converge")\n        self.detection(ctx)\n        return None', '        self.root(ctx)\n        self.detection(ctx)\n        return None'),
     ("a treatment can correct a drift by hand without saying how", "drivers.py", 'raise NoManualCorrection(f"the treatment {self.treatment} has no action that corrects a drift by hand")', "return None"),
     ("the watch of a first deploy waits for Applications that do not exist", "drivers.py", "        if not existing:\n            ctx.clock.sleep(5)\n            return\n", ""),
-    ("the pull first deploy reads Applications that existed before", "drivers.py", '"--since", ts_action, "--created", *ctx.args, *apps]', '"--since", ts_action, *ctx.args, *apps]'),
+    ("the pull first deploy reads Applications that existed before", "drivers.py", '"--since", ts_action, "--created", *ctx.args, "--env", ctx.env, *apps]', '"--since", ts_action, *ctx.args, "--env", ctx.env, *apps]'),
     ("the pull first deploy reads one application", "drivers.py", '        apps = [x for a in self.apps for x in ("--app", a)]\n\n        def cluster():', '        apps = ["--app", "app1"]\n\n        def cluster():'),
     ("the pull first deploy does not expect the baseline image", "drivers.py", '*apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}").rc == 0\n        ctx.check("every rollout', '*apps).rc == 0\n        ctx.check("every rollout'),
     ("the pull first deploy accepts any revision", "drivers.py", "all(observe.converged(observe.application(ctx, ctx.app_name(a)), revision) for a in self.apps)", "all(True for a in self.apps)"),
-    ("the pull drift is read for another application", "drivers.py", '"--since", ts_injected, "--app", app, *ctx.args]', '"--since", ts_injected, "--app", "app2", *ctx.args]'),
+    ("the pull drift is read for another application", "drivers.py", '"--since", ts_injected, "--app", app, *ctx.args, "--env", ctx.env]', '"--since", ts_injected, "--app", "app2", *ctx.args, "--env", ctx.env]'),
     ("a drift that ArgoCD did not notice is a failed check", "drivers.py", '        if r.rc == 3:\n            ctx.out("note: the watch reports no sign of the drift: ArgoCD did not notice it")\n            return "none"', '        if False:\n            return "none"'),
     ("a drift reported but not corrected is a success", "drivers.py", 'return "none" if r.rc != 0 or "no sync operation" in r.out else "success"', 'return "success"'),
     ("the watch is not stopped when the drift is collected", "drivers.py", "        ctx.clock.sleep(5)\n        self.stop_watch()\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)", "        ctx.clock.sleep(5)\n        with open(ctx.path(\"applications-after.json\"), \"w\") as f:\n            json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)"),
@@ -5233,6 +5233,11 @@ DEFECTS = [
     ('the push first deploy expects the image of the overlay of dev', 'drivers.py', '"--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}")\n        ctx.check("events.py cluster: every rollout', '"--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}")\n        ctx.check("events.py cluster: every rollout'),
     ('the pull first deploy expects the image of the overlay of dev', 'drivers.py', 'f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\', ctx.env)}").rc == 0', 'f"ghcr.io/triplom/app1:{work.overlay_tag(\'app1\')}").rc == 0'),
     ('the empty environment has the baseline tag of the overlay of dev', 'scenarios.py', '        base_tag = work.overlay_tag("app1", ctx.env)\n    if ctx.failed:', '        base_tag = work.overlay_tag("app1")\n    if ctx.failed:'),
+    ('the push collector of a first deploy is not told the environment', 'drivers.py', '*ctx.base_args, "--env", ctx.env, *apps, "--workflow-run"', '*ctx.base_args, *apps, "--workflow-run"'),
+    ('the push collector of a fault is not told the environment', 'drivers.py', '"--commit", commit, *ctx.base_args, "--env", ctx.env, "--app", "app1"', '"--commit", commit, *ctx.base_args, "--app", "app1"'),
+    ('the pull collector of a first deploy is not told the environment', 'drivers.py', '"--created", *ctx.args, "--env", ctx.env, *apps', '"--created", *ctx.args, *apps'),
+    ('the pull collector of a drift is not told the environment', 'drivers.py', '"--app", app, *ctx.args, "--env", ctx.env]', '"--app", app, *ctx.args]'),
+    ('the pull collector of the run reads the Applications of dev', 'drivers.py', '"--commit", change_sha, *ctx.args, "--env", ctx.env, "--workflow-run", str(run_id)], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)\n        m =', '"--commit", change_sha, *ctx.args, "--workflow-run", str(run_id)], timeout=300)\n        ctx.out(r.out.strip())\n        ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)\n        m ='),
 ]
 
 
@@ -5404,6 +5409,41 @@ class EnvironmentTests(unittest.TestCase):
         drv.bring_up = drv.connect = lambda *a: None
         base_sha, base_tag = scenarios.start(ctx, drv, work, baseline=False)
         self.assertEqual((base_tag, set(work.asked)), ("sha-aaaaaa1", {"qa"}))
+
+    def test_every_collector_of_the_drivers_is_told_the_environment_of_the_run(self):
+        """The collectors default to dev: a call that does not say `--env qa` would write the events of another environment (and `argocd_events.py` would read the Applications of dev)."""
+        merge = "c" * 40
+
+        class Work:
+            dir = os.path.join(self.tmp, "clone")
+
+            def overlay_tag(self, app, env="dev"):
+                return "sha-aaaaaa1"
+
+            def origin_main(self):
+                return merge
+
+        routes = [lambda a, c, e: Out(0, f"tag_commit={merge}\n", "") if "github" in a else (Out(0, json.dumps(application(rev=merge)), "") if "application" in a else (
+            Out(0, json.dumps(deployment(tag="sha-aaaaaa1")), "") if "deployment" in a else None))]
+        ts = "2026-12-23T10:00:00.000Z"
+        for treatment, make in (("push", self.push), ("pull-polling", self.pull)):
+            ctx = self.ctx(treatment, routes)
+            drv = make(ctx)
+            write(ctx.path("applications-after.json"), json.dumps(application(rev=merge)))
+            calls = [lambda: drv.collect_first_deploy(ctx, Work(), merge, "7", ts), lambda: drv.collect_drift(ctx, Work(), "app1", ts, "7", "success"),
+                     lambda: drv.collect_fault(ctx, Work(), merge, "7", ts, "failure"), lambda: drv.collect(ctx, Work(), merge, "7", ts, "sha-aaaaaa1")]
+            if treatment == "push":
+                calls.append(lambda: drv.collect_retry(ctx, Work(), merge, "7", "8", ts, "sha-aaaaaa1"))
+            for call in calls:
+                try:
+                    call()
+                except (Refused, RuntimeError):
+                    pass
+            seen = [c[0] for c in ctx.sh.calls if any(x.endswith(("push_events.py", "argocd_events.py")) for x in c[0][:2]) and "watch" not in c[0][:3]]
+            self.assertGreaterEqual(len(seen), 6, treatment)
+            for args in seen:
+                self.assertIn("--env", args, f"{treatment}: {' '.join(args[1:4])}")
+                self.assertEqual(args[args.index("--env") + 1], "qa", treatment)
 
     def test_the_abort_of_both_drivers_removes_the_cluster_and_the_file_of_the_environment_of_the_run(self):
         ctx = self.ctx("push")

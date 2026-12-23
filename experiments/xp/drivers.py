@@ -318,7 +318,7 @@ class PushDriver(Driver):
     def collect_first_deploy(self, ctx, work, revision, run_id, ts_action):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
         apps = [x for a in self.apps for x in ("--app", a)]
-        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", revision, *ctx.base_args, *apps, "--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)
+        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", revision, *ctx.base_args, "--env", ctx.env, *apps, "--workflow-run", str(run_id), "--event", "workflow_dispatch"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished of every application from the dispatched run", r.rc == 0)
         r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, *apps, "--expect-image", f"ghcr.io/triplom/app1:{work.overlay_tag('app1', ctx.env)}")
@@ -328,7 +328,7 @@ class PushDriver(Driver):
         if run_id is None:
             return "none"
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
-        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", work.origin_main(), *ctx.base_args, "--app", app, "--workflow-run", str(run_id), "--event", "workflow_dispatch"],
+        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", work.origin_main(), *ctx.base_args, "--env", ctx.env, "--app", app, "--workflow-run", str(run_id), "--event", "workflow_dispatch"],
                        timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads the events of the run that corrected the drift", r.rc == 0)
@@ -354,9 +354,9 @@ class PushDriver(Driver):
     def pe_call(self, ctx, what, commit, run_id, event, *more):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
         if what == "github":
-            args = ["github", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id), "--event", event, *more]
+            args = ["github", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--env", ctx.env, "--app", "app1", "--workflow-run", str(run_id), "--event", event, *more]
         else:
-            args = ["fault", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--workflow-run", str(run_id), "--event", event]
+            args = ["fault", "--repo", self.github_repo, "--commit", commit, *ctx.base_args, "--env", ctx.env, "--workflow-run", str(run_id), "--event", event]
         r = ctx.sh.run([sys.executable, pe, *args], timeout=300)
         ctx.out((r.out + r.err).strip())
         return r
@@ -385,7 +385,7 @@ class PushDriver(Driver):
 
     def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
         pe = os.path.join(self.scripts_repo, "scripts", "events", "push_events.py")
-        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.base_args, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
+        r = ctx.sh.run([sys.executable, pe, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.base_args, "--env", ctx.env, "--app", "app1", "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run", r.rc == 0)
         r = ctx.events_py("cluster", *ctx.args, "--kubeconfig", ctx.kubeconfig, "--env", ctx.env, "--app", "app1", "--expect-image", f"ghcr.io/triplom/app1:{new_tag}")
@@ -570,7 +570,7 @@ class PullDriver(Driver):
     def collect_fault(self, ctx, work, change_sha, run_id, ts_push, conclusion, event="push", gaps=None):
         revision = change_sha
         if run_id is not None:
-            r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--workflow-run", str(run_id)], timeout=300)
+            r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--env", ctx.env, "--workflow-run", str(run_id)], timeout=300)
             ctx.out(r.out.strip())
             ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)
             m = re.search(r"tag_commit=([0-9a-f]{40})", r.out)
@@ -585,10 +585,10 @@ class PullDriver(Driver):
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
             json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
-        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--app", "app1", "--allow-failed"], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--env", ctx.env, "--app", "app1", "--allow-failed"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events --allow-failed: change_detected and apply_started, and apply_finished when the operation succeeded", r.rc == 0)
-        r = ctx.sh.run([sys.executable, self.argoev, "fault", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--app", "app1"], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "fault", "--watch", self.watchf, "--revision", revision, "--since", ts_push, *ctx.args, "--env", ctx.env, "--app", "app1"], timeout=300)
         ctx.out((r.out + r.err).strip())
         ctx.check("the watch has no gap outside the pause of the node", lambda: not gaps_outside(read_jsonl(self.watchf), gaps))
         if r.rc == 0:
@@ -600,7 +600,7 @@ class PullDriver(Driver):
         return self.reported(ctx, conclusion)
 
     def collect(self, ctx, work, change_sha, run_id, ts_push, new_tag, gaps=None):
-        r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--workflow-run", str(run_id)], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "github", "--repo", self.github_repo, "--commit", change_sha, *ctx.args, "--env", ctx.env, "--workflow-run", str(run_id)], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py github reads build_started, image_pushed and manifest_committed from the run and finds the tag commit", r.rc == 0)
         m = re.search(r"tag_commit=([0-9a-f]{40})", r.out)
@@ -618,7 +618,7 @@ class PullDriver(Driver):
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
             json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
-        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", c2, "--since", ts_push, *ctx.args, "--app", "app1"], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", c2, "--since", ts_push, *ctx.args, "--env", ctx.env, "--app", "app1"], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events: change_detected (the first record that names the revision), apply_started and apply_finished", r.rc == 0)
         ctx.check("the watch has no gap" + (" outside the pause of the node" if gaps else ""), lambda: not gaps_outside(read_jsonl(self.watchf), gaps))
@@ -640,7 +640,7 @@ class PullDriver(Driver):
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
             json.dump(self._without_managed(observe.application(ctx, ctx.app_name("app1"))), f, indent=2)
-        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_action, "--created", *ctx.args, *apps], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "events", "--watch", self.watchf, "--revision", revision, "--since", ts_action, "--created", *ctx.args, "--env", ctx.env, *apps], timeout=300)
         ctx.out(r.out.strip())
         ctx.check("argocd_events.py events --created: the Applications were created after the action and watched from their creation; change_detected, apply_started and apply_finished", r.rc == 0)
         ctx.check("the watch has no gap", lambda: not any(r.get("gap") is True for r in read_jsonl(self.watchf)))
@@ -650,7 +650,7 @@ class PullDriver(Driver):
         self.stop_watch()
         with open(ctx.path("applications-after.json"), "w") as f:
             json.dump(self._without_managed(observe.application(ctx, ctx.app_name(app))), f, indent=2)
-        r = ctx.sh.run([sys.executable, self.argoev, "drift", "--watch", self.watchf, "--since", ts_injected, "--app", app, *ctx.args], timeout=300)
+        r = ctx.sh.run([sys.executable, self.argoev, "drift", "--watch", self.watchf, "--since", ts_injected, "--app", app, *ctx.args, "--env", ctx.env], timeout=300)
         ctx.out((r.out + r.err).strip())
         if r.rc == 3:
             ctx.out("note: the watch reports no sign of the drift: ArgoCD did not notice it")
