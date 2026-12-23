@@ -3,7 +3,7 @@
 sequence of each driver against a fake command runner, and the scenario `incremental-change` end to end against a fake world (a local origin, a fake pipeline, a fake treatment) including
 every failure path that must end in the abort phase. No network, no cluster, no GitHub.
 
-usage: runner_test.py [--report FILE] | --self-test   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
+usage: runner_test.py [--report FILE] | --self-test [TEXT]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
 """
 import concurrent.futures
 import contextlib
@@ -70,6 +70,8 @@ class FakeClock(Clock):
 
     def sleep(self, s):
         self.t += s
+        if self.t > 1_800_000_000.0 + 6 * 3600:
+            raise AssertionError("a wait that nothing bounds: the fake clock is more than six hours on")
 
     def utc_ms(self):
         return E.fmt_ts(__import__("datetime").datetime.fromtimestamp(self.t, __import__("datetime").timezone.utc))
@@ -202,6 +204,11 @@ class CoreTests(unittest.TestCase):
         self.assertFalse(core.wait_until(c, 20, boom, interval=5))
         self.assertGreaterEqual(c.t - 1_800_000_000.0, 20)
 
+    def test_wait_until_gives_up_within_one_interval_of_the_limit_and_not_much_later(self):
+        c = FakeClock()
+        self.assertFalse(core.wait_until(c, 20, lambda: False, interval=5))
+        self.assertLessEqual(c.t - 1_800_000_000.0, 25)
+
     def test_the_host_is_quiet_only_with_memory_and_a_low_load(self):
         self.assertTrue(core.host_quiet(numbers(5500, 3.9)))
         self.assertFalse(core.host_quiet(numbers(5499, 0.1)))
@@ -307,6 +314,12 @@ class Origin:
         git("pull", "-q", "--rebase", "origin", "main", cwd=self.seed)
         self.set_tag(tag, message)
 
+    def person(self, message="a person commits to main"):
+        """A commit that no pipeline made (it changes nothing)."""
+        git("pull", "-q", "--rebase", "origin", "main", cwd=self.seed)
+        git("commit", "--allow-empty", "-q", "-m", message, cwd=self.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.seed)
+
     def head(self):
         return git("rev-parse", "main", cwd=self.bare)
 
@@ -316,6 +329,25 @@ class Origin:
             return git("rev-parse", "--verify", "-q", f"refs/heads/{branch}", cwd=self.bare)
         except RuntimeError:
             return None
+
+
+class Recording:
+    """The command runner of the code under test, recording every command; `before(cmd)` runs first (it moves the origin between two commands of the code under test)."""
+
+    def __init__(self, inner, before=None):
+        self.inner, self.before, self.cmds = inner, before, []
+
+    def run(self, cmd, **kw):
+        if self.before:
+            self.before(cmd)
+        self.cmds.append(cmd)
+        return self.inner.run(cmd, **kw)
+
+    def pushes(self):
+        return [c for c in self.cmds if "push" in c]
+
+    def forced(self):
+        return [c for c in self.cmds if any(x in ("-f", "--force") or x.startswith("--force") for x in c)]
 
 
 class GitTests(unittest.TestCase):
@@ -378,6 +410,31 @@ class GitTests(unittest.TestCase):
         self.assertEqual(self.work.commits_since(base), 3)
         log = git("log", "--format=%s", "main", cwd=self.origin.bare)
         self.assertIn("chore: update dev image tags", log)
+
+    def test_a_revert_fetches_first_so_that_the_bot_commit_that_came_before_is_no_reason_to_push_twice(self):
+        change = self.work.commit_change("app1", "run-1", "test: a change")
+        self.origin.bot(NEW_TAG)
+        self.work.sh = Recording(self.work.sh)
+        revert = self.work.revert(change)
+        self.assertEqual(self.origin.head(), revert)
+        self.assertEqual(len(self.work.sh.pushes()), 1, "it started from origin/main: the push is not refused")
+        self.assertEqual(self.work.sh.forced(), [])
+
+    def test_a_revert_refused_because_main_moved_after_the_fetch_is_rebased_pushed_again_and_never_forced(self):
+        change = self.work.commit_change("app1", "run-1", "test: a change")
+        moved = []
+
+        def move(cmd):
+            if "push" in cmd and not moved:
+                moved.append(1)
+                self.origin.bot(NEW_TAG)
+        self.work.sh = Recording(self.work.sh, move)
+        revert = self.work.revert(change)
+        self.assertEqual(self.origin.head(), revert)
+        self.assertEqual(len(self.work.sh.pushes()), 2)
+        self.assertEqual(self.work.sh.forced(), [])
+        self.assertIn("chore: update dev image tags", git("log", "--format=%s", "main", cwd=self.origin.bare), "the commit that came meanwhile is still there")
+        self.assertEqual(self.work.overlay_tag("app1"), NEW_TAG)
 
     def test_a_revert_that_cannot_be_pushed_is_an_error(self):
         change = self.work.commit_change("app1", "run-1", "test: a change")
@@ -482,6 +539,8 @@ class FakeGh:
         self.origin, self.runs, self.conclusion, self.waited = origin, {}, "success", []
         self.no_run_for = set()
         self.clock, self.commits_tag = None, True
+        self.revert_tag = None  # the tag the pipeline writes after the revert (the baseline unless a test says otherwise)
+        self.on_wait = None  # called with the number of the wait, before the run is awaited: a person or a pipeline commits meanwhile
 
     def find_run(self, workflow, sha, tries=60):
         if sha in self.no_run_for:
@@ -492,8 +551,10 @@ class FakeGh:
     def wait_run(self, run_id, limit=2700):
         self.waited.append(run_id)
         n = len(self.waited)
+        if self.on_wait:
+            self.on_wait(n)
         if self.commits_tag:
-            self.origin.bot(NEW_TAG if n == 1 else BASE_TAG)
+            self.origin.bot(NEW_TAG if n == 1 else (self.revert_tag or BASE_TAG))
         if self.clock is not None:
             self.clock.sleep(40)
         return self.conclusion
@@ -760,7 +821,8 @@ def world_routes(origin, drv, uid_box):
             dest, label = a[4], a[3]
             tag = origin_tag(origin)
             built = label == "run-change"
-            state = getattr(drv, "images_state", None) or ("built" if built else "reused")
+            override = getattr(drv, "images_state", None)
+            state = (override.get(label) if isinstance(override, dict) else override) or ("built" if built else "reused")
             apps = ("app1", "app2", "php-web-app") if label in ("run-first-deploy", "run-manual-action") else ("app1",)
             write(os.path.join(dest, label, "images.json"), json.dumps([{"name": a, "tag": tag, "state": state} for a in apps]))
             write(os.path.join(dest, label, "run.json"), "{}")
@@ -823,6 +885,21 @@ class ScenarioTests(unittest.TestCase):
         self.assertLess(self.drv.calls.index("begin"), self.drv.calls.index("collect"))
         self.assertLess(self.drv.calls.index("collect"), self.drv.calls.index("settle"))
         self.assertLess(self.drv.calls.index("settle"), self.drv.calls.index("down"))
+
+    def failed_checks(self, ctx):
+        return [line for line in cat(ctx.path("checks.tsv")).splitlines() if line.endswith("FAIL")]
+
+    def test_a_commit_of_a_person_among_the_four_fails_the_count_of_commits(self):
+        ctx, work = self.build()
+        self.gh.on_wait = lambda n: self.origin.person() if n == 2 else None
+        scenarios.run(ctx, self.drv, work, self.gh)
+        self.assertTrue([l for l in self.failed_checks(ctx) if "exactly four commits" in l], cat(ctx.path("checks.tsv")))
+
+    def test_a_revert_whose_run_built_an_image_fails_the_cell(self):
+        ctx, work = self.build()
+        self.drv.images_state = {"run-revert": "built"}
+        scenarios.run(ctx, self.drv, work, self.gh)
+        self.assertTrue([l for l in self.failed_checks(ctx) if "the revert built nothing" in l], cat(ctx.path("checks.tsv")))
 
     def test_the_result_file_says_converged_with_the_commit_counted(self):
         ctx, work, rc, before = self.run_scenario()
@@ -2223,6 +2300,7 @@ class XpScenarioTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             scenarios.SCENARIOS["drift-scale"][0](ctx, self.drv, work, self.gh)
         self.assertGreaterEqual(ctx.failed, 1)
+        self.assertIn("the run of the manual action ended with the conclusion success\tFAIL", cat(ctx.path("checks.tsv")))
 
     def test_the_deployment_is_sampled_while_the_manual_action_runs_so_that_the_correction_is_dated_by_the_sampler(self):
         ctx, work, rc, before = self.run_scenario("drift-scale", heals_after=None, detects=False)
@@ -2371,6 +2449,24 @@ class XpScenarioTests(unittest.TestCase):
         self.assertIn("valid and complete", cat(ctx.path("validate.txt")))
         self.assertEqual(len(cat(ctx.path("intervals.csv")).strip().splitlines()), 10)
 
+    def test_a_rollback_whose_revert_run_built_an_image_met_a_commit_of_a_person_or_left_another_tag_fails_the_cell(self):
+        for what, text in (("image", "the revert built nothing"), ("person", "exactly four commits"), ("tag", "names the baseline dev tag of app1 again"), ("run", "the run ended with the conclusion success")):
+            self.tearDown()
+            self.setUp()
+            ctx, work = self.build("rollback", commits_tag=True, **({"images_state": {"run-revert": "built"}} if what == "image" else {}))
+            if what == "person":
+                self.gh.on_wait = lambda n: self.origin.person() if n == 2 else None
+            if what == "tag":
+                self.gh.revert_tag = "sha-4444444"
+            if what == "run":
+                self.gh.conclusion = "failure"
+            try:
+                scenarios.SCENARIOS["rollback"][0](ctx, self.drv, work, self.gh)
+            except RuntimeError:
+                pass
+            failed = [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")]
+            self.assertTrue([l for l in failed if text in l], (what, cat(ctx.path("checks.tsv"))))
+
     def test_the_observation_of_a_rollback_starts_only_after_the_change_is_delivered(self):
         ctx, work, rc, before = self.run_scenario("rollback", commits_tag=True)
         calls = self.drv.calls
@@ -2432,7 +2528,7 @@ class PlotTests(unittest.TestCase):
         self.assertEqual(plot_samples.layout(rows, [])["marks"], [])
 
     def test_a_run_without_samples_is_an_error(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "without samples"):
             plot_samples.layout([], [])
 
     def test_the_ticks_of_the_time_axis_are_whole_seconds_for_a_long_run_and_tenths_for_a_short_one(self):
@@ -2903,6 +2999,12 @@ class FaultGitTests(unittest.TestCase):
             self.work.commit_invalid("app1", "run-9", INVALID_MESSAGE)
         self.assertEqual(self.origin.head(), head)
 
+    def test_an_invalid_manifest_for_an_application_without_a_deployment_is_refused(self):
+        head = self.origin.head()
+        with self.assertRaises(Refused):
+            self.work.commit_invalid("app9", "run-9", INVALID_MESSAGE)
+        self.assertEqual(self.origin.head(), head)
+
     def test_the_revert_of_each_stimulus_gives_back_the_tree(self):
         for make in (lambda: self.work.commit_change("app1", "run-9", BAD_MESSAGE, defect=True), lambda: self.work.commit_invalid("app1", "run-9", INVALID_MESSAGE)):
             sha = make()
@@ -3111,6 +3213,7 @@ def wrec(arrived, app, rv, **kw):
 
 class FaultDriverTests(unittest.TestCase):
     """The driver methods of spec 013c (c9, c10, c16, c17, c19) against a fake command runner and the real collectors."""
+    parser_accepts = DriverTests.parser_accepts
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -3442,6 +3545,8 @@ class FaultDriverTests(unittest.TestCase):
         self.watch_of(drv, ctx, self.bad_release_watch())
         reported = drv.collect_fault(ctx, self.work_double(), "c" * 40, "77", self.SINCE, None)
         self.assertEqual((reported, ctx.failed), ("failure", 0), cat(ctx.path("checks.tsv")))
+        accepted, why = self.parser_accepts(ctx.sh.seen("argocd_events.py", "github")[0][0])
+        self.assertTrue(accepted, f"the collector of the pipeline run rejects the flags of the fault collection: {why}")
         e = self.events_of(ctx)
         self.assertEqual(sorted(k[0] for k in e), ["apply_finished", "apply_started", "change_detected", "fault_reported"])
         self.assertEqual(e[("fault_reported", "app1")]["detail"]["signal"], "health-degraded")
@@ -3543,6 +3648,8 @@ class FaultWorld:
         self.clock, self.plan, self.paused, self.pause_started, self.pause_ended = clock, None, False, None, None
         self.reads_while_paused, self.accepts_at = 0, None
         self.service_replaced_at, self.unreadable = None, None
+        self.slow_once = None  # (time, seconds): the first read of the Deployment after that time takes that long (a gap between two rows of the sampler)
+        self.slow_after_resume = None  # [reads, seconds]: the read of the Deployment that comes that many reads after the resume takes that long
 
     def schedule(self, mode, delay):
         self.plan = (mode, self.clock.now() + delay)
@@ -3581,6 +3688,13 @@ class FaultWorld:
         if self.unreadable and self.unreadable[0] <= self.clock.now() < self.unreadable[1] and kind == "deployment" and a[a.index("get") + 2] == "app1":
             return Out(1, "", "error: connection refused")
         if kind == "deployment" and len(a) > a.index("get") + 2 and a[a.index("get") + 2] == "app1":
+            if self.slow_once and self.clock.now() >= self.slow_once[0]:
+                seconds, self.slow_once = self.slow_once[1], None
+                self.clock.sleep(seconds)
+            if self.slow_after_resume and self.pause_ended is not None:
+                self.slow_after_resume[0] -= 1
+                if self.slow_after_resume[0] == 0:
+                    self.clock.sleep(self.slow_after_resume[1])
             return Out(0, json.dumps(self.document()), "")
         if kind == "deployment":
             return Out(0, json.dumps({"items": [{"metadata": {"name": "app1", "uid": "uid-1", "generation": self.document()["metadata"]["generation"], "resourceVersion": "1"}}]}), "")
@@ -3609,9 +3723,11 @@ class FaultGh(FakeGh):
 
     def wait_run(self, run_id, limit=2700):
         self.waited.append(run_id)
+        if self.on_wait:
+            self.on_wait(len(self.waited))
         sha = self.runs.get(run_id)
         if sha and git("log", "-1", "--format=%s", sha, cwd=self.origin.bare).startswith("Revert") and origin_tag(self.origin) != BASE_TAG:
-            self.origin.bot(BASE_TAG, f"chore: update dev image tags to {sha} sources [skip ci]")
+            self.origin.bot(self.revert_tag or BASE_TAG, f"chore: update dev image tags to {sha} sources [skip ci]")
         self.clock.sleep(max(0, self.done_at.get(run_id, 0) - self.clock.now()) + 5)
         return self.conclusions.get(run_id, self.conclusion)
 
@@ -3782,6 +3898,40 @@ class FaultScenarioTests(unittest.TestCase):
 
     def samples(self, ctx):
         return read_csv_rows(ctx.path("samples.csv"))
+
+    def test_a_revert_whose_run_built_an_image_met_a_commit_of_a_person_or_left_another_tag_fails_the_cell(self):
+        for scenario, kind in (("bad-image", "bad"), ("api-outage", "good")):
+            for what, text in (("image", "the revert built nothing"), ("person", "exactly four commits"), ("tag", "names the baseline dev tag of app1 again")):
+                self.tearDown()
+                self.setUp()
+                ctx, work = self.build(scenario, kind)
+                if what == "image":
+                    self.drv.images_state = {"run-revert": "built"}
+                elif what == "tag":
+                    self.gh.revert_tag = "sha-4444444"
+                else:
+                    self.gh.on_wait = lambda n: self.origin.person()
+                try:
+                    scenarios.SCENARIOS[scenario][0](ctx, self.drv, work, self.gh)
+                except RuntimeError:
+                    pass
+                failed = [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")]
+                self.assertTrue([l for l in failed if text in l], (scenario, what, cat(ctx.path("checks.tsv"))[-600:]))
+
+    def test_a_slow_read_of_the_deployment_is_a_gap_between_two_rows_and_fails_the_cell_in_every_fault(self):
+        for scenario, kind in (("bad-image", "bad"), ("invalid-manifest", "invalid"), ("api-outage", "good")):
+            self.tearDown()
+            self.setUp()
+            ctx, work = self.build(scenario, kind)
+            self.world.slow_once = (ctx.clock.now() + 40, 15)
+            if scenario == "api-outage":
+                self.world.slow_once, self.world.slow_after_resume = None, [3, 15]
+            try:
+                scenarios.SCENARIOS[scenario][0](ctx, self.drv, work, self.gh)
+            except RuntimeError:
+                pass
+            failed = [l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")]
+            self.assertTrue([l for l in failed if f"no gap of more than {sampler.MAX_GAP} s" in l], (scenario, failed))
 
     # -- the registry and the parameters
     def test_the_three_scenarios_are_registered_each_with_an_abort(self):
@@ -4288,7 +4438,7 @@ class SyntheticTests(unittest.TestCase):
     def test_the_paths_that_a_stimulus_may_touch_are_the_synthetic_applications_and_the_list_of_the_root_chart(self):
         for good in ("apps/synth-01/base/deployment.yaml", "apps/synth-99/overlays/dev/patches.yaml", "root-app/values.yaml"):
             self.assertTrue(synthetic.is_synthetic_path(good), good)
-        for bad in ("apps/app1/base/deployment.yaml", "apps/synth-1/base/x.yaml", "apps/synth-01/../app1/x", "root-app/ci/order-values.yaml", "root-app/ci/scale-5-values.yaml", "root-app/values-dev.yaml",
+        for bad in ("apps/app1/base/deployment.yaml", "apps/synth-1/base/x.yaml", "apps/synth-01/../app1/x", "apps/synth-01/base/../../app1/base/deployment.yaml", "apps/synth-01/overlays/dev/../../../app1/overlays/dev/kustomization.yaml", "root-app/ci/order-values.yaml", "root-app/ci/scale-5-values.yaml", "root-app/values-dev.yaml",
                     "src/app1/app.py", "apps/synth-01", ".github/workflows/deploy-apps.yaml"):
             self.assertFalse(synthetic.is_synthetic_path(bad), bad)
 
@@ -4859,6 +5009,7 @@ class ScaleFigureTests(unittest.TestCase):
                 self.assertEqual(fa.read(), fb.read())
 
 
+# Not a defect (it was one until 013e): leaving the start of the band 'control plane paused' out of x_min in plot_samples.layout changes nothing, that start is the mark of outage_started, which is in the list already.
 DEFECTS = [
     ("two values that agree within the sum of the uncertainties differ", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\" if abs(difference) <= u_a else \"differs\""),
     ("a difference beyond the uncertainties is within", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\""),
@@ -5163,7 +5314,6 @@ DEFECTS = [
     ("a drift draws the pods that exist too", "plot_samples.py", "return SERIES + (PODS,) if scenario in FAULTS else SERIES", "return SERIES + (PODS,)"),
     ("a fault does not draw the pods that exist", "plot_samples.py", "return SERIES + (PODS,) if scenario in FAULTS else SERIES", "return SERIES"),
     ("the axis of a fault starts at the first sample whatever the marks", "plot_samples.py", 'x_min = min([0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "control plane paused"])', "x_min = 0.0"),
-    ("the axis does not reach back to the pause", "plot_samples.py", '[0.0] + [m[0] for m in marks] + [b[1] for b in bands if b[0] == "control plane paused"])', "[0.0] + [m[0] for m in marks])"),
     ("the position on the axis ignores the start of the axis", "plot_samples.py", "return left + (right - left) * (x - x_min) / (x_max - x_min)", "return left + (right - left) * x / x_max"),
     ("the panel is drawn without the start of the axis", "plot_samples.py", 'x_min, x_max, y_max = lay.get("x_min", 0.0),', "x_min, x_max, y_max = 0.0,"),
     ("the pods that exist are not drawn", "plot_samples.py", "drawn = [s for s in SERIES + (PODS,) if s[0] in lay[\"series\"]]", "drawn = list(SERIES)"),
@@ -5482,6 +5632,19 @@ class EnvironmentTests(unittest.TestCase):
         self.push(ctx).collect_first_deploy(ctx, work, "b" * 40, "7", ctx.clock.utc_ms())
         cluster = ctx.sh.seen("events.py", "cluster")[0][0]
         self.assertEqual((cluster[cluster.index("--expect-image") + 1], set(work.asked)), ("ghcr.io/triplom/app1:sha-aaaaaa1", {"qa"}))
+        ctx = self.ctx("pull-polling", routes)
+        work = Work()
+        work.asked = []
+        drv = self.pull(ctx)
+        drv.watchf = ctx.path("watch.jsonl")
+        write(drv.watchf, "")
+        try:
+            drv.collect_first_deploy(ctx, work, "b" * 40, None, ctx.clock.utc_ms())
+        except (Refused, RuntimeError):
+            pass
+        cluster = ctx.sh.seen("events.py", "cluster")[0][0]
+        self.assertEqual((cluster[cluster.index("--expect-image") + 1], set(work.asked)), ("ghcr.io/triplom/app1:sha-aaaaaa1", {"qa"}), "pull")
+        self.assertEqual(self.where_dev(ctx), [], "the Applications that the pull collection reads are the ones of qa")
         ctx = self.ctx("push", routes)
         work = Work()
         work.asked = []
@@ -5610,6 +5773,12 @@ class PromotionDriver(FakeDriver):
     handoff_error = None
     restart = None
     pr_base = None
+    baseline_live = None   # what the cluster runs for the lagging application after the baseline (not the prepared tag)
+    touch_main = False     # a person commits to main while the run is on
+    commit_tag = None      # the commit of the workflow names this tag instead of the tag of dev
+    commit_extra = False   # the commit of the workflow changes a second file
+    commit_bot = True      # the commit of the workflow is the bot's
+    late = 0               # seconds added to ready and all_ready
 
     def __init__(self, origin, tmp, pull=False, fail=None):
         super().__init__(origin, fail)
@@ -5640,6 +5809,8 @@ class PromotionDriver(FakeDriver):
         self.baseline_sha = base_sha
         branch = next((b for b in (f"promo-{ctx.run_id}",) if self.origin.head_of(b)), None)
         self.live = qa_tags(self.origin, branch or "main")
+        if self.baseline_live:
+            self.live["app2"] = self.baseline_live
         self.at["baseline"] = dict(self.live)
         self.uids = {a: f"u-{a}" for a in self.live}
         return self.live["app1"]
@@ -5661,10 +5832,15 @@ class PromotionDriver(FakeDriver):
         r = subprocess.run([sys.executable, os.path.join(d, "scripts", "promote", "promote.py"), "--from", "dev", "--to", "qa", "--all"], cwd=d, capture_output=True, text=True)
         if r.returncode != 0:
             raise RuntimeError(r.stderr)
+        if self.commit_tag:
+            target = os.path.join(d, LAG_FILE)
+            write(target, re.sub(r"newTag: \S+", f"newTag: {self.commit_tag}", cat(target)))
+        if self.commit_extra:
+            write(os.path.join(d, "NOTES.md"), "a second file\n")
         self.run_git(d, "add", "-A")
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=d).returncode == 0 or self.no_change:
             return None
-        self.run_git(d, "commit", "-q", "-m", "promote(all): dev -> qa", bot=True)
+        self.run_git(d, "commit", "-q", "-m", "promote(all): dev -> qa", bot=self.commit_bot)
         self.run_git(d, "push", "-q", "origin", f"HEAD:refs/heads/{push_to}")
         return self.run_git(d, "rev-parse", "HEAD")
 
@@ -5681,6 +5857,11 @@ class PromotionDriver(FakeDriver):
                 self.live = qa_tags(self.origin)
         if self.restart:
             self.uids[self.restart] = "u-restarted"
+        if self.touch_main:
+            write(os.path.join(self.origin.seed, "NOTES.md"), "a person was here\n")
+            git("add", "-A", cwd=self.origin.seed)
+            git("commit", "-q", "-m", "a person commits to main", cwd=self.origin.seed)
+            git("push", "-q", "origin", "HEAD:main", cwd=self.origin.seed)
         return "700"
 
     def promote_handoff(self, ctx, work, branch, run_id):
@@ -5709,7 +5890,7 @@ class PromotionDriver(FakeDriver):
         self.at["tree_at_collect"] = git("rev-parse", f"{self.ref(self.pull and f'promo-{ctx.run_id}')}^{{tree}}", cwd=self.origin.bare)
         order = ([("manifest_committed", 55), ("change_detected", 170), ("apply_started", 171), ("apply_finished", 175), ("ready", 185), ("all_ready", 185)] if self.pull else
                  [("change_detected", 12), ("manifest_committed", 15), ("apply_started", 16), ("apply_finished", 20), ("ready", 30), ("all_ready", 30)])
-        E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d), env=ctx.env, app=app if n in ("apply_finished", "ready") else None) for n, d in order])
+        E.append(ctx.events, [E.make(ctx.run_id, ctx.scenario, ctx.treatment, n, "harness", ts=shift(ts_action, d + (self.late if n in ("ready", "all_ready") else 0)), env=ctx.env, app=app if n in ("apply_finished", "ready") else None) for n, d in order])
 
     def promotion_cleanup(self, ctx, work, branch, promo):
         self.calls.append("promotion_cleanup")
@@ -5831,12 +6012,14 @@ class PromotionScenarioTests(unittest.TestCase):
         self.assertEqual(self.drv.at["baseline"]["app2"], PROMO_LAG)
         self.assertEqual(self.drv.baseline_sha, prep)
         order = self.drv.calls
-        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "connect", "begin", "promote_dispatch", "promote_handoff", "collect_promotion", "promotion_cleanup", "down"]
+        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "connect", "begin", "promote_dispatch", "promote_handoff", "promotion_checks", "collect_promotion", "promotion_cleanup", "down"]
         self.assertEqual([c for c in order if c in want], want)
         self.assertEqual(self.drv.collected[3:], ("app2", PROMO_TAGS["app2"]))
         for c in self.sh.seen("promote.py"):
             self.assertIn("--dry-run", c[0], "the stimulus is the workflow, never the script run by hand")
         self.assertEqual(self.namespaces, {"app1-qa", "app2-qa", "php-web-app-qa"})
+        ci = self.sh.seen("collect-ci-run.sh", "run-promotion")[0][0]
+        self.assertEqual((ci[ci.index("--log") + 1], "--images" in ci), (self.drv.promotion_job, False), "the log of the job of the promotion, not the first job of the run")
 
     def test_push_result_is_needs_action_with_one_manual_action_and_one_file_two_lines(self):
         ctx, work, rc, before = self.run_scenario("push")
@@ -5861,7 +6044,7 @@ class PromotionScenarioTests(unittest.TestCase):
         self.assertEqual(self.drv.at["bring_up"], PROMO_TAGS["app2"], "main was not prepared: the preparation is on the branch")
         self.assertEqual(self.drv.at["baseline"]["app2"], PROMO_LAG)
         order = self.drv.calls
-        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "begin", "promote_dispatch", "promote_handoff", "collect_promotion", "promotion_cleanup", "down"]
+        want = ["preflight", "promotion_preflight", "base_branch", "bring_up", "deploy_baseline", "begin", "promote_dispatch", "promote_handoff", "promotion_checks", "collect_promotion", "promotion_cleanup", "down"]
         self.assertEqual([c for c in order if c in want], want)
 
     def test_pull_result_has_two_manual_actions_the_dispatch_and_the_merge_and_records_the_pull_request(self):
@@ -6005,6 +6188,122 @@ class PromotionScenarioTests(unittest.TestCase):
         self.assertIn("runs the tag of dev", "\n".join(self.failed_checks(ctx)))
 
 
+    # -- what the scenario does when the world is not as it must be: each deviation is one switch of the fake world and one check that must fail
+    def failed_text(self, ctx):
+        return "\n".join(self.failed_checks(ctx))
+
+    def test_a_preparation_of_two_files_is_refused_before_it_is_published(self):
+        ctx, work = self.build("push")
+        before = self.origin.head()
+        make = work.commit_lag
+
+        def two_files(*a, **kw):
+            make(*a, **kw)
+            write(os.path.join(work.dir, "NOTES.md"), "a second file\n")
+            work.git("add", "-A")
+            work.git("commit", "-q", "--amend", "--no-edit")
+            return work.head()
+        work.commit_lag = two_files
+        with self.assertRaises(Refused):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("changes one file", self.failed_text(ctx))
+        self.assertEqual(self.origin.head(), before, "nothing is published")
+        self.assertFalse(os.path.isfile(ctx.state_file) and "PREP_SHA" in cat(ctx.state_file))
+
+    def test_the_state_is_saved_before_the_publication_so_that_a_publication_that_fails_after_the_push_can_be_aborted(self):
+        ctx, work = self.build("push")
+        base_tree = self.tree(self.origin.head())
+        publish = work.publish_lag
+
+        def pushed_then_dropped(branch):
+            publish(branch)
+            raise RuntimeError("the connection dropped after the push")
+        work.publish_lag = pushed_then_dropped
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("PREP_SHA", cat(ctx.state_file))
+        self.assertNotEqual(self.tree("main"), base_tree, "the preparation is on main")
+        scenarios.abort_promotion(ctx, self.drv, work, self.gh)
+        self.assertEqual(self.tree("main"), base_tree, "the abort reverted it")
+
+    def test_a_baseline_that_is_not_the_prepared_state_stops_the_run_before_the_dispatch(self):
+        ctx, work = self.build("push", baseline_live=PROMO_TAGS["app2"])
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("runs the lagging tag", self.failed_text(ctx))
+        self.assertEqual(self.drv.dispatched, [])
+
+    def test_a_pull_run_that_finds_main_changed_by_someone_fails(self):
+        ctx, work = self.build("pull-polling", touch_main=True)
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("main is where it was", self.failed_text(ctx))
+
+    def test_a_promotion_that_leaves_another_tree_than_the_one_before_fails_although_it_is_one_file_and_two_lines(self):
+        ctx, work = self.build("push", commit_tag="sha-eeeeeee")
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        failed = self.failed_text(ctx)
+        self.assertIn("holds the tree it held before the run", failed)
+        self.assertNotIn("one file and two lines", failed)
+
+    def test_a_promotion_commit_that_changes_a_second_file_fails(self):
+        ctx, work = self.build("push", commit_extra=True)
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertIn("changes the same one file and two lines", self.failed_text(ctx))
+
+    def test_a_promotion_commit_that_a_person_made_fails(self):
+        for treatment in ("push", "pull-polling"):
+            self.tearDown()
+            self.setUp()
+            ctx, work = self.build(treatment, commit_bot=False)
+            with self.assertRaises(RuntimeError, msg=treatment):
+                scenarios.promotion(ctx, self.drv, work, self.gh)
+            self.assertIn("the bot's, not a person's", self.failed_text(ctx), treatment)
+
+    def test_an_application_that_is_ready_after_the_limit_fails_the_cell(self):
+        ctx, work = self.build("push", late=scenarios.PROMOTION_READY_LIMIT + 60)
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+        self.assertRegex(self.failed_text(ctx), r"was Ready \d+ s after the request at the latest")
+
+    def test_a_promotion_run_that_did_not_succeed_fails_the_cell_naming_the_conclusion(self):
+        for treatment in ("push", "pull-polling"):
+            self.tearDown()
+            self.setUp()
+            ctx, work = self.build(treatment)
+            self.gh.conclusion = "failure"
+            with self.assertRaises(RuntimeError, msg=treatment):
+                scenarios.promotion(ctx, self.drv, work, self.gh)
+            self.assertIn("the run ended with the conclusion success", self.failed_text(ctx), treatment)
+
+    def test_a_kubeconfig_of_the_user_that_changed_during_the_run_fails_the_cell(self):
+        ctx, work = self.build("push")
+        real = scenarios.real_kube_sha
+        scenarios.real_kube_sha = lambda: "after"
+        try:
+            self.assertEqual(scenarios.finish(ctx, self.drv, "before", 8), 1)
+            self.assertIn("byte-identical", self.failed_text(ctx))
+            ctx2, _ = self.build("push")
+            self.assertEqual(scenarios.finish(ctx2, self.drv, "after", 8), 0)
+        finally:
+            scenarios.real_kube_sha = real
+
+    def test_an_abort_that_cannot_revert_the_preparation_says_so_and_fails(self):
+        ctx, work = self.build("push", no_change=True)
+        with self.assertRaises(RuntimeError):
+            scenarios.promotion(ctx, self.drv, work, self.gh)
+
+        def refused(sha):
+            raise RuntimeError("the revert could not be pushed")
+        work.revert = refused
+        lines = []
+        ctx.out = lines.append
+        self.assertEqual(scenarios.abort_promotion(ctx, self.drv, work, self.gh), 1)
+        self.assertIn("must be put back by hand", "\n".join(lines))
+
+
 class PromotionGitTests(unittest.TestCase):
     """The preparation of the promotion (spec 013e, e2) against a local bare repository: one commit of one file and two lines, not published until the checks have looked at it."""
 
@@ -6054,6 +6353,29 @@ class PromotionGitTests(unittest.TestCase):
                 self.lag(**bad)
             self.assertEqual((self.origin.head(), self.work.head(), git("status", "--porcelain", cwd=self.work.dir)), (base, head, ""), str(bad))
 
+    def test_a_branch_that_is_not_a_promotion_branch_is_not_published(self):
+        self.lag(branch="promo-run-1")
+        for bad in ("main", "feature/x", "promo-", "promo-a..b"):
+            with self.assertRaises(Refused, msg=bad):
+                self.work.publish_lag(bad)
+        self.assertIsNone(self.origin.head_of("promo-run-1"))
+        self.assertIsNone(self.origin.head_of("feature/x"))
+
+    def test_an_overlay_with_two_images_is_refused_and_the_clone_is_back_on_main_with_nothing_left(self):
+        two = PROMO_OVERLAY.format(app="app2", tag=PROMO_TAGS["app2"]) + "  - name: ghcr.io/triplom/other\n    newTag: sha-d000004\n"
+        write(os.path.join(self.origin.seed, LAG_FILE), two)
+        git("add", "-A", cwd=self.origin.seed)
+        git("commit", "-q", "-m", "an overlay with two images", cwd=self.origin.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.origin.seed)
+        self.work.clone()
+        for branch in (None, "promo-run-1"):
+            with self.assertRaises(Refused, msg=str(branch)) as cm:
+                self.lag(branch=branch)
+            self.assertIn("2 newTag lines", str(cm.exception))
+            self.assertEqual(git("rev-parse", "--abbrev-ref", "HEAD", cwd=self.work.dir), "main", str(branch))
+            self.assertEqual(git("status", "--porcelain", cwd=self.work.dir), "", str(branch))
+            self.assertEqual(self.work.head(), self.origin.head(), str(branch))
+
     def test_a_branch_that_exists_on_origin_is_never_overwritten(self):
         self.lag(branch="promo-run-1")
         self.work.publish_lag("promo-run-1")
@@ -6099,6 +6421,7 @@ class PromotionDriverTests(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp, "push"))
         os.makedirs(os.path.join(self.tmp, "pull"))
         self.prs, self.merge_rc, self.setting, self.dispatches, self.ref_deleted, self.run_state, self.merged = [], 0, False, [], [], ("in_progress", ""), False
+        self.views_open, self.never_merges, self.dispatch_empty, self.list_empty = 0, False, False, 0
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -6118,7 +6441,7 @@ class PromotionDriverTests(unittest.TestCase):
             self.dispatches.append(a[3:])
             return Out(0, "", "")
         if a[:3] == ["gh", "run", "list"] and "workflow_dispatch" in cmd:
-            return Out(0, "701\n", "")
+            return Out(0, "" if self.dispatch_empty else "701\n", "")
         if a[:3] == ["gh", "run", "list"] and a[a.index("--json") + 1] == "status":
             return Out(0, "[]", "")
         if a[:3] == ["gh", "run", "list"]:
@@ -6128,12 +6451,18 @@ class PromotionDriverTests(unittest.TestCase):
         if a[:3] == ["gh", "run", "view"]:
             return Out(0, "\t".join(self.run_state) + "\n", "")
         if a[:3] == ["gh", "pr", "list"]:
+            if self.list_empty > 0:
+                self.list_empty -= 1
+                return Out(0, "[]", "")
             return Out(0, json.dumps(self.prs), "")
         if a[:3] == ["gh", "pr", "merge"]:
             self.merged = self.merge_rc == 0
             return Out(self.merge_rc, "", "not mergeable" if self.merge_rc else "")
         if a[:3] == ["gh", "pr", "view"]:
-            return Out(0, json.dumps({"state": "MERGED" if self.merged else "OPEN", "mergedAt": "2026-12-23T10:00:07Z" if self.merged else None, "mergeCommit": {"oid": "e" * 40} if self.merged else None}), "")
+            still_open = not self.merged or self.never_merges or self.views_open > 0
+            if self.merged and self.views_open > 0:
+                self.views_open -= 1
+            return Out(0, json.dumps({"state": "OPEN" if still_open else "MERGED", "mergedAt": None if still_open else "2026-12-23T10:00:07Z", "mergeCommit": None if still_open else {"oid": "e" * 40}}), "")
         if a[:2] == ["gh", "api"] and "-X" in a and "DELETE" in a:
             self.ref_deleted.append(a[-1])
             return Out(0, "", "")
@@ -6248,6 +6577,29 @@ class PromotionDriverTests(unittest.TestCase):
         self.assertEqual((call[-3:], call[call.index("--repo") + 1]), (["--repo", self.REPO_PULL, "--status"], self.REPO_PULL))
         self.assertEqual(ctx.sh.seen("workflow-prs.sh", "--on"), [], "the pre-flight changes nothing")
 
+    def test_a_setting_that_cannot_be_read_fails_the_preflight_and_no_dispatch_follows(self):
+        for state in ("maybe", None, 1):
+            self.setting = state
+            ctx = self.ctx("pull-polling")
+            drv = self.pull(ctx)
+            drv.promotion_preflight(ctx)
+            self.assertEqual(ctx.failed, 1, repr(state))
+            self.assertIn("can be read", cat(ctx.path("checks.tsv")))
+            with self.assertRaises(Refused, msg=repr(state)):
+                drv.promote_dispatch(ctx, self.work(), "promo-run-1", "dev", "qa", "all")
+            self.assertEqual(self.dispatches, [])
+
+    def test_a_dispatch_that_started_no_run_is_an_error_in_both_mechanisms(self):
+        self.dispatch_empty = True
+        for treatment, make, branch in (("push", self.push, None), ("pull-polling", self.pull, "promo-run-1")):
+            ctx = self.ctx(treatment)
+            drv = make(ctx)
+            drv.promotion_preflight(ctx)
+            with self.assertRaises(RuntimeError, msg=treatment) as cm:
+                drv.promote_dispatch(ctx, self.work(), branch, "dev", "qa", "all")
+            self.assertIn("started no run", str(cm.exception))
+            self.assertIn("started a run", "\n".join(l for l in cat(ctx.path("checks.tsv")).splitlines() if l.endswith("FAIL")))
+
     def test_pull_switches_the_setting_on_just_before_the_dispatch_and_dispatches_on_the_base_branch(self):
         ctx = self.ctx("pull-polling")
         drv = self.pull(ctx)
@@ -6294,6 +6646,42 @@ class PromotionDriverTests(unittest.TestCase):
         self.assertFalse(self.setting, "the setting is off again as soon as the pull request exists")
         self.assertLess(ctx.sh.index("workflow-prs.sh", "--off"), ctx.sh.index("gh pr merge"))
         self.assertEqual(ctx.load_state()["PROMO_PR"], "7")
+
+    def test_the_pull_requests_are_listed_for_the_base_branch_of_the_run_only(self):
+        ctx, drv = self.handoff([self.pr(7)])
+        drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        lists = ctx.sh.seen("gh pr list")
+        self.assertTrue(lists)
+        for call in lists:
+            self.assertEqual(call[0][call[0].index("--base") + 1], "promo-run-1")
+
+    def test_the_pull_request_is_looked_for_every_two_seconds_until_it_appears(self):
+        ctx, drv = self.handoff([self.pr(7)], list_empty=4)
+        start = ctx.clock.now()
+        drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertLessEqual(ctx.clock.now() - start, 12)
+        self.assertEqual(len(ctx.sh.seen("gh pr merge")), 1)
+
+    def test_two_open_pull_requests_of_the_run_are_an_error_and_nothing_is_merged(self):
+        ctx, drv = self.handoff([self.pr(7), self.pr(8)])
+        with self.assertRaises(RuntimeError) as cm:
+            drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertIn("2 open pull requests", str(cm.exception))
+        self.assertEqual(ctx.sh.seen("gh pr merge"), [])
+
+    def test_the_merge_is_awaited_until_the_pull_request_is_merged_and_the_wait_is_bounded(self):
+        ctx, drv = self.handoff([self.pr(7)], views_open=3)
+        start = ctx.clock.now()
+        promo = drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertLessEqual(ctx.clock.now() - start, 12, "the merge is looked at every two seconds, not every twenty")
+        self.assertEqual((promo["commit"], promo["merged_at"]), ("e" * 40, "2026-12-23T10:00:07.000Z"))
+        self.assertEqual(len(ctx.sh.seen("gh pr view")), 4)
+        ctx, drv = self.handoff([self.pr(7)], never_merges=True)
+        start = ctx.clock.now()
+        with self.assertRaises(RuntimeError) as cm:
+            drv.promote_handoff(ctx, self.work(), "promo-run-1", "701")
+        self.assertIn("OPEN", str(cm.exception))
+        self.assertLessEqual(ctx.clock.now() - start, 130)
 
     def test_a_pull_request_that_the_run_did_not_open_is_never_merged_and_the_wait_is_bounded(self):
         ctx, drv = self.handoff([self.pr(5, head="promote/qa-all-699"), self.pr(6, base="main")])
@@ -6363,6 +6751,7 @@ class PromotionDriverTests(unittest.TestCase):
         drv = self.pull(ctx)
         write(ctx.path("watch.jsonl"), "")
         drv.watchf = ctx.path("watch.jsonl")
+        drv.watch = ctx.sh.spawn(["watch"], "/dev/null", "/dev/null")
         promo = {"number": 7, "head": self.HEAD, "head_sha": "d" * 40, "commit": merge, "merged_at": "2026-12-23T10:00:07.000Z", "action": "x", "ts": "2026-12-23T10:00:06.000Z"}
         ts_action = "2026-12-23T09:58:00.000Z"
         drv.collect_promotion(ctx, self.work(), "701", ts_action, promo, "d" * 40, "app2", "sha-bbbbbb2")
@@ -6378,6 +6767,7 @@ class PromotionDriverTests(unittest.TestCase):
         self.assertEqual((cluster[cluster.index("--env") + 1], cluster[cluster.index("--app") + 1], cluster[cluster.index("--expect-image") + 1]), ("qa", "app2", "ghcr.io/triplom/app2:sha-bbbbbb2"))
         self.assertEqual(ctx.failed, 0, cat(ctx.path("checks.tsv")))
         self.assertEqual(json.loads(cat(ctx.path("applications-after.json")))["status"]["sync"]["revision"], merge)
+        self.assertEqual(ctx.sh.spawned[0].stopped, 1, "the watch is stopped before the Application is read for the last time")
         self.assertEqual(drv.reported(ctx, "success"), "success")
 
 
@@ -6495,17 +6885,54 @@ def run_in_copy(d, *args):
     return subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=COPY_TIMEOUT)
 
 
+TOP_LEVEL_CODE = ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py", "plot_scale.py")
+
+
+def defect_file(root, fname):
+    return os.path.join(root, fname if fname in TOP_LEVEL_CODE else os.path.join("xp", fname))
+
+
+def occurrences(src, old):
+    """The offsets at which `old` occurs (not overlapping, as `str.replace` counts them)."""
+    found, i = [], src.find(old)
+    while i >= 0:
+        found.append(i)
+        i = src.find(old, i + len(old))
+    return found
+
+
+def enclosing_def(src, offset):
+    found = list(re.finditer(r"^ *def (\w+)\(", src[:offset], re.M))
+    return found[-1].group(1) if found else "module level"
+
+
+def expanded_defects():
+    """A pattern that occurs N times is N defects, one for each place (replacing only the first would test one place and call the other N-1 tested: that was so until 013e, and 22 of the 457
+    patterns occur more than once)."""
+    cases = []
+    for name, fname, old, new in DEFECTS:
+        src = cat(defect_file(os.path.join(SRC_ROOT, "experiments"), fname))
+        found = occurrences(src, old)
+        for k, offset in enumerate(found):
+            label = name if len(found) == 1 else f"{name} (place {k + 1} of {len(found)}, in {enclosing_def(src, offset)})"
+            cases.append((label, fname, old, new, k))
+        if not found:
+            cases.append((name, fname, old, new, 0))
+    return cases
+
+
 def try_defect(case):
     """One deliberate defect in its own copy of the code: (message, ok)."""
-    name, fname, old, new = case
+    name, fname, old, new, k = case
     d = tempfile.mkdtemp()
     try:
         code_copy(d)
-        path = os.path.join(d, "experiments", fname if fname in ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py", "plot_scale.py") else os.path.join("xp", fname))
+        path = defect_file(os.path.join(d, "experiments"), fname)
         src = cat(path)
-        if src.count(old) < 1:
+        found = occurrences(src, old)
+        if k >= len(found):
             return f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})", False
-        write(path, src.replace(old, new, 1))
+        write(path, src[:found[k]] + new + src[found[k] + len(old):])
         try:
             r = run_in_copy(d, "-f")
         except subprocess.TimeoutExpired:
@@ -6520,9 +6947,9 @@ def try_defect(case):
         shutil.rmtree(d)
 
 
-def run_self_test():
+def run_self_test(only=None):
     """Every defect on its own copy, a few at a time (XP_JOBS, at most the CPUs), each run stopping at its first failing test; the lines come out in the order of DEFECTS. Before any defect the tests
-    must pass in an UNMODIFIED copy: a copy in which they fail for another reason would 'catch' every defect (that was so for 013a to 013d, until 013e)."""
+    must pass in an UNMODIFIED copy: a copy in which they fail for another reason would 'catch' every defect (that was so for 013a to 013d, until 013e). `only` keeps the defects whose name has that text."""
     base = subprocess.run([sys.executable, os.path.abspath(__file__)], capture_output=True, text=True, env=dict(os.environ))
     if base.returncode != 0:
         print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-800:])
@@ -6536,9 +6963,10 @@ def run_self_test():
     if control.returncode != 0:
         print("FAIL self-test: the tests fail in an UNMODIFIED copy of the code, so every defect would be 'caught' for no reason\n" + control.stderr[-800:])
         return 1
+    cases = [c for c in expanded_defects() if only is None or only in c[0]]
     jobs = int(os.environ.get("XP_JOBS", min(4, os.cpu_count() or 1)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        outcomes = list(pool.map(try_defect, DEFECTS))
+        outcomes = list(pool.map(try_defect, cases))
     for message, _ in outcomes:
         print(message)
     return 0 if all(ok for _, ok in outcomes) else 1
@@ -6556,7 +6984,8 @@ def report(path):
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
-        sys.exit(run_self_test())
+        rest = sys.argv[sys.argv.index("--self-test") + 1:]
+        sys.exit(run_self_test(rest[0] if rest else None))
     if "--report" in sys.argv:
         report(sys.argv[sys.argv.index("--report") + 1])
         sys.argv = [a for i, a in enumerate(sys.argv) if a != "--report" and (i == 0 or sys.argv[i - 1] != "--report")]
