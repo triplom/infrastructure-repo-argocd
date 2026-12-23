@@ -11,6 +11,7 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -121,11 +122,11 @@ def numbers(mem=8000, load=0.5):
     return lambda: (mem, load)
 
 
-def make_ctx(tmp, sh=None, treatment="pull-polling", mem=8000, load=0.5, keep=False, push_repo="", scenario="incremental-change"):
+def make_ctx(tmp, sh=None, treatment="pull-polling", mem=8000, load=0.5, keep=False, push_repo="", scenario="incremental-change", **ctx_kw):
     evid, work = os.path.join(tmp, "evid"), os.path.join(tmp, "work")
     os.makedirs(os.path.join(evid, "ci"), exist_ok=True)
     os.makedirs(os.path.join(work, "kube"), exist_ok=True)
-    ctx = Ctx(sh or FakeSh(), FakeClock(), treatment, scenario, evid, work, os.path.join(tmp, "repo"), push_repo, "run-1", keep=keep, numbers=numbers(mem, load), out=lambda *_: None)
+    ctx = Ctx(sh or FakeSh(), FakeClock(), treatment, scenario, evid, work, os.path.join(tmp, "repo"), push_repo, "run-1", keep=keep, numbers=numbers(mem, load), out=lambda *_: None, **ctx_kw)
     write(ctx.path("checks.tsv"), "step\tcheck\tresult\n")
     write(ctx.path("host.csv"), "phase,time_utc,mem_available_mib,load1\n")
     return ctx
@@ -5209,6 +5210,159 @@ DEFECTS = [
     ('the table of the totals shows the last apply to all ready twice', 'cell_tables.py', 'totals.append([name, t, n, pm(iv["manual_action->all_ready"])', 'totals.append([name, t, n, pm(iv["apply_finished->all_ready"])'),
     ('a parameter that is a table is shown as it is', 'matrix_tables.py', 'value = ", ".join(f"{k}: {v}" for k, v in value.items()) if isinstance(value, dict) else value', 'value = value'),
 ]
+
+
+def read_text_of(path):
+    with open(path) as f:
+        return f.read()
+
+
+class EnvironmentTests(unittest.TestCase):
+    """Spec 013e, e1: the environment is a property of the context. `dev` is the default and nothing of the earlier scenarios changes (the rest of this file is that proof); a run against `qa`
+    names the cluster, the kubeconfig, the namespaces, the Applications, the published file and every script argument with `qa`, and `dev` nowhere."""
+    DEV = re.compile(r"(?<![A-Za-z/])dev(?![A-Za-z])")
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "push"))
+        os.makedirs(os.path.join(self.tmp, "pull"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def ctx(self, treatment, routes=(), env="qa", scenario="first-deploy"):
+        ctx = make_ctx(self.tmp, FakeSh(routes), treatment=treatment, push_repo=os.path.join(self.tmp, "push"), scenario=scenario, **({} if env == "dev" else {"env": env}))
+        ctx.step("test")
+        return ctx
+
+    work = XpDriverTests.work
+    push = XpDriverTests.push
+    pull = XpDriverTests.pull
+
+    def where_dev(self, ctx):
+        """Every place a run left that names `dev` as a word: the commands (arguments, directory, environment variables), the files of the work and evidence directories, the checks."""
+        found = []
+
+        def clean(text):
+            return text.replace(self.tmp, "<tmp>")
+
+        for args, cwd, env in ctx.sh.calls:
+            for text in (" ".join(args), cwd or "", " ".join(f"{k}={v}" for k, v in (env or {}).items() if k != "PATH")):
+                if self.DEV.search(clean(text)):
+                    found.append(clean(text)[:160])
+        for top in (ctx.work, ctx.evid):
+            for dirpath, _, files in os.walk(top):
+                for f in files:
+                    with open(os.path.join(dirpath, f), errors="replace") as h:
+                        for line in h:
+                            if self.DEV.search(clean(os.path.join(dirpath, f)) + " " + line):
+                                found.append(f"{f}: {line.strip()[:120]}")
+        return found
+
+    def test_the_context_has_dev_by_default_and_names_everything_from_it(self):
+        ctx = make_ctx(self.tmp)
+        self.assertEqual((ctx.env, ctx.cluster, os.path.basename(ctx.kubeconfig), ctx.app_name("app1")), ("dev", "dev-cluster", "dev-cluster.kubeconfig", "app1-dev"))
+
+    def test_the_context_of_qa_names_its_cluster_its_kubeconfig_and_its_applications(self):
+        ctx = make_ctx(self.tmp, env="qa")
+        self.assertEqual((ctx.env, ctx.cluster, os.path.basename(ctx.kubeconfig), ctx.app_name("php-web-app")), ("qa", "qa-cluster", "qa-cluster.kubeconfig", "php-web-app-qa"))
+        self.assertEqual(os.path.dirname(ctx.kubeconfig), ctx.kube_dir)
+
+    def test_an_environment_that_is_not_one_is_refused(self):
+        for bad in ("staging", "", "Dev", "dev-cluster", None):
+            with self.assertRaises(Refused, msg=repr(bad)):
+                make_ctx(self.tmp, env=bad)
+        self.assertEqual(make_ctx(self.tmp, env="prod").cluster, "prod-cluster")
+
+    def test_the_observers_read_the_namespace_of_the_environment(self):
+        ctx = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps(deployment()), "") if "deployment" in a else Out(0, json.dumps({"items": []}), "")])
+        observe.dep_tag(ctx, "app1")
+        observe.pod_uids(ctx, "app1")
+        observe.snapshot(ctx, "app1")
+        sampler.read(ctx, "app1")
+        sampler.baseline(ctx, "app1")
+        namespaces = {c[0][c[0].index("-n") + 1] for c in ctx.sh.calls if "-n" in c[0]}
+        self.assertEqual(namespaces, {"app1-qa"})
+        other = self.ctx("pull-polling", [lambda a, c, e: Out(0, json.dumps(deployment()), "") if "deployment" in a else None], env="dev")
+        observe.dep_tag(other, "app1")
+        self.assertEqual(other.sh.calls[0][0][other.sh.calls[0][0].index("-n") + 1], "app1-dev")
+
+    def test_the_stages_of_the_push_driver_name_qa_and_never_dev(self):
+        ctx = self.ctx("push", [lambda a, c, e: Out(0, json.dumps(deployment()), "") if "deployment" in a else None])
+        drv = self.push(ctx)
+        drv.bring_up(ctx, self.work())
+        drv.deploy_baseline(ctx, self.work(), "b" * 40)
+        drv.connect(ctx)
+        drv.down(ctx)
+        self.assertEqual(self.where_dev(ctx), [])
+        self.assertEqual(ctx.sh.seen("setup-kind.sh")[0][0][-1], "qa")
+        self.assertEqual(ctx.sh.seen("apply-env.sh")[0][0][ctx.sh.seen("apply-env.sh")[0][0].index("--env") + 1], "qa")
+        self.assertEqual(ctx.sh.seen("publish-kubeconfigs.sh", "--src-dir")[0][0][-1], "qa")
+        self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
+
+    def test_the_stages_of_the_pull_driver_name_qa_and_never_dev_for_both_variants(self):
+        routes = [lambda a, c, e: Out(0, json.dumps({"recorded_variant": "poll", "consistent": True}), "") if "--status" in a else (
+            Out(0, json.dumps(application(rev="b" * 40)), "") if "application" in a else (Out(0, json.dumps(deployment()), "") if "deployment" in a else None))]
+        for cls in (drivers.PullPollDriver,):
+            ctx = self.ctx("pull-polling", routes)
+            drv = self.pull(ctx, cls)
+            drv.bring_up(ctx, self.work())
+            drv.deploy_baseline(ctx, self.work(), "b" * 40)
+            write(ctx.path("watch.jsonl"), "".join(json.dumps({"app": f"{a}-qa"}) + "\n" for a in drivers.APPS))
+            drv.begin(ctx)
+            drv.stop_watch()
+            drv.down(ctx)
+            self.assertEqual(self.where_dev(ctx), [], cls.__name__)
+            self.assertEqual(ctx.failed, 0, cls.__name__)
+            for script in ("setup-kind.sh", "bootstrap.sh", "root.sh", "set-detection.sh", "teardown-kind.sh"):
+                self.assertEqual(ctx.sh.seen(script)[0][0][-1], "qa", script)
+            watch = ctx.sh.seen("argocd_events.py", "watch")[0][0]
+            self.assertEqual(watch[watch.index("--env") + 1], "qa")
+
+    def test_the_abort_of_both_drivers_removes_the_cluster_and_the_file_of_the_environment_of_the_run(self):
+        ctx = self.ctx("push")
+        self.push(ctx).abort(ctx)
+        self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
+        self.assertEqual(self.where_dev(ctx), [])
+        ctx = self.ctx("pull-polling")
+        self.pull(ctx).abort(ctx)
+        self.assertTrue(ctx.sh.seen("teardown-kind.sh", "qa"))
+        self.assertEqual(self.where_dev(ctx), [])
+
+    def test_the_node_container_of_a_run_is_the_one_of_its_kubeconfig_and_a_cluster_of_another_environment_is_refused(self):
+        ctx = self.ctx("push")
+        write(ctx.kubeconfig, "current-context: kind-qa-cluster\nclusters:\n- cluster:\n    server: https://127.0.0.1:6444\n  name: kind-qa-cluster\n")
+        self.assertEqual(self.push(ctx).node_container(ctx), "qa-cluster-control-plane")
+        write(ctx.kubeconfig, "current-context: kind-dev-cluster\nclusters:\n- cluster:\n    server: https://127.0.0.1:6443\n  name: kind-dev-cluster\n")
+        with self.assertRaises(Refused):
+            self.push(ctx).node_container(ctx)
+
+    def test_the_push_preflight_asks_for_the_environment_of_the_run(self):
+        envs = json.dumps([{"name": "dev", "reviewers": 1, "branch_policy": None}, {"name": "qa", "reviewers": 0, "branch_policy": {"protected_branches": False, "custom_branch_policies": True}}])
+
+        def route(a, c, e):
+            cmd = " ".join(a)
+            if a[:2] == ["gh", "api"] and cmd.endswith("/environments"):
+                return Out(0, envs, "")
+            if a[:2] == ["gh", "api"] and "actions/runners" in cmd:
+                return Out(0, "1" if "online" in cmd else "0", "")
+            if a[:2] == ["gh", "api"] and "actions/workflows" in cmd:
+                return Out(0, json.dumps({"workflows": [{"path": ".github/workflows/deploy-apps.yaml", "state": "active"}]}), "")
+            if a[:3] == ["gh", "run", "list"]:
+                return Out(0, "[]", "")
+            if a[:2] == ["kind", "get"]:
+                return Out(0, "", "")
+            if a[:2] == ["gh", "api"] and "hooks" in cmd:
+                return Out(0, "0", "")
+            return None
+
+        for env, ok in (("qa", 0), ("dev", 1)):
+            ctx = self.ctx("push", [route], env=env)
+            drv = self.push(ctx)
+            drv.published_empty = lambda: True
+            drv.preflight(ctx)
+            self.assertEqual(ctx.failed, ok, env)
+            self.assertIn(f"the Environment {env} exists and has no required reviewer", read_text_of(ctx.path("checks.tsv")))
 
 
 def try_defect(case):

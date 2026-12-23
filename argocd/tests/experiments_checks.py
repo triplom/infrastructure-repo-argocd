@@ -127,6 +127,44 @@ def scale_synthetic(code):
     return value if isinstance(value, dict) else {}
 
 
+DEV_WORD = re.compile(r"(?<![A-Za-z/])dev(?![A-Za-z])")
+DEV_MARK = re.compile(r"#\s*dev:\s*\S.{8,}")
+
+
+def dev_literals(text):
+    """The string constants of the code of `text` that name `dev` as a word, outside docstrings, and whose statement has no `# dev: <reason>` comment (spec 013e, e1): [(line, start of the
+    string)]. The reason says why the place is bound to the environment dev (the pipeline it calls applies to dev only, the default of the environment, a name of a published fixture)."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    parent = {}
+    for n in ast.walk(tree):
+        for c in ast.iter_child_nodes(n):
+            parent[c] = n
+    docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)
+            and isinstance(n.body[0].value, ast.Constant) and isinstance(n.body[0].value.value, str)}
+    out = set()
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and DEV_WORD.search(n.value)):
+            continue
+        if re.search(r"(?<![A-Za-z])qa(?![A-Za-z])", n.value) and re.search(r"(?<![A-Za-z])prod(?![A-Za-z])", n.value):
+            continue  # a list of every environment names no one of them
+        stmt = n
+        while stmt in parent and not isinstance(stmt, ast.stmt):
+            stmt = parent[stmt]
+        first, last = (stmt.lineno, stmt.end_lineno) if isinstance(stmt, ast.stmt) else (n.lineno, n.end_lineno)
+        if isinstance(stmt, (ast.If, ast.For, ast.While, ast.With, ast.Try, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and stmt.body:
+            last = max(first, stmt.body[0].lineno - 1)
+        if not any(DEV_MARK.search(line) for line in lines[min(first, n.lineno) - 1:max(last, n.end_lineno)]):
+            out.add((n.lineno, n.value.strip()[:50]))
+    return sorted(out)
+
+
+def check_environment(code, res):
+    bad = [f"{f}:{line} {text!r}" for f in sorted(code) for line, text in dev_literals(code[f])]
+    res.check(not bad, "no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)",
+              f"{len(bad)} place(s) name dev without a reason, the first: {bad[:4]}")
+
+
 def check_sources(root, res, data):
     push = push_repo(root)
     ids = {i for s in data["scenarios"] for i in s["ids"]}
@@ -155,6 +193,7 @@ def check_experiments(root, res):
     if missing:
         return
     code = {f: read(root, f) for f in (RUN, *XP)}
+    check_environment(code, res)
     # 1. the safety rules, on every line of code and comment of the runner (not of its tests, which name the rules)
     problems = []
     for f, text in code.items():
