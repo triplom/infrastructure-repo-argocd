@@ -116,6 +116,7 @@ def check_detection(root, res):
     check_script(root, res)
     check_test_diagnostics(root, res)
     check_workflow_wait(root, res)
+    check_stub_captures(root, res)
     check_docs(root, res)
 
 
@@ -160,6 +161,13 @@ def check_test_diagnostics(root, res):
     res.check('if [ "${RC}" -ne 0 ]; then echo "set-detection.sh ${v}' in t and "; diagnose; fi" in t.split("switch() {", 1)[-1].split("status_all()", 1)[0],
               "detection.sh: a failed switch is diagnosed at once (a later switch overwrites the log and the relay)",
               "argocd/tests/detection.sh switch() must call diagnose() when set-detection.sh fails: at the end of the run only the last switch's log is left and the relay is gone")
+
+
+def check_stub_captures(root, res):
+    t = read(root, "argocd/tests/detection_stub_test.sh") if exists(root, "argocd/tests/detection_stub_test.sh") else ""
+    res.check('mktemp "${STUB_LOG}/stdin-' in t and "STUB_LOG}/count" not in t and re.search(r'^check "[^"]*" concurrent_captures$', t, re.M) is not None,
+              "detection_stub_test.sh: each call of the stub has its own capture file (no shared counter), and calls that run at once are tested",
+              "argocd/tests/detection_stub_test.sh must name each capture with mktemp (a shared counter gives calls that run at once the same name, issue #74) and run the check concurrent_captures")
 
 
 def check_workflow_wait(root, res):
@@ -207,4 +215,7 @@ def mutations(sub, append, create):
         ("script turns xtrace on", append(SCRIPT, "\nset -x\n")),
         ("script accepts any variant", sub(SCRIPT, r"\*\) die 2 \"unknown variant[^\n]*;;", "*) ;;")),
         ("docs forget the revision cache", sub("docs/detection.md", r"revision cache", "cache", 0)),
+        ("the stub numbers its captures with a shared counter", sub("argocd/tests/detection_stub_test.sh", r'capture=""\n', 'n="$(($(cat "${STUB_LOG}/count" 2>/dev/null || echo 0) + 1))"\ncapture=""\n')),
+        ("the stub names its captures without mktemp", sub("argocd/tests/detection_stub_test.sh", r'mktemp "\$\{STUB_LOG\}/stdin-XXXXXXXX-\$\{tool\}\.txt"', 'echo "${STUB_LOG}/stdin-$$-${tool}.txt"')),
+        ("the calls that run at once are not tested", sub("argocd/tests/detection_stub_test.sh", r'\ncheck "[^"\n]*" concurrent_captures\n', "\n")),
     ]
