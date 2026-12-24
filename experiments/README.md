@@ -61,3 +61,18 @@ The static checks of the runner are `argocd/tests/experiments_checks.py` (run by
 Safety (constitution principle IX): explicit kubeconfig files in `.tools/experiments/<treatment>/kube/`, loopback API servers only, no `use-context`, `~/.kube/config` compared before and after, `main` restored by `git revert`.
 
 For the scenario `incremental-change`, `service_kept` means that the applications outside the change were not restarted (their pods are the same); for the scenarios of drift and faults it will mean that the pods of the baseline stayed Ready during the whole observation.
+
+## The final pass (spec 010)
+
+`final_pass.py` runs every cell of the matrix once, in the order of `matrix.json`, and stops at the first that fails. Before each cell it asks that both checkouts and both `main` still hold what
+they held at the start, that no cluster is left, that no workflow run is queued or in progress and that the host is quiet.
+
+```
+experiments/final_pass.py --evidence DIR --push-repo DIR [--keep-last]
+experiments/final_pass.py --evidence DIR --list
+experiments/final_pass.py --evidence DIR --push-repo DIR --retry SCENARIO/TREATMENT --reason "host|network|github|instrument: what happened"
+experiments/final_pass.py --evidence DIR --push-repo DIR --accept SCENARIO/TREATMENT --reason "result: what the treatment did"
+```
+
+Every run has side effects on GitHub and needs the owner's go-ahead. `pass.csv` has one row per attempt; the data of a failed attempt goes to `DIR/../failed/`.
+

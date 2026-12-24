@@ -57,6 +57,9 @@ def main(d):
         per[c] = per.get(c, 0) + 1
     add("Test cases of the runner by class (each case is a line of `cases.tsv`).", table(["Class", "Cases"], [[c, k] for c, k in per.items()] + [["total", len(cases)]]), "`cases.tsv`")
     rows = [("runner", name, res) for name, res in defects(os.path.join(d, "raw", "runner-selftest.log"))]
+    final_pass = os.path.join(d, "raw", "final-pass-selftest.log")
+    if os.path.isfile(final_pass):
+        rows += [("final pass", name, res) for name, res in defects(final_pass)]
     own = own_static_defects()
     rows += [("static checks", name, res) for name, res in defects(os.path.join(d, "raw", "static-selftest.log")) if name in own]
     with open(os.path.join(d, "defects.tsv"), "w") as f:
