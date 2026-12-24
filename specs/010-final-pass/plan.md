@@ -16,7 +16,7 @@ The runner itself does not change.
 | E4 | Screenshots: the terminal view of each cell; anonymous GitHub run pages of the push cells; the ArgoCD applications page of the last cell | `term_shot.py`, Playwright | Ch. 5; Appendix E | Presentation only |
 | E5 | Hosted CI of the pull request | `scripts/evidence/collect-ci-run.sh` | Appendix B | The checks pass on a clean runner |
 
-## Design decisions (the owner approves them before the code)
+## Design decisions (approved by the owner on 2026-12-24, g6 with them)
 - **g1 All 35 cells**, `bootstrap` included, although it is not a scenario of the protocol: it costs about 25 minutes and leaves the matrix without exceptions.
 - **g2 A driver, not a change of the runner.** `final_pass.py --evidence DIR` with `--list` (the cells and their state), `--retry CELL --reason "network: ..."` and `--keep-last` (leaves the cluster of the last
   cell for the ArgoCD screenshot).
