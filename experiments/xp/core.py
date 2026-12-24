@@ -20,6 +20,8 @@ import events as E  # noqa: E402  (the shared schema, validator and clock arithm
 Out = collections.namedtuple("Out", "rc out err")
 MIN_MEM_MIB = 5500
 MAX_LOAD = 4
+DEFAULT_ENV = "dev"  # dev: the environment of every scenario that does not say otherwise (a scenario of the registry names its own: spec 013e)
+ENVIRONMENTS = ("dev", "qa", "prod")  # dev: the environments of the platform, named once
 
 
 class Refused(Exception):
@@ -124,7 +126,10 @@ def real_kube_sha():
 class Ctx:
     """What one run knows: the treatment, the scenario, where the evidence goes, the clock and the commands, and the checks made so far (`checks.tsv`)."""
 
-    def __init__(self, sh, clock, treatment, scenario, evid, work, repo, push_repo, run_id, keep=False, numbers=host_numbers, out=print):
+    def __init__(self, sh, clock, treatment, scenario, evid, work, repo, push_repo, run_id, keep=False, numbers=host_numbers, out=print, env=DEFAULT_ENV):
+        if env not in ENVIRONMENTS:
+            raise Refused(f"the environment {env!r} is not one of {', '.join(ENVIRONMENTS)}")
+        self.env, self.cluster = env, f"{env}-cluster"
         self.sh, self.clock, self.treatment, self.scenario = sh, clock, treatment, scenario
         self.evid, self.work, self.repo, self.push_repo, self.run_id = evid, work, repo, push_repo, run_id
         self.keep, self.numbers, self.out = keep, numbers, out
@@ -133,12 +138,16 @@ class Ctx:
         self.base_args = ["--file", self.events, "--run-id", run_id, "--scenario", scenario]
         self.args = self.base_args + ["--treatment", treatment]
         self.kube_dir = os.path.join(work, "kube")
-        self.kubeconfig = os.path.join(self.kube_dir, "dev-cluster.kubeconfig")
+        self.kubeconfig = os.path.join(self.kube_dir, f"{self.cluster}.kubeconfig")
         self.state_file = os.path.join(work, "state.env")
         self.state = {}
 
     def path(self, *p):
         return os.path.join(self.evid, *p)
+
+    def app_name(self, app):
+        """The ArgoCD Application and the namespace of `app` in this run's environment."""
+        return f"{app}-{self.env}"
 
     def step(self, text):
         self.step_name = text

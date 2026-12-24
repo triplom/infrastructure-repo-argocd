@@ -1,0 +1,63 @@
+== promotion check (spec 013e, E3)
+-- 1. copies of the last commit of both repositories with a local origin each, and the preparation made by the runner's own code
+ok   push: the preparation is one commit of one file (apps/app2/overlays/qa/kustomization.yaml) and two lines, by the runner
+ok   push: the commit message neither skips CI nor imitates the commit of the build pipeline's bot
+ok   push: the published state of the origin names sha-9422a87 for app2 in qa and the tag of dev in dev
+ok   push: the qa overlay of app2 renders with kustomize and runs ghcr.io/triplom/app2:sha-9422a87
+ok   pull: the preparation is one commit of one file (apps/app2/overlays/qa/kustomization.yaml) and two lines, by the runner
+ok   pull: the commit message neither skips CI nor imitates the commit of the build pipeline's bot
+ok   pull: the published state of the origin names sha-9422a87 for app2 in qa and the tag of dev in dev
+ok   pull: the qa overlay of app2 renders with kustomize and runs ghcr.io/triplom/app2:sha-9422a87
+ok   registry: the image app2:sha-9422a87 exists in the registry (the cluster can pull it)
+ok   registry: the image app2:sha-2b010fa exists in the registry (the cluster can pull it)
+-- 2. the plan of the promotion from the prepared state, and the promotion itself: the tree before the preparation
+ok   push: promote.py --dry-run plans exactly one change: app2 sha-9422a87 -> the tag of dev
+ok   push: promote.py run for real changes only apps/app2/overlays/qa/kustomization.yaml and the files are those of the commit before the preparation
+ok   pull: promote.py --dry-run plans exactly one change: app2 sha-9422a87 -> the tag of dev
+ok   pull: promote.py run for real changes only apps/app2/overlays/qa/kustomization.yaml and the files are those of the commit before the preparation
+-- 3. every step of the workflows that the push of the preparation to main starts, run in the prepared copy (the self-test halves and the steps that need a cluster are left out)
+ok   ci-push: cd-checks.yaml: Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift
+ok   ci-push: cd-checks.yaml: Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective
+ok   ci-push: cd-checks.yaml: Stub test of apply-platform.sh (spec 006), and proof that it fails when the script is defective
+ok   ci-push: cd-checks.yaml: Stub test of apply-monitoring.sh (spec 007), and proof that it fails when the script is defective
+ok   ci-push: cd-checks.yaml: Tests of the timing events (spec 008), the schema, the validator and the collector of the push pipeline, and proof that they fail when the code is defective
+ok   ci-push: quality-gates.yaml: Run gates
+ok   ci-push: quality-gates.yaml: Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test
+ok   ci-push: quality-gates.yaml: Static checks of the images (pins, contract, overlays, build workflow) and their self-test
+ok   ci-push: quality-gates.yaml: Platform contract (specs 006a and 007), shared by both scenarios - the pinned Gateway API bundle, the route of every overlay, the script that installs the CRDs and the one that creates the Grafana Secret, each with a self-test
+ok   ci-push: quality-gates.yaml: Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective
+ok   ci-push: quality-gates.yaml: Unit tests of the shared timing-events instrument (push spec 008; ArgoCD events are written in the same schema by pull spec 009) and proof that they fail when the code is defective
+ok   ci-push: quality-gates.yaml: Test of the CI-evidence collector (the job log through the API, an empty log is an error) and proof that it fails when the script is defective
+ok   ci-pull: promotion-checks.yaml: Static checks and proof that each check fails on a deliberate drift
+ok   ci-pull: promotion-checks.yaml: Unit tests of promote.py and proof that they fail when the script is defective
+ok   ci-pull: promotion-checks.yaml: Stub test of open-pr.sh (local bare repository, fake gh and registry) and proof that it fails when the script is defective
+ok   ci-pull: promotion-checks.yaml: Stub test of workflow-prs.sh (the one repository setting a promotion pull request needs; fake gh) and proof that it fails when the script is defective
+ok   ci-pull: quality-gates.yaml: Run gates
+ok   ci-pull: quality-gates.yaml: Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test
+ok   ci-pull: quality-gates.yaml: Static checks of the images (pins, contract, overlays, build workflow) and their self-test
+ok   ci-pull: quality-gates.yaml: Platform contract (specs 006a and 007), shared by both scenarios - the pinned Gateway API bundle, the route of every overlay, the script that installs the CRDs and the one that creates the Grafana Secret, each with a self-test
+ok   ci-pull: quality-gates.yaml: Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective
+ok   ci-pull: quality-gates.yaml: Unit tests of the shared timing-events instrument (push spec 008; ArgoCD events are written in the same schema by pull spec 009) and proof that they fail when the code is defective
+ok   ci-pull: quality-gates.yaml: Test of the CI-evidence collector (the job log through the API, an empty log is an error) and proof that it fails when the script is defective
+ok   ci-pull: argocd-root.yaml: Static checks of the root application and proof that each check fails on a deliberate drift
+-- 4. the root application of the pull chart for qa: its CI fixture names dev, the root application overrides it
+ok   root: the fixture of the CI values says environment: dev
+ok   root: rendered with environment=qa every child application is a -qa application, follows the base branch of the run and reads apps/<app>/overlays/qa
+-- 5. a throw-away qa-cluster: the push apply of the prepared state, then the promotion script of the workflow against the local origin
+ok   cluster created
+ok   cluster: the Gateway API CRDs and the stub of the ServiceMonitor CRD are installed
+ok   push-apply: scripts/cd/apply-env.sh --env qa --all applies the prepared state: the guards, the dry runs, the apply and the rollout wait pass
+ok   push-apply: app2 runs sha-9422a87 in qa: the baseline of the scenario is the prepared state
+ok   push-promote: scripts/cd/promote-apply.sh --from dev --to qa --applications all (the command of the workflow promote-apps) exits 0
+ok   push-promote: origin main is exactly one commit above the preparation, made by github-actions[bot]
+ok   push-promote: the promotion commit changes apps/app2/overlays/qa/kustomization.yaml only, two lines
+ok   push-promote: the tree of origin main is the tree before the preparation: the promotion undid it
+ok   push-promote: app2 runs the tag of dev (sha-2b010fa) in qa
+ok   push-promote: app1 was not restarted (the same pods)
+ok   push-promote: php-web-app was not restarted (the same pods)
+ok   push-promote: app2 was restarted by the promotion: its pods are new
+ok   push-promote: every pod of the applications is Running with all its containers ready
+-- 6. tear down and check the user's kubeconfig
+ok   cleanup: the cluster is deleted
+ok   cleanup: the real ~/.kube/config is byte-identical
+== promotion check: 54 checks, 0 failed

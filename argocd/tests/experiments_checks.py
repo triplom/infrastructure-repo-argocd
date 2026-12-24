@@ -28,9 +28,10 @@ XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/obse
       "experiments/xp/synthetic.py")
 PLOT = "experiments/plot_samples.py"
 PLOT_SCALE = "experiments/plot_scale.py"
-IMPLEMENTED = ("013a", "013b", "013c", "013d")
+IMPLEMENTED = ("013a", "013b", "013c", "013d", "013e")
 FAULTS = ("bad_image", "invalid_manifest", "api_outage")
-SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS)
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS, "promotion")
+PROMOTION_PARAMETERS = {"PROMOTION_SOURCE": "source", "PROMOTION_LAG_APP": "lag_app", "PROMOTION_LAG_TAG": "lag_tag", "PROMOTION_READY_LIMIT": "ready_limit_seconds"}
 PARAMETERS = {"DRIFT_WINDOW": "drift_window_seconds", "DRIFT_LIMIT": "drift_limit_seconds", "BAD_IMAGE_WINDOW": "bad_image_window_seconds", "INVALID_MANIFEST_WINDOW": "invalid_manifest_window_seconds",
               "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds", "SCALE_READY_LIMIT": "scale_ready_limit_seconds"}
 COMMITS_BY_HAND = re.compile(r"commit_change|commit_invalid|work\.git\(|work\.run\(|\"push\"|\"commit\"")
@@ -82,7 +83,7 @@ def push_repo(root):
 
 def constant(code, name):
     m = re.search(rf'^\s*{name}\s*=\s*(.+)$', code, re.M)
-    return m.group(1).strip() if m else ""
+    return re.sub(r"\s+#\s.*$", "", m.group(1)).strip() if m else ""
 
 
 def strip_comment_lines(text):
@@ -107,12 +108,12 @@ def method_source(code, name):
 
 def implemented_scenarios(code):
     """The scenarios the registry of scenarios.py names, read from its text: the constants, the kinds of drift and the registry lines."""
-    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE) = "([^"]+)"', code, re.M)}
+    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE|PROMOTION) = "([^"]+)"', code, re.M)}
     kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
     names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
     scales = scale_synthetic(code)
     names |= set(scales)
-    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
+    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
                                    "SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})")) and bool(scales)
     return names, registry
 
@@ -125,6 +126,88 @@ def scale_synthetic(code):
     except (ValueError, SyntaxError):
         value = {}
     return value if isinstance(value, dict) else {}
+
+
+DEV_WORD = re.compile(r"(?<![A-Za-z/])dev(?![A-Za-z])")
+DEV_MARK = re.compile(r"#\s*dev:\s*\S.{8,}")
+
+
+def dev_literals(text):
+    """The string constants of the code of `text` that name `dev` as a word, outside docstrings, and whose statement has no `# dev: <reason>` comment (spec 013e, e1): [(line, start of the
+    string)]. The reason says why the place is bound to the environment dev (the pipeline it calls applies to dev only, the default of the environment, a name of a published fixture)."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    parent = {}
+    for n in ast.walk(tree):
+        for c in ast.iter_child_nodes(n):
+            parent[c] = n
+    docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)
+            and isinstance(n.body[0].value, ast.Constant) and isinstance(n.body[0].value.value, str)}
+    out = set()
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and DEV_WORD.search(n.value)):
+            continue
+        if re.search(r"(?<![A-Za-z])qa(?![A-Za-z])", n.value) and re.search(r"(?<![A-Za-z])prod(?![A-Za-z])", n.value):
+            continue  # a list of every environment names no one of them
+        stmt = n
+        while stmt in parent and not isinstance(stmt, ast.stmt):
+            stmt = parent[stmt]
+        first, last = (stmt.lineno, stmt.end_lineno) if isinstance(stmt, ast.stmt) else (n.lineno, n.end_lineno)
+        if isinstance(stmt, (ast.If, ast.For, ast.While, ast.With, ast.Try, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and stmt.body:
+            last = max(first, stmt.body[0].lineno - 1)
+        if not any(DEV_MARK.search(line) for line in lines[min(first, n.lineno) - 1:max(last, n.end_lineno)]):
+            out.add((n.lineno, n.value.strip()[:50]))
+    return sorted(out)
+
+
+def check_environment(code, res):
+    bad = []
+    for f in sorted(code):
+        try:
+            bad += [f"{f}:{line} {text!r}" for line, text in dev_literals(code[f])]
+        except SyntaxError as x:
+            bad.append(f"{f}:{x.lineno} does not parse ({x.msg})")
+    res.check(not bad, "no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)",
+              f"{len(bad)} place(s) name dev without a reason, the first: {bad[:4]}")
+
+
+def check_promotion(code, data, res):
+    """The scenario `promotion` (spec 013e): its parameters are the matrix's, it prepares with one commit of the one overlay of the lagging application, the stimulus is the workflow (the script is run only
+    to plan), the one merge of the runner is the guarded one of the pull driver, and nothing is deleted that the run did not create."""
+    scen, gitw, drv, run = code["experiments/xp/scenarios.py"], code["experiments/xp/gitops.py"], code["experiments/xp/drivers.py"], code[RUN]
+    params = data.get("parameters", {}).get("promotion", {})
+    wrong = {c: (constant(scen, c).strip('"'), params.get(k)) for c, k in PROMOTION_PARAMETERS.items() if constant(scen, c).strip('"') != str(params.get(k))}
+    target = re.search(r'^ENVIRONMENTS = \{PROMOTION: "([^"]+)"\}$', scen, re.M)
+    res.check(not wrong and bool(params) and bool(target) and target.group(1) == params.get("target"), "the source, the lagging application and tag, the limit and the target environment of the promotion are the values of matrix.json (one value, in the runner and in the matrix)",
+              f"(runner, matrix): {wrong}; ENVIRONMENTS {target.group(1) if target else None}, matrix target {params.get('target')}")
+    src, plan = code_only(function_source(scen, "promotion")), code_only(function_source(scen, "promotion_plan"))
+    one_commit = src.count("work.commit_lag(PROMOTION_LAG_APP,") == 1 and src.count("work.publish_lag(") == 1 and src.count("commit_lag(") == 1 and not COMMITS_BY_HAND.search(src)
+    res.check(bool(src) and one_commit, "the promotion scenario commits one thing, through commit_lag, on the overlay of the lagging application, and publishes it once (no commit or push by hand)",
+              f"commit_lag calls {src.count('commit_lag(')}; publish_lag {src.count('work.publish_lag(')}; by hand {COMMITS_BY_HAND.findall(src)}")
+    script = code_only(scen).count("promote.py")
+    res.check(script == 1 and bool(plan) and "promote.py" in plan and '"--dry-run"' in plan and "ctx.sh.run" in plan and "promotion_plan(" in src,
+              "the stimulus of the promotion is the workflow of the treatment: promote.py is run once by the runner, with --dry-run, to plan", f"promote.py named {script} times; in promotion_plan with --dry-run {'--dry-run' in plan}")
+    lag = method_source(gitw, "commit_lag")
+    guards = [lag.find(x) for x in ("Refused", "LAG_TAG_RE", "SKIP_CI_RE", "PROMO_BRANCH_RE")]
+    res.check(bool(lag) and all(i >= 0 for i in guards) and max(guards) < lag.find('"commit"') and "--force" not in lag, "commit_lag refuses a tag that is not immutable, a message that skips CI and a branch that is not a promotion branch of a run before it commits",
+              f"commit_lag guards at {guards}")
+    delete = method_source(gitw, "delete_promotion_branch")
+    res.check(bool(delete) and "PROMO_BRANCH_RE.match(branch)" in delete and "Refused" in delete and '"--delete"' in delete, "only a promotion branch of a run (promo-<run id>) can be deleted from the repository, never main", "gitops.py delete_promotion_branch")
+    pull = drv.split("class PullDriver", 1)[1] if "class PullDriver" in drv else ""
+    gh = gitw.split("class Gh", 1)[1] if "class Gh" in gitw else ""
+    handoff, find, cleanup = method_source(pull, "promote_handoff"), method_source(pull, "find_promotion_pr"), method_source(pull, "promotion_cleanup")
+    merge, delete_ref = method_source(gh, "merge_pr"), method_source(gh, "delete_ref")
+    merges = code_only(gitw).count('"merge"') + code_only(drv).count('"merge"')
+    looked_at = all(x in find for x in ("headRefName", "baseRefName", "isDraft", "self.promotion_head")) and "find_promotion_pr(" in handoff and "headRefOid" in handoff and "merge_pr(" in handoff
+    ok = merges == 1 and '"--match-head-commit"' in merge and '"merge"' in merge and looked_at
+    res.check(ok and not re.search(r'"pr",\s*"(close|edit|review|ready|reopen)"', code_only(gitw) + code_only(drv)), "the one merge of the runner is `Gh.merge_pr`, called by the pull driver for the one pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, not a draft, at the commit that was looked at",
+              f"merge appears {merges} times; --match-head-commit in merge_pr {'--match-head-commit' in merge}; the pull request is looked at {looked_at}")
+    deletes = code_only(gitw).count('"DELETE"') + code_only(drv).count('"DELETE"')
+    res.check(bool(cleanup) and "Refused" in cleanup and 'startswith("promote/")' in cleanup and "delete_ref(" in cleanup and deletes == 1 and '"DELETE"' in delete_ref,
+              "the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API", f"drivers.py promotion_cleanup; DELETE appears {deletes} times")
+    msg = constant(scen, "LAG_MESSAGE")
+    res.check(bool(msg) and not re.search(r"(?i)skip[ -]?ci", msg) and "update dev image tags" not in msg, "the message of the preparation neither skips CI nor imitates the tag commit of the pipeline's bot", f"LAG_MESSAGE {msg!r}")
+    res.check("env=scenarios.environment(a.scenario)" in run and "def environment(" in scen and 'ENVIRONMENTS = {PROMOTION: "qa"}' in scen, "the context of a run takes the environment from the registry of the scenario (promotion runs on qa, every other scenario on dev)", "run.py must build the Ctx with env=scenarios.environment(a.scenario)")
 
 
 def check_sources(root, res, data):
@@ -155,6 +238,7 @@ def check_experiments(root, res):
     if missing:
         return
     code = {f: read(root, f) for f in (RUN, *XP)}
+    check_environment(code, res)
     # 1. the safety rules, on every line of code and comment of the runner (not of its tests, which name the rules)
     problems = []
     for f, text in code.items():
@@ -283,7 +367,7 @@ def check_experiments(root, res):
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
-    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a, 013b, 013c), each in the registry",
+    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013e), each in the registry",
               f"registry {registry}; implemented {sorted(implemented)}; rows of {IMPLEMENTED}: {sorted(rows)}")
     params = data.get("parameters", {})
     window, limit = constant(code["experiments/xp/scenarios.py"], "DRIFT_WINDOW"), constant(code["experiments/xp/scenarios.py"], "DRIFT_LIMIT")
@@ -311,6 +395,7 @@ def check_experiments(root, res):
     unnamed = [os.path.basename(f) for f in (*XP, PLOT, PLOT_SCALE) if os.path.basename(f) not in readme]
     res.check(not unnamed, "experiments/README.md names every module of the runner and the figure generator", f"not named: {unnamed}")
     check_sources(root, res, data)
+    check_promotion(code, data, res)
     from xp import results as R
     undocumented = [k for k in R.FIELDS if f"`{k}`" not in doc]
     res.check(not undocumented, "every field of result.json is described in docs/validation-matrix.md", f"undocumented: {undocumented}")
@@ -318,12 +403,18 @@ def check_experiments(root, res):
 
     # 5. the workflow runs the tests
     wf = strip_comment_lines(read(root, WORKFLOW_FILE))
+    res.check(re.search(r"pip\" install [^\n]*\"Pillow==\d+\.\d+\.\d+\"", wf) is not None, "the workflow experiments-checks.yaml installs a pinned Pillow (the tests that draw the figures are skipped without it, and their defects are not caught)", f"{WORKFLOW_FILE} must install Pillow==<version> before the tests")
     res.check("experiments/tests/runner_test.py" in wf and "--self-test" in wf and "argocd/tests/static-checks.sh" in wf, "the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks", f"{WORKFLOW_FILE} must run runner_test.py, --self-test and static-checks.sh")
 
 
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("a driver names dev in a command", sub("experiments/xp/drivers.py", r'"argocd/bootstrap\.sh", ctx\.env\]', '"argocd/bootstrap.sh", "dev"]')),
+        ("a place bound to dev gives no reason", sub("experiments/xp/drivers.py", r"# dev: the job of deploy-apps, which applies to dev only", "# dev:")),
+        ("a scenario names the namespace of dev", sub("experiments/xp/scenarios.py", r"ns = ctx\.app_name\(APP\)", 'ns = f"{APP}-dev"')),
+        ("the context names the kubeconfig of dev", sub("experiments/xp/core.py", r'f"\{self\.cluster\}\.kubeconfig"', '"dev-cluster.kubeconfig"')),
+        ("a check names the cluster of dev", sub("experiments/xp/scenarios.py", r'f"no KIND cluster \{ctx\.cluster\} is left"', '"no KIND cluster dev-cluster is left"')),
         ("the runner forces a push", append("experiments/xp/gitops.py", '\nFORCED = ["git", "push", "--force"]\n')),
         ("the runner changes the kubectl context", append("experiments/xp/drivers.py", "\n# kubectl config use-context kind-dev-cluster\n")),
         ("the runner masks a failure", append("experiments/run.py", '\nMASK = "kind get clusters || true"\n')),
@@ -355,6 +446,8 @@ def mutations(sub, append, create):
         ("a field of the result is not described", sub(DOC, r"`lines_changed`", "`lines`", 0)),
         ("an outcome class is not defined", sub(DOC, r"false-success", "false-win", 0)),
         ("the workflow does not run the self-test", sub(WORKFLOW_FILE, r"--self-test", "--list", 0)),
+        ("the workflow does not install Pillow", sub(WORKFLOW_FILE, r"\"Pillow==12\.1\.1\"", "tqdm")),
+        ("the workflow installs an unpinned Pillow", sub(WORKFLOW_FILE, r"Pillow==12\.1\.1", "Pillow")),
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"argocd/tests/static-checks\.sh", "argocd/tests/none.sh", 0)),
         ("the sampler names a treatment", append("experiments/xp/sampler.py", '\nT = "push"\n')),
         ("the sampler calls kubectl without a kubeconfig", append("experiments/xp/sampler.py", '\nBARE = ["kubectl", "get", "pods"]\n')),
@@ -396,7 +489,7 @@ def mutations(sub, append, create):
         ("the stimulus writes before it checks the paths", sub("experiments/xp/gitops.py", r"bad = sorted\(p for p in files if not synthetic\.is_synthetic_path\(p\)\)", "bad = []")),
         ("the cell of the scales that is not run is lost", sub(MATRIX, r'("recorded": "the request to the last[^\n]*"),\s*"not_run": \[\s*"pull-webhook"\s*\],\s*"not_run_reason": "[^"]*"', r"\1")),
         ("the pull driver does not add the synthetic applications to the list", sub("experiments/xp/drivers.py", r"return \{synthetic\.APPS_LIST: synthetic\.add_apps\(", "return {synthetic.APPS_LIST: (")),
-        ("the stimulus of push goes to a branch", sub("experiments/xp/drivers.py", r"(class PushDriver\(Driver\):\n)", r"\1    def stimulus_branch(self, ctx):\n        return f\"{ctx.run_id}-scale\"\n\n")),
+        ("the stimulus of push goes to a branch", sub("experiments/xp/drivers.py", r"(class PushDriver\(Driver\):\n)", r"\1    def stimulus_branch(self, ctx):\n        return f'{ctx.run_id}-scale'\n\n")),
         ("the stimulus of pull goes to main", sub("experiments/xp/drivers.py", r'self\.root_revision = f"\{ctx\.run_id\}-scale"', 'self.root_revision = "main"')),
         ("a scale scenario does not delete its branch", sub("experiments/xp/scenarios.py", r"        work\.delete_branch\(branch\)\n", "")),
         ("any branch can be deleted", sub("experiments/xp/gitops.py", r"(def delete_branch\(self, branch\):\n.*?\n)        if not BRANCH_RE\.match\(branch\) or \"\.\.\" in branch:", r"\1        if False:")),
@@ -410,4 +503,26 @@ def mutations(sub, append, create):
         ("the outage is resumed outside a finally", sub("experiments/xp/scenarios.py", r"(?s)(pause_cluster\(ctx\).*?)finally:", r"\1except RuntimeError:")),
         ("the abort does not resume a paused node", sub("experiments/xp/scenarios.py", r'drv\.resume_cluster\(ctx, st\["PAUSED"\]\)', "pass")),
         ("the outage is paused twice", append("experiments/xp/scenarios.py", "\n# drv.pause_cluster(ctx)\nTWICE = lambda ctx, drv: drv.pause_cluster(ctx)\n")),
+        # spec 013e: the promotion
+        ("the lagging tag of the runner differs from the matrix", sub("experiments/xp/scenarios.py", r'^PROMOTION_LAG_TAG = "sha-9422a87"', 'PROMOTION_LAG_TAG = "sha-0000000"')),
+        ("the lagging tag of the matrix differs from the runner", sub(MATRIX, r'"lag_tag": "sha-9422a87"', '"lag_tag": "sha-0000000"')),
+        ("the target of the promotion in the registry differs from the matrix", sub("experiments/xp/scenarios.py", r'^ENVIRONMENTS = \{PROMOTION: "qa"\}', 'ENVIRONMENTS = {PROMOTION: "prod"}')),
+        ("the promotion is not in the registry", sub("experiments/xp/scenarios.py", r", PROMOTION: \(promotion, abort_promotion\)\}", "}")),
+        ("the bootstrap is a row of 013e again", sub(MATRIX, r'"sub_spec": "013f"', '"sub_spec": "013e"')),
+        ("the promotion scenario commits by hand", sub("experiments/xp/scenarios.py", r"(?s)(def promotion\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r'\1    work.git("commit", "-q", "-am", "x")\n')),
+        ("the promotion scenario prepares twice", sub("experiments/xp/scenarios.py", r"(    prep_sha = work\.commit_lag\(PROMOTION_LAG_APP, ctx\.env, PROMOTION_LAG_TAG, LAG_MESSAGE, branch\)\n)", r"\1    work.commit_lag(PROMOTION_LAG_APP, ctx.env, PROMOTION_LAG_TAG, LAG_MESSAGE, branch)\n")),
+        ("the promotion scenario publishes twice", sub("experiments/xp/scenarios.py", r"(    work\.publish_lag\(branch\)\n)", r"\1    work.publish_lag(branch)\n")),
+        ("the promotion script is run for real by the runner", sub("experiments/xp/scenarios.py", r'"--all", "--dry-run"\]', '"--all"]')),
+        ("the promotion script is named in a second place", append("experiments/xp/scenarios.py", "\nSECOND = 'scripts/promote/promote.py'\n")),
+        ("commit_lag accepts a tag that is not immutable", sub("experiments/xp/gitops.py", r"        if not LAG_TAG_RE\.match\(tag\):\n            raise Refused\(f\"'\{tag\}' is not an immutable tag \(sha-<7 lowercase hex>\)\"\)\n", "")),
+        ("any branch can be deleted as a promotion branch", sub("experiments/xp/gitops.py", r"(def delete_promotion_branch\(self, branch\):\n.*?\n)        if not PROMO_BRANCH_RE\.match\(branch\) or \"\.\.\" in branch:", r"\1        if False:")),
+        ("the merge is not bound to the commit that was looked at", sub("experiments/xp/gitops.py", r'"--merge", "--match-head-commit", head_sha\]', '"--merge"]')),
+        ("a second merge is added", append("experiments/xp/drivers.py", '\nSECOND_MERGE = ["gh", "pr", "merge"]\n')),
+        ("the pull driver merges a draft", sub("experiments/xp/drivers.py", r' and not p\["isDraft"\]\]', "]")),
+        ("the promotion branch is deleted without a guard", sub("experiments/xp/drivers.py", r'if not head\.startswith\("promote/"\) or not re\.fullmatch\(r"promote/\[A-Za-z0-9\]\[A-Za-z0-9\._-\]\*", head\):', "if False:")),
+        ("a second DELETE is added", append("experiments/xp/drivers.py", '\nSECOND_DELETE = ["gh", "api", "-X", "DELETE"]\n')),
+        ("the message of the preparation skips CI", sub("experiments/xp/scenarios.py", r'^LAG_MESSAGE = "test\(013e\)', 'LAG_MESSAGE = "chore: skip-ci test(013e)')),
+        ("the message of the preparation imitates the bot's", sub("experiments/xp/scenarios.py", r'^LAG_MESSAGE = "test\(013e\)', 'LAG_MESSAGE = "chore: update dev image tags to x test(013e)')),
+        ("run.py builds the context without the environment of the scenario", sub("experiments/run.py", r", env=scenarios\.environment\(a\.scenario\)\)", ")")),
+        ("a module of the runner does not parse", append("experiments/xp/drivers.py", "\ndef (:\n")),
     ]

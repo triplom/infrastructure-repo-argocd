@@ -18,15 +18,22 @@ may change in the cluster. `api_outage` (013c): the control plane of the cluster
 stimulus commits before the person acts, to main (push: its workflow runs on main only) or to a branch of the run (pull: the root application follows a revision), and that the same run takes away
 again: a revert on main, or the deletion of the branch.
 
-The stages (`preflight`, `start`, `record_state`, `observe_start`, `finish`) are the only place the scenarios get their environment from.
+`promotion` (013e): the applications of dev are promoted to qa by the promotion workflow of the treatment. A promotion needs something to promote, and main has dev, qa and prod on the same tags, so
+the run prepares a lagging baseline first: the qa tag of one application is set one release back by ONE commit of the runner, to main (the workflow of the treatment commits to main) or to a base
+branch of the run that main is never touched by (the workflow opens a pull request into it); the environment is built from that state, and the promotion undoes the preparation, so the run ends with the
+tree it started with. The stimulus is the workflow, never the script it runs. The environment of this scenario is qa (`ENVIRONMENTS`); every other scenario runs on dev.
+
+The stages (`preflight`, `start`, `record_state`, `observe_start`, `bring_up_prepared`, `finish`) are the only place the scenarios get their environment from.
 """
 import functools
 import json
 import os
+import re
+import sys
 import tempfile
 
 from xp import observe, results, sampler, synthetic
-from xp.core import E, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
+from xp.core import DEFAULT_ENV, E, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
 
 NAME = "incremental-change"
 ROLLBACK = "rollback"
@@ -34,6 +41,7 @@ FIRST_DEPLOY = "first-deploy"
 BAD_IMAGE = "bad-image"
 INVALID_MANIFEST = "invalid-manifest"
 API_OUTAGE = "api-outage"
+PROMOTION = "promotion"
 SCALE_SYNTHETIC = {"scale-3": 0, "scale-5": 2, "scale-10": 7}
 SCALE_READY_LIMIT = 900
 DRIFT_KINDS = ("scale", "edit", "delete")
@@ -52,6 +60,20 @@ INVALID_MESSAGE = "test(013c): an invalid imagePullPolicy in the base Deployment
 SCALE_MESSAGE = "test(013d): {n} synthetic applications, copies of app1, for the first deploy of {total} applications (the same run takes them away again)"
 OTHERS = ("app2", "php-web-app")
 ALL_APPS = ("app1", "app2", "php-web-app")
+PROMOTION_SOURCE = "dev"  # dev: the environment the applications are promoted from (spec 013e: dev to qa)
+PROMOTION_LAG_APP = "app2"
+PROMOTION_LAG_TAG = "sha-9422a87"
+PROMOTION_READY_LIMIT = 900
+LAG_MESSAGE = "test(013e): the qa tag of app2 one release behind dev, so that the promotion has something to promote (the promotion undoes it)"  # dev: the message names the environment the promotion promotes from
+ENVIRONMENTS = {PROMOTION: "qa"}
+PROMOTION_KEPT = ("app1", "php-web-app")
+PLAN_CHANGE = re.compile(r"^CHANGE (\S+) (\S+) (\S+) -> (\S+)$", re.M)
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three"}
+
+
+def environment(scenario):
+    """The environment a scenario runs on: the one the registry names, dev for every other."""
+    return ENVIRONMENTS.get(scenario, DEFAULT_ENV)
 
 
 def clock_agrees(ctx):
@@ -61,8 +83,8 @@ def clock_agrees(ctx):
     return r.rc == 0
 
 
-def collect_ci(ctx, drv, gh, run_id, label, images=True):
-    args = [os.path.join(ctx.repo, "scripts", "evidence", "collect-ci-run.sh"), drv.github_repo, str(run_id), label, ctx.path("ci"), "--log", drv.log_job]
+def collect_ci(ctx, drv, gh, run_id, label, images=True, job=None):
+    args = [os.path.join(ctx.repo, "scripts", "evidence", "collect-ci-run.sh"), drv.github_repo, str(run_id), label, ctx.path("ci"), "--log", job or drv.log_job]
     if images:
         args.append("--images")
     r = ctx.sh.run(args, timeout=600)
@@ -81,7 +103,7 @@ def all_images(ctx, label):
 
 
 def emit(ctx, event, ts, detail, source="harness", app=None):
-    args = ["emit", *ctx.args, "--event", event, "--source", source, "--env", "dev", "--ts", ts, "--detail", json.dumps(detail)]
+    args = ["emit", *ctx.args, "--event", event, "--source", source, "--env", ctx.env, "--ts", ts, "--detail", json.dumps(detail)]
     if app:
         args += ["--app", app]
     r = ctx.events_py(*args)
@@ -113,10 +135,10 @@ def start(ctx, drv, work, baseline=True):
     if baseline:
         base_tag = drv.up(ctx, work, base_sha)
     else:
-        ctx.step(drv.empty_step)
+        ctx.step(drv.empty_step.format(cluster=ctx.cluster))
         drv.bring_up(ctx, work)
         drv.connect(ctx)
-        base_tag = work.overlay_tag("app1")
+        base_tag = work.overlay_tag("app1", ctx.env)
     if ctx.failed:
         raise Refused("the environment could not be brought up")
     return base_sha, base_tag
@@ -145,7 +167,7 @@ def finish(ctx, drv, kube_before, n=7):
     drv.down(ctx)
     drv.post_checks(ctx)
     if not ctx.keep:
-        ctx.check("no KIND cluster dev-cluster is left", lambda: drv.no_clusters(ctx))
+        ctx.check(f"no KIND cluster {ctx.cluster} is left", lambda: drv.no_clusters(ctx))
     ctx.check("the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)", real_kube_sha() == kube_before)
     ctx.out(f"== run: {ctx.checks} checks, {ctx.failed} failed")
     return 0 if ctx.failed == 0 else 1
@@ -196,7 +218,7 @@ def run(ctx, drv, work, gh):
     change_sha = work.commit_change("app1", ctx.run_id, CHANGE_MESSAGE)
     ts_change = ctx.clock.utc_ms()
     ctx.save(CHANGE_SHA=change_sha)
-    r = ctx.events_py("emit", *ctx.args, "--event", "change_pushed", "--source", "harness", "--env", "dev", "--ts", ts_change, "--detail", json.dumps({"commit": change_sha}))
+    r = ctx.events_py("emit", *ctx.args, "--event", "change_pushed", "--source", "harness", "--env", ctx.env, "--ts", ts_change, "--detail", json.dumps({"commit": change_sha}))
     ctx.check("the change_pushed event is written", r.rc == 0)
     ctx.out(f"committed to main: {change_sha}")
     files, lines = work.numstat(change_sha)
@@ -208,7 +230,7 @@ def run(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the build made a new image of app1 (state built, not an existing tag)", lambda: image_state(ctx, "run-change")["state"] == "built")
     new_tag = work.overlay_tag("app1")
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])  # dev: the pipeline of the build writes the dev overlay
     if ctx.failed:
         raise RuntimeError("the change did not go through the pipeline")
 
@@ -240,11 +262,11 @@ def run(ctx, drv, work, gh):
     ctx.check("the run of the revert ended with the conclusion success", conclusion == "success")
     ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
     ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag)
-    ctx.check("dev runs the baseline image of app1 again", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+    ctx.check(f"{ctx.env} runs the baseline image of app1 again", lambda: observe.dep_tag(ctx, "app1") == base_tag)
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
     ctx.host_row("after-revert")
@@ -266,11 +288,11 @@ def rollback(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the build made a new image of app1 (state built, not an existing tag)", lambda: image_state(ctx, "run-change")["state"] == "built")
     new_tag = work.overlay_tag("app1")
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", lambda: new_tag != base_tag and new_tag == image_state(ctx, "run-change")["tag"])  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly two commits: the change and the pipeline's tag commit", lambda: work.commits_since(base_sha) == 2)
     ctx.append_csv("state.csv", f"new_tag_app1,{new_tag}")
     drv.await_delivered(ctx, work, work.origin_main(), new_tag)
-    ctx.check(f"dev runs the changed image of app1 ({new_tag}) with a complete rollout", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == new_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
+    ctx.check(f"{ctx.env} runs the changed image of app1 ({new_tag}) with a complete rollout", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == new_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
     if ctx.failed:
         raise RuntimeError("the change was not delivered: there is nothing to roll back")
     uids = {a: observe.pod_uids(ctx, a) for a in OTHERS}
@@ -295,7 +317,7 @@ def rollback(ctx, drv, work, gh):
     drv.run_checks(ctx, run_id)
     ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
     ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+    ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
     ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     if ctx.failed:
         raise RuntimeError("the revert did not go through the pipeline")
@@ -318,7 +340,7 @@ def rollback(ctx, drv, work, gh):
     ctx.check("result.json is written and its class is converged (reached, no manual action)", result["class"] == "converged")
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag)
-    ctx.check("dev runs the baseline image of app1", lambda: observe.dep_tag(ctx, "app1") == base_tag)
+    ctx.check(f"{ctx.env} runs the baseline image of app1", lambda: observe.dep_tag(ctx, "app1") == base_tag)
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
     return finish(ctx, drv, kube_before, 7)
@@ -433,12 +455,12 @@ def other_tag(ctx, work, base):
             return tag
         if r.rc != 1:
             raise RuntimeError(f"the registry could not say whether {APP}:{tag} exists (exit {r.rc}): {r.err.strip()[:200]}")
-    raise Refused(f"no dev tag of {APP} other than {base['tag']} in the history of main exists in the registry: `kubectl set image` has no image to set")
+    raise Refused(f"no dev tag of {APP} other than {base['tag']} in the history of main exists in the registry: `kubectl set image` has no image to set")  # dev: the history of the dev overlay
 
 
 def injection(ctx, work, kind, base):
     """The command a person types, as the arguments of kubectl, and a description of it."""
-    ns = f"{APP}-dev"
+    ns = ctx.app_name(APP)
     if kind == "scale":
         return ["-n", ns, "scale", f"deployment/{APP}", "--replicas=5"], "kubectl scale deployment/app1 --replicas=5"
     if kind == "edit":
@@ -456,7 +478,7 @@ def drift(ctx, drv, work, gh, kind):
         ctx.append_csv("state.csv", f"{k},{v}")
     observe_start(ctx, drv, what="the injection")
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before anything is injected")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before anything is injected")
     base = sampler.baseline(ctx, APP)
     ctx.out(f"baseline: replicas {base['replicas']}, image tag {base['tag']}, generation {base['generation']}")
     command, text = injection(ctx, work, kind, base)
@@ -535,14 +557,14 @@ def restore(ctx, drv, work, gh, change_sha, base_sha, base_tag, runs=True):
         ctx.check("the run of the revert ended with the conclusion success", conclusion == "success")
         ctx.check("the run of the revert built nothing: the image of app1 is reused (state reused)", lambda: image_state(ctx, "run-revert")["state"] == "reused")
         ctx.check("main holds the sources of the baseline again (git diff of src/ is empty)", lambda: work.sources_equal(base_sha))
-        ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)
+        ctx.check(f"main names the baseline dev tag of app1 again ({base_tag})", lambda: work.overlay_tag("app1") == base_tag)  # dev: the pipeline of the build writes the dev overlay
         ctx.check("main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit", lambda: work.commits_since(base_sha) == 4)
     else:
         ctx.check("main holds the manifests of the baseline again (git diff of apps/ is empty)", lambda: work.sources_equal(base_sha, "apps"))
         ctx.check("main moved by exactly two commits: the invalid change and its revert", lambda: work.commits_since(base_sha) == 2)
     final_sha = work.origin_main()
     drv.settle(ctx, work, final_sha, base_tag, operation=runs)
-    ctx.check("dev runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
+    ctx.check(f"{ctx.env} runs the baseline image of app1 with a complete rollout again", lambda: wait_until(ctx.clock, 180, lambda: observe.dep_tag(ctx, "app1") == base_tag and sampler.is_complete(sampler.read(ctx, "app1"))))
     ctx.append_csv("state.csv", f"final_tag_app1,{work.overlay_tag('app1')}")
     ctx.append_csv("state.csv", f"final_commit,{final_sha}")
 
@@ -574,10 +596,10 @@ def bad_image(ctx, drv, work, gh):
     ctx.append_csv("state.csv", f"bad_image_window_seconds,{BAD_IMAGE_WINDOW}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before the change")
     base = sampler.baseline(ctx, APP)
 
-    ctx.step("4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns")
+    ctx.step("4. the bad release: a source change of app1 that ends the process when LOG_LEVEL is debug; the pipeline's verification does not set it, the dev overlay does; the runner records the time the transfer returns")  # dev: the overlay the bad release reaches
     change_sha = work.commit_change(APP, ctx.run_id, BAD_MESSAGE, defect=True)
     ts_change = ctx.clock.utc_ms()
     ctx.save(CHANGE_SHA=change_sha)
@@ -593,7 +615,7 @@ def bad_image(ctx, drv, work, gh):
     ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
     ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
     new_tag = work.overlay_tag(APP)
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)  # dev: the pipeline of the build writes the dev overlay
 
     ctx.step(f"6. one row per second for {BAD_IMAGE_WINDOW} s from the delivery moment; the run is looked at every {POLL_ROWS} rows without waiting for it")
     rows, finished = [], []
@@ -652,7 +674,7 @@ def invalid_manifest(ctx, drv, work, gh):
     ctx.append_csv("state.csv", f"invalid_manifest_window_seconds,{INVALID_MANIFEST_WINDOW}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev and the objects of app1-dev as they are before the commit")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} and the objects of {ctx.app_name('app1')} as they are before the commit")
     base = sampler.baseline(ctx, APP)
     before = observe.snapshot(ctx, APP)
     above = gh.latest_run_id(drv.workflow) if drv.person_starts else None
@@ -730,7 +752,7 @@ def api_outage(ctx, drv, work, gh):
         ctx.append_csv("state.csv", f"{k},{v}")
     observe_start(ctx, drv)
 
-    ctx.step("3. the baseline: the Deployment app1 of dev as it is before the change")
+    ctx.step(f"3. the baseline: the Deployment app1 of {ctx.env} as it is before the change")
     sampler.baseline(ctx, APP)
 
     ctx.step("4. the change: a source change of app1 is committed to main; the runner records the time the transfer returns")
@@ -749,7 +771,7 @@ def api_outage(ctx, drv, work, gh):
     ts_delivery = drv.delivery_moment(ctx, work, change_sha, run_id)
     ctx.append_csv("state.csv", f"delivery_moment,{ts_delivery}")
     new_tag = work.overlay_tag(APP)
-    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)
+    ctx.check(f"main holds a new dev tag for app1 ({base_tag} -> {new_tag}) written by the pipeline", new_tag != base_tag)  # dev: the pipeline of the build writes the dev overlay
     ts_paused, container = drv.pause_cluster(ctx)
     ctx.save(PAUSED=container)
     emit(ctx, "outage_started", ts_paused, {"seconds": OUTAGE_SECONDS, "container": container})
@@ -825,6 +847,169 @@ def api_outage(ctx, drv, work, gh):
     return finish(ctx, drv, kube_before, 10)
 
 
+def bring_up_prepared(ctx, drv, work, prep_sha):
+    """The environment, built AFTER the preparation is published: the baseline is the lagging state."""
+    ctx.step(f"2. the environment: built from the PREPARED state, so that the baseline is the lagging one ({ctx.cluster} and what the treatment needs of it)")
+    drv.bring_up(ctx, work)
+    drv.deploy_baseline(ctx, work, prep_sha)
+    drv.connect(ctx)
+    if ctx.failed:
+        raise RuntimeError("the environment could not be brought up from the prepared state")
+
+
+def promotion_plan(ctx, work, source, target):
+    """What the workflow will do to the prepared state: the plan of `promote.py --dry-run` on the clone (it writes nothing); [(application, old tag, new tag)]."""
+    script = os.path.join(work.dir, "scripts", "promote", "promote.py")
+    r = ctx.sh.run([sys.executable, script, "--from", source, "--to", target, "--all", "--dry-run"], cwd=work.dir, timeout=120)
+    if r.rc != 0:
+        raise Refused(f"the plan of the promotion could not be made (exit {r.rc}): {r.err.strip()[:200]}")
+    return [(m.group(1), m.group(3), m.group(4)) for m in PLAN_CHANGE.finditer(r.out)]
+
+
+def registry_has(ctx, app, tag):
+    """The tag exists in the registry: True or False; any other answer of the registry is an error, never a guess."""
+    r = ctx.sh.run(["bash", os.path.join(ctx.repo, "scripts", "images", "registry-exists.sh"), app, tag], timeout=120)
+    if r.rc not in (0, 1):
+        raise RuntimeError(f"the registry could not say whether {app}:{tag} exists (exit {r.rc}): {r.err.strip()[:200]}")
+    return r.rc == 0
+
+
+def promotion(ctx, drv, work, gh):
+    """The scenario `promotion`: raises Refused before anything is published, and any other exception after (the caller then aborts). The class is needs-action by construction: the data are the time
+    and the actions of a person (one for the treatment whose workflow commits, two for the one whose workflow opens a pull request)."""
+    source, target, app, lag = PROMOTION_SOURCE, ctx.env, PROMOTION_LAG_APP, PROMOTION_LAG_TAG
+    kube_before = preflight(ctx, drv, work)
+    drv.promotion_preflight(ctx)
+    if ctx.failed:
+        raise Refused("the pre-flight of the promotion failed: nothing was changed")
+
+    ctx.step(f"1. the lagging baseline: the {target} tag of {app} is set to {lag} by one commit of the runner; what is checked before it is published")
+    work.clone()
+    base_sha, base_tree = work.head(), work.tree_of("main")
+    branch = drv.base_branch(ctx)
+    dev_tags = {a: work.overlay_tag(a, source) for a in ALL_APPS}
+    for a in ALL_APPS:
+        if work.overlay_tag(a, target) != dev_tags[a]:
+            raise Refused(f"{a} in {target} is not on the tag of {source} ({work.overlay_tag(a, target)} against {dev_tags[a]}): the promotion would change more than the preparation and the run could not end with "
+                          "the tree it began with (the promotion has nothing to undo)")
+    if lag == dev_tags[app]:
+        raise Refused(f"the lagging tag {lag} is the tag of {source} for {app}: it differs from nothing, the promotion would have nothing to promote")
+    for tag, what in ((lag, "the lagging"), (dev_tags[app], "the promoted")):
+        if not registry_has(ctx, app, tag):
+            raise Refused(f"{what} tag {tag} of {app} does not exist in the registry: the environment could not run it")
+    prep_sha = work.commit_lag(PROMOTION_LAG_APP, ctx.env, PROMOTION_LAG_TAG, LAG_MESSAGE, branch)
+    overlay = f"apps/{app}/overlays/{target}/kustomization.yaml"
+    ctx.check(f"the preparation changes one file ({overlay}) and two lines", lambda: work.changed_files(prep_sha) == [overlay] and work.numstat(prep_sha) == (1, 2))
+    plan = promotion_plan(ctx, work, source, target)
+    ctx.check(f"the plan of the promotion from the prepared state is exactly one change: {app} {lag} -> {dev_tags[app]}", plan == [(app, lag, dev_tags[app])])
+    if ctx.failed:
+        raise Refused("the preparation is not what the promotion needs: nothing was published")
+    ref = branch or "main"
+    ctx.save(BASE_SHA=base_sha, BASE_TREE=base_tree, PREP_SHA=prep_sha, PREP_BRANCH=branch or "")
+    work.publish_lag(branch)
+    ctx.check(f"the preparation is published ({ref} moved by one commit) and {ref} names {lag} for {app} in {target}", lambda: work.commits_since(base_sha, ref) == 1 and work.overlay_tag(app, target, ref) == lag)
+    if ctx.failed:
+        raise RuntimeError("the preparation was not published as it was made")
+
+    bring_up_prepared(ctx, drv, work, prep_sha)
+    uids = {a: observe.pod_uids(ctx, a) for a in PROMOTION_KEPT}
+    record_state(ctx, drv, work, base_sha, work.overlay_tag("app1", target, ref))
+    for line in (f"preparation_commit,{prep_sha}", f"lag_app,{app}", f"lag_tag,{lag}", f"promoted_tag,{dev_tags[app]}"):
+        ctx.append_csv("state.csv", line)
+    if branch:
+        ctx.append_csv("state.csv", f"base_branch,{branch}")
+    ctx.check(f"{target} runs the lagging tag of {app} ({lag}): the baseline is the prepared state", lambda: observe.dep_tag(ctx, app) == lag)
+    if ctx.failed:
+        raise RuntimeError("the baseline is not the prepared state")
+    observe_start(ctx, drv, what="the promotion", n=3)
+
+    ctx.step(f"4. the promotion: a person dispatches the promotion workflow ({source} to {target}, every application){', and merges its pull request' if drv.promotion_commits == 3 else ''}; the runner records the time before each action")
+    action = f"dispatch of {drv.promotion_workflow} on {ref}"
+    ts_action = ctx.clock.utc_ms()
+    run_id = drv.promote_dispatch(ctx, work, branch, source, target, "all")
+    emit(ctx, "manual_action", ts_action, {"action": action})
+    ctx.out(f"the action: {action}")
+    promo = drv.promote_handoff(ctx, work, branch, run_id)
+    actions = [{"action": action, "ts": ts_action}] + ([{"action": promo["action"], "ts": promo["ts"]}] if promo else [])
+
+    ctx.step(f"5. the real {drv.promotion_workflow} run: collected; what the promotion did to Git is checked before anything of it is read")
+    conclusion = gh.wait_run(run_id)
+    collect_ci(ctx, drv, gh, run_id, "run-promotion", images=False, job=drv.promotion_job)
+    ctx.check("the run ended with the conclusion success", conclusion == "success")
+    drv.promotion_checks(ctx, run_id)
+    commit = drv.promotion_commit(ctx, work, prep_sha, promo)
+    n = drv.promotion_commits
+    ctx.check(f"{ref} moved by exactly {NUMBER_WORDS[n]} commits above the base: the preparation and what the promotion made", lambda: work.commits_since(base_sha, ref) == n)
+    if branch:
+        ctx.check("main is where it was: the base branch of the run took everything", lambda: work.commits_since(base_sha) == 0)
+    ctx.check(f"{ref} holds the tree it held before the run: the promotion undid the preparation", lambda: work.tree_of(ref) == base_tree)
+    ctx.check(f"the commit of the promotion changes the same one file and two lines as the preparation ({overlay})", lambda: work.changed_files(commit) == [overlay] and work.numstat(commit) == (1, 2))
+    ctx.check("the commit of the promotion is the bot's, not a person's", lambda: work.author(commit) == "github-actions[bot]")
+    if ctx.failed:
+        raise RuntimeError("the promotion did not go as a promotion must")
+
+    ctx.step("6. the events of the promotion: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered")
+    failed_before = ctx.failed
+    drv.collect_promotion(ctx, work, run_id, ts_action, promo, commit, app, dev_tags[app])
+    r = ctx.events_py("clock-offset", *ctx.args, "--raw", ctx.path("clock.csv"))
+    ctx.check("events.py clock-offset after the run: a non-empty interval", r.rc == 0)
+    validate_events(ctx)
+    tabulate(ctx)
+    ctx.append_csv("state.csv", f"promotion_commit,{commit}")
+    if promo:
+        ctx.append_csv("state.csv", f"pull_request,{promo['number']}")
+        ctx.append_csv("state.csv", f"merge_commit,{promo['commit']}")
+    ctx.host_row("after-sync")
+    if event_ts(ctx, "all_ready"):
+        took = seconds_between(ts_action, event_ts(ctx, "all_ready"))
+        ctx.check(f"{app} was Ready {PROMOTION_READY_LIMIT} s after the request at the latest (it was {took} s)", took <= PROMOTION_READY_LIMIT)
+    kept = all(observe.pod_uids(ctx, a) == uids[a] for a in PROMOTION_KEPT)
+    reached = ctx.failed == failed_before and observe.dep_tag(ctx, app) == dev_tags[app]
+    if ctx.failed:
+        raise RuntimeError("the events of the promotion are not usable")
+    files, lines = work.numstat(commit)
+    result = results.make(ctx.run_id, PROMOTION, ctx.treatment, drv.reported(ctx, conclusion), reached, False, kept, actions, files, lines)
+    results.write(ctx.path("result.json"), result)
+    ctx.check("result.json is written and its class is needs-action (reached after the action of a person)", result["class"] == "needs-action")
+    ctx.check(f"{target} runs the tag of {source} for {app} ({dev_tags[app]}): the promotion reached its goal", reached)
+    ctx.check(f"the applications that were not promoted were not restarted by the promotion ({' and '.join(PROMOTION_KEPT)}: the pods are the same)", kept)
+
+    ctx.step(f"7. what the run created in the repository is removed: {'the base branch and the branch of the pull request' if branch else 'nothing is left on main: the tree is the one before'}; the cluster is removed right after")
+    drv.promotion_cleanup(ctx, work, branch, promo)
+    if branch:
+        work.delete_promotion_branch(branch)
+        ctx.save(PREP_BRANCH_DELETED=1)
+        ctx.check("the base branch is deleted and main is where it was", lambda: work.branch_head(branch) is None and work.commits_since(base_sha) == 0)
+    ctx.check("main holds the tree it held before the run", lambda: work.tree_of("main") == base_tree)
+    return finish(ctx, drv, kube_before, 8)
+
+
+def abort_promotion(ctx, drv, work, gh):
+    """Best effort, after any failure or on request: what the run may have left in the repository is put back (main: the preparation is reverted when the tree is not the one before; the base branch
+    of a pull run is deleted), then the treatment removes what it created."""
+    st = ctx.load_state()
+    cloned = os.path.isdir(os.path.join(work.dir, ".git"))
+    failed = False
+    if st.get("PREP_SHA") and cloned:
+        branch = st.get("PREP_BRANCH")
+        if branch:
+            if work.branch_head(branch):
+                ctx.out(f"abort: the base branch {branch} is deleted (main was never touched)")
+                work.delete_promotion_branch(branch)
+        elif work.tree_of("main") != st.get("BASE_TREE"):
+            ctx.out(f"abort: main does not hold the tree it held before the run: the preparation {st['PREP_SHA']} is reverted")
+            try:
+                work.revert(st["PREP_SHA"])
+            except RuntimeError as x:
+                ctx.out(f"abort: the preparation could not be reverted ({x}): main must be put back by hand")
+                failed = True
+    drv.abort(ctx)
+    if os.path.isfile(ctx.state_file):
+        os.remove(ctx.state_file)
+    ctx.out("abort: the cluster and everything the run created are removed")
+    return 1 if failed else 0
+
+
 def abort(ctx, drv, work, gh):
     """Best effort, after any failure or on request: a paused node is unpaused first, the change is reverted if it is still on main, and what the run created on the host is removed."""
     st = ctx.load_state()
@@ -849,6 +1034,6 @@ def abort(ctx, drv, work, gh):
     return 0
 
 
-SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort)}
+SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}
 SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})
 SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort) for k in DRIFT_KINDS})

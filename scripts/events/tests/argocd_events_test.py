@@ -7,6 +7,7 @@ usage: argocd_events_test.py [--report FILE] | --self-test   (--self-test mutate
 """
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -909,9 +910,12 @@ class TablesTest(unittest.TestCase):
     """The table generator of the pull real runs (argocd/tests/events_tables.py) reads the chain of the scenario: the events of a first deploy and of a drift are in its tables."""
     GEN = os.path.join(RealWatchTest.ROOT, "argocd", "tests", "events_tables.py")
 
-    def render(self, rows, watch=None):
+    def render(self, rows, watch=None, extra=None):
         with tempfile.TemporaryDirectory() as d:
             write(os.path.join(d, "events.jsonl"), rows)
+            for rel, text in (extra or {}).items():
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                touch(os.path.join(d, rel), text)
             with open(os.path.join(d, "intervals.csv"), "w") as f:
                 f.write("interval,seconds,plus_minus_seconds\n")
                 for r in E.intervals(rows):
@@ -929,6 +933,50 @@ class TablesTest(unittest.TestCase):
             self.assertIn(f"`{name}`", text, name)
         self.assertIn("the person's action: argocd/root.sh", text)
         self.assertIn("a first deploy: from the person's action to Ready pods of every application", text)
+
+    @staticmethod
+    def meanings(text):
+        """interval -> its 'What it covers' cell, read from the markdown table of the intervals."""
+        out = {}
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 4 and re.fullmatch(r"`\w+->\w+`", cells[0]):
+                out[cells[0].strip("`")] = cells[3]
+        return out
+
+    def test_a_promotion_describes_each_of_its_intervals_as_a_promotion_and_not_as_a_first_deploy(self):
+        rows = T.promotion_pull()
+        text = self.render(rows)
+        got = self.meanings(text)
+        for interval in (i["event"] for i in E.intervals(rows)):
+            self.assertTrue(got.get(interval), f"no description for {interval}")
+        self.assertNotIn("first deploy", text.lower())
+        self.assertNotIn("is created", text)
+        self.assertNotIn("tag commit", text)
+        self.assertIn("the person's action: workflow_dispatch promote.yaml", text)
+        self.assertIn("merge", got["manual_action->manifest_committed"])
+        self.assertIn("promote.yaml", got["manual_action->manifest_committed"])
+        self.assertIn("merge commit", got["manifest_committed->change_detected"])
+        self.assertIn("merge", got["manifest_committed->apply_started"])
+        self.assertIn("promotion", got["manual_action->all_ready"])
+
+    def test_a_promotion_run_has_the_jobs_of_its_workflow_run_and_a_caption_of_a_promotion(self):
+        run = {"run_id": 77, "event": "workflow_dispatch", "conclusion": "success", "jobs": [{"name": "Promote all dev to qa", "started_utc": "2026-12-17T10:00:05Z", "completed_utc": "2026-12-17T10:00:25Z", "conclusion": "success"}]}
+        extra = {"ci/run-promotion/run.json": json.dumps(run), "state.csv": "what,value\nbase_commit,abc\npreparation_commit,def\npromotion_commit,123\nmerge_commit,456\n"}
+        text = self.render(T.promotion_pull(), extra=extra)
+        self.assertIn("The jobs of the real promotion workflow run (run 77, event `workflow_dispatch`, conclusion `success`)", text)
+        self.assertIn("| Promote all dev to qa | 2026-12-17T10:00:05Z | 2026-12-17T10:00:25Z | 20 | success |", text)
+        self.assertIn("the preparation, the promotion, the merge and the end state", text)
+        self.assertNotIn("the tag commit of the pipeline", text)
+        self.assertNotIn("`ci-pipeline`", text)
+
+    def test_a_first_deploy_keeps_its_descriptions_when_a_promotion_has_its_own(self):
+        text = self.render(T.first_deploy_pull(), extra={"state.csv": "what,value\nbase_commit,abc\n"})
+        got = self.meanings(text)
+        self.assertIn("Main and the cluster: the baseline, the change, the tag commit of the pipeline, the revert and the end state.", text)
+        self.assertNotIn("the preparation, the promotion", text)
+        self.assertIn("(the Application is created, resolved, rendered and compared)", got["manual_action->change_detected"])
+        self.assertTrue(got["manual_action->all_ready"].startswith("a first deploy"))
 
     def test_a_drift_has_every_event_and_no_table_of_a_change(self):
         rows = T.drift_pull()

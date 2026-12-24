@@ -15,7 +15,7 @@ One runner (`experiments/`, Python standard library) that brings the environment
 | E4 | **One real run per cell** (`validation/<treatment>/<scenario>/`): `events.jsonl`, `result.json`, `checks.tsv`, `real.log`, `clock.csv`, `host.csv`, `watch.jsonl` (pull), `ci/` (the workflow runs it caused), the tables generated from them | `experiments/run.py`, `experiments/cell_tables.py` | Ch. 6 §6.2 to §6.6 | What each treatment does in each scenario, observed on a real cluster |
 | E5 | The matrix of expected against observed, per cell, with the outcome class and the manual actions (generated) | `experiments/matrix_tables.py --results validation/` | Ch. 6; Ch. 7 (hypothesis outcomes, as first indications only) | Where the documents' claims hold and where they do not |
 | E6 | Screenshots of the states that matter: ArgoCD UI (OutOfSync, Degraded, SyncFailed, Synced and Healthy), the run page of the pipeline (red and green; anonymous, avatar and author hidden), terminal renderings | Playwright on loopback windows (`argocd/tests/ui_window.py`); `term_shot.py` | Ch. 5 §5.9; Ch. 6 | The states the tables describe, as a person sees them (presentation only) |
-| E7 | The gate: `parity-check.sh` in both directions, `defects.md` (every baseline finding closed, accepted or carried), the host record (`girus` not running, resources) | 013e | Ch. 5 "Deployment process"; Ch. 6 test environment | Validation green means what it says |
+| E7 | The gate: `parity-check.sh` in both directions, `defects.md` (every baseline finding closed, accepted or carried), the host record (`girus` not running, resources) | 013f | Ch. 5 "Deployment process"; Ch. 6 test environment | Validation green means what it says |
 | E8 | Hosted CI of each sub-spec's pull request | `scripts/evidence/collect-ci-run.sh` | Appendix B | The tests that need no cluster pass on a clean runner |
 
 ## Technical Context
@@ -41,7 +41,8 @@ I every revision explicit (the runner names the commit it starts from and the co
 | 013b | `drift-scale`, `drift-edit`, `drift-delete`, `rollback`; the drift events | 3 x 4 (the drifts change no Git) | E2 to E4, E6 |
 | 013c | `bad-image`, `invalid-manifest`, `api-outage` | 3 x 3 | E2 to E4, E6 |
 | 013d | the synthetic applications, `scale-3`, `scale-5`, `scale-10` | 3 x 3 | E2 to E4 |
-| 013e | `promotion` and `bootstrap`; the whole matrix from an empty host; `validation/matrix.md`; `defects.md`; parity; host record | the matrix, once, from zero | E5, E7, E8 |
+| 013e | `promotion` (dev to qa); the environment of the runner | 3 x 1 | E2 to E4, E6, E8 |
+| 013f | `bootstrap`; the whole matrix from an empty host; `validation/matrix.md`; `defects.md`; parity; host record | the matrix, once, from zero | E5, E7, E8 |
 
 ## Risks
 - **Host time**: a cell is 10 to 30 minutes; the matrix is about 26 cells of real time plus the empty-host run. One cell at a time on a quiet host; the owner's other sessions (SonarQube containers, builds) can make the host too loaded (as on 2026-12-15): the pre-flight refuses, and nothing is changed.

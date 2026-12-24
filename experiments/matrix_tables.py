@@ -28,6 +28,7 @@ PARAMETER_TEXT = {
     "outage_seconds": "how long the control plane of the throw-away cluster is paused: longer than the 20-s readiness probe of the push apply, shorter than the retry budget of an Application (about 155 s)",
     "outage_recovery_seconds": "how long after the resume the API must answer and the changed image must run with a complete rollout (a run, a sync and the pods), or the cell says it did not recover",
     "scale_synthetic": "how many synthetic copies of app1 the stimulus adds to the three real applications for each scale: scale-3 deploys the three, scale-5 adds two and scale-10 adds seven (synth-01 to synth-07), which makes 3, 5 and 10",
+    "promotion": "the promotion of 013e: the applications of `source` are promoted to `target`; the run prepares one application, `lag_app`, by setting its `target` tag to the older immutable `lag_tag` (one commit of the runner), so that the promotion has exactly one change to make and undoes the preparation; every application must be Ready `ready_limit_seconds` after the request at the latest",
     "scale_ready_limit_seconds": "how long after the request every application of a scale must be Ready (the last all_ready), or the cell fails: 900 s is the wait of the root application and of the collector for the first deploy, far more than three applications need, so a scale that is not Ready by then did not converge",
 }
 

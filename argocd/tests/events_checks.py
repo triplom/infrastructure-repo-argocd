@@ -119,6 +119,11 @@ def check_events(root, res):
     mc = re.search(r"<!-- chains:start -->\n(.*?)\n<!-- chains:end -->", doc, re.S)
     res.check(genc.returncode == 0 and mc is not None and mc.group(1).strip() == genc.stdout.strip(), "the chain table of docs/events.md is the one events.py generates",
               "the table between the chains markers of docs/events.md differs from `scripts/events/events.py chains`: regenerate it, do not edit it by hand")
+    # the promotion of spec 013e: the document says which events it has and why one pair is not ordered in push
+    words = ("## Recording a promotion (spec 013e)", "(push only)", "push_events.py promotion", "merged_at", "`PUSHED`", "`TARGET`")
+    gone = [w for w in words if w not in doc]
+    res.check(not gone, "docs/events.md documents the promotion: its events, the merge as manifest_committed in pull and the pair that is not ordered in push",
+              f"docs/events.md must name {gone} (spec 013e)")
     # the collector's commands of spec 013b are documented with their rules
     words = ("argocd_events.py events --created", "argocd_events.py drift", "metadata.creationTimestamp", "Exit 3", "2.5 s")
     gone = [w for w in words if w not in doc]
@@ -220,6 +225,8 @@ def mutations(sub, append, create):
         ("the workflow does not run the static checks", sub(WORKFLOW_FILE, r"^          argocd/tests/static-checks.sh$", "          true")),
         ("the vocabulary table is edited by hand", sub(DOC, r"ArgoCD's sync operation for the revision starts", "ArgoCD syncs")),
         ("the chain table is edited by hand", sub(DOC, r"`drift_detected` \(optional\), `manual_action` \(optional\)", "`drift_detected`, `manual_action` (optional)")),
+        ("the chain table drops the note that the pair of a promotion is for push only", sub(DOC, r" \(push only\)", "", 0)),
+        ("the document forgets the promotion", sub(DOC, r"## Recording a promotion \(spec 013e\)", "## Recording", 0)),
         ("the document forgets exit 3 of the drift command", sub(DOC, r"\*\*Exit 3\*\*", "Exit three")),
         ("the document forgets the creation time of the watch", sub(DOC, r"`metadata\.creationTimestamp`", "the creation time", 0)),
         ("the collector loses the drift command", sub(COLLECTOR, r'add_parser\("drift"\)', 'add_parser("drifts")')),

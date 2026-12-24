@@ -1,0 +1,1 @@
+{"base": "a3121fdeb8d4dc7514a7d119ba749ae6ace4a454", "base_tree": "977102a50560f8ec27d85102ab2097240251b233", "prep": "544bcd7e04d23e1e43af501367163e2c822a500e", "files": 1, "lines": 2, "changed": ["apps/app2/overlays/qa/kustomization.yaml"], "branch": "promo-check"}

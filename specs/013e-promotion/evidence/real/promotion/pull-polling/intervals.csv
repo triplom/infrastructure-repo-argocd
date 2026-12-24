@@ -1,0 +1,9 @@
+interval,seconds,plus_minus_seconds
+manifest_committed->change_detected,97.138,1.2755
+manual_action->change_detected,124.547,0.5005
+change_detected->apply_started,-0.455,1.0
+apply_started->apply_finished,0.0,1.0
+apply_finished->all_ready,32.0,1.0
+manual_action->all_ready,156.092,0.5005
+manual_action->manifest_committed,27.409,0.776
+manifest_committed->apply_started,96.684,1.2755

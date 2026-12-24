@@ -1,0 +1,6 @@
+app1-qa              app1-655777cf84-kbrcg                              1/1   Running   0     83s
+app1-qa              app1-655777cf84-zr7mq                              1/1   Running   0     83s
+app2-qa              app2-5c5f4d757d-qr5kn                              1/1   Running   0     34s
+app2-qa              app2-5c5f4d757d-znk7n                              1/1   Running   0     18s
+php-web-app-qa       nginx-deployment-6f857454c9-vhr2c                  1/1   Running   0     82s
+php-web-app-qa       php-fpm-deployment-54cd57b45b-2vhj8                1/1   Running   0     82s

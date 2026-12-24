@@ -192,7 +192,7 @@ def run_checks(root):
     return res
 
 
-def self_test():
+def self_test(only=None):
     failed = 0
     tmp = tempfile.mkdtemp()
     try:
@@ -310,7 +310,7 @@ def self_test():
         muts += platform_checks.mutations(sub, append, create, remove)
         muts += events_checks.mutations(sub, append, create)
         muts += experiments_checks.mutations(sub, append, create)
-        for name, fn in muts:
+        for name, fn in [m for m in muts if only is None or only in m[0]]:
             work = os.path.join(tmp, "work")
             shutil.rmtree(work, ignore_errors=True)
             shutil.copytree(base, work, symlinks=True)
@@ -321,7 +321,11 @@ def self_test():
                 failed = 1
                 continue
             r = run_checks(work)
-            if r.fails:
+            broken = [line for line in r.lines if line.startswith("FAIL") and "does not parse" in line]
+            if broken and "does not parse" not in name:
+                print(f"FAIL self-test: the drift '{name}' breaks the code instead of failing a check: {broken[0][:200]}")
+                failed = 1
+            elif r.fails:
                 print(f"ok   self-test: '{name}' is detected")
             else:
                 print(f"FAIL self-test: '{name}' was not detected")
@@ -335,9 +339,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=REPO)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--only", help="with --self-test: only the drifts whose name has this text")
     a = ap.parse_args()
     if a.self_test:
-        return self_test()
+        return self_test(a.only)
     res = run_checks(os.path.abspath(a.root))
     print("\n".join(res.lines))
     if res.fails:

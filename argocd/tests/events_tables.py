@@ -4,7 +4,7 @@
 
 usage: events_tables.py DIR
 Inputs in DIR: events.jsonl, intervals.csv, clock.csv, checks.tsv, state.csv, host.csv, watch.jsonl, detection-status.json, applications-{before,after}.json,
-ci/run-change/{run.json,images.json}, ci/run-revert/{run.json,images.json}.
+ci/run-change/{run.json,images.json}, ci/run-revert/{run.json,images.json}, ci/run-promotion/run.json.
 Output: DIR/tables.md
 """
 import collections
@@ -49,6 +49,23 @@ MEANING = {
     "apply_finished->fault_reported": "from the end of the sync operation, which said that it had succeeded, to the first signal: for a bad release the progress deadline of the Deployment (`progressDeadlineSeconds`, 600 s unless the manifest sets it)",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
+
+# What differs in a promotion (spec 013e): the person dispatches promote.yaml and merges the pull request it opens; the merge is the manifest_committed event and ArgoCD notices the merge commit.
+MEANING_OF = {
+    "promotion": {
+        "manual_action->manifest_committed": "from the person's dispatch of promote.yaml to the merge of the pull request it opened (the workflow run that makes the commit and opens the pull request, and the merge that follows at once)",
+        "manifest_committed->change_detected": "from the merge of the pull request to the first record of the Application that names the merge commit: ArgoCD's refresh finds the commit (polling: up to the interval plus the jitter; webhook: GitHub's delivery to the relay and the refresh it asks for), resolves, renders and compares it",
+        "manifest_committed->apply_started": "from the merge of the pull request to the start of ArgoCD's sync operation for the merge commit",
+        "manual_action->change_detected": "from the person's dispatch to the first record of the Application of the target environment that names the merge commit (the workflow, the merge and ArgoCD's detection)",
+        "manual_action->all_ready": "the promotion end to end: from the person's dispatch to Ready pods of the promoted application (the workflow, the merge, ArgoCD's detection and sync, the rollout)",
+    },
+}
+
+
+def meaning(rows, interval):
+    """What an interval covers: the text of the scenario of the run where it has one, else the general one."""
+    scenario = rows[0]["scenario"] if rows else ""
+    return MEANING_OF.get(scenario, {}).get(interval) or MEANING.get(interval, "")
 
 
 def load(path):
@@ -128,7 +145,7 @@ def main(d):
     iv = read_csv(d / "intervals.csv")
     if iv:
         add("The intervals of the sequence with their uncertainty (half of the sum of the widths of the two windows; the window of an event on GitHub's clock is widened by the width of the clock-offset interval when it is mapped to the host's clock, so the offset adds half of its width).",
-            table(["Interval", "Seconds", "+- seconds", "What it covers"], [[f"`{r['interval']}`", r["seconds"], r["plus_minus_seconds"], MEANING.get(r["interval"], "")] for r in iv]), "`intervals.csv`")
+            table(["Interval", "Seconds", "+- seconds", "What it covers"], [[f"`{r['interval']}`", r["seconds"], r["plus_minus_seconds"], meaning(rows, r["interval"])] for r in iv]), "`intervals.csv`")
     clock = read_csv(d / "clock.csv")
     if clock:
         meas = collections.OrderedDict()
@@ -168,16 +185,17 @@ def main(d):
                          r.get("op_started") or "-", r.get("op_finished") or "-", "yes" if r.get("refresh") else "-", r.get("health") or "-"])
         add("The records of `app1-dev` from the push on, in the order they arrived (arrival on the host's clock, milliseconds): what ArgoCD wrote into the Application while it noticed, synced and checked the health of the change. The columns are the status revision, the sync status, the revision of the operation request, the revision and the phase of the operation state, its start and its end, whether a refresh request was on the object, and the health.",
             table(["Arrived (UTC)", "Type", "Resource version", "Status revision", "Sync", "Operation request", "Operation revision", "Phase", "Started", "Finished", "Refresh", "Health"], body), "`watch.jsonl`")
-    for label, title in (("run-change", "the change"), ("run-revert", "its revert")):
+    for label, title in (("run-change", "the change"), ("run-revert", "its revert"), ("run-promotion", "the promotion")):
         rj = load(d / "ci" / label / "run.json")
         if rj:
             body = [[j["name"], j["started_utc"], j["completed_utc"], seconds(j["started_utc"], j["completed_utc"]), j["conclusion"]] for j in rj["jobs"]]
-            add(f"The jobs of the real `ci-pipeline` run that {title} started (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
+            what = "promotion workflow" if label == "run-promotion" else "`ci-pipeline`"
+            add(f"The jobs of the real {what} run{'' if label == 'run-promotion' else f' that {title} started'} (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
         im = load(d / "ci" / label / "images.json")
         if im:
             add(f"The images the build reported for the run of {title}.", table(["Image", "Tag", "State", "Digest"], [[i["name"], i["tag"], i["state"], (i.get("digest") or "-")[:19]] for i in im]), f"`ci/{label}/images.json`")
     if state:
-        add("Main and the cluster: the baseline, the change, the tag commit of the pipeline, the revert and the end state.", table(["What", "Value"], [[k, f"`{v}`"] for k, v in state.items()]), "`state.csv`")
+        add("Main (or the base branch of the run) and the cluster: the baseline, the preparation, the promotion, the merge and the end state." if rows and rows[0]["scenario"] == "promotion" else "Main and the cluster: the baseline, the change, the tag commit of the pipeline, the revert and the end state.", table(["What", "Value"], [[k, f"`{v}`"] for k, v in state.items()]), "`state.csv`")
     host = read_csv(d / "host.csv")
     if host:
         add("Memory available and load of the host while the run was in progress.", table(["When", "Time (UTC)", "MemAvailable (MiB)", "Load (1 min)"], [[r["phase"], r["time_utc"], r["mem_available_mib"], r["load1"]] for r in host]), "`host.csv`")

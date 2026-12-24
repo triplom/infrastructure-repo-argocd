@@ -15,7 +15,7 @@ OPEN_PR = "scripts/promote/open-pr.sh"
 PROTECT = "scripts/promote/protect.sh"
 PROMOTE = "scripts/promote/promote.py"
 FILES = (PROMOTE, "scripts/promote/tests/test_promote.py", OPEN_PR, PROTECT, WF, ".github/CODEOWNERS", "docs/promotion.md", "docs/decisions/007-promotion-pull-request.md",
-         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py", "argocd/tests/promotion_gate.sh", "argocd/tests/promotion_gate_tables.py", "argocd/tests/promotion_pr_runs.py")
+         "argocd/tests/promotion.sh", "argocd/tests/promotion_evidence_tables.py", ".github/workflows/promotion-checks.yaml", "argocd/tests/promotion_stub_test.py", "argocd/tests/promotion_gate.sh", "argocd/tests/promotion_gate_tables.py", "argocd/tests/promotion_pr_runs.py", "scripts/promote/workflow-prs.sh", "argocd/tests/workflow_prs_test.py")
 GATE = "argocd/tests/promotion_gate.sh"
 FORBIDDEN = {
     "kubeconfig": r"KUBECONFIG|kubeconfig",
@@ -124,8 +124,8 @@ def check_promotion(root, res):
 
     # the CI job of the checks
     ci = code(read(root, ".github/workflows/promotion-checks.yaml")) if exists(root, ".github/workflows/promotion-checks.yaml") else ""
-    res.check(all(w in ci for w in ("argocd/tests/static-checks.sh --self-test", "scripts/promote/tests/test_promote.py --self-test", "argocd/tests/promotion_stub_test.py --self-test")) and not re.search(r"\bkind\b.*create|promotion\.sh", ci),
-              "promotion-checks.yaml runs the static checks, the unit tests, the stub test of open-pr.sh and their self-tests (no cluster, no GitHub side effect)", "promotion-checks.yaml must run the static checks, the unit tests and the stub test with their self-tests, and not the live test")
+    res.check(all(w in ci for w in ("argocd/tests/static-checks.sh --self-test", "scripts/promote/tests/test_promote.py --self-test", "argocd/tests/promotion_stub_test.py --self-test", "argocd/tests/workflow_prs_test.py --self-test")) and not re.search(r"\bkind\b.*create|promotion\.sh", ci),
+              "promotion-checks.yaml runs the static checks, the unit tests, the stub tests of open-pr.sh and workflow-prs.sh and their self-tests (no cluster, no GitHub side effect)", "promotion-checks.yaml must run the static checks, the unit tests and the stub test with their self-tests, and not the live test")
 
     # CODEOWNERS
     co = read(root, ".github/CODEOWNERS") if exists(root, ".github/CODEOWNERS") else ""
@@ -169,6 +169,7 @@ def mutations(sub, append, create):
         ("CI does not run the unit tests", sub(".github/workflows/promotion-checks.yaml", r"python3 scripts/promote/tests/test_promote\.py --self-test", "echo skipped")),
         ("open-pr.sh pushes the base branch", sub(OPEN_PR, r'git push -q origin "\$\{BRANCH\}:refs/heads/\$\{BRANCH\}"', 'git push -q origin "${BRANCH}:refs/heads/${BASE}"')),
         ("CI does not run the stub test", sub(".github/workflows/promotion-checks.yaml", r"python3 argocd/tests/promotion_stub_test\.py --self-test", "echo skipped")),
+        ("CI does not run the stub test of the repository setting", sub(".github/workflows/promotion-checks.yaml", r"python3 argocd/tests/workflow_prs_test\.py --self-test", "echo skipped")),
         ("gate test uses --admin", append(GATE, "\ngh pr merge --admin 1\n")),
         ("gate test approves a pull request", append(GATE, "\ngh pr review 1 --approve\n")),
         ("gate test runs without --github", sub(GATE, r'\[ \"\$\{GITHUB\}\" = 1 \] \|\| \{ echo \"REFUSING to run without --github', '[ \"${GITHUB}\" = 1 ] || [ 1 = 1 ] || { echo \"REFUSING to run without --github')),

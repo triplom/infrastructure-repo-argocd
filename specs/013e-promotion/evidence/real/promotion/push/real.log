@@ -1,0 +1,58 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment qa exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+ok   the workflow promote-apps is active on main and none of its runs is in progress or queued
+-- 1. the lagging baseline: the qa tag of app2 is set to sha-9422a87 by one commit of the runner; what is checked before it is published
+ok   the preparation changes one file (apps/app2/overlays/qa/kustomization.yaml) and two lines
+ok   the plan of the promotion from the prepared state is exactly one change: app2 sha-9422a87 -> sha-2b010fa
+ok   the preparation is published (main moved by one commit) and main names sha-9422a87 for app2 in qa
+-- 2. the environment: built from the PREPARED state, so that the baseline is the lagging one (qa-cluster and what the treatment needs of it)
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   the stub of the ServiceMonitor CRD is applied
+ok   the pinned Gateway API CRDs are applied
+ok   apply-env.sh applies the baseline (main as it is) to qa: exit 0
+ok   qa runs the tag the overlay of main names: app1 sha-9d2ac38
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+ok   qa runs the lagging tag of app2 (sha-9422a87): the baseline is the prepared state
+-- 3. the observation of the treatment is started BEFORE the promotion, and the clocks: GitHub's minus the host's, measured before the promotion
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 4. the promotion: a person dispatches the promotion workflow (dev to qa, every application); the runner records the time before each action
+ok   the dispatch of promote-apps.yaml on main started a run
+ok   the manual_action event is written
+the action: dispatch of promote-apps.yaml on main
+-- 5. the real promote-apps.yaml run: collected; what the promotion did to Git is checked before anything of it is read
+ok   the run ended with the conclusion success
+ok   the promotion job ran on the self-hosted runner
+ok   main moved by exactly two commits above the base: the preparation and what the promotion made
+ok   main holds the tree it held before the run: the promotion undid the preparation
+ok   the commit of the promotion changes the same one file and two lines as the preparation (apps/app2/overlays/qa/kustomization.yaml)
+ok   the commit of the promotion is the bot's, not a person's
+-- 6. the events of the promotion: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered
+collected 4 events of the run of promote-apps.yaml for cb6f53a: dev -> qa
+ok   push_events.py promotion reads change_detected (the job starts), manifest_committed (PUSHED), apply_started (TARGET) and apply_finished (APPLIED) from the run
+ok   the PUSHED line names the commit the job added to main (7314504)
+ok   events.py cluster: the rollout of app2 is complete and its pods run the promoted image, ready and all_ready are written
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+ok   app2 was Ready 900 s after the request at the latest (it was 58.7 s)
+ok   result.json is written and its class is needs-action (reached after the action of a person)
+ok   qa runs the tag of dev for app2 (sha-2b010fa): the promotion reached its goal
+ok   the applications that were not promoted were not restarted by the promotion (app1 and php-web-app: the pods are the same)
+-- 7. what the run created in the repository is removed: nothing is left on main: the tree is the one before; the cluster is removed right after
+ok   main holds the tree it held before the run
+-- 8. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster qa-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 45 checks, 0 failed

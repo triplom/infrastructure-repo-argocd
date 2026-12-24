@@ -195,7 +195,7 @@ def child(a):
     drv = drv_cls(gh, REPO, push_repo)
     work = Work(sh, drv.url, os.path.join(work_root, "clone"))
     run_id = f"xp-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
-    ctx = Ctx(sh, clock, a.treatment, a.scenario, os.path.abspath(a.evidence), work_root, REPO, push_repo, run_id, keep=a.keep)
+    ctx = Ctx(sh, clock, a.treatment, a.scenario, os.path.abspath(a.evidence), work_root, REPO, push_repo, run_id, keep=a.keep, env=scenarios.environment(a.scenario))
     run_fn, abort_fn = scenarios.SCENARIOS[a.scenario]
     if a.phase == "abort":
         return abort_fn(ctx, drv, work, gh)

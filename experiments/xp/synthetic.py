@@ -7,7 +7,7 @@ import os
 import re
 
 PREFIX = "synth-"
-SOURCE_DIRS = ("base", os.path.join("overlays", "dev"))
+SOURCE_DIRS = ("base", os.path.join("overlays", "dev"))  # dev: the synthetic copies are made from the dev overlay of app1
 NAME_RE = re.compile(r"^synth-\d{2}$")
 WORD = re.compile(r"(?<!ghcr\.io/triplom/)\bapp1\b")
 APP_PATH = re.compile(r"^apps/synth-\d{2}/(?:base|overlays/dev)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$")

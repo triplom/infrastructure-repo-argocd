@@ -37,13 +37,19 @@ jobs:
   experiments-checks:
     name: experiments-checks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned tools (SHA-256 verified)
         run: scripts/ci/install-tools.sh gates
+
+      - name: Pillow for the figures (pinned; without it the tests that draw them are skipped and their defects are not caught)
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/plots"
+          "${RUNNER_TEMP}/plots/bin/pip" install --quiet --disable-pip-version-check "Pillow==12.1.1"
+          echo "${RUNNER_TEMP}/plots/bin" >> "${GITHUB_PATH}"
 
       - name: Unit tests of the runner and proof that they fail when the code is defective
         run: |

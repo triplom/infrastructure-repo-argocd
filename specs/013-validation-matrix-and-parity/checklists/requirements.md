@@ -10,5 +10,5 @@
 
 ## Open questions for the review
 - [ ] The expectations of the catalogue are hypotheses: are the scenarios defined as intended (in particular `bad-image` as a bad release, `invalid-manifest` as an API-refused manifest, `api-outage` at the delivery moment)?
-- [ ] The order 013a to 013e, and the owner's go-ahead per sub-spec for a list of cells (D8)
+- [ ] The order 013a to 013f, and the owner's go-ahead per sub-spec for a list of cells (D8)
 - [ ] `main` of the public repositories carries the stimuli and their reverts (about four commits per Git cell): accepted for 013; spec 010 (n of at least 30) will bring the alternative of throw-away copies of the repositories to the owner

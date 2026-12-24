@@ -1,0 +1,361 @@
+ok   argocd/versions.env exists
+ok   versions.env defines ARGOCD_VERSION
+ok   versions.env defines ARGOCD_COMMIT
+ok   versions.env defines ARGOCD_INSTALL_SHA256
+ok   versions.env defines ARGOCD_IMAGE
+ok   versions.env defines ARGOCD_IMAGE_DIGEST
+ok   versions.env defines DEX_IMAGE
+ok   versions.env defines DEX_IMAGE_DIGEST
+ok   versions.env defines REDIS_IMAGE
+ok   versions.env defines REDIS_IMAGE_DIGEST
+ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+ok   ARGOCD_COMMIT is a full commit SHA
+ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+ok   DEX_IMAGE_DIGEST is a sha256 digest
+ok   REDIS_IMAGE_DIGEST is a sha256 digest
+ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+ok   install kustomization: namespace argocd
+ok   install kustomization references manifests/install.yaml by the recorded commit
+ok   no branch, tag or 'stable' reference to the manifest
+ok   image argocd: digest in the kustomization equals versions.env
+ok   image dex: digest in the kustomization equals versions.env
+ok   image redis: digest in the kustomization equals versions.env
+ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+ok   install kustomization runs Dex at zero replicas
+ok   resources patch sets requests and limits for at least five workloads
+ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+ok   forbidden-patterns.txt is present
+ok   forbidden patterns use Python syntax
+ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+ok   argocd/bootstrap.sh: no forbidden pattern
+ok   argocd/bootstrap.sh: set -euo pipefail
+ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+ok   argocd/teardown.sh: no forbidden pattern
+ok   argocd/teardown.sh: set -euo pipefail
+ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+ok   argocd/repo-credentials.sh: no forbidden pattern
+ok   argocd/repo-credentials.sh: set -euo pipefail
+ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+ok   argocd/lib/common.sh: no forbidden pattern
+ok   argocd/lib/common.sh: set -euo pipefail
+ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+ok   argocd/root.sh: no forbidden pattern
+ok   argocd/root.sh: set -euo pipefail
+ok   argocd/root.sh: every kubectl call names its kubeconfig file
+ok   legacy infrastructure/argocd/base is removed
+ok   legacy .github/workflows/deploy-argocd.yaml is removed
+ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+ok   docs/argocd.md names the pinned version and timeout.reconciliation
+ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+ok   argocd-bootstrap.yaml: permissions contents: read
+ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+ok   helm is available
+ok   kustomize is available
+ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+ok   waves: projects -20, platform -10, monitoring 0, apps 10
+ok   the schema requires environment, targetRevision and repoURL
+ok   the chart refuses environment outside dev, qa, prod
+ok   the chart refuses environment missing
+ok   the chart refuses targetRevision HEAD
+ok   the chart refuses targetRevision with a wildcard
+ok   the chart refuses targetRevision missing
+ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'argocd-metrics-dev', 'cert-manager-dev', 'gateway-api-crds-dev', 'gateway-dev', 'issuers-dev', 'kube-prometheus-stack-dev', 'metrics-server-dev', 'monitoring-manifests-dev', 'php-web-app-dev', 'traefik-dev']
+ok   dev: every child name ends with -dev (no other environment)
+ok   dev: AppProjects platform, monitoring, apps are rendered
+ok   dev: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+ok   dev: the projects are created first (wave -20)
+ok   dev: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'argocd-metrics-qa', 'cert-manager-qa', 'gateway-api-crds-qa', 'gateway-qa', 'issuers-qa', 'kube-prometheus-stack-qa', 'metrics-server-qa', 'monitoring-manifests-qa', 'php-web-app-qa', 'traefik-qa']
+ok   qa: every child name ends with -qa (no other environment)
+ok   qa: AppProjects platform, monitoring, apps are rendered
+ok   qa: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+ok   qa: the projects are created first (wave -20)
+ok   qa: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'argocd-metrics-prod', 'cert-manager-prod', 'gateway-api-crds-prod', 'gateway-prod', 'issuers-prod', 'kube-prometheus-stack-prod', 'metrics-server-prod', 'monitoring-manifests-prod', 'php-web-app-prod', 'traefik-prod']
+ok   prod: every child name ends with -prod (no other environment)
+ok   prod: AppProjects platform, monitoring, apps are rendered
+ok   prod: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+ok   prod: the projects are created first (wave -20)
+ok   prod: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+ok   the three environments render identically apart from the environment name
+ok   ci/default-values.yaml renders
+ok   ci/order-values.yaml renders
+ok   the order fixture adds a platform and a monitoring child with existing paths
+ok   fixture images are the immutable app1 image of the dev overlay
+ok   argocd/root.sh exists
+ok   argocd/root/project.yaml exists
+ok   argocd/root/application.yaml exists
+ok   argocd/root/default-project.yaml exists
+ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+ok   the default project is locked down (no sources, no destinations, no wildcard)
+ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+ok   argocd-cm has no override of the HTTPRoute health (the check of the pinned ArgoCD reads the status of the Gateway; spec 008, decision D7)
+ok   argocd/tests/fixtures/no-platform.sh installs the pinned Gateway API CRDs and the test-only HTTPRoute health (the clusters of specs 005 and 007 have no Gateway controller)
+ok   argocd/tests/root.sh prepares every cluster with the no-platform fixture
+ok   argocd/tests/promotion.sh prepares every cluster with the no-platform fixture
+ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+ok   argocd-root.yaml: permissions contents: read
+ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+ok   argocd-root.yaml: actions pinned by commit SHA
+ok   php-web-app dev: the page shows ENVIRONMENT=dev
+ok   php-web-app dev: no deprecated patchesStrategicMerge
+ok   php-web-app qa: the page shows ENVIRONMENT=qa
+ok   php-web-app qa: no deprecated patchesStrategicMerge
+ok   php-web-app prod: the page shows ENVIRONMENT=prod
+ok   php-web-app prod: no deprecated patchesStrategicMerge
+ok   legacy app-of-apps is removed
+ok   legacy root-app/templates/app-of-apps.yaml is removed
+ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+ok   legacy infrastructure/argocd/applications/root.yaml is removed
+ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+ok   legacy infrastructure/argocd/projects/default.yaml is removed
+ok   versions.env defines WEBHOOK_FALLBACK
+ok   versions.env defines RELAY_TUNNEL_IMAGE
+ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+ok   versions.env defines RELAY_GATE_IMAGE
+ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+ok   RELAY_GATE_IMAGE has a version tag, not latest
+ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+ok   relay kustomization: namespace argocd, deployment.yaml
+ok   relay kustomization generates the gate ConfigMap from gate.conf
+ok   relay pod: containers gate and tunnel only
+ok   relay: one replica (one tunnel, one URL)
+ok   relay pod: no service account token mounted
+ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate, HTTP/2 to the edge (QUIC needs UDP, which not every host allows)
+ok   gate: listens on 8080 only
+ok   gate: exactly one proxied location, the exact path /api/webhook
+ok   gate: only POST is allowed on the webhook path
+ok   gate: every other path answers 404
+ok   gate: forwards to argocd-server in the argocd namespace
+ok   gate: no version banner, bounded body size
+ok   set-detection.sh: set -euo pipefail
+ok   set-detection.sh: no xtrace (it would print the secret)
+ok   set-detection.sh: TLS is always verified
+ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+ok   set-detection.sh: the secret is never part of an argument list
+ok   set-detection.sh: the public URL is probed only after the tunnel registered a connection, and a failure says what curl said
+ok   set-detection.sh: every kubectl call names its kubeconfig file
+ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+ok   detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed
+ok   detection.sh: a failed switch is diagnosed at once (a later switch overwrites the log and the relay)
+ok   argocd-detection.yaml: the hosted test waits at least 10 minutes for the name of a quick tunnel (cloudflare/cloudflared#1835)
+ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+ok   the promotion scripts, the workflow, CODEOWNERS, the documents and the tests exist
+ok   legacy .github/workflows/promote-apps.yaml is removed (direct commit, latest argocd CLI, kubeconfig secret, use-context, masked failures)
+ok   .github/workflows/promote.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+ok   .github/workflows/promote.yaml: inputs source (dev, qa), target (qa, prod), applications, base_branch
+ok   .github/workflows/promote.yaml: a GitHub-hosted runner
+ok   .github/workflows/promote.yaml: permissions contents: read, and for the job contents: write and pull-requests: write only
+ok   .github/workflows/promote.yaml: no expression inside a run script (inputs reach the script through the environment)
+ok   .github/workflows/promote.yaml: it only calls scripts/promote/open-pr.sh
+ok   .github/workflows/promote.yaml: the only credential is the workflow's own token
+ok   .github/workflows/promote.yaml: no kubeconfig
+ok   .github/workflows/promote.yaml: no kubectl
+ok   .github/workflows/promote.yaml: no ArgoCD CLI
+ok   .github/workflows/promote.yaml: no context switch
+ok   .github/workflows/promote.yaml: no masked failure
+ok   .github/workflows/promote.yaml: no [skip ci]
+ok   .github/workflows/promote.yaml: no secret other than the workflow token
+ok   .github/workflows/promote.yaml: no git push of its own (the script pushes the promotion branch, never the base)
+ok   .github/workflows/promote.yaml: actions pinned by commit SHA
+ok   scripts/promote/open-pr.sh: set -euo pipefail
+ok   scripts/promote/open-pr.sh: no kubeconfig
+ok   scripts/promote/open-pr.sh: no kubectl
+ok   scripts/promote/open-pr.sh: no ArgoCD CLI
+ok   scripts/promote/open-pr.sh: no context switch
+ok   scripts/promote/open-pr.sh: no masked failure
+ok   scripts/promote/open-pr.sh: no [skip ci]
+ok   scripts/promote/protect.sh: set -euo pipefail
+ok   scripts/promote/protect.sh: no kubeconfig
+ok   scripts/promote/protect.sh: no kubectl
+ok   scripts/promote/protect.sh: no ArgoCD CLI
+ok   scripts/promote/protect.sh: no context switch
+ok   scripts/promote/protect.sh: no masked failure
+ok   scripts/promote/protect.sh: no [skip ci]
+ok   scripts/promote/open-pr.sh: pushes the promotion branch only (one explicit refspec, no force, never the base)
+ok   scripts/promote/open-pr.sh: opens a pull request against the base
+ok   scripts/promote/open-pr.sh: creates the missing labels before it creates a branch, and labels the pull request
+ok   scripts/promote/open-pr.sh: stages explicit paths, never git add -A
+ok   scripts/promote/open-pr.sh refuses promoting dev straight to prod with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses a base branch with a space with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses a base branch with shell metacharacters with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses an invalid application list with exit 2 before any change
+ok   scripts/promote/open-pr.sh refuses no target with exit 2 before any change
+ok   scripts/promote/protect.sh: sets code-owner review and the workflow pull-request permission
+ok   scripts/promote/protect.sh refuses to apply without --yes (exit 2)
+ok   argocd/tests/promotion_gate.sh: set -euo pipefail
+ok   argocd/tests/promotion_gate.sh: never merges with administrator privileges (--admin): the gate is shown by what a normal merge is refused
+ok   argocd/tests/promotion_gate.sh: never approves anything (the owner approves in the UI)
+ok   argocd/tests/promotion_gate.sh: no kubeconfig
+ok   argocd/tests/promotion_gate.sh: no kubectl
+ok   argocd/tests/promotion_gate.sh: no context switch
+ok   argocd/tests/promotion_gate.sh: no masked failure
+ok   argocd/tests/promotion_gate.sh: no [skip ci]
+ok   argocd/tests/promotion_gate.sh refuses to run without --github, before it creates anything (exit 2)
+ok   argocd/tests/promotion_gate.sh refuses to run without --evidence (exit 2)
+ok   promotion-checks.yaml runs the static checks, the unit tests, the stub tests of open-pr.sh and workflow-prs.sh and their self-tests (no cluster, no GitHub side effect)
+ok   CODEOWNERS names an owner for the production overlays
+ok   every newTag of every overlay is an immutable sha-<7 hex> tag
+ok   promote.py and its tests are listed as shared files (the push scenario promotes the same way)
+ok   docs/promotion.md covers the scripts, the review gate and the trade-off of the workflow token
+ok   the duplicate and the retired parts are gone (app-of-apps-infra and -monitoring, the hand-written Prometheus, Grafana and Alertmanager, ingress-nginx, the legacy layouts and workflows)
+ok   no manifest, script or workflow installs or names ingress-nginx (retired upstream; the platform is the Gateway API with Traefik; a line may say that it is retired)
+ok   the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)
+ok   .github/workflows/argocd-platform.yaml: runs the static checks, the verification of the chart digests and its test with self-test; hosted runner, read-only, no kubeconfig
+ok   .github/workflows/argocd-platform.yaml: actions pinned by commit SHA
+ok   root.sh creates the Grafana admin Secret with the shared script (explicit kubeconfig) before the root application is applied, unless --no-grafana-secret
+ok   root.sh holds no password
+ok   root.sh compares the sources of a child with the sources it was last compared to, for `source` and for the `sources` of a chart child (whose comparedTo.source is the empty object)
+ok   argocd-cm: HTTPRoute health is the upstream check or reads the Accepted condition of the Gateway (no longer 'Healthy once it exists')
+ok   argocd-cm: a child Application is Healthy for the root only when it is Synced and no operation of it is running (the next wave waits for the whole chart, not for its CRDs)
+ok   argocd/tests/ui_window.py: the window to ArgoCD and to Grafana through the Gateway refuses a non-loopback API server and a privileged port, and prints no password or token
+ok   argocd/tests/ui_window.py: the timer that limits the window is a daemon thread (the process ends when the server stops)
+ok   argocd/tests/ui_window.py: the passwords are read from the Secrets inside the process, and Grafana is reached through the Gateway with the CA of the cluster verified
+ok   platform.sh collects the offline evidence (static checks and self-test, chart digests, quality gates, parity, what was removed and the ratchet) before any cluster exists, and the tables are generated from it
+ok   platform.sh waits for a quiet host after the offline checks and before the first cluster (the self-test loads every CPU for minutes)
+ok   platform.sh removes the repository and home paths from the offline logs and writes the header of httproutes.csv once
+ok   infrastructure/gateway-api-crds/standard-install.yaml has the SHA-256 of GATEWAY_CRDS_SHA256 (the bundle the push scenario verifies at deploy time)
+ok   infrastructure/gateway-api-crds/standard-install.yaml is the version v1.6.3
+ok   infrastructure/gateway-api-crds/kustomization.yaml lists the bundle and nothing else
+ok   root-app/values.yaml: the platform layer lists gateway-api-crds, cert-manager, issuers, traefik, gateway with the pins of versions.env
+ok   root-app/values.yaml: the monitoring layer lists kube-prometheus-stack, metrics-server, monitoring-manifests, argocd-metrics with the pins of versions.env
+ok   the values files of the charts are shared files of the parity check (the same bytes in both scenarios)
+ok   the pinned charts are in the cache with the SHA-256 of their pins (argocd/verify-charts.sh)
+ok   dev: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+ok   dev: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+ok   qa: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+ok   qa: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+ok   prod: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+ok   prod: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+ok   dev: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+ok   qa: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+ok   prod: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+ok   the collector, its tests, its checks, the shared document, the decision record and the files it reads exist
+ok   the collector reads the run of .github/workflows/ci-pipeline.yaml
+ok   the build job the collector reads is 'Build images / build-images' (the caller's name and the reusable workflow's job)
+ok   the build step the collector reads exists in build-images.yaml
+ok   the tag job and step the collector reads exist in ci-pipeline.yaml
+ok   the message of the tag commit that update-dev-overlay.sh writes is the one the collector searches for
+ok   docs/events.md names every Application field the collector reads
+ok   the collector reads startedAt
+ok   the collector reads finishedAt
+ok   the collector reads retryCount
+ok   the collector reads syncResult
+ok   the collector reads argocd.argoproj.io/refresh
+ok   the collector reads operationState
+ok   the collector never writes to the cluster (observation from outside)
+ok   every kubectl call of the collector names its kubeconfig file
+ok   the collector uses no shell string, no `|| true`
+ok   the collector refuses a cluster that is not loopback (events.py check_kubeconfig)
+ok   the vocabulary table of docs/events.md is the one events.py generates
+ok   the chain table of docs/events.md is the one events.py generates
+ok   docs/events.md documents the promotion: its events, the merge as manifest_committed in pull and the pair that is not ordered in push
+ok   docs/events.md documents `events --created`, `drift`, the creation time and exit 3
+ok   the collector has add_parser("drift")
+ok   the collector has "--created"
+ok   the collector has NotDetected
+ok   the collector has creationTimestamp
+ok   docs/events.md documents `events --allow-failed`, `fault`, the three signals, the progress deadline and the pause
+ok   the collector has add_parser("fault")
+ok   the collector has "--allow-failed"
+ok   the collector has operation-failed
+ok   the collector has sync-retried
+ok   the collector has health-degraded
+ok   real-events-run.sh refuses to run without --github
+ok   real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence
+ok   real-events-run.sh starts the watch of the Applications before it pushes the change
+ok   real-events-run.sh stops the watch before it reads it
+ok   real-events-run.sh checks the host's clock against GitHub's before it creates anything
+ok   real-events-run.sh pushes nothing when the watch or the clock cannot be used
+ok   real-events-run.sh runs either variant (--variant poll|webhook) and records it with set-detection.sh --status
+ok   real-events-run.sh checks that no webhook of a quick tunnel exists before it starts and after it ended, and removes its own also when it aborts
+ok   real-events-run.sh has no shell=True, masked failure, context switch, approval or force push
+ok   argocd-events.yaml runs the tests of the collector and the static checks, each with its self-test
+ok   no legacy metric of the thesis v13 (thesis-chapter6 rules, offset 1d, the six names nothing produces) outside the table that replaces them
+ok   every ArgoCD metric a document or a rule names is one that ArgoCD exports
+ok   docs/events.md names ArgoCD's real sync metric and why no metric is the instrument
+ok   the runner, its tests, the matrix, its document, its workflow and the spec exist
+ok   no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)
+ok   the runner never changes a context, masks a failure, forces a push, skips CI, uses a shell string, reads KUBECONFIG or approves a deployment
+ok   kubectl is called only through Ctx.kubectl with the explicit kubeconfig, and only core.py names the user's ~/.kube (to read its checksum)
+ok   the user's kubeconfig is only read (its checksum), never written
+ok   the runner refuses without --github before it does anything
+ok   the loopback rule of principle IX is in the runner
+ok   the scenario module and the sampler name no treatment (the differences are in the drivers)
+ok   the stages are the only place a scenario gets its environment from: no scenario calls the driver's up, bring_up, deploy_baseline, connect, down, post_checks, preflight or begin itself
+ok   the drifts commit nothing: the drift scenario never commits, reverts or pushes (FR-005)
+ok   the messages of the changes (the change, the bad release, the invalid commit, the synthetic applications) neither skip CI nor imitate the tag commit of the pipeline's bot
+ok   a scale scenario commits its one stimulus through commit_synthetic only (no commit or push by hand) and reverts it once, after the events are collected
+ok   commit_synthetic refuses a path that is not a synthetic one before it writes anything
+ok   the stimulus of pull goes to a branch of the run (<run id>-scale) that the run deletes (only such a branch can be deleted, never main), the stimulus of push to main
+ok   a fault scenario commits its one stimulus and nothing else: no commit, push or revert by hand, and the stimulus is undone through restore()
+ok   restore() reverts the stimulus and proves that main holds what it held (commits counted, sources equal)
+ok   the only docker commands of the runner are port, pause and unpause, each once; the pause comes after the check of the published port
+ok   no runner code names the node container: it is derived from the kubeconfig of the run
+ok   the node is paused in one place and resumed in a finally, and the abort resumes a paused node before it removes anything
+ok   the pull driver reads the runs of .github/workflows/ci-pipeline.yaml
+ok   the job whose log the pull driver keeps is the build job the collector reads
+ok   every script and fixture the pull driver calls exists, and the driver names it
+ok   the push driver reads the runs of deploy-apps.yaml and keeps the log of 'Apply to dev'
+ok   the driver of the push treatment names every script of the push repository it calls
+ok   every script the push driver calls exists in the push repository, and deploy-apps.yaml has the job 'Apply to dev'
+ok   the drivers are the three treatments of the shared schema
+ok   the table of docs/validation-matrix.md is the table generated from experiments/matrix.json
+ok   the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013e), each in the registry
+ok   the window and the limit of the drifts are the values of matrix.json (one value, in the runner and in the matrix)
+ok   every window, quiet time and outage time of the runner is the value of matrix.json (one value, in the runner and in the matrix)
+ok   the synthetic applications of each scale are the values of matrix.json (one value, in the runner and in the matrix)
+ok   the parameters table of docs/validation-matrix.md is the table generated from experiments/matrix.json
+ok   a cell that is not run names a treatment and says why, as a hypothesis that no run tests
+ok   the cell of the scales that is not run is pull-webhook, and the reason is that the first deploy of N applications detects nothing
+ok   a driver gets the applications of a scale from the scenario: the base class sets them, push needs no more (it discovers a directory), pull adds them to the list `apps:` of root-app/values.yaml
+ok   experiments/README.md names every module of the runner and the figure generator
+ok   every expectation of the matrix cites a document, a script or an evidence directory that exists, is marked a hypothesis, or says 'same as' another scenario
+ok   the source, the lagging application and tag, the limit and the target environment of the promotion are the values of matrix.json (one value, in the runner and in the matrix)
+ok   the promotion scenario commits one thing, through commit_lag, on the overlay of the lagging application, and publishes it once (no commit or push by hand)
+ok   the stimulus of the promotion is the workflow of the treatment: promote.py is run once by the runner, with --dry-run, to plan
+ok   commit_lag refuses a tag that is not immutable, a message that skips CI and a branch that is not a promotion branch of a run before it commits
+ok   only a promotion branch of a run (promo-<run id>) can be deleted from the repository, never main
+ok   the one merge of the runner is `Gh.merge_pr`, called by the pull driver for the one pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, not a draft, at the commit that was looked at
+ok   the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API
+ok   the message of the preparation neither skips CI nor imitates the tag commit of the pipeline's bot
+ok   the context of a run takes the environment from the registry of the scenario (promotion runs on qa, every other scenario on dev)
+ok   every field of result.json is described in docs/validation-matrix.md
+ok   every outcome class is defined in docs/validation-matrix.md
+ok   the workflow experiments-checks.yaml installs a pinned Pillow (the tests that draw the figures are skipped without it, and their defects are not caught)
+ok   the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks
+argocd static checks: all passed

@@ -1,0 +1,622 @@
+suite	defect	result
+runner	two values that agree within the sum of the uncertainties differ	caught
+runner	a difference beyond the uncertainties is within	caught
+runner	the known cause is given for a value that is within	caught
+runner	the hosted pipeline is not named as the cause	caught
+runner	the timers are named as the cause for every treatment	caught
+runner	a service that was not observed is reported kept	caught
+runner	the failed checks are counted as passed	caught
+runner	an interval the earlier run did not measure is compared	caught
+runner	the table of the document is not compared	caught
+runner	the parameters of the document are not compared	caught
+runner	the cells that are not run in the document are not compared	caught
+runner	the parameters table shows the value of another parameter	caught
+runner	a cell that is not run is listed once for every scenario	caught
+runner	the check does not say which table differs	caught
+runner	the check passes when only the parameters differ	caught
+runner	the write leaves the parameters as they were	caught
+runner	a scenario is left out of the generated table	caught
+runner	a reached change with a manual action is converged	caught
+runner	a reported success that was not reached is not a false success	caught
+runner	a failure with a lost service is contained	caught
+runner	a failure that changed the cluster is contained	caught
+runner	a malformed result is classified	caught
+runner	an unknown reported value is accepted	caught
+runner	a remote API server is accepted	caught
+runner	a kubeconfig without a server is accepted	caught
+runner	the host is quiet with little memory	caught
+runner	the host is quiet under any load	caught
+runner	a modified tree is clean	caught
+runner	a failed check is not counted	caught
+runner	an exception in a check stops the run	caught
+runner	a wait never gives up	caught
+runner	the revert is forced	caught
+runner	the revert is not rebased when main moved	caught
+runner	the revert does not fetch before it reverts	caught
+runner	the author of the commits is a person	caught
+runner	a change to an application without sources is made (place 1 of 3, in commit_change)	caught
+runner	a change to an application without sources is made (place 2 of 3, in commit_lag)	caught
+runner	a change to an application without sources is made (place 3 of 3, in commit_invalid)	caught
+runner	the overlay tag is read from the local checkout	caught
+runner	the gh calls are not retried	caught
+runner	the run of another event is taken	caught
+runner	a Deployment that is not Synced is converged	caught
+runner	an operation pending is converged	caught
+runner	the wrong revision is converged	caught
+runner	the pods are not sorted	caught
+runner	the validation output names the absolute path of the evidence	caught
+runner	the push collector is given a treatment	caught
+runner	the pull collector is given a flag it does not know (place 1 of 3, in collect_fault)	caught
+runner	the pull collector is given a flag it does not know (place 2 of 3, in collect_fault)	caught
+runner	the pull collector is given a flag it does not know (place 3 of 3, in cluster)	caught
+runner	the pull collector is not given a treatment (place 1 of 2, in collect_fault)	caught
+runner	the pull collector is not given a treatment (place 2 of 2, in collect)	caught
+runner	the pre-flight failure does not stop the run	caught
+runner	the observation of the treatment is never started	caught
+runner	the abort does not revert the change	caught
+runner	the abort reverts a change that was reverted already	caught
+runner	the abort does not remove what the run created (place 1 of 2, in abort_promotion)	caught
+runner	the abort does not remove what the run created (place 2 of 2, in abort)	caught
+runner	a restarted application is not noticed	caught
+runner	the count of commits is not checked (place 1 of 3, in run)	caught
+runner	the count of commits is not checked (place 2 of 3, in rollback)	caught
+runner	the count of commits is not checked (place 3 of 3, in restore)	caught
+runner	the baseline tag is not checked after the revert (place 1 of 3, in run)	caught
+runner	the baseline tag is not checked after the revert (place 2 of 3, in rollback)	caught
+runner	the baseline tag is not checked after the revert (place 3 of 3, in restore)	caught
+runner	the revert may build an image (place 1 of 3, in run)	caught
+runner	the revert may build an image (place 2 of 3, in rollback)	caught
+runner	the revert may build an image (place 3 of 3, in restore)	caught
+runner	a run that did not succeed is accepted (place 1 of 4, in run)	caught
+runner	a run that did not succeed is accepted (place 2 of 4, in rollback)	caught
+runner	a run that did not succeed is accepted (place 3 of 4, in first_deploy)	caught
+runner	a run that did not succeed is accepted (place 4 of 4, in promotion)	caught
+runner	the change is not reverted (place 1 of 4, in run)	caught
+runner	the change is not reverted (place 2 of 4, in rollback)	caught
+runner	the change is not reverted (place 3 of 4, in first_deploy)	caught
+runner	the change is not reverted (place 4 of 4, in restore)	caught
+runner	the kubeconfig of the user is not compared	caught
+runner	a cluster that is left is not noticed	caught
+runner	a kept cluster is looked for	caught
+runner	the cluster is not removed at the end	caught
+runner	the push apply does not verify the registry	caught
+runner	the push apply runs outside the clone	caught
+runner	the kubeconfig is published before the baseline	caught
+runner	the push abort leaves the kubeconfig published	caught
+runner	the webhook does not wait for the name of the tunnel	caught
+runner	the polling variant is recorded as the webhook	caught
+runner	the recorded variant is not compared	caught
+runner	the pull abort leaves the webhook	caught
+runner	the watch is not stopped	caught
+runner	the watch ignores the explicit kubeconfig	caught
+runner	an operation that is running is a success	caught
+runner	the scripts run with the tools of the user	caught
+runner	the cluster is kept without --keep	caught
+runner	the runner name is not redacted	caught
+runner	the runner runs without --github	caught
+runner	a leak of the user name is not found	caught
+runner	the checksums leave a file out	caught
+runner	a rollout is complete without its counts	caught
+runner	a generation that is not observed is a complete rollout	caught
+runner	the baseline ignores the image	caught
+runner	the baseline ignores the replicas	caught
+runner	a drift held without a sign	caught
+runner	a new generation is not a hold	caught
+runner	another uid is not a hold	caught
+runner	an absent Deployment is a kept service	caught
+runner	an unreadable row is a lost service	caught
+runner	an unreadable row does not make the service unobserved	caught
+runner	the sampler sleeps a whole second after a slow call (place 1 of 2, in sample_until)	caught
+runner	the sampler sleeps a whole second after a slow call (place 2 of 2, in sample_window)	caught
+runner	the sampler never gives up	caught
+runner	the first sample is not checked for a hold	caught
+runner	an answer of NotFound is an error	caught
+runner	any failure is an absent Deployment	caught
+runner	a missing count is an error	caught
+runner	a baseline that is not ready is accepted	caught
+runner	every phase writes a header	caught
+runner	the time of a sample is not since the injection	caught
+runner	the dispatch is retried	caught
+runner	a failed dispatch is not noticed	caught
+runner	the dispatched run may be an earlier one	caught
+runner	the dispatched run is one of the event push	caught
+runner	the highest dispatched run is taken	caught
+runner	the history of the tags repeats a tag	caught
+runner	the history of the tags is the oldest first	caught
+runner	the push bring-up publishes the kubeconfig	caught
+runner	the dispatch is not compared with the run before	caught
+runner	the dispatch is made on another ref	caught
+runner	a dispatch without a run is not a failed check	caught
+runner	a dispatch without a run is not an error (place 1 of 2, in dispatch_promotion)	caught
+runner	a dispatch without a run is not an error (place 2 of 2, in end_correction)	caught
+runner	the push collector of a first deploy reads one application	caught
+runner	the push collector of a first deploy reads a push run	caught
+runner	the push collector of a first deploy does not expect the baseline image	caught
+runner	the push collector of a drift reads every application	caught
+runner	a push drift without a run reads one	caught
+runner	the push report ignores the conclusion (place 1 of 2, in collect_drift)	caught
+runner	the push report ignores the conclusion (place 2 of 2, in reported)	caught
+runner	a run that does not exist is a failure	caught
+runner	the pull bring-up starts the root application	caught
+runner	the pull first deploy does not start the root application	caught
+runner	a root application that did not converge is not an error in a first deploy	caught
+runner	a treatment can correct a drift by hand without saying how	caught
+runner	the watch of a first deploy waits for Applications that do not exist	caught
+runner	the pull first deploy reads Applications that existed before	caught
+runner	the pull first deploy reads one application	caught
+runner	the pull first deploy does not expect the baseline image	caught
+runner	the pull first deploy accepts any revision	caught
+runner	the pull drift is read for another application	caught
+runner	a drift that ArgoCD did not notice is a failed check	caught
+runner	a drift reported but not corrected is a success	caught
+runner	the watch is not stopped when the drift is collected (place 1 of 2, in cluster)	caught
+runner	the watch is not stopped when the drift is collected (place 2 of 2, in collect_drift)	caught
+runner	the pull delivery is not awaited	caught
+runner	the first deploy observes Applications that do not exist yet	caught
+runner	the first deploy starts from the baseline	caught
+runner	the manual action of a first deploy is recorded after the request	caught
+runner	a first deploy may commit	caught
+runner	a first deploy may build	caught
+runner	a first deploy has no manual action in its result	caught
+runner	a first deploy keeps a service	caught
+runner	the injection is not made	caught
+runner	the drift window is shorter	caught
+runner	the manual action is made before the window is over	caught
+runner	the correction after the manual action is not sampled	caught
+runner	a treatment with no action to correct a drift fails the cell (place 1 of 2, in drift)	caught
+runner	a treatment with no action to correct a drift fails the cell (place 2 of 2, in api_outage)	caught
+runner	the finding is not in the notes	caught
+runner	an uncorrected drift is called unchanged	caught
+runner	the service is always kept	caught
+runner	a drift that was not corrected needs a complete chain	caught
+runner	the drift commits to Git	caught
+runner	a drift that did not take hold goes on	caught
+runner	the run of the manual action need not succeed	caught
+runner	the manual action may build	caught
+runner	the rollback does not wait for the change to be delivered	caught
+runner	the rollback measures the change and not the revert	caught
+runner	the rollback collects against the changed tag	caught
+runner	the rollback does not name its steps	caught
+runner	a change that is not delivered goes on to the revert	caught
+runner	the samples of an earlier run are kept	caught
+runner	the baseline image of a drift is the first one seen	caught
+runner	the bands ignore a Deployment that is gone	caught
+runner	the marks are in absolute seconds (place 1 of 2, in layout)	caught
+runner	the marks are in absolute seconds (place 2 of 2, in layout)	caught
+runner	a figure without samples is drawn	caught
+runner	the y axis is too short	caught
+runner	the seconds of the samples are not numbers	caught
+runner	the baseline of the samples is the first image seen	caught
+runner	the cells are ordered by treatment and not by scenario	caught
+runner	an interval a treatment lacks is shown as zero	caught
+runner	the unreadable rows are counted as absent ones	caught
+runner	the peak of the replicas is the last number	caught
+runner	the checks of a cell are those of the push cell	caught
+runner	the intervals of a scenario are those of its first treatment	caught
+runner	the run of the manual action is waited for before the Deployment is sampled again	caught
+runner	the gap of the samples is not checked (place 1 of 4, in drift)	caught
+runner	the gap of the samples is not checked (place 2 of 4, in stop)	caught
+runner	the gap of the samples is not checked (place 3 of 4, in invalid_manifest)	caught
+runner	the gap of the samples is not checked (place 4 of 4, in api_outage)	caught
+runner	a gap of any size is accepted (place 1 of 4, in drift)	caught
+runner	a gap of any size is accepted (place 2 of 4, in stop)	caught
+runner	a gap of any size is accepted (place 3 of 4, in invalid_manifest)	caught
+runner	a gap of any size is accepted (place 4 of 4, in api_outage)	caught
+runner	the largest gap is the first one	caught
+runner	the gap is the whole span of the rows	caught
+runner	the push correction looks for its run when it starts it	caught
+runner	the push correction is dispatched twice	caught
+runner	the run of the push correction may be an earlier one	caught
+runner	the push correction loses the id before the dispatch	caught
+runner	the run of the manual action is the handle itself	caught
+runner	the ticks of a short run are whole seconds	caught
+runner	the ticks do not reach the end of the run	caught
+runner	a service that was not observed is labelled kept	caught
+runner	the defect ends the process when the log level is not debug	caught
+runner	the defect is keyed on the cluster and not on the log level	caught
+runner	the defect is inserted below the first constant	caught
+runner	a module without a place for the defect is not refused	caught
+runner	the bad release of every run is the same tree	caught
+runner	the invalid line is inserted above the image	caught
+runner	the policy of the invalid line is a valid one	caught
+runner	the status of a run is read by watching it	caught
+runner	the status of a run has no conclusion	caught
+runner	a rollout that completed is stuck	caught
+runner	a Deployment that never named the new image is stuck	caught
+runner	the baseline held ignores the uid	caught
+runner	the baseline held ignores the generation	caught
+runner	the baseline held ignores the image	caught
+runner	the baseline held ignores the replicas	caught
+runner	no sample at all holds the baseline	caught
+runner	the window ends at the first sample	caught
+runner	the stop of the window is ignored	caught
+runner	the window sleeps a whole second whatever the stop took	caught
+runner	a status write is a change of the object	caught
+runner	the snapshot has no uid	caught
+runner	a kind the cluster does not have is an error	caught
+runner	every failure of kubectl is a kind the cluster does not have	caught
+runner	an object that is gone is no change	caught
+runner	the node is derived without the loopback rule	caught
+runner	any cluster name gives a node	caught
+runner	the published port is not compared with the kubeconfig's	caught
+runner	a public port is accepted	caught
+runner	a container that publishes no port is paused	caught
+runner	a pause that failed is no error	caught
+runner	the resume accepts any container that is the node of the kubeconfig or not an experiment node	caught
+runner	the resume accepts the node of another cluster	caught
+runner	a container that is not paused is an error to resume	caught
+runner	every failure of the unpause is ignored	caught
+runner	the API is always ready	caught
+runner	the abort of the push driver does not unpause the node	caught
+runner	the abort of the pull driver does not unpause the node	caught
+runner	the abort of a driver unpauses after the cluster is gone	caught
+runner	a refusal of the unpause stops the abort	caught
+runner	the push delivery waits for the end of the job	caught
+runner	the push delivery is polled every twenty seconds (place 1 of 4, in delivery_moment)	caught
+runner	the push delivery is polled every twenty seconds (place 2 of 4, in delivery_moment)	caught
+runner	the push delivery is polled every twenty seconds (place 3 of 4, in promote_handoff)	caught
+runner	the push delivery is polled every twenty seconds (place 4 of 4, in promote_handoff)	caught
+runner	a job that was skipped is a delivery	caught
+runner	the push delivery has no limit	caught
+runner	the pull delivery is the first record of the watch	caught
+runner	the pull delivery follows the commit and not the tag commit	caught
+runner	the pull delivery takes any head of main for the tag commit	caught
+runner	the events of a fault are collected without --allow-failed	caught
+runner	the fault is read for the commit and not for the tag commit	caught
+runner	a fault that was found is reported as a success	caught
+runner	a watch without a signal reports success whatever the operation	caught
+runner	the gaps of the watch are not checked in a fault	caught
+runner	the tag commit of a fault need not be the head of main	caught
+runner	a failed run is read as one that succeeded	caught
+runner	the event of the run is not passed to the collector	caught
+runner	a failed run needs no fault to read	caught
+runner	a run that did not fail may have any exit of the fault reader	caught
+runner	the push reports a failure whatever the run said	caught
+runner	the retry reads another event of the dispatched run	caught
+runner	the retry does not name the new image	caught
+runner	a gap right after the pause is outside it	caught
+runner	a gap before the pause is inside it	caught
+runner	without a window no gap is outside	caught
+runner	the bad release is committed without the defect	caught
+runner	the window of the bad release is half as long	caught
+runner	the run of the bad release is never looked at in the window	caught
+runner	the run of the bad release is looked at at every row	caught
+runner	the window of the bad release ends at the first row with the new image	caught
+runner	a release that took no hold goes on	caught
+runner	the stuck rollout is not checked	caught
+runner	the events of a bad release are validated as complete without a signal	caught
+runner	a bad release that is not complete is reached	caught
+runner	the bad release leaves the objects unchanged	caught
+runner	the notes of the bad release are empty	caught
+runner	the notes count from the push	caught
+runner	the bad release is not reverted	caught
+runner	the restore does not count the commits of a change that starts runs	caught
+runner	the restore of a manifest expects four commits (place 1 of 3, in rollback)	caught
+runner	the restore of a manifest expects four commits (place 2 of 3, in first_deploy)	caught
+runner	the restore of a manifest expects four commits (place 3 of 3, in restore)	caught
+runner	the restore does not wait for the treatment to follow main back	caught
+runner	the restore does not look at the Deployment	caught
+runner	the invalid commit is a source change	caught
+runner	the invalid commit does not say that it starts no run	caught
+runner	a treatment that does not start by itself is not left alone	caught
+runner	a run that started by itself is accepted	caught
+runner	the window of the invalid commit is counted from the push	caught
+runner	the dispatch is not counted as an action of a person	caught
+runner	the window of a treatment that starts by itself is counted from the push	caught
+runner	the unchanged cluster is judged by the samples alone	caught
+runner	the unchanged cluster is judged by the snapshot alone	caught
+runner	a commit that starts no run is reverted as one that does	caught
+runner	the pause of the node is not recorded	caught
+runner	the pause is half as long	caught
+runner	the node is resumed only when nothing goes wrong	caught
+runner	the API is not awaited after the resume	caught
+runner	an API that does not come back is accepted	caught
+runner	the run of the change is assumed to have succeeded	caught
+runner	a run that is still going is not waited for	caught
+runner	a red run is not dispatched again	caught
+runner	a treatment with no action to deliver again raises	caught
+runner	the new dispatch is not counted as an action of a person	caught
+runner	the samples after the outage last ten times as long	caught
+runner	the samples after the outage stop at the first row with the new image	caught
+runner	a delivered change after an outage is collected as a retry	caught
+runner	the gaps of the watch are not told to the collector	caught
+runner	an outage leaves the objects unchanged	caught
+runner	a change that was not delivered after the outage is reached	caught
+runner	the abort does not unpause a paused node	caught
+runner	the abort of a commit that starts no run looks for its run	caught
+runner	the baseline of a fault is the last sample	caught
+runner	the marks of a fault count from the first sample's time and not from the start of the run	caught
+runner	the pause of the node is not drawn	caught
+runner	the axis of a fault counts from the injection	caught
+runner	the figure is laid out without the scenario of the run	caught
+runner	the samples of a fault are summarised against the last sample	caught
+runner	the faults come before the drifts	caught
+runner	the defect ends the process with an exit code that gunicorn answers by starting the worker again	caught
+runner	the defect gives no reason	caught
+runner	a drift draws the pods that exist too	caught
+runner	a fault does not draw the pods that exist	caught
+runner	the axis of a fault starts at the first sample whatever the marks	caught
+runner	the position on the axis ignores the start of the axis	caught
+runner	the panel is drawn without the start of the axis	caught
+runner	the pods that exist are not drawn	caught
+runner	the marks of a fault inside the run only are kept	caught
+runner	the delivery of a pull is the first record of any application that names the revision	caught
+runner	the watch is read once a second for the delivery moment of a pull	caught
+runner	the ticks start at zero whatever the axis	caught
+runner	the decimals of the ticks follow the end of the axis, not its length	caught
+runner	the panel draws the ticks of a drift axis	caught
+runner	the texts are not kept inside the panel	caught
+runner	the end of a delivery with every pod ready is not a mark	caught
+runner	a mark that a band names is written twice	caught
+runner	the texts of the marks are all on one row	caught
+runner	a revert that needed no operation still waits for a Succeeded one	caught
+runner	a revert that needed no operation is not told so	caught
+runner	the pull driver does not pass on that no operation is needed	caught
+runner	the last state of the Application is kept under another name	caught
+runner	the last state of the Application keeps the managed fields	caught
+runner	a copy renames the image too	caught
+runner	a hundred synthetic applications are accepted	caught
+runner	a name of one digit is a synthetic name	caught
+runner	the copy takes every overlay of app1	caught
+runner	the entries are put before the list	caught
+runner	a name that is listed already is added again	caught
+runner	the whole root-app directory may be touched	caught
+runner	a path with .. is a synthetic path	caught
+runner	the paths of the stimulus are not checked	caught
+runner	the clone stays on the branch of the stimulus (place 1 of 3, in commit_synthetic)	caught
+runner	the clone stays on the branch of the stimulus (place 2 of 3, in commit_lag)	caught
+runner	the clone stays on the branch of the stimulus (place 3 of 3, in publish_lag)	caught
+runner	any branch can be deleted	caught
+runner	main is pushed instead of the branch	caught
+runner	the commits of a branch are counted on main	caught
+runner	the stimulus is not recorded for the abort	caught
+runner	the branch is not deleted at the end	caught
+runner	the collectors look for the base commit	caught
+runner	the limit for all Ready is not enforced	caught
+runner	the result names the first deploy	caught
+runner	pull follows main for the stimulus	caught
+runner	a scale does not add the applications to the driver	caught
+runner	the spread is last minus first	caught
+runner	the offset is not applied to an event on GitHub's clock	caught
+runner	the earliest event of an application stands for it	caught
+runner	the trend is the time from the last apply to all ready	caught
+runner	the rows of a panel are in the order of the names	caught
+runner	a cell with another number of applications is accepted	caught
+runner	the table of the totals shows the last apply to all ready twice	caught
+runner	a parameter that is a table is shown as it is	caught
+runner	the context names the cluster of dev whatever the environment	caught
+runner	an environment that is not one is accepted	caught
+runner	the Application of a run is always the one of dev	caught
+runner	the observers read the namespace of dev	caught
+runner	the sampler reads the namespace of dev	caught
+runner	the push bring-up creates the cluster of dev (place 1 of 2, in bring_up)	caught
+runner	the push bring-up creates the cluster of dev (place 2 of 2, in bring_up)	caught
+runner	the push apply of the baseline names dev	caught
+runner	the push publication names dev	caught
+runner	the push unpublish removes the file of dev	caught
+runner	the teardown removes the cluster of dev	caught
+runner	the pull bootstrap installs ArgoCD in dev	caught
+runner	the root application is started in dev	caught
+runner	the detection variant is set in dev	caught
+runner	the status of the detection is read in dev	caught
+runner	the watch is of dev	caught
+runner	the baseline of pull is read from the Applications of dev (place 1 of 4, in deploy_baseline)	caught
+runner	the baseline of pull is read from the Applications of dev (place 2 of 4, in deploy_baseline)	caught
+runner	the baseline of pull is read from the Applications of dev (place 3 of 4, in watched)	caught
+runner	the baseline of pull is read from the Applications of dev (place 4 of 4, in collect_first_deploy)	caught
+runner	a node container of another cluster is accepted	caught
+runner	the pre-flight asks for the Environment dev	caught
+runner	the first step of an empty environment is not filled in	caught
+runner	the baseline tag of the push driver is the one of the overlay of dev	caught
+runner	the baseline tag of the pull driver is the one of the overlay of dev	caught
+runner	the push first deploy expects the image of the overlay of dev	caught
+runner	the pull first deploy expects the image of the overlay of dev	caught
+runner	the empty environment has the baseline tag of the overlay of dev	caught
+runner	the push collector of a first deploy is not told the environment	caught
+runner	the push collector of a fault is not told the environment	caught
+runner	the pull collector of a first deploy is not told the environment	caught
+runner	the pull collector of a drift is not told the environment	caught
+runner	the pull collector of the run reads the Applications of dev	caught
+runner	the lagging tag is not checked for immutability	caught
+runner	a message that skips CI is accepted for the preparation	caught
+runner	the lag is set in the overlay of dev	caught
+runner	a branch that is not a promotion branch is accepted by commit_lag	caught
+runner	a branch that is not a promotion branch is accepted by publish_lag	caught
+runner	a branch that exists on origin is overwritten	caught
+runner	a lag that changes nothing is accepted	caught
+runner	an overlay with two images is accepted	caught
+runner	a refused lag leaves the clone on the promotion branch	caught
+runner	the clone stays on the promotion branch after the push	caught
+runner	any branch can be deleted as a promotion branch	caught
+runner	the tree is read from the clone	caught
+runner	the commits above the base come newest first	caught
+runner	the dispatch drops the inputs	caught
+runner	the merge is not bound to the commit that was looked at	caught
+runner	the merge is retried	caught
+runner	a failed merge is not noticed	caught
+runner	the pull requests of every base are listed	caught
+runner	the push pre-flight does not wait for an idle workflow	caught
+runner	the push job is not checked to run on the runner	caught
+runner	the push promotion accepts any number of commits	caught
+runner	the push collector of a promotion is not told the environment	caught
+runner	the push collector of a promotion reads another run	caught
+runner	the push cluster collector of a promotion does not expect the promoted image	caught
+runner	the setting is not read before the run	caught
+runner	the setting is not switched on	caught
+runner	a setting that is on already is switched anyway	caught
+runner	the setting is never put back	caught
+runner	the collector is asked for the run of the commit the job made	caught
+runner	the pushed line is not compared with the commit of the job	caught
+runner	the pushed line is compared when the collector failed	caught
+runner	a promotion without the preparation is looked up all the same	caught
+runner	the seconds the setting was on are not recorded	caught
+runner	the setting that is still on is checked as put back	caught
+runner	the time the setting was on starts at zero	caught
+runner	the setting is put back on	caught
+runner	a pull request of another base is merged	caught
+runner	a draft pull request is merged	caught
+runner	a pull request of another head is merged	caught
+runner	two pull requests of the run are not noticed	caught
+runner	the wait for the pull request is unbounded	caught
+runner	a run that ended without a pull request is not noticed	caught
+runner	the merge is not awaited	caught
+runner	the time of the merge is the time of the request	caught
+runner	the commit of the promotion is the merge commit	caught
+runner	the cleanup deletes any branch	caught
+runner	the setting after the run is not compared	caught
+runner	the abort does not put the setting back	caught
+runner	the abort does not delete the promotion branch	caught
+runner	the base branch is not the revision of the root application	caught
+runner	the manifest_committed event is the time of the request	caught
+runner	the pull collector waits for the head of the pull request, not the merge	caught
+runner	the pull collector reads the records of the wrong revision	caught
+runner	the environment of the promotion is dev	caught
+runner	the environment of a scenario is always dev	caught
+runner	the tags of dev are read from the target	caught
+runner	a target that is not on the tags of dev is accepted	caught
+runner	a lagging tag that is the tag of dev is accepted	caught
+runner	the registry is not asked about the tags	caught
+runner	the plan of the promotion is not checked	caught
+runner	the preparation is not checked for one file and two lines	caught
+runner	the state of the run is saved after it is published	caught
+runner	the baseline is not checked to be the prepared state	caught
+runner	the commits above the base are not counted	caught
+runner	main is not checked to be untouched by a pull run	caught
+runner	the tree after the promotion is not compared	caught
+runner	the commit of the promotion is not checked for one file and two lines	caught
+runner	the author of the promotion is not checked	caught
+runner	the checks of the promotion job are not made	caught
+runner	the CI log is the one of another job	caught
+runner	the time to Ready is not limited	caught
+runner	the pods that were not promoted are not compared	caught
+runner	the goal of the promotion is not checked	caught
+runner	the promotion names the action of the first deploy	caught
+runner	the result of the promotion names the action of the first deploy	caught
+runner	the merge is not a manual action	caught
+runner	the base branch is not deleted	caught
+runner	the repository cleanup of the driver is skipped	caught
+runner	the abort reverts although the tree is the one before	caught
+runner	the abort never reverts the preparation	caught
+runner	the abort does not delete the base branch	caught
+runner	a revert that failed is reported as done	caught
+runner	a stage that a treatment does not have is a zero	caught
+runner	a cell of another scenario is tabulated as a promotion	caught
+runner	a promotion that was not reached is tabulated	caught
+runner	a promotion with the wrong number of manual actions is tabulated	caught
+runner	a promotion without its total is tabulated	caught
+runner	a directory without a cell is tabulated	caught
+static checks	the workflow does not run the static checks	caught
+static checks	a driver names dev in a command	caught
+static checks	a place bound to dev gives no reason	caught
+static checks	a scenario names the namespace of dev	caught
+static checks	the context names the kubeconfig of dev	caught
+static checks	a check names the cluster of dev	caught
+static checks	the runner forces a push	caught
+static checks	the runner changes the kubectl context	caught
+static checks	the runner masks a failure	caught
+static checks	the runner skips CI in a message	caught
+static checks	the runner runs a string through a shell	caught
+static checks	the runner reads KUBECONFIG	caught
+static checks	the runner calls kubectl without a kubeconfig	caught
+static checks	the runner names the user's kube directory	caught
+static checks	the user's kubeconfig is opened for writing	caught
+static checks	the runner approves a deployment	caught
+static checks	the runner runs without --github	caught
+static checks	the scenario names a treatment	caught
+static checks	the scenario names a driver	caught
+static checks	the message of the change skips CI	caught
+static checks	the message of the bad release skips CI	caught
+static checks	the message of the invalid commit imitates the bot's	caught
+static checks	the message of the change imitates the bot's	caught
+static checks	the pull driver reads another workflow	caught
+static checks	the pull driver keeps the log of another job	caught
+static checks	the push driver reads another workflow	caught
+static checks	the push driver keeps the log of another job	caught
+static checks	the pull driver calls a script that does not exist	caught
+static checks	the push driver calls a script that does not exist	caught
+static checks	a treatment is not in the shared schema	caught
+static checks	the document's table differs from the matrix	caught
+static checks	a scenario of the runner is not in the matrix	caught
+static checks	an expectation cites a document that does not exist	caught
+static checks	an expectation has no source	caught
+static checks	a field of the result is not described	caught
+static checks	an outcome class is not defined	caught
+static checks	the workflow does not run the self-test	caught
+static checks	the workflow does not install Pillow	caught
+static checks	the workflow installs an unpinned Pillow	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the sampler names a treatment	caught
+static checks	the sampler calls kubectl without a kubeconfig	caught
+static checks	a scenario brings the environment up itself	caught
+static checks	the drift scenario commits	caught
+static checks	the window of the runner differs from the matrix	caught
+static checks	the limit of the runner differs from the matrix	caught
+static checks	the window of the matrix differs from the runner	caught
+static checks	the parameters table of the document differs	caught
+static checks	a cell that is not run has no reason	caught
+static checks	a cell that is not run names no treatment	caught
+static checks	the readme does not name the sampler	caught
+static checks	the registry lacks a drift	caught
+static checks	the rollback is not in the registry	caught
+static checks	the outage is not in the registry	caught
+static checks	a fault of the runner is not in the matrix	caught
+static checks	the window of the bad image differs from the matrix	caught
+static checks	the window of the invalid manifest differs from the matrix	caught
+static checks	the quiet time differs from the matrix	caught
+static checks	the outage of the runner differs from the matrix	caught
+static checks	the recovery limit of the matrix differs from the runner	caught
+static checks	the parameters table of the document lacks the outage	caught
+static checks	a fault scenario commits a second time	caught
+static checks	a fault scenario pushes by itself	caught
+static checks	a fault scenario brings the environment up itself	caught
+static checks	a fault scenario does not restore through the helper	caught
+static checks	the restore does not count the commits of a change that starts runs	caught
+static checks	the restore does not count the commits of a manifest-only change	caught
+static checks	the scale limit of the runner differs from the matrix	caught
+static checks	the scale limit of the matrix differs from the runner	caught
+static checks	the synthetic applications of a scale differ from the matrix	caught
+static checks	the scales are not in the registry	caught
+static checks	a scale scenario commits a source change	caught
+static checks	the stimulus of a scale pushes by itself	caught
+static checks	a scale scenario does not revert its stimulus	caught
+static checks	a scale scenario reverts twice	caught
+static checks	the message of the synthetic applications skips CI	caught
+static checks	the message of the synthetic applications imitates the bot's	caught
+static checks	the stimulus writes before it checks the paths	caught
+static checks	the cell of the scales that is not run is lost	caught
+static checks	the pull driver does not add the synthetic applications to the list	caught
+static checks	the stimulus of push goes to a branch	caught
+static checks	the stimulus of pull goes to main	caught
+static checks	a scale scenario does not delete its branch	caught
+static checks	any branch can be deleted	caught
+static checks	the readme does not name the generator	caught
+static checks	the readme does not name the figure of the scales	caught
+static checks	the runner stops a container	caught
+static checks	the runner pauses a container a second time	caught
+static checks	the runner names the node container	caught
+static checks	the node is paused without the port being checked	caught
+static checks	the port of the node is not asked from docker	caught
+static checks	the outage is resumed outside a finally	caught
+static checks	the abort does not resume a paused node	caught
+static checks	the outage is paused twice	caught
+static checks	the lagging tag of the runner differs from the matrix	caught
+static checks	the lagging tag of the matrix differs from the runner	caught
+static checks	the target of the promotion in the registry differs from the matrix	caught
+static checks	the promotion is not in the registry	caught
+static checks	the bootstrap is a row of 013e again	caught
+static checks	the promotion scenario commits by hand	caught
+static checks	the promotion scenario prepares twice	caught
+static checks	the promotion scenario publishes twice	caught
+static checks	the promotion script is run for real by the runner	caught
+static checks	the promotion script is named in a second place	caught
+static checks	commit_lag accepts a tag that is not immutable	caught
+static checks	any branch can be deleted as a promotion branch	caught
+static checks	the merge is not bound to the commit that was looked at	caught
+static checks	a second merge is added	caught
+static checks	the pull driver merges a draft	caught
+static checks	the promotion branch is deleted without a guard	caught
+static checks	a second DELETE is added	caught
+static checks	the message of the preparation skips CI	caught
+static checks	the message of the preparation imitates the bot's	caught
+static checks	run.py builds the context without the environment of the scenario	caught
+static checks	a module of the runner does not parse	caught
