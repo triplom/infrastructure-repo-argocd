@@ -28,6 +28,8 @@ The promotion (013e) is the one scenario that runs on `qa` (`ENVIRONMENTS` in `x
 
 The bootstrap (013f) is the empty host to the baseline: the documented commands of the treatment (`docs/bootstrap.md` of its repository) run from a fresh clone with an empty `HOME` and a `PATH` that holds only the system's tools, each one timed (`steps.csv`); meanwhile the cluster is looked at every 10 s (`baseline.csv`: nodes, workloads, gateway, routes, HTTPS, metrics, `kubectl top`). It commits nothing; `cell_tables.py bootstrap DIR` puts the three treatments side by side.
 
+`matrix_tables.py --results --write` makes `validation/matrix.md`: every cell of the matrix with what was observed, where its evidence is, the commits it ran at, the expectation of before the runs (`validation/expected.json`) and the author's judgement (`validation/findings.json`, written by hand, one per cell). It refuses a cell without a result, with two or without a judgement, and a result from a tree with modified files.
+
 Every real run commits to a public repository (a source change and its revert, and the tag commits of the pipeline's bot), runs its real workflow and creates one cluster: it refuses without `--github` and needs the owner's go-ahead. It refuses to write evidence from a dirty tracked tree.
 
 | Part | What it is |

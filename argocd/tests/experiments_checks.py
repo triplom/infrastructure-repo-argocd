@@ -46,7 +46,7 @@ DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
 FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
-         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md")
+         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "validation/expected.json", "validation/findings.json")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
                 "argocd/tests/events_tables.py")
@@ -368,6 +368,11 @@ def check_experiments(root, res):
     except ValueError as e:
         in_doc = str(e)
     res.check(in_doc == M.table(data), "the table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
+    try:
+        gate = M.gate_problems(root)
+    except (ValueError, KeyError, OSError) as e:
+        gate = [f"it cannot be read: {e!r}"]
+    res.check(not gate, "validation/: every committed result of a real run is a cell of the matrix, once, from a clean tree and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}

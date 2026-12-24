@@ -41,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the expectations of validation/expected.json are compared with the commit of the design
 
       - name: Install pinned tools (SHA-256 verified)
         run: scripts/ci/install-tools.sh gates
