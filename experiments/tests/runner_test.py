@@ -7620,7 +7620,7 @@ class PromotionTableTests(unittest.TestCase):
 def code_copy(d):
     """A copy of the code under test in `d` (the tests are not copied): the tests run against it with XP_ROOT."""
     shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
-    for link in ("scripts", "argocd", "docs"):
+    for link in ("scripts", "argocd", "docs", "versions.env"):
         os.symlink(os.path.join(SRC_ROOT, link), os.path.join(d, link))
 
 
