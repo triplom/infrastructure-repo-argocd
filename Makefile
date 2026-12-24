@@ -40,7 +40,6 @@ help:
 	@echo "  promote-live        Live promotion dev>qa>prod through real pull requests on a throw-away branch (needs gh and the owner's go-ahead)"
 	@echo "  promote-evidence    The same, writing the thesis evidence (docs/evidence.md)"
 	@echo "  promote-gate        The REAL promote.yaml and the review gate on a protected throw-away branch (PHASE=gate|finish|abort; needs gh and the owner's go-ahead)"
-	@echo "  github-setup	     Setup GitHub Container Registry access"
 	@echo "  clean-clusters      Delete all KIND clusters (same as kind-down)"
 	@echo "  platform-checks     Static checks of the platform and monitoring layers, the chart digests and their stub test (no cluster)"
 	@echo "  platform-test       Live test of the platform and monitoring layers on a throw-away dev-cluster (ALL=1: dev, qa and prod, one after the other)"
@@ -173,19 +172,6 @@ ROOT_EVIDENCE_DIR ?= specs/005-app-of-apps-redesign/evidence
 argocd-root-evidence:
 	./scripts/ci/install-tools.sh all
 	./argocd/tests/root.sh --all --control --revision $(REVISION) --evidence $(ROOT_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
-
-# Setup GitHub Container Registry
-.PHONY: github-setup
-setup-registry:
-	@if [ -z "$$GITHUB_PAT" ]; then \
-		echo "Error: GITHUB_PAT environment variable not set"; \
-		echo "Usage: GITHUB_PAT=<your_token> make setup-registry"; \
-		exit 1; \
-	fi
-	@echo "Setting up GitHub Container Registry..."
-	@chmod +x infrastructure/github-registry/setup-registry.sh
-	@./infrastructure/github-registry/setup-registry.sh
-	@echo "Registry setup complete!"
 
 # Clean all clusters
 .PHONY: clean-clusters
