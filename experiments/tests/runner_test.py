@@ -27,6 +27,7 @@ SRC_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 ROOT = os.environ.get("XP_ROOT", os.path.join(SRC_ROOT, "experiments"))
 sys.path.insert(0, ROOT)
 import cell_tables  # noqa: E402
+import defects_check  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_samples  # noqa: E402
 import plot_scale  # noqa: E402
@@ -7834,6 +7835,80 @@ class MatrixResults(unittest.TestCase):
         if design.returncode != 0:
             self.skipTest("the history of the repository is not here (a shallow clone)")
         self.assertEqual(committed["expected"], matrix_tables.expectations_from(design.stdout))
+
+
+class DefectsRegister(unittest.TestCase):
+    """The register of the gate (013f): every finding of both baselines once, closed with evidence that is there, accepted with a threat, or carried to a named spec or issue."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.root, self.push = os.path.join(self.tmp, "pull"), os.path.join(self.tmp, "push")
+        write(os.path.join(self.root, "specs", "000-sdd-bootstrap", "baseline.md"), "| ID | Finding |\n|---|---|\n| L-01 | x |\n| L-02 | y |\n")
+        write(os.path.join(self.push, "specs", "000-sdd-bootstrap", "baseline.md"), "".join(f"| P-{n:02d} | x |\n" for n in range(1, 27)))
+        write(os.path.join(self.root, "docs", "a.md"), "a")
+        write(os.path.join(self.push, "docs", "b.md"), "b")
+        self.rows = {"L-01": ["closed", "fixed", "`docs/a.md`", ""], "L-02": ["accepted", "kept", "", "the thesis says so"]}
+        self.rows.update({f"P-{n:02d}": ["closed", "fixed", "`push:docs/b.md`", ""] for n in range(1, 27)})
+
+    def register(self, extra=""):
+        table = "".join(f"| {i} | " + " | ".join(cells) + " |\n" for i, cells in self.rows.items())
+        write(os.path.join(self.root, "specs", "013-validation-matrix-and-parity", "defects.md"), "# R\n\n| ID | Status | Why | Evidence | Threat, or carried to |\n|---|---|---|---|---|\n" + table + extra)
+
+    def problems(self, push=True, extra=""):
+        self.register(extra)
+        return defects_check.problems(self.root, self.push if push else None)
+
+    def test_a_complete_register_has_no_problem(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems(push=False), [])
+
+    def test_a_finding_that_is_missing_twice_or_unknown_is_named(self):
+        del self.rows["P-26"]
+        self.rows["L-09"] = ["closed", "fixed", "`docs/a.md`", ""]
+        found = self.problems(extra="| L-01 | closed | again | `docs/a.md` |  |\n")
+        self.assertEqual(sorted(found), ["L-01: 2 rows", "L-09: not a finding of the baselines", "P-26: not in the register"])
+
+    def test_the_findings_of_the_push_baseline_are_those_the_register_expects(self):
+        write(os.path.join(self.push, "specs", "000-sdd-bootstrap", "baseline.md"), "".join(f"| P-{n:02d} | x |\n" for n in range(1, 28)))
+        self.assertIn("P-27", " ".join(self.problems()))
+
+    def test_each_status_needs_what_it_claims(self):
+        for row, expected in (
+                (["done", "x", "`docs/a.md`", ""], "L-01: the status is not one of closed, accepted, carried"),
+                (["closed", " ", "`docs/a.md`", ""], "L-01: no reason"),
+                (["closed", "x", "", ""], "L-01: closed without evidence"),
+                (["closed", "x", "`docs/none.md`", ""], "L-01: the evidence docs/none.md is not there"),
+                (["closed", "x", "`docs/a.md`, `docs/none.md`", ""], "L-01: the evidence docs/none.md is not there"),
+                (["closed", "x", "`push:docs/none.md`", ""], "L-01: the evidence push:docs/none.md is not there"),
+                (["accepted", "x", "", " "], "L-01: accepted without a threat to the thesis"),
+                (["carried", "x", "", "later"], "L-01: carried without a spec or an issue")):
+            with self.subTest(expected):
+                self.rows["L-01"] = row
+                self.assertEqual(self.problems(), [expected])
+
+    def test_what_is_carried_names_a_spec_or_an_issue(self):
+        for target in ("spec 010", "#24", "push#12"):
+            with self.subTest(target):
+                self.rows["L-01"] = ["carried", "x", "", target]
+                self.assertEqual(self.problems(), [])
+
+    def test_without_the_push_repository_its_evidence_is_not_checked(self):
+        self.rows["P-01"] = ["closed", "x", "`push:docs/none.md`", ""]
+        self.assertEqual(self.problems(push=False), [])
+        self.assertEqual(self.problems(), ["P-01: the evidence push:docs/none.md is not there"])
+
+    def test_the_command_says_each_problem_and_fails(self):
+        self.register()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            self.assertEqual(defects_check.main(["--push", self.push], root=self.root), 0)
+        self.assertIn("28 findings", out.getvalue())
+        del self.rows["L-02"]
+        self.register()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            self.assertEqual(defects_check.main(["--push", self.push], root=self.root), 1)
+        self.assertIn("L-02: not in the register", err.getvalue())
 
 
 def code_copy(d):
