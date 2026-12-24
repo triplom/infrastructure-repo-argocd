@@ -30,6 +30,8 @@ The bootstrap (013f) is the empty host to the baseline: the documented commands 
 
 `matrix_tables.py --results --write` makes `validation/matrix.md`: every cell of the matrix with what was observed, where its evidence is, the commits it ran at, the expectation of before the runs (`validation/expected.json`) and the author's judgement (`validation/findings.json`, written by hand, one per cell). It refuses a cell without a result, with two or without a judgement, and a result from a tree with modified files.
 
+`defects_check.py` checks the defects register (`specs/013-validation-matrix-and-parity/defects.md`): every finding of both baselines once, closed with evidence that is there, accepted with a threat to the thesis, or carried to a spec or an issue.
+
 Every real run commits to a public repository (a source change and its revert, and the tag commits of the pipeline's bot), runs its real workflow and creates one cluster: it refuses without `--github` and needs the owner's go-ahead. It refuses to write evidence from a dirty tracked tree.
 
 | Part | What it is |

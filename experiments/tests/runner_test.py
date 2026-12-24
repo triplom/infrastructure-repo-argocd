@@ -6136,6 +6136,20 @@ DEFECTS = [
     ('a stale document passes the gate', 'matrix_tables.py', 'return [] if same else', 'return [] if same or True else'),
     ('a stale document passes the check', 'matrix_tables.py', '            if f.read() != text:\n', '            if not f.read():\n'),
     ('a refused write writes all the same', 'matrix_tables.py', '        print(e, file=sys.stderr)\n        return 1\n', '        print(e, file=sys.stderr)\n        text = ""\n'),
+    # spec 013f: the defects register
+    ('a missing finding is not named', 'defects_check.py', 'for i in wanted if i not in ids]', 'for i in wanted if False]'),
+    ('a finding with two rows passes', 'defects_check.py', 'if ids.count(i) > 1]', 'if ids.count(i) > 2]'),
+    ('a row of an unknown finding passes', 'defects_check.py', 'for i in sorted(set(ids) - set(wanted))]', 'for i in []]'),
+    ('the push baseline is not compared', 'defects_check.py', 'for i in baseline_ids(push) if i not in P_IDS]', 'for i in []]'),
+    ('any status passes', 'defects_check.py', 'if status not in STATUSES:', 'if not status:'),
+    ('a finding needs no reason', 'defects_check.py', 'if not why:', 'if False:'),
+    ('closed needs no evidence', 'defects_check.py', 'if status == "closed" and not paths:', 'if status == "closed" and not evidence and False:'),
+    ('only the first evidence path is looked at', 'defects_check.py', 'for p in paths:\n', 'for p in paths[:1]:\n'),
+    ('evidence that is not there passes', 'defects_check.py', 'if base and not os.path.exists(os.path.join(base, rel)):', 'if base and not os.path.exists(base):'),
+    ('the evidence of the push repository is looked for here', 'defects_check.py', '(push, p[5:]) if p.startswith("push:")', '(root, p[5:]) if p.startswith("push:")'),
+    ('accepted needs no threat', 'defects_check.py', 'if status == "accepted" and not target:', 'if False:'),
+    ('carried needs no target', 'defects_check.py', 'not re.search(r"#\\d+|spec \\d{3}", target):', 'not target:'),
+    ('the command reports success with problems', 'defects_check.py', '        print("\\n".join(bad), file=sys.stderr)\n        return 1\n', '        print("\\n".join(bad), file=sys.stderr)\n        return 0\n'),
 ]
 
 
@@ -7925,7 +7939,7 @@ def run_in_copy(d, *args):
     return subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=COPY_TIMEOUT)
 
 
-TOP_LEVEL_CODE = ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py", "plot_scale.py")
+TOP_LEVEL_CODE = ("run.py", "cell_tables.py", "matrix_tables.py", "defects_check.py", "plot_samples.py", "plot_scale.py")
 
 
 def defect_file(root, fname):
