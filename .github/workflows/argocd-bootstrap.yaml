@@ -47,5 +47,10 @@ jobs:
           argocd/tests/static-checks.sh
           argocd/tests/static-checks.sh --self-test
 
+      - name: Stub test of what a failed install prints (issue 101), and proof that it fails on deliberate defects
+        run: |
+          python3 argocd/tests/diagnose_test.py
+          python3 argocd/tests/diagnose_test.py --self-test
+
       - name: Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)
         run: argocd/tests/bootstrap.sh

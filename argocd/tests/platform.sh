@@ -21,6 +21,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
+# shellcheck source=argocd/tests/diagnose.sh
+. "${HERE}/diagnose.sh"
 # shellcheck source=/dev/null
 . "${REPO}/argocd/versions.env"
 # shellcheck source=/dev/null
@@ -491,6 +493,7 @@ do_env() { # ENV: one environment from nothing to measured, then (unless --keep 
     OWNED+=("${e}")
   fi
   run bash "${BOOTSTRAP}" "${e}"
+  [ "${RC}" -eq 0 ] || diagnose_install "${e}" "${OUT}" "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
   check "${e}: argocd/bootstrap.sh installs ArgoCD v${ARGOCD_VERSION} (exit 0)" same "${RC}" 0
   check "${e}: nothing of the platform exists yet (no namespace cert-manager, traefik or monitoring)" bash -c "[ -z \"\$(kubectl --kubeconfig '${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig' get namespace cert-manager traefik monitoring --ignore-not-found -o name)\" ]"
 
