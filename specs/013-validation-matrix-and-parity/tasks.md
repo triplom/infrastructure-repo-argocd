@@ -19,6 +19,6 @@
 
 ## Phase 3: 013e promotion (`specs/013e-promotion/`) and 013f the gate
 - [ ] T049 013e `promotion` (dev to qa) in the three treatments; the environment of the runner (`specs/013e-promotion/`)
-- [ ] T050 013f `bootstrap`; the whole matrix from an empty host; `validation/matrix.md`
+- [ ] T050 013f `bootstrap` from an empty host; `validation/matrix.md` from the committed results (`specs/013f-bootstrap-and-gate/`)
 - [ ] T051 `defects.md`: every finding of the two baselines closed, accepted or carried; the host record (`girus` not running, resources)
 - [ ] T052 `parity-check` green in both directions; issue #15 closed; the thesis impact comments (#20, #21, #22, #24)
