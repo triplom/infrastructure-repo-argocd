@@ -5,6 +5,7 @@ every failure path that must end in the abort phase. No network, no cluster, no 
 
 usage: runner_test.py [--report FILE] | --self-test [TEXT] [--learn]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
 """
+import base64
 import concurrent.futures
 import contextlib
 import datetime
@@ -13,9 +14,11 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import unittest.mock
 
@@ -27,7 +30,7 @@ import cell_tables  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_samples  # noqa: E402
 import plot_scale  # noqa: E402
-from xp import core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
+from xp import bootstrap, core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
 from xp.core import Clock, Ctx, NoManualCorrection, Out, Refused  # noqa: E402
 
 E = core.E
@@ -93,10 +96,11 @@ class FakeSh:
     """Records every call; `routes` are functions (args, cwd, env) -> Out or None; the first that answers wins; the default answer is success with no output."""
 
     def __init__(self, routes=()):
-        self.calls, self.routes, self.spawned = [], list(routes), []
+        self.calls, self.routes, self.spawned, self.cleaned = [], list(routes), [], []
 
-    def run(self, args, cwd=None, env=None, timeout=None, stdin=None):
+    def run(self, args, cwd=None, env=None, timeout=None, stdin=None, clean=False):
         self.calls.append((list(args), cwd, env))
+        self.cleaned.append(clean)
         for r in self.routes:
             out = r(list(args), cwd, env)
             if out is not None:
@@ -182,6 +186,13 @@ class ResultTests(unittest.TestCase):
 
 
 class CoreTests(unittest.TestCase):
+    def test_a_clean_command_gets_the_given_environment_and_nothing_else(self):
+        with unittest.mock.patch.dict(os.environ, {"XP_LEAK": "yes"}):
+            sh = core.Sh(dict(os.environ, XP_BASE="yes"))
+            out = sh.run(["/usr/bin/env"], env={"ONLY": "this"}, clean=True).out.split()
+            self.assertEqual(out, ["ONLY=this"])
+            self.assertIn("XP_BASE=yes", sh.run(["/usr/bin/env"], env={"ONLY": "this"}).out)
+
     def test_wait_until_succeeds_at_once_and_after_some_time(self):
         c = FakeClock()
         self.assertTrue(core.wait_until(c, 10, lambda: True))
@@ -5010,6 +5021,534 @@ class ScaleFigureTests(unittest.TestCase):
 
 
 # Not a defect (it was one until 013e): leaving the start of the band 'control plane paused' out of x_min in plot_samples.layout changes nothing, that start is the mark of outage_started, which is in the list already.
+# -- bootstrap (spec 013f)
+BOOT_SHA = "b" * 40
+APPS_DEV = ("app1-dev", "app2-dev", "php-web-app-dev")
+PULL_COMMANDS = ["git clone https://github.com/triplom/infrastructure-repo-argocd.git", "scripts/ci/install-tools.sh smoke", "kind/setup-kind.sh dev", "argocd/bootstrap.sh dev",
+                 "argocd/root.sh --revision main dev"]
+HOOK_COMMAND = "DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook dev"
+PUSH_COMMANDS = ["git clone https://github.com/triplom/infrastructure-repo.git", "scripts/ci/install-tools.sh smoke", "kind/setup-kind.sh dev", "runner/publish-kubeconfigs.sh dev",
+                 "gh workflow run deploy-infrastructure.yaml --ref main", "gh workflow run deploy-monitoring.yaml --ref main", "gh workflow run deploy-apps.yaml --ref main"]
+COMMANDS = {"push": PUSH_COMMANDS, "pull-polling": PULL_COMMANDS, "pull-webhook": PULL_COMMANDS + [HOOK_COMMAND]}
+
+
+def boot_doc(treatment):
+    return f"# Bootstrap\n\n<!-- bootstrap:{treatment} -->\n```bash\n" + "\n".join(COMMANDS[treatment]) + "\n```\n"
+
+
+class BootCluster:
+    """A dev cluster after a bootstrap: every attribute can be broken to see the one condition that notices."""
+
+    def __init__(self):
+        self.nodes = [True, True, True]
+        self.workloads = [["cert-manager", "Deployment", "cert-manager", "quay.io/jetstack/cert-manager:v1", 1, 1], ["traefik", "Deployment", "traefik", "traefik:v3", 1, 1],
+                          ["monitoring", "StatefulSet", "prometheus", "prom/prometheus:v2", 1, 1], ["monitoring", "DaemonSet", "node-exporter", "prom/node-exporter:v1", 3, 3]]
+        self.workloads += [[ns, "Deployment", ns[:-4], f"ghcr.io/triplom/{ns[:-4]}:sha-1", 2 if ns == "app1-dev" else 1, 2 if ns == "app1-dev" else 1] for ns in APPS_DEV]
+        self.gatewayclass, self.gateway, self.certs, self.issuers = "True", "True", ["True"], ["True", "True"]
+        self.routes = {ns: ("True", "True") for ns in (*APPS_DEV, "monitoring")}
+        self.https = {a: ("200", "ok") for a in ("app1", "app2", "php-web-app")}
+        self.targets, self.top, self.password = 3, True, "correct-horse-battery"
+        self.stale, self.unseen = None, None  # the index of a workload that is not updated, or not yet observed
+
+    @staticmethod
+    def cond(kind, status):
+        return {"type": kind, "status": status}
+
+    def workload_items(self):
+        items = []
+        for i, (ns, kind, name, image, want, ready) in enumerate(self.workloads):
+            item = {"kind": kind, "metadata": {"namespace": ns, "name": name, "generation": 1}, "spec": {"template": {"spec": {"containers": [{"name": name, "image": image}]}}}}
+            if kind == "DaemonSet":
+                item["status"] = {"desiredNumberScheduled": want, "numberReady": ready, "observedGeneration": 1}
+            else:
+                item["spec"]["replicas"] = want
+                item["status"] = {"replicas": want, "readyReplicas": ready, "updatedReplicas": 0 if i == self.stale else ready, "observedGeneration": 0 if i == self.unseen else 1}
+            items.append(item)
+        return items
+
+    def route(self, args, cwd, env):
+        joined = " ".join(args)
+        ok = lambda doc: Out(0, json.dumps(doc), "")
+        if args[0] == "curl":
+            app = next(a for a in self.https if f"https://{a}-dev.gitops.local" in joined)
+            code, body = self.https[app]
+            return Out(0, f"{body}\n{code}", "")
+        if args[0] != "kubectl":
+            return None
+        if "get nodes" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", "True" if r else "False")]}} for r in self.nodes]})
+        if "get deploy,sts,ds" in joined:
+            return ok({"items": self.workload_items()})
+        if "get gatewayclass traefik" in joined:
+            return ok({"status": {"conditions": [self.cond("Accepted", self.gatewayclass)]}})
+        if "get gateway gitops-gateway" in joined:
+            return ok({"status": {"conditions": [self.cond("Programmed", self.gateway)]}})
+        if "get certificates.cert-manager.io" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", s)]}} for s in self.certs]})
+        if "get clusterissuers.cert-manager.io" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", s)]}} for s in self.issuers]})
+        if "get httproutes" in joined:
+            return ok({"items": [{"metadata": {"namespace": ns, "name": ns}, "status": {"parents": [{"conditions": [self.cond("Accepted", a), self.cond("ResolvedRefs", r)]}]}}
+                                 for ns, (a, r) in self.routes.items()]})
+        if "get secret gitops-gateway-tls" in joined:
+            return Out(0, base64.b64encode(b"THE CA").decode(), "")
+        if "get secret grafana-admin" in joined:
+            return Out(1, "", "NotFound") if self.password is None else Out(0, base64.b64encode(self.password.encode()).decode(), "")
+        if "get --raw" in joined:
+            return ok({"data": {"result": [{"value": [0, str(self.targets)]}]}})
+        if "top nodes" in joined:
+            return Out(0, "node 1% 1%", "") if self.top else Out(1, "", "Metrics API not available")
+        return None
+
+
+class BootGh:
+    """GitHub as the bootstrap scenario uses it: the pre-flight questions and one successful run for each dispatch."""
+
+    def __init__(self):
+        self.dispatched, self.conclusion, self.fail_workflow = [], "success", ""
+
+    def api(self, path, jq=None):
+        if path.endswith("/environments"):
+            return '[{"branch_policy":null,"name":"dev","reviewers":0}]'
+        return "0" if "busy" in (jq or "") else "1"
+
+    def workflows_idle(self, workflow, name_re):
+        return True, True
+
+    def quick_tunnel_hooks(self):
+        return 0
+
+    def latest_run_id(self, workflow):
+        return 100 + len(self.dispatched)
+
+    def dispatch(self, workflow, ref, inputs=None):
+        self.dispatched.append(workflow)
+
+    def find_dispatched(self, workflow, above, tries=60):
+        return str(above + 1)
+
+    def wait_run(self, run_id, limit=2700):
+        return "failure" if self.dispatched[-1] == self.fail_workflow else self.conclusion
+
+
+class BootWorld:
+    """A fresh clone and the commands of a bootstrap, faked: git, the scripts (by the side effects the runner looks for), docker and the cluster."""
+
+    def __init__(self, tmp, treatment):
+        self.tmp, self.treatment = tmp, treatment
+        self.cluster, self.gh = BootCluster(), BootGh()
+        self.doc, self.failing, self.containers, self.head_after = boot_doc(treatment), "", "", BOOT_SHA
+        self.sh = FakeSh([self.route, self.cluster.route])
+        self.ctx = make_ctx(tmp, sh=self.sh, treatment=treatment, scenario="bootstrap", push_repo=os.path.join(tmp, "push"))
+        url = drivers.DRIVERS[treatment].github_repo
+        self.drv = drivers.DRIVERS[treatment](self.gh, os.path.join(tmp, "repo"), os.path.join(tmp, "push"))
+        self.work = gitops.Work(self.sh, f"https://github.com/{url}.git", os.path.join(tmp, "work", "clone"))
+
+    def route(self, args, cwd, env):
+        joined = " ".join(args)
+        clone = self.work.dir if hasattr(self, "work") else ""
+        if args[0] == "git" and "clone" in args:
+            os.makedirs(os.path.join(clone, ".git"), exist_ok=True)
+            write(os.path.join(clone, "docs", "bootstrap.md"), self.doc)
+            return Out(0, "", "")
+        if args[0] == "git" and "rev-parse" in args:
+            return Out(0, (self.head_after if "origin/main" in args else BOOT_SHA) + "\n", "")
+        if args[0] == "bash" and args[1] == "-c":
+            command = args[2]
+            if self.failing and self.failing in command:
+                return Out(1, "", "boom")
+            if "publish-kubeconfigs.sh" in command:
+                write(os.path.join(self.tmp, "published", "dev-cluster.kubeconfig"), "x\n")
+            if "git clone" in command:
+                return self.route(["git", "clone"], cwd, env)
+            if "install-tools.sh" in command:
+                for tool in ("kind", "kubectl", "kustomize"):
+                    write(os.path.join(clone, ".tools", "bin", tool), "#!/bin/sh\n")
+            if "setup-kind.sh" in command:
+                write(os.path.join(clone, ".kube", "dev-cluster.kubeconfig"), "current-context: kind-dev-cluster\nclusters:\n- cluster:\n    server: https://127.0.0.1:6443\n")
+            return Out(0, "", "")
+        if args[0] == "docker":
+            return Out(0, self.containers, "")
+        if "runner/publish-kubeconfigs.sh" in args and "--remove" in args:
+            os.remove(os.path.join(self.tmp, "published", "dev-cluster.kubeconfig"))
+            return Out(0, "", "")
+        if args[0].endswith("collect-ci-run.sh"):
+            _, _, run_id, label, out_dir = args[:5]
+            write(os.path.join(out_dir, label, "job.log"), "log\n")
+            write(os.path.join(out_dir, label, "images.json"), json.dumps([{"name": "app1", "state": "reused"}]))
+            return Out(0, "", "")
+        return None
+
+    def run(self, busy=()):
+        with unittest.mock.patch.object(bootstrap, "port_busy", lambda port: port in busy), unittest.mock.patch.object(bootstrap.Sampler, "start", lambda s: s.take()), \
+                unittest.mock.patch.object(bootstrap.Sampler, "stop", lambda s: None), unittest.mock.patch.object(drivers, "PUBLISHED", os.path.join(self.tmp, "published")):
+            return scenarios.SCENARIOS["bootstrap"][0](self.ctx, self.drv, self.work, self.gh)
+
+    def commands_run(self):
+        return [c[0][2] for c in self.sh.calls if c[0][:2] == ["bash", "-c"]]
+
+    def failed_checks(self):
+        return [line.split("\t")[1] for line in cat(self.ctx.path("checks.tsv")).splitlines()[1:] if line.endswith("FAIL")]
+
+
+class BootstrapTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+
+class BootstrapDocsTests(BootstrapTestCase):
+    def test_the_commands_are_the_block_after_the_marker_without_comments_blank_lines_and_cd(self):
+        text = ("intro\n```bash\nnot this\n```\n<!-- bootstrap:pull-polling -->\nwords\n```bash\n# a comment\ngit clone URL\ncd repo\n\n  a.sh dev  \n```\nafter\n```bash\nnor this\n```\n")
+        self.assertEqual(bootstrap.documented(text, "pull-polling"), ["git clone URL", "a.sh dev"])
+        self.assertIsNone(bootstrap.documented(text, "push"))
+        self.assertIsNone(bootstrap.documented("<!-- bootstrap:push -->\nno block\n", "push"))
+
+    def test_the_documents_of_this_repository_name_exactly_the_commands_that_are_run(self):
+        text = cat(os.path.join(SRC_ROOT, "docs", "bootstrap.md"))
+        for treatment in ("pull-polling", "pull-webhook"):
+            self.assertEqual(bootstrap.documented(text, treatment), COMMANDS[treatment], treatment)
+
+
+class BootstrapStepTests(BootstrapTestCase):
+    def plan(self, treatment):
+        world = BootWorld(self.tmp, treatment)
+        return world, world.drv.bootstrap_steps(world.ctx, world.work, os.path.join(self.tmp, "home"), [])
+
+    def test_the_steps_of_each_treatment_are_its_documented_commands_in_order(self):
+        for treatment, commands in COMMANDS.items():
+            self.assertEqual([s.command for s in self.plan(treatment)[1]], commands, treatment)
+
+    def test_only_the_steps_that_need_a_github_login_say_so(self):
+        self.assertEqual([s.name for s in self.plan("pull-polling")[1] if s.credential != "none"], [])
+        self.assertEqual([s.name for s in self.plan("pull-webhook")[1] if s.credential != "none"], ["webhook"])
+        self.assertEqual([s.name for s in self.plan("push")[1] if s.credential != "none"], ["platform", "monitoring", "apps"])
+
+    def test_the_one_time_steps_of_push_are_listed_and_are_not_commands_of_the_run(self):
+        one_time = [c for c, _ in drivers.PushDriver.one_time]
+        self.assertEqual(len(one_time), 3)
+        self.assertTrue(any("setup-runner.sh" in c and "sudo" in c for c in one_time))
+        self.assertTrue(any("environments.sh" in c for c in one_time) and any("settings.sh" in c for c in one_time))
+        self.assertFalse(set(one_time) & set(PUSH_COMMANDS))
+
+    def test_a_command_runs_from_the_clone_with_an_environment_that_holds_nothing_of_this_host(self):
+        world, steps = self.plan("pull-webhook")
+        os.makedirs(world.work.dir)
+        with unittest.mock.patch.dict(os.environ, {"GH_TOKEN": "tok", "KUBECONFIG": "/somewhere", "KIND_KUBECONFIG_DIR": "/elsewhere"}):
+            for step in steps[1:]:
+                step.run(world.ctx)
+        for (args, cwd, env), clean in zip(world.sh.calls, world.sh.cleaned):
+            command = args[2]
+            self.assertTrue(clean, command)
+            self.assertEqual(cwd, world.work.dir, command)
+            self.assertEqual(env["PATH"], "/usr/sbin:/usr/bin:/sbin:/bin", command)
+            self.assertEqual(env["HOME"], os.path.join(self.tmp, "home"), command)
+            self.assertNotIn("KUBECONFIG", env, command)
+            self.assertNotIn("KIND_KUBECONFIG_DIR", env, command)
+            self.assertEqual("GH_TOKEN" in env, command == HOOK_COMMAND, command)
+
+    def test_the_steps_are_recorded_and_a_failing_one_stops_the_rest(self):
+        ctx = make_ctx(self.tmp, scenario="bootstrap")
+        ran = []
+
+        def step(name, rc, seconds):
+            def run(c):
+                ran.append(name)
+                c.clock.sleep(seconds)
+                return rc
+            return bootstrap.Step(name, f"do {name}", "none", run)
+
+        t0 = ctx.clock.now()
+        rows = bootstrap.run_steps(ctx, [step("a", 0, 3), step("b", 1, 7), step("c", 0, 1)], t0, number=1)
+        self.assertEqual(ran, ["a", "b"])
+        self.assertEqual([(r["n"], r["step"], r["command"], r["start_s"], r["seconds"], r["exit_code"]) for r in rows], [(1, "a", "do a", 0.0, 3.0, 0), (2, "b", "do b", 3.0, 7.0, 1)])
+        self.assertEqual(rows[1]["start_utc"], rows[0]["end_utc"])
+        saved = read_csv_rows(ctx.path("steps.csv"))
+        self.assertEqual(list(saved[0]), ["n", "step", "command", "credential", "start_utc", "end_utc", "start_s", "seconds", "exit_code"])
+        self.assertEqual([r["exit_code"] for r in saved], ["0", "1"])
+        bootstrap.run_steps(ctx, [step("d", 0, 1)], t0, number=3)
+        self.assertEqual([r["n"] for r in read_csv_rows(ctx.path("steps.csv"))], ["1", "2", "3"])
+
+
+class BootstrapSampleTests(BootstrapTestCase):
+    def sample(self, change=lambda c: None, kubeconfig="https://127.0.0.1:6443"):
+        cluster = BootCluster()
+        change(cluster)
+        sh = FakeSh([cluster.route])
+        ctx = make_ctx(self.tmp, sh=sh, scenario="bootstrap")
+        if kubeconfig:
+            write(ctx.kubeconfig, f"clusters:\n- cluster:\n    server: {kubeconfig}\n")
+        elif os.path.exists(ctx.kubeconfig):
+            os.remove(ctx.kubeconfig)
+        conditions, _ = bootstrap.sample(ctx, ("app1", "app2", "php-web-app"))
+        return conditions, sh
+
+    def failing(self, change):
+        return [k for k, v in self.sample(change)[0].items() if not v]
+
+    def test_a_finished_cluster_meets_every_condition(self):
+        conditions, _ = self.sample()
+        self.assertEqual(list(conditions), list(bootstrap.CONDITIONS))
+        self.assertEqual([k for k, v in conditions.items() if not v], [])
+
+    def test_each_thing_that_is_not_ready_is_noticed_by_its_condition(self):
+        def workload(index, column, value):
+            return lambda c: c.workloads[index].__setitem__(column, value)
+
+        cases = [("nodes", lambda c: c.nodes.__setitem__(2, False)), ("nodes", lambda c: c.nodes.clear()),
+                 ("workloads", workload(0, 5, 0)), ("workloads", workload(2, 5, 0)), ("workloads", workload(3, 5, 2)), ("workloads", lambda c: c.workloads[3].__setitem__(slice(4, 6), [0, 0])),
+                 ("workloads", lambda c: setattr(c, "stale", 1)), ("workloads", lambda c: setattr(c, "unseen", 0)),
+                 ("workloads", lambda c: c.workloads.pop()), ("gateway", lambda c: setattr(c, "gatewayclass", "False")), ("gateway", lambda c: setattr(c, "gateway", "Unknown")),
+                 ("gateway", lambda c: setattr(c, "certs", ["True", "False"])), ("gateway", lambda c: setattr(c, "certs", [])), ("gateway", lambda c: setattr(c, "issuers", ["False"])),
+                 ("gateway", lambda c: setattr(c, "issuers", [])), ("routes", lambda c: c.routes.__setitem__("monitoring", ("False", "True"))),
+                 ("routes", lambda c: c.routes.__setitem__("app2-dev", ("True", "False"))), ("routes", lambda c: c.routes.pop("app1-dev")), ("routes", lambda c: c.routes.pop("monitoring")),
+                 ("https", lambda c: c.https.__setitem__("app2", ("503", "ok"))), ("https", lambda c: c.https.__setitem__("php-web-app", ("200", "no"))),
+                 ("metrics", lambda c: setattr(c, "targets", 2)), ("top", lambda c: setattr(c, "top", False))]
+        for i, (name, change) in enumerate(cases):
+            self.assertEqual(self.failing(change), [name], f"case {i} ({name})")
+
+    def test_nothing_is_asked_without_a_kubeconfig_of_a_loopback_cluster(self):
+        for server in ("", "https://10.0.0.1:6443"):
+            conditions, sh = self.sample(kubeconfig=server)
+            self.assertEqual([v for v in conditions.values() if v], [], server)
+            self.assertEqual(sh.calls, [], server)
+
+    def test_the_time_to_the_baseline_is_the_first_sample_with_every_condition(self):
+        row = lambda seconds, *off: dict({k: int(k not in off) for k in bootstrap.CONDITIONS}, seconds=seconds)
+        self.assertEqual(bootstrap.time_to_baseline([row(10, "https"), row(20), row(30, "top"), row(40)]), 20)
+        self.assertIsNone(bootstrap.time_to_baseline([row(10, "nodes")]))
+        self.assertIsNone(bootstrap.time_to_baseline([]))
+
+    def test_the_sampler_writes_one_row_for_each_look_with_the_seconds_since_the_start(self):
+        cluster = BootCluster()
+        ctx = make_ctx(self.tmp, sh=FakeSh([cluster.route]), scenario="bootstrap")
+        write(ctx.kubeconfig, "clusters:\n- cluster:\n    server: https://127.0.0.1:6443\n")
+        sampler = bootstrap.Sampler(ctx, ("app1", "app2", "php-web-app"), ctx.clock.now())
+        ctx.clock.sleep(12)
+        cluster.top = False
+        sampler.take()
+        cluster.top = True
+        ctx.clock.sleep(10)
+        sampler.take()
+        rows = read_csv_rows(ctx.path("baseline.csv"))
+        self.assertEqual(list(rows[0]), ["seconds", "utc", "took_s", *bootstrap.CONDITIONS])
+        self.assertEqual([(r["seconds"], r["top"], r["https"]) for r in rows], [("12.0", "0", "1"), ("22.0", "1", "1")])
+        self.assertEqual(bootstrap.time_to_baseline(sampler.rows), 22.0)
+
+    def test_the_sampler_thread_looks_at_once_and_ends_when_it_is_stopped(self):
+        ctx = make_ctx(self.tmp, scenario="bootstrap")
+        sampler = bootstrap.Sampler(ctx, ("app1",), ctx.clock.now(), interval=0.01)
+        sampler.start()
+        for _ in range(200):
+            if len(sampler.rows) >= 2:
+                break
+            threading.Event().wait(0.01)
+        sampler.stop()
+        count = len(sampler.rows)
+        self.assertGreaterEqual(count, 2)
+        threading.Event().wait(0.05)
+        self.assertEqual(len(sampler.rows), count)
+
+    def test_the_workloads_are_listed_with_their_images(self):
+        ctx = make_ctx(self.tmp, sh=FakeSh([BootCluster().route]), scenario="bootstrap")
+        rows = bootstrap.workloads(ctx)
+        self.assertEqual(rows[0], ("app1-dev", "Deployment", "app1", "ghcr.io/triplom/app1:sha-1", 2, 2))
+        self.assertEqual(rows, sorted(rows))
+        self.assertIn(("monitoring", "DaemonSet", "node-exporter", "prom/node-exporter:v1", 3, 3), rows)
+
+    def test_a_password_in_any_file_of_the_evidence_or_the_logs_is_found_and_tools_and_git_are_not_searched(self):
+        cluster = BootCluster()
+        ctx = make_ctx(self.tmp, sh=FakeSh([cluster.route]), scenario="bootstrap")
+        dirs = (ctx.evid, ctx.work)
+        self.assertTrue(bootstrap.password_absent(ctx, dirs))
+        for name in (os.path.join(ctx.evid, "real.log"), os.path.join(ctx.work, "clone", "x.txt"), os.path.join(ctx.evid, "ci", "run", "job.log")):
+            write(name, f"... {cluster.password} ...\n")
+            self.assertFalse(bootstrap.password_absent(ctx, dirs), name)
+            os.remove(name)
+        for name in (os.path.join(ctx.work, "clone", ".tools", "c"), os.path.join(ctx.work, "clone", ".git", "c")):
+            write(name, cluster.password)
+        self.assertTrue(bootstrap.password_absent(ctx, dirs))
+        cluster.password = None
+        self.assertFalse(bootstrap.password_absent(ctx, dirs))
+
+    def test_a_port_that_something_listens_on_is_busy(self):
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", 0))
+            server.listen(1)
+            port = server.getsockname()[1]
+            self.assertTrue(bootstrap.port_busy(port))
+        self.assertFalse(bootstrap.port_busy(port))
+
+
+class BootstrapScenarioTests(BootstrapTestCase):
+    def test_each_treatment_runs_its_commands_from_the_clone_and_records_the_baseline(self):
+        for treatment, commands in COMMANDS.items():
+            with self.subTest(treatment):
+                tmp = tempfile.mkdtemp(dir=self.tmp)
+                world = BootWorld(tmp, treatment)
+                self.assertEqual(world.run(), 0, world.failed_checks())
+                ctx = world.ctx
+                steps = read_csv_rows(ctx.path("steps.csv"))
+                self.assertEqual([r["command"] for r in steps], commands)
+                self.assertEqual({r["exit_code"] for r in steps}, {"0"})
+                self.assertEqual(world.commands_run(), [c for c in commands if not c.startswith("gh workflow run")])
+                self.assertEqual(world.work.dir, os.path.join(tmp, "work", "fresh", commands[0].rsplit("/", 1)[1][:-4]))
+                self.assertEqual(world.sh.calls[world.sh.index("bash", "git clone")][1], os.path.dirname(world.work.dir))
+                self.assertEqual(world.gh.dispatched, [c.split()[3] for c in commands if c.startswith("gh workflow run")])
+                result = read_json(ctx.path("result.json"))
+                self.assertEqual((result["class"], result["reached"], result["reported"], result["files_touched"]), ("needs-action", True, "success", 0))
+                self.assertEqual([a["action"] for a in result["manual_actions"]], commands)
+                state = dict(line.split(",", 1) for line in cat(ctx.path("state.csv")).splitlines()[1:])
+                self.assertEqual(state["clone_commit"], BOOT_SHA)
+                self.assertEqual(state["node_image_cached"], "yes")
+                self.assertGreaterEqual(float(state["time_to_baseline_s"]), 0)
+                self.assertTrue(read_csv_rows(ctx.path("workloads.csv")))
+                self.assertTrue(read_csv_rows(ctx.path("baseline.csv")))
+                self.assertEqual(ctx.kubeconfig, os.path.join(world.work.dir, ".kube", "dev-cluster.kubeconfig"))
+                self.assertTrue(world.sh.seen("teardown-kind.sh", "dev"))
+                if treatment == "push":
+                    self.assertEqual(len(world.sh.seen("collect-ci-run.sh")), 3)
+                    self.assertEqual(len(world.sh.seen("collect-ci-run.sh", "--images")), 1)
+                    self.assertEqual(len(read_csv_rows(ctx.path("one-time.csv"))), 3)
+                    self.assertTrue(world.sh.seen("publish-kubeconfigs.sh", "--remove"))
+
+    def test_the_run_is_refused_before_a_command_when_the_host_is_not_empty(self):
+        for case, expected in (("girus", "girus"), ("port", "ports")):
+            world = BootWorld(tempfile.mkdtemp(dir=self.tmp), "pull-polling")
+            if case == "girus":
+                world.containers = "girus-control-plane\n"
+            with self.assertRaises(Refused):
+                world.run(busy=(8443,) if case == "port" else ())
+            self.assertEqual(world.commands_run(), [], case)
+            self.assertIn(expected, " ".join(world.failed_checks()), case)
+
+    def test_the_run_stops_after_the_clone_when_its_documents_name_other_commands(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.doc = world.doc.replace("argocd/bootstrap.sh dev", "argocd/bootstrap.sh qa")
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [PULL_COMMANDS[0]])
+        self.assertEqual(world.ctx.load_state().get("BASE_SHA"), BOOT_SHA)
+
+    def test_a_command_that_fails_ends_the_run_red_and_nothing_after_it_runs(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.failing = "argocd/bootstrap.sh"
+        self.assertEqual(world.run(), 1)
+        self.assertEqual(world.commands_run(), PULL_COMMANDS[:4])
+        result = read_json(world.ctx.path("result.json"))
+        self.assertEqual((result["reported"], result["reached"], result["class"]), ("failure", False, "degraded"))
+        self.assertTrue(any("argocd/bootstrap.sh dev" in c for c in world.failed_checks()))
+
+    def test_a_workflow_run_that_fails_ends_the_run_red(self):
+        world = BootWorld(self.tmp, "push")
+        world.gh.fail_workflow = "deploy-monitoring.yaml"
+        self.assertEqual(world.run(), 1)
+        self.assertEqual(world.gh.dispatched, ["deploy-infrastructure.yaml", "deploy-monitoring.yaml"])
+        self.assertEqual([r["exit_code"] for r in read_csv_rows(world.ctx.path("steps.csv"))], ["0", "0", "0", "0", "0", "1"])
+
+    def test_a_cluster_that_never_meets_the_baseline_is_not_reported_reached(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.cluster.top = False
+        self.assertEqual(world.run(), 1)
+        result = read_json(world.ctx.path("result.json"))
+        self.assertEqual((result["reported"], result["reached"], result["class"]), ("success", False, "false-success"))
+        self.assertIn("time_to_baseline_s,\n", cat(world.ctx.path("state.csv")))
+        self.assertGreater(len(read_csv_rows(world.ctx.path("baseline.csv"))), 30)
+
+    def test_a_commit_that_appears_on_main_during_the_run_is_noticed(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.head_after = "c" * 40
+        self.assertEqual(world.run(), 1)
+        self.assertTrue(any("new commit" in c for c in world.failed_checks()))
+
+
+def boot_cell(root, treatment, steps, first, workloads, one_time=0, ttb="300.0"):
+    d = os.path.join(root, treatment)
+    write(os.path.join(d, "steps.csv"), "n,step,command,credential,start_utc,end_utc,start_s,seconds,exit_code\n" + "".join(
+        f"{i + 1},{name},cmd {name},{credential},a,b,0.0,{seconds},0\n" for i, (name, credential, seconds) in enumerate(steps)))
+    write(os.path.join(d, "baseline.csv"), "seconds,utc,took_s," + ",".join(bootstrap.CONDITIONS) + "\n" + "".join(
+        f"{t},u,1.0," + ",".join("1" if t >= first.get(k, 0) else "0" for k in bootstrap.CONDITIONS) + "\n" for t in (10.0, 100.0, 200.0, 300.0)))
+    write(os.path.join(d, "workloads.csv"), "namespace,kind,name,images,desired,ready\n" + "".join(f"{ns},Deployment,{name},{image},1,1\n" for ns, name, image in workloads))
+    write(os.path.join(d, "state.csv"), f"what,value\ntreatment,{treatment}\nclone_commit,{BOOT_SHA}\nnode_image_cached,yes\ntime_to_baseline_s,{ttb}\n")
+    write(os.path.join(d, "result.json"), json.dumps(results.make("r", "bootstrap", treatment, "success", True, False, None, [{"action": f"cmd {n}", "ts": "t"} for n, _, _ in steps], 0, 0)))
+    if one_time:
+        write(os.path.join(d, "one-time.csv"), "command,note\n" + "c,n\n" * one_time)
+
+
+class BootstrapTableTests(BootstrapTestCase):
+    def three(self, pull_image="img:2"):
+        shared = [("traefik", "traefik", "img:1"), ("app1-dev", "app1", "img:2")]
+        boot_cell(self.tmp, "push", [("clone", "none", 2.0), ("install-tools", "none", 9.0), ("apps", "gh", 50.0)], {"https": 200.0}, shared, one_time=3)
+        boot_cell(self.tmp, "pull-polling", [("clone", "none", 3.0), ("install-tools", "none", 8.0), ("root", "none", 400.0)], {}, [shared[0], ("app1-dev", "app1", pull_image), ("argocd", "server", "a:1")])
+        boot_cell(self.tmp, "pull-webhook", [("clone", "none", 3.0), ("install-tools", "none", 8.0), ("webhook", "gh", 40.0)], {}, shared + [("argocd", "relay", "r:1")], ttb="")
+        return cat(cell_tables.bootstrap_tables(self.tmp))
+
+    def row(self, text, label):
+        line = next(l for l in text.splitlines() if l.startswith(f"| {label} |"))
+        return [c.strip() for c in line.strip("|").split("|")][1:]
+
+    def test_steps_totals_conditions_and_workloads_of_the_three_treatments(self):
+        text = self.three()
+        self.assertIn("Generated by `experiments/cell_tables.py bootstrap`", text)
+        self.assertEqual(self.row(text, "clone"), ["2.0", "3.0", "3.0"])
+        self.assertEqual(self.row(text, "root"), ["-", "400.0", "-"])
+        self.assertEqual(self.row(text, "apps"), ["50.0", "-", "-"])
+        names = [l.split("|")[1].strip() for l in text.splitlines() if l.startswith("| ")]
+        self.assertLess(names.index("install-tools"), names.index("root"))
+        self.assertLess(names.index("root"), names.index("webhook"))
+        self.assertEqual(self.row(text, "Commands"), ["3", "3", "3"])
+        self.assertEqual(self.row(text, "Commands that need a GitHub login"), ["1", "0", "1"])
+        self.assertEqual(self.row(text, "One-time steps, not run again"), ["3", "0", "0"])
+        self.assertEqual(self.row(text, "Time to the baseline (s)"), ["300.0", "300.0", "not reached"])
+        self.assertEqual(self.row(text, "of which installing the tools (s)"), ["9.0", "8.0", "8.0"])
+        self.assertEqual(self.row(text, "https"), ["200.0", "10.0", "10.0"])
+        self.assertIn("No workload outside `argocd` differs", text)
+
+    def test_a_workload_that_differs_between_the_treatments_is_listed_and_argocd_is_not(self):
+        text = self.three(pull_image="img:3")
+        self.assertNotIn("No workload outside", text)
+        self.assertEqual(self.row(text, "app1-dev"), ["Deployment", "app1", "img:2", "img:3", "img:2"])
+        self.assertFalse([l for l in text.splitlines() if l.startswith("| argocd |")])
+
+    def test_a_workload_that_a_treatment_does_not_have_is_absent_there(self):
+        boot_cell(self.tmp, "push", [("clone", "none", 1.0)], {}, [("monitoring", "extra", "x:1")])
+        boot_cell(self.tmp, "pull-polling", [("clone", "none", 1.0)], {}, [])
+        text = cat(cell_tables.bootstrap_tables(self.tmp))
+        self.assertEqual(self.row(text, "monitoring"), ["Deployment", "extra", "x:1", "absent"])
+
+    def test_the_command_line_writes_the_table_of_a_directory_of_bootstrap_cells(self):
+        self.three()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cell_tables.main(["bootstrap", self.tmp]), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "tables.md")))
+
+
+class BootstrapRunTests(BootstrapTestCase):
+    def evidence(self, scenario):
+        sys.path.insert(0, ROOT)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("runner_main", os.path.join(ROOT, "run.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        write(os.path.join(self.tmp, "real.log"), "-- a step\n")
+        sh = FakeSh()
+        a = mod.parse(["--treatment", "pull-polling", "--scenario", scenario, "--github", "--evidence", self.tmp])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(mod.evidence(a, self.tmp, sh), 0)
+        return sh
+
+    def test_a_bootstrap_has_no_event_tables_and_the_other_scenarios_keep_them(self):
+        self.assertFalse(self.evidence("bootstrap").seen("events_tables.py"))
+        self.assertTrue(self.evidence("bootstrap").seen("cell_tables.py", "run"))
+        self.assertTrue(self.evidence("incremental-change").seen("events_tables.py"))
+
+    def test_the_files_of_a_bootstrap_are_removed_before_the_next_run(self):
+        src = cat(os.path.join(ROOT, "run.py"))
+        stale = src.split("STALE = (", 1)[1].split(")", 1)[0]
+        for name in ("steps.csv", "baseline.csv", "workloads.csv", "one-time.csv"):
+            self.assertIn(f'"{name}"', stale)
+
+
 DEFECTS = [
     ("two values that agree within the sum of the uncertainties differ", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\" if abs(difference) <= u_a else \"differs\""),
     ("a difference beyond the uncertainties is within", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\""),
