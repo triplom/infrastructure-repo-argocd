@@ -1,0 +1,64 @@
+{
+  "source": {
+    "commit": "35dd48f8542ed5db0e62e5a23678dc11c0254dd2",
+    "file": "docs/validation-matrix.md"
+  },
+  "expected": {
+    "first-deploy": {
+      "push": "a dispatch of `deploy-apps` builds (nothing new: the images exist), commits no new tag and applies `--all` (`docs/cd.md`, push)",
+      "pull": "the root application renders and syncs the three Applications (`docs/argocd.md`, \"The root application\")"
+    },
+    "incremental-change": {
+      "push": "the 008 chain: build, tag commit, apply on the runner (`docs/cd.md`, push; `docs/events.md`)",
+      "pull": "the 009 chain: build, tag commit, ArgoCD notices (polling: within the interval, the repo-server cache and per-Application jitter; webhook: the delivery) (`docs/detection.md`, `docs/events.md`)"
+    },
+    "rollback": {
+      "push": "the same chain with the old image, which exists: nothing is built (push 008 evidence)",
+      "pull": "the same (pull 009 evidence)"
+    },
+    "drift-scale": {
+      "push": "stays until the next apply; not detected (`docs/cd.md`, push: \"No continuous reconciliation\")",
+      "pull": "detected (OutOfSync) and reverted by self-heal (`root-app/templates/_helpers.tpl`; tested in `argocd/tests/root.sh`)"
+    },
+    "drift-edit": {
+      "push": "same as `drift-scale`",
+      "pull": "same as `drift-scale`"
+    },
+    "drift-delete": {
+      "push": "stays missing until the next apply (`docs/cd.md`, push)",
+      "pull": "recreated by self-heal (`argocd/tests/root.sh`)"
+    },
+    "bad-image": {
+      "push": "the apply's rollout wait fails after its timeout, the job is red, the Deployment stays applied (`docs/cd.md`, push: \"A rollout that does not finish\")",
+      "pull": "the sync reports success, the new pods crash-loop, the Application is Progressing and then Degraded; the previous ReplicaSet keeps serving (a hypothesis: no document of this repository states it yet; the run documents it)"
+    },
+    "invalid-manifest": {
+      "push": "nothing starts; a dispatch of `deploy-apps` is refused before the apply by the server-side dry run, the cluster unchanged (`docs/cd.md`, push: \"A failure before the apply leaves the objects unchanged\")",
+      "pull": "ArgoCD syncs by itself and the sync fails, with retries (5, backoff 5 s to 3 min, `root-app/templates/_helpers.tpl`); nothing is applied (a hypothesis to be observed)"
+    },
+    "api-outage": {
+      "push": "the apply fails or waits; the run is red and a person re-runs it (`docs/cd.md`, push: \"Git is ahead of the cluster\")",
+      "pull": "ArgoCD retries and converges when the API is back (the retry policy is in `root-app/templates/_helpers.tpl`; the outcome is a hypothesis)"
+    },
+    "scale-3": {
+      "push": "one apply of `--all`, applications in sequence (`docs/cd.md`, push)",
+      "pull": "the controller syncs the Applications, in parallel where the waves allow (`docs/argocd.md`)"
+    },
+    "scale-5": {
+      "push": "one apply of `--all`, applications in sequence (`docs/cd.md`, push)",
+      "pull": "the controller syncs the Applications, in parallel where the waves allow (`docs/argocd.md`)"
+    },
+    "scale-10": {
+      "push": "one apply of `--all`, applications in sequence (`docs/cd.md`, push)",
+      "pull": "the controller syncs the Applications, in parallel where the waves allow (`docs/argocd.md`)"
+    },
+    "promotion": {
+      "push": "`promote-apps` after the Environment gate: one job commits the target overlay and applies (`docs/cd.md`, push; `docs/promotion.md`)",
+      "pull": "a pull request that changes the target overlay only; ArgoCD applies it after the merge (`docs/promotion.md`)"
+    },
+    "bootstrap": {
+      "push": "the sequence of the push specs 002 to 007",
+      "pull": "the sequence of the pull specs 002 to 008"
+    }
+  }
+}
