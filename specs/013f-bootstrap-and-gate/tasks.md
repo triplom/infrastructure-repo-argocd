@@ -13,7 +13,7 @@
 
 ## Part 3: real runs, evidence, gate
 - [ ] T006 Hosted CI green on the draft pull request
-- [ ] T007 Three real runs (the owner's go-ahead for the list); screenshots
+- [x] T007 Three real runs (the owner's go-ahead for the list); screenshots
 - [ ] T008 Evidence E2, E4 to E8 from a clean committed tree; the E8 of 013e collected and its T005, T020, T021 ticked
-- [ ] T009 Umbrella `spec.md`, `plan.md`, `tasks.md` of 013 updated (013f as decided; six sub-specs)
+- [x] T009 Umbrella `spec.md`, `plan.md`, `tasks.md` of 013 updated (013f as decided; six sub-specs)
 - [ ] T010 The owner's go-ahead to merge; `parity-check` on both `main`; close #96 and #15; thesis-impact comments on #20, #21, #22, #24

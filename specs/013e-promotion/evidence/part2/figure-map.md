@@ -15,4 +15,4 @@ The top level (`part2/`) holds the evidence of the tests (E1 and E2, from `exper
 | `../real/tables.md` Tables 3 and 4; `../real/promotion/<treatment>/events.jsonl`, `intervals.csv`, `clock.csv`, `validate.txt`, `watch.jsonl` (pull), `ci/` | E4 | Ch. 6 §6.7 | The time of each stage and what a person has to do (one run per cell, no variance) |
 | `../real/screenshots/` | E6 | Ch. 6 §6.7 | What an operator sees |
 
-The hosted CI runs of the two pull requests (E8) are linked in the pull requests.
+The hosted CI runs of the pull requests (E8) are in `ci/` (collected with 013f; `ci/README.md` names the commits).

@@ -9,7 +9,7 @@
 - [x] T003 push `scripts/events/tests/` (or the push suite's own place): `push_events.py promotion` against canned API and log files of a run of `promote-apps.yaml` (job name built from its inputs, one step, the lines `PUSHED`, `TARGET`, `APPLIED`); a missing line, a failed run, a wrong job name; a regression on the canned run of `deploy-apps` (read exactly as before); the checks of `scripts/cd/tests/events_checks.py` that pin the job and step names learn the new names; with deliberate defects
 ### Phase 2: Implementation
 - [x] T004 `scripts/events/events.py` and `docs/events.md` (shared), `scripts/events/push_events.py` (push only), tables regenerated
-- [ ] T005 Issue and pull request in the push repository (the shared files and the collector); parity identical after both merges
+- [x] T005 Issue and pull request in the push repository (the shared files and the collector); parity identical after both merges
 
 ## Part 2: the runner and the scenario (this repository)
 ### Phase 3: Checks first
@@ -31,5 +31,5 @@
 ### Phase 5
 - [x] T018 Pull request (draft) in this repository; hosted CI
 - [x] T019 The owner's go-ahead for the list of three real runs and for switching the setting ON for the pull cells (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
-- [ ] T020 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation
-- [ ] T021 The owner's go-ahead to merge both pull requests; `parity-check --other` on both mains; the issues closed; #15 commented; the umbrella plan says "six sub-specs" (013f is the gate)
+- [x] T020 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation
+- [x] T021 The owner's go-ahead to merge both pull requests; `parity-check --other` on both mains; the issues closed; #15 commented; the umbrella plan says "six sub-specs" (013f is the gate)
