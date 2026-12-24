@@ -29,7 +29,7 @@ from xp.gitops import Gh, Work  # noqa: E402
 
 TOOLS = ("gh", "git", "python3", "jq", "kind", "kubectl", "kustomize", "helm")
 STALE = ("real.log", "checks.tsv", "events.jsonl", "watch.jsonl", "watch.err", "intervals.csv", "clock.csv", "validate.txt", "state.csv", "host.csv", "detection-status.json", "applications-before.json",
-         "applications-after.json", "settings-before.json", "settings-after.json", "samples.csv", "result.json", "result.md", "tables.md", "SHA256SUMS", "ci")
+         "applications-after.json", "settings-before.json", "settings-after.json", "samples.csv", "steps.csv", "baseline.csv", "workloads.csv", "one-time.csv", "result.json", "result.md", "tables.md", "SHA256SUMS", "ci")
 
 
 def parse(argv):
@@ -119,11 +119,12 @@ def parent(a):
 def evidence(a, evid, sh):
     drv = DRIVERS[a.treatment](None, REPO, os.path.abspath(a.push_repo) if a.push_repo else "")
     ctx = Ctx(sh, Clock(), a.treatment, a.scenario, evid, "", REPO, a.push_repo, "tables")
-    t = drv.tables(ctx, evid)
-    sys.stdout.write(t.out)
-    if t.rc != 0:
-        print(t.err, file=sys.stderr)
-        return 1
+    if a.scenario not in scenarios.NO_EVENTS:
+        t = drv.tables(ctx, evid)
+        sys.stdout.write(t.out)
+        if t.rc != 0:
+            print(t.err, file=sys.stderr)
+            return 1
     r = sh.run([sys.executable, os.path.join(HERE, "cell_tables.py"), "run", evid])
     sys.stdout.write(r.out)
     if r.rc != 0:

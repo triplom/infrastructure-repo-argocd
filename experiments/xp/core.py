@@ -38,8 +38,8 @@ class Sh:
     def __init__(self, env=None):
         self.env = env
 
-    def run(self, args, cwd=None, env=None, timeout=None, stdin=None):
-        e = dict(self.env if self.env is not None else os.environ)
+    def run(self, args, cwd=None, env=None, timeout=None, stdin=None, clean=False):
+        e = {} if clean else dict(self.env if self.env is not None else os.environ)  # clean: `env` is the whole environment
         if env:
             e.update(env)
         try:

@@ -25,15 +25,17 @@ tree it started with. The stimulus is the workflow, never the script it runs. Th
 
 The stages (`preflight`, `start`, `record_state`, `observe_start`, `bring_up_prepared`, `finish`) are the only place the scenarios get their environment from.
 """
+import csv
 import functools
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 
-from xp import observe, results, sampler, synthetic
-from xp.core import DEFAULT_ENV, E, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
+from xp import bootstrap, observe, results, sampler, synthetic
+from xp.core import DEFAULT_ENV, E, REPO, NoManualCorrection, Refused, clean_tree, host_quiet, real_kube_sha, wait_until
 
 NAME = "incremental-change"
 ROLLBACK = "rollback"
@@ -42,6 +44,9 @@ BAD_IMAGE = "bad-image"
 INVALID_MANIFEST = "invalid-manifest"
 API_OUTAGE = "api-outage"
 PROMOTION = "promotion"
+BOOTSTRAP = "bootstrap"
+NO_EVENTS = (BOOTSTRAP,)  # a bootstrap is not the delivery of a change: it has steps and samples, no chain of events (spec 013f, f4)
+BASELINE_LIMIT = 600
 SCALE_SYNTHETIC = {"scale-3": 0, "scale-5": 2, "scale-10": 7}
 SCALE_READY_LIMIT = 900
 DRIFT_KINDS = ("scale", "edit", "delete")
@@ -1034,6 +1039,123 @@ def abort(ctx, drv, work, gh):
     return 0
 
 
-SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}
+# -- bootstrap (spec 013f)
+def node_image_cached(ctx):
+    """'yes' when Docker already holds the pinned node image of kind (the one image a bootstrap does not have to pull), else 'no'."""
+    with open(os.path.join(REPO, "versions.env")) as f:
+        image = next(line.partition("=")[2].strip() for line in f if line.startswith("KIND_NODE_IMAGE="))
+    return "yes" if ctx.sh.run(["docker", "image", "inspect", image], timeout=60).rc == 0 else "no"
+
+
+def empty_host(ctx, drv, work):
+    """Nothing listens where the cluster will, the learning cluster is stopped, and the run has a fresh directory and an empty HOME of its own. Returns the HOME."""
+    ctx.step("1. the host is empty for this run: the ports of the cluster are free, the learning cluster is stopped, a fresh directory for the clone and an empty HOME")
+    drv.bootstrap_preflight(ctx)
+    ctx.check("no container of the learning cluster `girus` is running", lambda: "girus" not in ctx.sh.run(["docker", "ps", "--format", "{{.Names}}"], timeout=60).out)
+    busy = [p for p in bootstrap.PORTS if bootstrap.port_busy(p)]
+    ctx.check(f"nothing listens on the ports the cluster publishes on the loopback ({', '.join(map(str, bootstrap.PORTS))}; busy: {', '.join(map(str, busy)) or 'none'})", not busy)
+    fresh, home = os.path.join(ctx.work, "fresh"), os.path.join(ctx.work, "home")
+    for d in (fresh, home):
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+    bootstrap.seed_home(home)
+    work.dir = os.path.join(fresh, drv.github_repo.rsplit("/", 1)[1])
+    ctx.kube_dir = bootstrap.clone_kube_dir(work.dir)
+    ctx.kubeconfig = os.path.join(ctx.kube_dir, f"{ctx.cluster}.kubeconfig")
+    if ctx.failed:
+        raise Refused("the host is not empty: nothing was changed")
+    return home
+
+
+def documented_in(path, treatment):
+    if not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        return bootstrap.documented(f.read(), treatment)
+
+
+def bootstrap_scenario(ctx, drv, work, gh):
+    """The scenario `bootstrap` (spec 013f): from a fresh clone, the documented commands of the treatment, timed, until the baseline holds. A person runs every command: the class of a run that
+    reaches the baseline is needs-action."""
+    kube_before = preflight(ctx, drv, work)
+    home = empty_host(ctx, drv, work)
+    runs = []
+    steps = drv.bootstrap_steps(ctx, work, home, runs)
+    cached = node_image_cached(ctx)
+    if drv.one_time:
+        with open(ctx.path("one-time.csv"), "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["command", "when"])
+            w.writerows(drv.one_time)
+
+    ctx.step("2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run")
+    t0 = ctx.clock.now()
+    rows = bootstrap.run_steps(ctx, steps[:1], t0, number=1)
+    ctx.check(f"`{steps[0].command}` exits 0", rows[0]["exit_code"] == 0)
+    if ctx.failed:
+        raise Refused("the repository could not be cloned")
+    clone_sha = work.head()
+    ctx.save(BASE_SHA=clone_sha)
+    ctx.check("docs/bootstrap.md of the cloned commit names exactly the commands that are run, in order",
+              documented_in(os.path.join(work.dir, "docs", "bootstrap.md"), ctx.treatment) == [s.command for s in steps])
+    ctx.check("the fresh clone holds no tool yet", not os.path.exists(os.path.join(work.dir, ".tools", "bin")))
+    if ctx.failed:
+        raise Refused("the clone does not document what would be run")
+
+    sampler_ = bootstrap.Sampler(ctx, drv.apps, t0)
+    sampler_.start()
+    try:
+        rows += bootstrap.run_steps(ctx, steps[1:], t0, number=2)
+    finally:
+        sampler_.stop()
+    for r in rows[1:]:
+        ctx.check(f"`{r['command']}` exits 0 ({r['seconds']} s)", r["exit_code"] == 0)
+    ran_all = len(rows) == len(steps) and all(r["exit_code"] == 0 for r in rows)
+
+    ctx.step("3. the baseline: every condition, after the last command")
+    if ran_all:
+        held = wait_until(ctx.clock, BASELINE_LIMIT, lambda: all(sampler_.take().values()), bootstrap.SAMPLE_INTERVAL)
+    else:
+        sampler_.take()
+        held = False
+    ctx.check(f"every condition of the baseline holds after the last command, within {BASELINE_LIMIT} s ({', '.join(bootstrap.CONDITIONS)})", held)
+    ttb = bootstrap.time_to_baseline(sampler_.rows) if held else None
+    if len(rows) > 1:
+        tools = [t for t in ("kind", "kubectl", "kustomize") if not os.path.isfile(os.path.join(work.dir, ".tools", "bin", t))]
+        ctx.check(f"kind, kubectl and kustomize are in the .tools/bin of the clone, installed by its command (missing: {', '.join(tools) or 'none'})", not tools)
+    ctx.check("main has no new commit: the bootstrap committed nothing", lambda: work.origin_main() == clone_sha)
+
+    ctx.check("the kubeconfig seeded in the empty HOME is unchanged: no command wrote the default one", lambda: bootstrap.seeded_unchanged(home))
+    if held:
+        def listed():
+            found = bootstrap.workloads(ctx)
+            with open(ctx.path("workloads.csv"), "w", newline="") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["namespace", "kind", "name", "images", "desired", "ready"])
+                w.writerows(found)
+            return found
+
+        ctx.check("the workloads of the cluster are listed with their images", listed)
+        ctx.check("the Grafana admin password of the cluster is in no file of the evidence or of the run's directory", lambda: bootstrap.password_absent(ctx, (ctx.evid, ctx.work)))
+    for name, workflow, run_id, conclusion in runs:
+        job, images = drv.bootstrap_job(ctx, name)
+        ctx.check(f"the CI evidence of the run of {workflow} is collected", lambda: collect_ci(ctx, drv, gh, run_id, f"run-{name}", images=images, job=job))
+        if images and conclusion == "success":
+            ctx.check(f"{workflow} built nothing: every image is reused", lambda: all(i["state"] == "reused" for i in all_images(ctx, f"run-{name}")))
+    ctx.host_row("after")
+
+    with open(ctx.path("state.csv"), "w") as f:
+        f.write("what,value\n")
+        for what, value in (("treatment", ctx.treatment), ("variant", getattr(drv, "variant", "") or ""), ("clone_commit", clone_sha), ("node_image_cached", cached),
+                            ("time_to_baseline_s", "" if ttb is None else ttb), ("steps_total_s", round(rows[-1]["start_s"] + rows[-1]["seconds"], 1))):
+            f.write(f"{what},{value}\n")
+    result = results.make(ctx.run_id, BOOTSTRAP, ctx.treatment, "success" if ran_all else "failure", held, False, None,
+                          [{"action": r["command"], "ts": r["start_utc"]} for r in rows], 0, 0)
+    results.write(ctx.path("result.json"), result)
+    ctx.out(f"result: {result['class']}; time to the baseline: {'not reached' if ttb is None else f'{ttb} s'}")
+    return finish(ctx, drv, kube_before, n=4)
+
+
+SCENARIOS = {BOOTSTRAP: (bootstrap_scenario, abort), NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}
 SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})
 SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort) for k in DRIFT_KINDS})

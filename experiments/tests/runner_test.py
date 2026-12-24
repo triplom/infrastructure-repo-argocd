@@ -2182,8 +2182,8 @@ class XpScenarioTests(unittest.TestCase):
         return [r["event"] for r in self.events(ctx)]
 
     # -- the registry of the scenarios
-    def test_every_scenario_of_013a_to_013e_is_registered_with_its_abort(self):
-        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "promotion", "rollback",
+    def test_every_scenario_of_013a_to_013f_is_registered_with_its_abort(self):
+        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "bootstrap", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "promotion", "rollback",
                                                        "scale-10", "scale-3", "scale-5"])
         for run_fn, abort_fn in scenarios.SCENARIOS.values():
             self.assertTrue(callable(run_fn) and callable(abort_fn))
@@ -5138,6 +5138,7 @@ class BootWorld:
         self.tmp, self.treatment = tmp, treatment
         self.cluster, self.gh = BootCluster(), BootGh()
         self.doc, self.failing, self.containers, self.head_after = boot_doc(treatment), "", "", BOOT_SHA
+        self.clone_has_tools, self.images, self.leak, self.writes_default = False, "reused", False, False
         self.sh = FakeSh([self.route, self.cluster.route])
         self.ctx = make_ctx(tmp, sh=self.sh, treatment=treatment, scenario="bootstrap", push_repo=os.path.join(tmp, "push"))
         url = drivers.DRIVERS[treatment].github_repo
@@ -5150,6 +5151,8 @@ class BootWorld:
         if args[0] == "git" and "clone" in args:
             os.makedirs(os.path.join(clone, ".git"), exist_ok=True)
             write(os.path.join(clone, "docs", "bootstrap.md"), self.doc)
+            if self.clone_has_tools:
+                write(os.path.join(clone, ".tools", "bin", "kind"), "#!/bin/sh\n")
             return Out(0, "", "")
         if args[0] == "git" and "rev-parse" in args:
             return Out(0, (self.head_after if "origin/main" in args else BOOT_SHA) + "\n", "")
@@ -5157,6 +5160,10 @@ class BootWorld:
             command = args[2]
             if self.failing and self.failing in command:
                 return Out(1, "", "boom")
+            if self.writes_default and "bootstrap.sh" in command:
+                write(os.path.join(env["HOME"], ".kube", "config"), "written by a command\n")
+            if self.leak and "root.sh" in command:
+                return Out(0, f"the password is {self.cluster.password}\n", "")
             if "publish-kubeconfigs.sh" in command:
                 write(os.path.join(self.tmp, "published", "dev-cluster.kubeconfig"), "x\n")
             if "git clone" in command:
@@ -5175,7 +5182,7 @@ class BootWorld:
         if args[0].endswith("collect-ci-run.sh"):
             _, _, run_id, label, out_dir = args[:5]
             write(os.path.join(out_dir, label, "job.log"), "log\n")
-            write(os.path.join(out_dir, label, "images.json"), json.dumps([{"name": "app1", "state": "reused"}]))
+            write(os.path.join(out_dir, label, "images.json"), json.dumps([{"name": "app1", "state": self.images}]))
             return Out(0, "", "")
         return None
 
@@ -5454,6 +5461,30 @@ class BootstrapScenarioTests(BootstrapTestCase):
         self.assertEqual((result["reported"], result["reached"], result["class"]), ("success", False, "false-success"))
         self.assertIn("time_to_baseline_s,\n", cat(world.ctx.path("state.csv")))
         self.assertGreater(len(read_csv_rows(world.ctx.path("baseline.csv"))), 30)
+
+    def test_each_thing_that_would_make_the_run_say_too_much_ends_it_red(self):
+        for treatment, attribute, value, expected in (("pull-polling", "leak", True, "password"), ("pull-polling", "writes_default", True, "seeded"), ("push", "images", "built", "reused")):
+            with self.subTest(attribute):
+                world = BootWorld(tempfile.mkdtemp(dir=self.tmp), treatment)
+                setattr(world, attribute, value)
+                self.assertEqual(world.run(), 1)
+                self.assertEqual([c for c in world.failed_checks() if expected not in c], [])
+                self.assertTrue(world.failed_checks())
+
+    def test_a_clone_that_already_holds_tools_is_not_an_empty_host(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.clone_has_tools = True
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [PULL_COMMANDS[0]])
+
+    def test_a_platform_workflow_of_push_that_is_running_refuses_the_run(self):
+        world = BootWorld(self.tmp, "push")
+        world.gh.workflows_idle = lambda workflow, name_re: (True, "monitoring" not in workflow)
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [])
+        self.assertIn("deploy-monitoring.yaml", " ".join(world.failed_checks()))
 
     def test_a_commit_that_appears_on_main_during_the_run_is_noticed(self):
         world = BootWorld(self.tmp, "pull-polling")
@@ -6016,6 +6047,67 @@ DEFECTS = [
     ('a promotion with the wrong number of manual actions is tabulated', 'cell_tables.py', '        if len(res["manual_actions"]) != PROMOTION_ACTIONS[t]:', '        if False:'),
     ('a promotion without its total is tabulated', 'cell_tables.py', '        if "manual_action->all_ready" not in intervals(os.path.join(cell, "intervals.csv")):', '        if False:'),
     ('a directory without a cell is tabulated', 'cell_tables.py', '    if not cells:\n        raise SystemExit(f"no promotion cell', '    if False:\n        raise SystemExit(f"no promotion cell'),
+    # spec 013f: the bootstrap
+    ('the commands of a document keep its comments', 'bootstrap.py', 'not line.startswith(("#", "cd "))', 'not line.startswith("cd ")'),
+    ('the commands of a document keep the cd line', 'bootstrap.py', 'not line.startswith(("#", "cd "))', 'not line.startswith("#")'),
+    ('a command of the bootstrap keeps the environment of the runner', 'bootstrap.py', 'timeout=timeout, clean=True)', 'timeout=timeout)'),
+    ('a command of the bootstrap sees the tools of the host', 'bootstrap.py', 'SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"', 'SYSTEM_PATH = "/usr/local/bin:/usr/bin:/bin"'),
+    ('every command of the bootstrap gets the GitHub token', 'bootstrap.py', 'if credential == "gh" else ""', 'if credential != "x" else ""'),
+    ('a failing command of the bootstrap does not stop the rest', 'bootstrap.py', '        if rc != 0:\n            break\n    return rows', '    return rows'),
+    ('the steps are not timed from the first command', 'bootstrap.py', 'round(start - t0, 1), seconds, rc]', '0.0, seconds, rc]'),
+    ('a dispatch succeeds whatever its run concluded', 'bootstrap.py', 'return 0 if conclusion == "success" else 1', 'return 0'),
+    ('a node that is not Ready meets the baseline', 'bootstrap.py', 'return items and all(_is(n, "Ready") for n in items)', 'return items'),
+    ('a workload that is not ready meets the baseline', 'bootstrap.py', 'or ready != want:', 'or ready > want:'),
+    ('a Deployment that is not updated meets the baseline', 'bootstrap.py', 'return item["kind"] != "Deployment" or status.get("updatedReplicas", 0) == want', 'return True'),
+    ('a DaemonSet that wants no pod meets the baseline', 'bootstrap.py', 'return want > 0\n    return item', 'return True\n    return item'),
+    ('a workload the controller has not seen meets the baseline', 'bootstrap.py', 'status.get("observedGeneration", 0) < item["metadata"].get("generation", 0) or ', ''),
+    ('an application without a Deployment meets the baseline', 'bootstrap.py', 'set(namespaces.values()) <= deployed and ', ''),
+    ('a Gateway that is not Programmed meets the baseline', 'bootstrap.py', '_is(ctx.kubectl_json("-n", "traefik", "get", "gateway", "gitops-gateway"), "Programmed")', 'True'),
+    ('a cluster without a certificate meets the baseline', 'bootstrap.py', 'and certificates and all', 'and all'),
+    ('a cluster without an issuer meets the baseline', 'bootstrap.py', 'and issuers and all', 'and all'),
+    ('a route whose references are not resolved meets the baseline', 'bootstrap.py', '_is({"status": p}, "Accepted") and _is({"status": p}, "ResolvedRefs")', '_is({"status": p}, "Accepted")'),
+    ('the route of the monitoring is not needed', 'bootstrap.py', 'set(namespaces.values()) | {"monitoring"} <=', 'set(namespaces.values()) <='),
+    ('any HTTP status is healthy', 'bootstrap.py', 'code.strip() != "200" or ', ''),
+    ('any body is healthy', 'bootstrap.py', ' or "ok" not in body', ''),
+    ('fewer scraped targets than replicas meet the baseline', 'bootstrap.py', 'found[0]["value"][1])) == want', 'found[0]["value"][1])) <= want'),
+    ('kubectl top is not asked', 'bootstrap.py', 'return ctx.kubectl("top", "nodes").rc == 0', 'return True'),
+    ('a cluster that is not loopback is asked', 'bootstrap.py', '        loopback_kubeconfig(ctx.kubeconfig)\n', '        pass\n'),
+    ('the time to the baseline is the last sample that held', 'bootstrap.py', 'for r in rows if all(r[k] for k in CONDITIONS)', 'for r in reversed(rows) if all(r[k] for k in CONDITIONS)'),
+    ('one condition is enough for the baseline', 'bootstrap.py', 'if all(r[k] for k in CONDITIONS)), None)', 'if any(r[k] for k in CONDITIONS)), None)'),
+    ('the sampler looks once', 'bootstrap.py', '                if self.ended.wait(self.interval):\n                    return\n', '                return\n'),
+    ('the workloads are listed in the order of the server', 'bootstrap.py', 'return sorted((i["metadata"]["namespace"]', 'return list((i["metadata"]["namespace"]'),
+    ('without the Secret the password counts as absent', 'bootstrap.py', '    if not password:\n        return False\n', '    if not password:\n        return True\n'),
+    ('the password is searched in the top directory only', 'bootstrap.py', 'inner[:] = [d for d in inner if d not in (".git", ".tools")]', 'inner[:] = []'),
+    ('a busy port is free', 'bootstrap.py', 'port)) == 0', 'port)) != 0'),
+    ('the clone keeps the tools of the host', 'drivers.py', '"scripts/ci/install-tools.sh smoke"', '"scripts/ci/install-tools.sh all"'),
+    ('the cluster of the bootstrap is re-created by force', 'drivers.py', 'f"kind/setup-kind.sh {ctx.env}"', 'f"kind/setup-kind.sh --force {ctx.env}"'),
+    ('the root application of the bootstrap follows another revision', 'drivers.py', 'argocd/root.sh --revision main', 'argocd/root.sh --revision HEAD'),
+    ('the webhook command asks for no login', 'drivers.py', ', credential="gh", timeout=1500)', ', timeout=1500)'),
+    ('push installs no monitoring', 'drivers.py', '("platform", "deploy-infrastructure.yaml"), ("monitoring", "deploy-monitoring.yaml"))', '("platform", "deploy-infrastructure.yaml"),)'),
+    ('a platform workflow that is running is ignored', 'drivers.py', 'ctx.check(f"the workflow {workflow} is active on main and none of its runs is in progress or queued", active and idle)', 'pass'),
+    ('the learning cluster may run', 'scenarios.py', '"girus" not in ctx.sh.run(', '"absent-cluster" not in ctx.sh.run('),
+    ('a busy port is accepted', 'scenarios.py', 'or \'none\'})", not busy)', 'or \'none\'})", True)'),
+    ('any document of the clone is accepted', 'scenarios.py', '== [s.command for s in steps])', 'is not None)'),
+    ('a clone with tools is accepted', 'scenarios.py', 'not os.path.exists(os.path.join(work.dir, ".tools", "bin")))', 'True)'),
+    ('the baseline is not waited for', 'scenarios.py', 'held = wait_until(ctx.clock, BASELINE_LIMIT, lambda: all(sampler_.take().values()), bootstrap.SAMPLE_INTERVAL)', 'held = all(sampler_.take().values())'),
+    ('a run whose command failed reaches the baseline', 'scenarios.py', '        sampler_.take()\n        held = False\n', '        sampler_.take()\n        held = True\n'),
+    ('a commit on main is not noticed', 'scenarios.py', 'work.origin_main() == clone_sha', 'clone_sha == clone_sha'),
+    ('a run whose command failed reports success', 'scenarios.py', '"success" if ran_all else "failure", held', '"success", held'),
+    ('the commands of a bootstrap are not manual actions', 'scenarios.py', '[{"action": r["command"], "ts": r["start_utc"]} for r in rows], 0, 0)', '[], 0, 0)'),
+    ('images built by the apps run are accepted', 'scenarios.py', 'all(i["state"] == "reused" for i in all_images(ctx, f"run-{name}"))', 'True'),
+    ('the Grafana password is not searched for', 'scenarios.py', 'lambda: bootstrap.password_absent(ctx, (ctx.evid, ctx.work)))', 'lambda: True)'),
+    ('a command that writes the default kubeconfig is not noticed', 'scenarios.py', 'lambda: bootstrap.seeded_unchanged(home))', 'lambda: True)'),
+    ('the cluster of the clone is not the one observed', 'scenarios.py', 'ctx.kube_dir = bootstrap.clone_kube_dir(work.dir)', 'ctx.kube_dir = ctx.kube_dir'),
+    ('the event tables are asked of a bootstrap', 'run.py', 'if a.scenario not in scenarios.NO_EVENTS:', 'if True:'),
+    ('the steps of an earlier bootstrap are kept', 'run.py', '"steps.csv", "baseline.csv", ', ''),
+    ('a clean command keeps the environment of the runner', 'core.py', 'e = {} if clean else dict(', 'e = dict('),
+    ('the workloads of argocd are compared', 'cell_tables.py', 'if r["namespace"] != "argocd"}', '}'),
+    ('a workload that a treatment lacks is not listed as absent', 'cell_tables.py', 'deployed[t].get(key, "absent")', 'deployed[t].get(key, deployed[present[0]].get(key, "absent"))'),
+    ('two different images are not a difference', 'cell_tables.py', 'if len(set(images)) > 1:', 'if len(set(images)) > 2:'),
+    ('every command needs a GitHub login', 'cell_tables.py', 'sum(r["credential"] != "none" for r in steps[t].values())', 'len(steps[t])'),
+    ('the table shows the last time a condition held', 'cell_tables.py', 'for r in samples[t] if r[c] == "1"', 'for r in reversed(samples[t]) if r[c] == "1"'),
+    ('a baseline that was never reached shows a time', 'cell_tables.py', 'or "not reached"', 'or "0"'),
+    ('the steps of the table are in another order', 'cell_tables.py', 'BOOT_STEPS = ("clone", "install-tools", "cluster", "publish", "argocd", "root",', 'BOOT_STEPS = ("root", "clone", "install-tools", "cluster", "publish", "argocd",'),
 ]
 
 
