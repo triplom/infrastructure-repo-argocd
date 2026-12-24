@@ -7617,6 +7617,198 @@ class PromotionTableTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "tables.md")))
 
 
+MATRIX_DATA = {"schema": 1, "parameters": {}, "scenarios": [
+    {"ids": ["alpha"], "sub_spec": "013x", "stimulus": "s", "push": "push text of today", "pull": "pull text of today", "recorded": "r", "not_run": ["pull-webhook"], "not_run_reason": "why"},
+    {"ids": ["beta-1", "beta-2"], "sub_spec": "013y", "stimulus": "s", "push": "bp", "pull": "bq", "recorded": "r", "not_run": ["pull-polling", "pull-webhook"], "not_run_reason": "why"},
+]}
+MATRIX_CELLS = [("alpha", "push"), ("alpha", "pull-polling"), ("beta-1", "push"), ("beta-2", "push")]
+
+
+class MatrixResults(unittest.TestCase):
+    """validation/matrix.md (013f): generated from the committed results, the expectations of before the runs and the hand-written judgements; it refuses to say anything about a gap."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        write(os.path.join(self.tmp, "experiments", "matrix.json"), json.dumps(MATRIX_DATA))
+        self.expected = {"alpha": {"push": "push text of before", "pull": "pull text of before"}, "beta-1": {"push": "bp", "pull": "bq"}, "beta-2": {"push": "bp", "pull": "bq"}}
+        self.judgements = [{"scenario": s, "treatment": t, "judgement": "agrees", "reason": f"as written for {s} in {t}"} for s, t in MATRIX_CELLS]
+        self.dirs = {cell: self.result(*cell) for cell in MATRIX_CELLS}
+        self.files()
+
+    def files(self):
+        write(os.path.join(self.tmp, "validation", "expected.json"), json.dumps({"source": {"commit": "c" * 40, "file": "docs/validation-matrix.md"}, "expected": self.expected}))
+        write(os.path.join(self.tmp, "validation", "findings.json"), json.dumps({"schema": 1, "judgements": self.judgements}))
+
+    def result(self, scenario, treatment, where="013x-one", commit="a" * 40, dirty=False, other_dirty=False, **fields):
+        d = os.path.join(self.tmp, "specs", where, "evidence", "real", scenario, treatment)
+        record = {"schema": 1, "scenario": scenario, "treatment": treatment, "class": "converged", "reported": "success", "reached": True, "unchanged": False, "service_kept": True, "manual_actions": []}
+        record.update(fields)
+        write(os.path.join(d, "result.json"), json.dumps(record))
+        env = {"git": {"commit": commit, "tracked_files_modified": dirty}}
+        if treatment == "push":
+            env["git_other_repository"] = {"commit": "b" * 40, "tracked_files_modified": other_dirty}
+        write(os.path.join(d, "env-manifest.json"), json.dumps(env))
+        return d
+
+    def md(self):
+        return matrix_tables.results_markdown(self.tmp)
+
+    def refused(self):
+        with self.assertRaises(ValueError) as e:
+            self.md()
+        return str(e.exception)
+
+    def row(self, *words):
+        found = [line for line in self.md().splitlines() if line.startswith("|") and all(w in line for w in words)]
+        self.assertTrue(found, words)
+        return [c.strip() for c in found[0].strip("|").split(" | ")]
+
+    def test_the_cells_are_every_scenario_in_every_treatment_that_is_run(self):
+        self.assertEqual(matrix_tables.cells(MATRIX_DATA), MATRIX_CELLS)
+
+    def test_the_summary_says_the_class_and_the_judgement_and_what_is_not_run(self):
+        summary = self.md().split("## Summary", 1)[1].split("## ", 1)[0]
+        self.assertIn("| `alpha` | converged, agrees | converged, agrees | not run |", summary)
+        self.assertIn("| `beta-2` | converged, agrees | not run | not run |", summary)
+
+    def test_a_row_carries_what_the_result_files_say_and_where_it_ran(self):
+        self.result("alpha", "push", **{"class": "needs-action", "reported": "failure", "reached": False, "unchanged": True, "service_kept": None, "manual_actions": [{"action": "dispatch x", "ts": "t"}]})
+        observed = self.md().split("## Observed", 1)[1].split("## ", 1)[0]
+        cells = [c.strip() for c in next(line for line in observed.splitlines() if "`alpha` | push |" in line).strip("|").split(" | ")]
+        self.assertEqual(cells, ["`alpha`", "push", "needs-action", "failure", "no", "yes", "-", "no", "1: dispatch x",
+                                 "[013x-one/evidence/real/alpha/push](../specs/013x-one/evidence/real/alpha/push)", "`aaaaaaa`", "`bbbbbbb`"])
+        self.assertEqual(self.row("`alpha` | pull-polling |", "013x-one")[-1], "-")
+
+    def test_a_success_reported_for_a_state_that_was_not_reached_is_flagged(self):
+        self.result("alpha", "push", reached=False)
+        self.assertEqual(self.row("`alpha` | push |", "013x-one")[7], "yes")
+
+    def test_many_manual_actions_are_counted_and_not_listed(self):
+        self.result("alpha", "push", manual_actions=[{"action": f"command {i}", "ts": "t"} for i in range(4)])
+        self.assertEqual(self.row("`alpha` | push |", "013x-one")[8], "4")
+
+    def test_the_expectation_shown_is_the_one_written_before_the_runs(self):
+        text = self.md()
+        self.assertIn("push text of before", text)
+        self.assertIn("pull text of before", text)
+        self.assertNotIn("of today", text)
+        self.assertIn("ccccccc", text)
+        self.assertIn("as written for alpha in pull-polling", text)
+
+    def test_a_bar_in_a_text_does_not_break_a_table(self):
+        self.judgements[0]["reason"] = "a | b"
+        self.files()
+        self.assertIn("a \\| b", self.md())
+
+    def test_a_cell_without_a_result_is_named(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertIn("beta-2 push: no result", self.refused())
+
+    def test_a_cell_with_two_results_names_both(self):
+        self.result("alpha", "push", where="013z-two")
+        message = self.refused()
+        self.assertIn("alpha push: 2 results", message)
+        self.assertIn("013x-one", message)
+        self.assertIn("013z-two", message)
+
+    def test_a_result_of_a_cell_that_the_matrix_does_not_run_is_refused(self):
+        self.result("alpha", "pull-webhook")
+        self.result("gamma", "push")
+        message = self.refused()
+        self.assertIn("alpha pull-webhook: a result, but the matrix does not run this cell", message)
+        self.assertIn("gamma push: a result, but the matrix does not run this cell", message)
+
+    def test_each_cell_needs_exactly_one_judgement_of_a_known_word_with_a_reason(self):
+        for change, expected in (
+                (lambda j: j.pop(0), "alpha push: no judgement"),
+                (lambda j: j.append(dict(j[0])), "alpha push: 2 judgements"),
+                (lambda j: j.append(dict(j[0], scenario="gamma")), "gamma push: a judgement, but the matrix does not run this cell"),
+                (lambda j: j[0].update(judgement="mostly"), "alpha push: the judgement is not one of agrees, partly, differs"),
+                (lambda j: j[0].update(reason="  "), "alpha push: the judgement has no reason")):
+            with self.subTest(expected):
+                keep = json.loads(json.dumps(self.judgements))
+                change(self.judgements)
+                self.files()
+                self.assertIn(expected, self.refused())
+                self.judgements = keep
+
+    def test_a_result_from_a_tree_with_modified_tracked_files_is_refused(self):
+        for kwargs in ({"dirty": True}, {"other_dirty": True}, {"dirty": None}):
+            with self.subTest(str(kwargs)):
+                self.result("alpha", "push", **kwargs)
+                self.assertIn("alpha push: not from a clean committed tree", self.refused())
+
+    def test_a_scenario_without_an_expectation_of_before_is_refused(self):
+        del self.expected["beta-2"]
+        self.files()
+        self.assertIn("beta-2: no expectation", self.refused())
+
+    def test_every_problem_is_listed_at_once(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.judgements.pop(0)
+        self.files()
+        message = self.refused()
+        self.assertIn("beta-2 push: no result", message)
+        self.assertIn("alpha push: no judgement", message)
+
+    def main(self, *argv):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = matrix_tables.main(list(argv), root=self.tmp)
+        return code, err.getvalue()
+
+    def test_write_then_check_and_a_hand_edit_is_noticed(self):
+        path = os.path.join(self.tmp, "validation", "matrix.md")
+        self.assertEqual(self.main("--results", "--write"), (0, ""))
+        self.assertEqual(cat(path), self.md())
+        self.assertEqual(self.main("--results", "--check"), (0, ""))
+        write(path, cat(path).replace("agrees", "differs", 1))
+        code, err = self.main("--results", "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("matrix.md", err)
+
+    def test_write_with_a_problem_writes_nothing_and_says_why(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        code, err = self.main("--results", "--write")
+        self.assertEqual(code, 1)
+        self.assertIn("beta-2 push: no result", err)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "validation", "matrix.md")))
+
+    def test_the_gate_asks_for_the_document_as_soon_as_every_cell_has_a_result(self):
+        path = os.path.join(self.tmp, "validation", "matrix.md")
+        self.assertIn("is not there", " ".join(matrix_tables.gate_problems(self.tmp)))
+        write(path, self.md())
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), [])
+        write(path, self.md() + "by hand\n")
+        self.assertIn("differs from what is generated", " ".join(matrix_tables.gate_problems(self.tmp)))
+
+    def test_the_gate_waits_for_missing_cells_but_judges_what_is_there(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), [])
+        self.judgements.pop(0)
+        self.files()
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), ["alpha push: no judgement"])
+
+    def test_the_gate_refuses_a_document_that_outlived_a_result(self):
+        write(os.path.join(self.tmp, "validation", "matrix.md"), self.md())
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertIn("beta-2 push: no result", " ".join(matrix_tables.gate_problems(self.tmp)))
+
+    def test_the_expectations_are_read_from_the_table_of_the_design(self):
+        doc = "\n".join(["| Scenario | Sub-spec | Stimulus | push (expected, source) | pull (expected, source) | Recorded |", "|---|---|---|---|---|---|",
+                         "| `alpha` | 013a | s | pushed (`docs/cd.md`) | pulled | r |", "| `beta-1`, `beta-2` | 013b | s | bp | bq | r |", "| `converged` | a class |"])
+        self.assertEqual(matrix_tables.expectations_from(doc), {"alpha": {"push": "pushed (`docs/cd.md`)", "pull": "pulled"}, "beta-1": {"push": "bp", "pull": "bq"}, "beta-2": {"push": "bp", "pull": "bq"}})
+
+    def test_the_committed_expectations_are_those_of_the_design_before_the_first_run(self):
+        committed = read_json(os.path.join(SRC_ROOT, "validation", "expected.json"))
+        self.assertTrue(committed["source"]["commit"].startswith("35dd48f"))
+        design = subprocess.run(["git", "-C", SRC_ROOT, "show", f"{committed['source']['commit']}:{committed['source']['file']}"], capture_output=True, text=True)
+        if design.returncode != 0:
+            self.skipTest("the history of the repository is not here (a shallow clone)")
+        self.assertEqual(committed["expected"], matrix_tables.expectations_from(design.stdout))
+
+
 def code_copy(d):
     """A copy of the code under test in `d` (the tests are not copied): the tests run against it with XP_ROOT."""
     shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
