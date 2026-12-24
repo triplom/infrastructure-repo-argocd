@@ -52,7 +52,6 @@ make help
 | `make setup-ingress` | Install ingress controller |
 | `make setup-cert-manager` | Install cert-manager |
 | `make setup-monitoring` | Install monitoring stack |
-| `make setup-registry` | Configure GitHub Container Registry access |
 
 ### Application Commands
 
@@ -90,15 +89,6 @@ make get-argocd-password
 
 # Access ArgoCD UI (in a separate terminal)
 make port-forward-argocd
-```
-
-### Container Registry Setup
-
-To configure access to the GitHub Container Registry:
-
-```bash
-# Provide your GitHub Personal Access Token
-GITHUB_PAT=your_github_token make setup-registry
 ```
 
 ## Development Workflow
@@ -167,15 +157,6 @@ make port-forward-grafana
 ```
 
 ## Troubleshooting
-
-### Container Registry Access Issues
-
-If you encounter authentication errors with the GitHub Container Registry:
-
-```bash
-# Ensure your PAT has the required permissions
-GITHUB_PAT=your_updated_token make setup-registry
-```
 
 ### ArgoCD Connection Issues
 
