@@ -1,0 +1,7 @@
+n,step,command,credential,start_utc,end_utc,start_s,seconds,exit_code
+1,clone,git clone https://github.com/triplom/infrastructure-repo-argocd.git,none,2026-12-24T17:37:51.212Z,2026-12-24T17:37:55.111Z,0.0,3.9,0
+2,install-tools,scripts/ci/install-tools.sh smoke,none,2026-12-24T17:37:55.114Z,2026-12-24T17:38:00.898Z,3.9,5.8,0
+3,cluster,kind/setup-kind.sh dev,none,2026-12-24T17:38:00.899Z,2026-12-24T17:38:44.778Z,9.7,43.9,0
+4,argocd,argocd/bootstrap.sh dev,none,2026-12-24T17:38:44.778Z,2026-12-24T17:39:28.682Z,53.6,43.9,0
+5,root,argocd/root.sh --revision main dev,none,2026-12-24T17:39:28.682Z,2026-12-24T17:44:53.717Z,97.5,325.0,0
+6,webhook,DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook dev,gh,2026-12-24T17:44:53.717Z,2026-12-24T17:45:30.374Z,422.5,36.7,0

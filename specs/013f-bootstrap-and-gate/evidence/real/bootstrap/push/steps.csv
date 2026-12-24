@@ -1,0 +1,8 @@
+n,step,command,credential,start_utc,end_utc,start_s,seconds,exit_code
+1,clone,git clone https://github.com/triplom/infrastructure-repo.git,none,2026-12-24T17:46:45.778Z,2026-12-24T17:46:47.714Z,0.0,1.9,0
+2,install-tools,scripts/ci/install-tools.sh smoke,none,2026-12-24T17:46:47.716Z,2026-12-24T17:46:53.075Z,1.9,5.4,0
+3,cluster,kind/setup-kind.sh dev,none,2026-12-24T17:46:53.075Z,2026-12-24T17:47:31.395Z,7.3,38.3,0
+4,publish,runner/publish-kubeconfigs.sh dev,none,2026-12-24T17:47:31.396Z,2026-12-24T17:47:31.409Z,45.6,0.0,0
+5,platform,gh workflow run deploy-infrastructure.yaml --ref main,gh,2026-12-24T17:47:31.409Z,2026-12-24T17:48:51.342Z,45.6,79.9,0
+6,monitoring,gh workflow run deploy-monitoring.yaml --ref main,gh,2026-12-24T17:48:51.342Z,2026-12-24T17:51:19.354Z,125.6,148.0,0
+7,apps,gh workflow run deploy-apps.yaml --ref main,gh,2026-12-24T17:51:19.354Z,2026-12-24T17:54:29.361Z,273.6,190.0,0
