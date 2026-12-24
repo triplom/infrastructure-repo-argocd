@@ -1,0 +1,98 @@
+ok   versions.env pins the Gateway API version (v1.6.3)
+ok   the bundle URL is the standard-install.yaml of the pinned release
+ok   the bundle SHA-256 is a full digest
+ok   docs/versions.md names the pinned bundle
+ok   scripts/platform/gateway-api-crds.sh: set -euo pipefail
+ok   scripts/platform/gateway-api-crds.sh: no masked failure
+ok   scripts/platform/gateway-api-crds.sh: never switches the context
+ok   scripts/platform/gateway-api-crds.sh: server-side apply, checksum and bundle-version checks
+ok   scripts/platform/gateway-api-crds.sh is executable
+ok   no application file is an Ingress or mentions cert-manager or an ingress class
+ok   apps/app1/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/dev: hostname app1-dev.gitops.local
+ok   apps/app1/overlays/dev: one rule, one backend app1:80
+ok   apps/app1/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/app1/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/qa: hostname app1-qa.gitops.local
+ok   apps/app1/overlays/qa: one rule, one backend app1:80
+ok   apps/app1/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/app1/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/prod: hostname app1.gitops.local
+ok   apps/app1/overlays/prod: one rule, one backend app1:80
+ok   apps/app1/overlays/prod: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/dev: hostname app2-dev.gitops.local
+ok   apps/app2/overlays/dev: one rule, one backend app2:80
+ok   apps/app2/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/qa: hostname app2-qa.gitops.local
+ok   apps/app2/overlays/qa: one rule, one backend app2:80
+ok   apps/app2/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/prod: hostname app2.gitops.local
+ok   apps/app2/overlays/prod: one rule, one backend app2:80
+ok   apps/app2/overlays/prod: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/dev: hostname php-web-app-dev.gitops.local
+ok   apps/php-web-app/overlays/dev: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/qa: hostname php-web-app-qa.gitops.local
+ok   apps/php-web-app/overlays/qa: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/prod: hostname php-web-app.gitops.local
+ok   apps/php-web-app/overlays/prod: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/prod: no annotations, labels or namespace on the route
+ok   apps/app1: the Service carries the labels its ServiceMonitor selects
+ok   apps/app1: the ServiceMonitor scrapes a named port of the Service (['http'])
+ok   apps/app2: the Service carries the labels its ServiceMonitor selects
+ok   apps/app2: the ServiceMonitor scrapes a named port of the Service (['http'])
+ok   docs/app-contract.md states the Gateway contract
+ok   scripts/parity-files.txt shares scripts/platform/
+ok   .github/workflows/quality-gates.yaml runs these checks and their self-tests
+platform static checks: all passed
+ok   a bundle with the pinned checksum and version is cached and its path printed (exit 0)
+ok   a second run uses the cache (the source is gone: no download) (exit 0)
+ok   a cached file that no longer matches the checksum is replaced by a fresh download (exit 0)
+ok   a download whose SHA-256 differs from the pin is refused and removed (exit 1)
+ok   a bundle of another version than the pin is refused and removed (checksum right, annotation wrong) (exit 1)
+ok   a download that fails is an error, not a silent skip (exit 1)
+ok   a versions file without the pins is a usage error (exit 2)
+ok   an unknown option is a usage error (exit 2)
+ok   --apply with a kubeconfig that does not exist is refused before any cluster call (exit 2)
+ok   --apply to an API server that is not loopback is refused before the apply (principle IX) (exit 2)
+ok   --apply to a loopback cluster applies server-side with an explicit kubeconfig and waits for Established (exit 0)
+ok   --apply fails (exit 1) when the CRDs do not become Established (exit 1)
+== 12 cases, 0 failed
+ok   the Secret is created once: from standard input, 24 alphanumeric characters, no trailing newline (exit 0)
+ok   the password is in no argument of any call, not in the output, not in a file of the working directory (exit 0)
+ok   the namespace is created when it does not exist, and only then (exit 0)
+ok   an existing namespace is not created again (exit 0)
+ok   an existing Secret is left as it is: no create, no password (exit 0)
+ok   two creations give two different passwords (exit 0)
+ok   an API server that is not loopback is refused before any call that changes anything (principle IX) (exit 2)
+ok   a kubeconfig that does not exist is refused (exit 2)
+ok   a missing --kubeconfig is a usage error (exit 2)
+ok   an unknown option is a usage error (exit 2)
+ok   a namespace or name that is not a DNS label is refused (exit 2)
+ok   a failing creation is an error (exit 1), not a silent success (exit 1)
+== 12 cases, 0 failed

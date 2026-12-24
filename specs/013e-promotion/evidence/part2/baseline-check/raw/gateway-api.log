@@ -1,0 +1,13 @@
+gateway api v1.6.3: cached and verified
+customresourcedefinition.apiextensions.k8s.io/backendtlspolicies.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/listenersets.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/tcproutes.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/tlsroutes.gateway.networking.k8s.io condition met
+customresourcedefinition.apiextensions.k8s.io/udproutes.gateway.networking.k8s.io condition met
+gateway api v1.6.3: 10 CRDs applied and Established
+<pull-repo>/.tools/cache/gateway-api-v1.6.3-standard-install.yaml

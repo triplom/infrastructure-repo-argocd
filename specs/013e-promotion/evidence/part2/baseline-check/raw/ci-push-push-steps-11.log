@@ -1,0 +1,16 @@
+ok   a job log is collected (exit 0)
+ok   the log was read through the API
+ok   gh run view --job --log is not used (it writes an empty file with GitHub CLI 2.45)
+ok   the log has its lines and no byte order mark
+ok   the machine name is redacted
+ok   run.json names the commit, the conclusion and the job
+ok   an empty log is an error (exit 1)
+ok   the error says that the log is empty
+ok   an empty log is not kept
+ok   a log with a token-like string is refused (exit 1)
+ok   a log with a token-like string is not kept
+ok   an API failure is an error (exit 1), not an empty file
+ok   a failed read leaves no log
+ok   a job that is not in the run is an error
+ok   without --log no log is collected
+== collect-ci-run test: 15 checks, 0 failed

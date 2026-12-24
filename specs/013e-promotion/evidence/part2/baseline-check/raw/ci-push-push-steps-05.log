@@ -1,0 +1,12 @@
+
+gate               targets  units  pass  known  stale  FAIL
+shellcheck              59     59    58      1      0     0
+actionlint               9      9     9      0      0     0
+yamllint                84     84    84      0      0     0
+gitleaks                 1      2     2      0      0     0
+kustomize               22     22    22      0      0     0
+kubeconform             22     22    22      0      0     0
+helm                     0      0     0      0      0     0
+constitution-lint      144    864   859      5      0     0
+
+OK: 0 unexpected, 6 known failure(s) in the baseline; 26s; report: <tmp>/push-work/.tools/report/quality-gates.json

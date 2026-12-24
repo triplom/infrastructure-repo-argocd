@@ -1,0 +1,17 @@
+ok   versions.env defines KIND_VERSION
+ok   versions.env defines KIND_NODE_IMAGE
+ok   versions.env defines KUBERNETES_VERSION
+ok   versions.env defines KUBECTL_VERSION
+ok   versions.env defines HELM_VERSION
+ok   versions.env defines KUSTOMIZE_VERSION
+ok   KIND_NODE_IMAGE is the node image of Kubernetes 1.32.2, pinned by digest
+ok   no file names a node image or kind version that differs from versions.env
+ok   docs/versions.md is in sync with versions.env
+ok   cluster configs match docs/kind-clusters.md (topology, loopback addresses, ports, no image or mounts)
+ok   kind/setup-kind.sh: no install, sudo, context switch or masked failure
+ok   kind/teardown-kind.sh: no install, sudo, context switch or masked failure
+ok   kind/lib/common.sh: no install, sudo, context switch or masked failure
+ok   no file of the toolkit is hidden by .gitignore
+ok   no kubeconfig file in the repository root
+ok   .kube/ is gitignored
+static checks: all passed

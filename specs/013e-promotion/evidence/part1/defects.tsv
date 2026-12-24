@@ -1,0 +1,453 @@
+suite	defect	result
+events.py	the scale scenarios have no chain of their own	caught
+events.py	the scale scenarios have the chain of a delivery	caught
+events.py	the scale scenarios have no pairs of their own	caught
+events.py	the scale of ten applications is not a scenario	caught
+events.py	promotion has no chain of its own	caught
+events.py	promotion has the chain of a delivery	caught
+events.py	promotion has no pairs of its own	caught
+events.py	promotion has no interval from the request to the commit	caught
+events.py	the pair of a promotion is ordered in push	caught
+events.py	another pair of a promotion is not ordered in push	caught
+events.py	the pair of a promotion is not ordered in pull either	caught
+events.py	the pair of every scenario is not ordered in push	caught
+events.py	the validator does not know the pair of push	caught
+events.py	the intervals of push keep the pair that is not ordered	caught
+events.py	the chain table does not say that the pair is for push only	caught
+events.py	the validator does not check the order	caught
+events.py	the validator accepts an unknown event	caught
+events.py	the clock may be any clock for a source	caught
+events.py	the GitHub clock is used without an offset	caught
+events.py	the offset is not applied to the GitHub clock	caught
+events.py	a file may mix runs, scenarios and treatments	caught
+events.py	a chain event may be there twice	caught
+events.py	all_ready may be anything	caught
+events.py	an application is compared with the apply of another	caught
+events.py	the offset is the widest window, not the intersection	caught
+events.py	an empty intersection is returned as a number	caught
+events.py	an offset with its bounds the wrong way round is accepted	caught
+events.py	a detail may be anything	caught
+events.py	emit rewrites the file	caught
+events.py	the timestamp loses its milliseconds	caught
+events.py	the cluster may be on the network	caught
+events.py	the cluster may be another environment's	caught
+events.py	a rollout that is not complete is accepted	caught
+events.py	a pod that is not Ready is accepted	caught
+events.py	ready is the earliest transition	caught
+events.py	a terminating pod counts	caught
+events.py	the expected image is not checked	caught
+events.py	every scenario has the chain of a delivery	caught
+events.py	an event outside the chain of the scenario is accepted	caught
+events.py	a required event of the chain may be missing	caught
+events.py	an optional event of the chain is required	caught
+events.py	the rules of ready and all_ready apply to a chain that has none	caught
+events.py	the intervals of every scenario are those of a delivery	caught
+events.py	a manual action may be anonymous	caught
+events.py	a drift injection may have any kind or no object	caught
+events.py	the kind of a drift may differ from the scenario's	caught
+events.py	the chain table does not mark an optional event	caught
+events.py	a source is invented for the push drift detection	caught
+events.py	the correction is ordered with the end of the operation again	caught
+events.py	every pair of a drift is unordered	caught
+events.py	the correction may be before the start of the operation	caught
+events.py	the time from the start of the operation to the correction is not tabulated	caught
+events.py	the chain table does not name the pair that is not ordered	caught
+events.py	the pair that is not ordered is named for every scenario	caught
+events.py	the bad-image chain does not require the report	caught
+events.py	the bad-image chain allows a pod that became ready	caught
+events.py	the report may come before the end of the apply	caught
+events.py	a refused manifest may be applied	caught
+events.py	a refused manifest must have started its apply	caught
+events.py	the outage chain requires a report	caught
+events.py	the pause is optional in the outage chain	caught
+events.py	everything is unordered with the pause	caught
+events.py	a pod that is ready before the control plane is back is a sequence that cannot be	caught
+events.py	the end of the delivery may precede the pause	caught
+events.py	a person may act before the node is back	caught
+events.py	the report of a refused apply is ordered with the end of the pause	caught
+events.py	the pause is ordered with the start of the apply	caught
+events.py	a report may name any signal	caught
+events.py	a pause may name no container	caught
+events.py	a pause may last any time	caught
+events.py	the intervals of a bad release are those of a delivery	caught
+events.py	the intervals of a refused manifest are those of a delivery	caught
+events.py	the duration of the pause is not tabulated	caught
+events.py	the time to the report is not tabulated	caught
+events.py	the vocabulary does not say that ArgoCD reports	caught
+argocd_events.py	a record that names the revision only by its status	caught
+argocd_events.py	the first record is the last one that names the revision	caught
+argocd_events.py	a refresh request from before the change counts	caught
+argocd_events.py	a gap before the detection is accepted	caught
+argocd_events.py	a watch that started after the change is accepted (place 1 of 3)	caught
+argocd_events.py	a watch that started after the change is accepted (place 2 of 3)	caught
+argocd_events.py	a watch that started after the change is accepted (place 3 of 3)	caught
+argocd_events.py	an operation that did not succeed is accepted (place 1 of 2)	caught
+argocd_events.py	an operation that did not succeed is accepted (place 2 of 2)	caught
+argocd_events.py	an operation that is still running is accepted (place 1 of 2)	caught
+argocd_events.py	an operation that is still running is accepted (place 2 of 2)	caught
+argocd_events.py	an operation of another revision is taken	caught
+argocd_events.py	apply_started is the latest start	caught
+argocd_events.py	apply_finished is the arrival of the record	caught
+argocd_events.py	the attempts ignore the retry count	caught
+argocd_events.py	an application that is not in the change is read (place 1 of 3)	caught
+argocd_events.py	an application that is not in the change is read (place 2 of 3)	caught
+argocd_events.py	an application that is not in the change is read (place 3 of 3)	caught
+argocd_events.py	a bookmark is a record	caught
+argocd_events.py	an error event of the stream is ignored	caught
+argocd_events.py	a cluster that is not loopback is watched	caught
+argocd_events.py	the watch does not ask for the watch events	caught
+argocd_events.py	a stream that ended is not a gap	caught
+argocd_events.py	two tag commits are accepted	caught
+argocd_events.py	a tag commit that does not descend from the commit is accepted	caught
+argocd_events.py	the message of any commit is a tag commit	caught
+argocd_events.py	a run that did not succeed is read	caught
+argocd_events.py	two runs of a commit are accepted	caught
+argocd_events.py	the first attempt of a rerun is read	caught
+argocd_events.py	any step is taken for the named one	caught
+argocd_events.py	a job without times is accepted	caught
+argocd_events.py	the revision is not required to be a full sha	caught
+argocd_events.py	a first record that is not a creation is accepted	caught
+argocd_events.py	a record without the creation time is accepted	caught
+argocd_events.py	an Application that existed before the stimulus is accepted	caught
+argocd_events.py	a watch that connected late is accepted	caught
+argocd_events.py	the delay of the delivery is ten times too long	caught
+argocd_events.py	the creation time is not read from the object	caught
+argocd_events.py	the flag --created is not passed on	caught
+argocd_events.py	the flag --allow-failed is not passed on	caught
+argocd_events.py	the drift command asks for a revision	caught
+argocd_events.py	a record before the injection is a detection	caught
+argocd_events.py	OutOfSync is not a sign of a drift	caught
+argocd_events.py	an operation request is not a sign of a drift	caught
+argocd_events.py	an operation seen before the injection is the correction	caught
+argocd_events.py	a drift that is never reported is an error of the data	caught
+argocd_events.py	a gap between the injection and the detection is accepted	caught
+argocd_events.py	a watch that started after the injection is accepted	caught
+argocd_events.py	a failed correction is accepted	caught
+argocd_events.py	a correction that is still running is accepted	caught
+argocd_events.py	the correction starts at the latest operation	caught
+argocd_events.py	the seconds of an interval are rounded to a tenth	caught
+argocd_events.py	the correction ends at the earliest operation	caught
+argocd_events.py	the watch drops the message of the operation	caught
+argocd_events.py	the watch keeps the whole message	caught
+argocd_events.py	--allow-failed does not skip an application with no operation	caught
+argocd_events.py	--allow-failed accepts an operation that ended in another phase	caught
+argocd_events.py	a failed operation is given an end	caught
+argocd_events.py	a failed operation of the revision is accepted without the flag	caught
+argocd_events.py	an Error operation is no failed operation	caught
+argocd_events.py	a retried sync is no signal	caught
+argocd_events.py	a Degraded health is no signal	caught
+argocd_events.py	the signal of another revision's operation is a signal	caught
+argocd_events.py	the first signal is the last one the record shows	caught
+argocd_events.py	what happened before the revision was named is a report	caught
+argocd_events.py	the report is the last record with a signal	caught
+argocd_events.py	a watch that started after the stimulus is read for a fault	caught
+argocd_events.py	a gap before the report is ignored	caught
+argocd_events.py	no signal is an error and not a finding	caught
+argocd_events.py	the message of the event is not cut	caught
+argocd_events.py	a degraded health carries the message of an earlier operation	caught
+argocd_events.py	fault does not check the revision	caught
+argocd_events.py	the report is not named for the application	caught
+argocd_events.py	the report is the time the operation started	caught
+static checks	commit not in the manifest URL	caught
+static checks	manifest by tag	caught
+static checks	kustomization digest differs	caught
+static checks	versions.env digest malformed	caught
+static checks	ArgoCD 3.6 pinned	caught
+static checks	polling set in the patch	caught
+static checks	default revision cache recorded wrong	caught
+static checks	insecure removed	caught
+static checks	validate=false in bootstrap	caught
+static checks	masked failure in bootstrap	caught
+static checks	kubectl without kubeconfig	caught
+static checks	use-context in common.sh	caught
+static checks	legacy base back	caught
+static checks	script hidden by .gitignore	caught
+static checks	docs without the version	caught
+static checks	workflow with a kubeconfig secret	caught
+static checks	workflow action unpinned	caught
+static checks	environment gets a default	caught
+static checks	targetRevision gets the default HEAD	caught
+static checks	schema accepts staging	caught
+static checks	schema accepts HEAD	caught
+static checks	a child path does not exist	caught
+static checks	wave of the platform layer wrong	caught
+static checks	child in the default project	caught
+static checks	selfHeal off	caught
+static checks	retry removed	caught
+static checks	resources finalizer removed	caught
+static checks	directory recursion	caught
+static checks	wildcard kind in the apps project	caught
+static checks	wildcard source in the projects	caught
+static checks	environment-specific content in a template	caught
+static checks	an overlay renders a ClusterRole	caught
+static checks	an overlay sets the namespace of another environment	caught
+static checks	order fixture path missing	caught
+static checks	root project with a wildcard	caught
+static checks	default project not locked down	caught
+static checks	root application on HEAD	caught
+static checks	root application in the default project	caught
+static checks	root.sh accepts HEAD	caught
+static checks	root.sh accepts a wildcard revision	caught
+static checks	legacy app-of-apps chart back	caught
+static checks	legacy root application back	caught
+static checks	Application health removed from argocd-cm	caught
+static checks	the no-platform fixture does not install the Gateway API CRDs	caught
+static checks	the root test does not prepare the cluster with the fixture	caught
+static checks	the promotion test does not prepare the cluster with the fixture	caught
+static checks	the HTTPRoute health override is back in the shipped argocd-cm	caught
+static checks	fixture image is mutable	caught
+static checks	root workflow action unpinned	caught
+static checks	root workflow with a kubeconfig secret	caught
+static checks	root workflow puts the branch name in a script	caught
+static checks	php page shows another environment	caught
+static checks	deprecated patchesStrategicMerge back	caught
+static checks	fallback 0	caught
+static checks	relay tunnel digest differs in the kustomization	caught
+static checks	relay image latest	caught
+static checks	relay container runs as root	caught
+static checks	relay root file system writable	caught
+static checks	relay container without limits	caught
+static checks	tunnel points at argocd-server	caught
+static checks	tunnel uses QUIC again	caught
+static checks	tunnel autoupdate allowed	caught
+static checks	gate proxies every path	caught
+static checks	gate allows every method	caught
+static checks	gate has a second proxied location	caught
+static checks	gate answers 200 for other paths	caught
+static checks	a failed detection run says nothing about the relay	caught
+static checks	the hosted test waits 300 s for the name of a quick tunnel	caught
+static checks	a failed switch is not diagnosed where it happens	caught
+static checks	the script probes the tunnel before it registered	caught
+static checks	script prints the secret	caught
+static checks	script puts the secret in an argument	caught
+static checks	script disables TLS verification	caught
+static checks	script checks the login with gh auth status	caught
+static checks	script turns xtrace on	caught
+static checks	script accepts any variant	caught
+static checks	docs forget the revision cache	caught
+static checks	legacy promote-apps.yaml back	caught
+static checks	workflow triggered by a push	caught
+static checks	workflow with a kubeconfig	caught
+static checks	workflow masks a failure	caught
+static checks	workflow with [skip ci]	caught
+static checks	workflow with a personal token	caught
+static checks	workflow with a wider permission	caught
+static checks	workflow puts an input in a script	caught
+static checks	workflow action unpinned	caught
+static checks	workflow pushes by itself	caught
+static checks	CI does not run the unit tests	caught
+static checks	open-pr.sh pushes the base branch	caught
+static checks	CI does not run the stub test	caught
+static checks	CI does not run the stub test of the repository setting	caught
+static checks	gate test uses --admin	caught
+static checks	gate test approves a pull request	caught
+static checks	gate test runs without --github	caught
+static checks	open-pr.sh does not create the labels	caught
+static checks	open-pr.sh stages everything	caught
+static checks	open-pr.sh calls kubectl	caught
+static checks	protect.sh applies without --yes	caught
+static checks	CODEOWNERS without the production overlays	caught
+static checks	an overlay with a mutable tag	caught
+static checks	promote.py not shared	caught
+static checks	docs without the trade-off	caught
+static checks	cert-manager's chart version differs from versions.env	caught
+static checks	Traefik's chart repository differs from versions.env	caught
+static checks	a chart child loses its shared values file	caught
+static checks	a chart child takes another values file	caught
+static checks	Traefik starts before cert-manager	caught
+static checks	the Gateway starts before the issuers	caught
+static checks	cert-manager loses server-side apply	caught
+static checks	the monitoring manifests start with the chart	caught
+static checks	the stack is deployed into another namespace	caught
+static checks	a wildcard kind in the platform project	caught
+static checks	the platform project cannot create a ClusterIssuer	caught
+static checks	the platform project cannot deploy into kube-system (cert-manager's leader election)	caught
+static checks	the platform project may create a StatefulSet	caught
+static checks	the root chart loses the chart repositories of the projects	caught
+static checks	the vendored Gateway API bundle is altered	caught
+static checks	the vendored bundle is not listed	caught
+static checks	ingress-nginx comes back as a directory	caught
+static checks	the legacy app-of-apps-infra comes back	caught
+static checks	the hand-written Prometheus comes back	caught
+static checks	a workflow installs ingress-nginx	caught
+static checks	root.sh forgets the Grafana Secret	caught
+static checks	root.sh ignores the sources of a chart child	caught
+static checks	root.sh does not drop the empty comparedTo.source of a chart child	caught
+static checks	a child Application is Healthy for the root while its sync is not finished	caught
+static checks	a child Application is Healthy for the root while an operation of it is running	caught
+static checks	the window prints the injected header	caught
+static checks	the window timer keeps the process alive after the stop	caught
+static checks	the window does not verify the Gateway certificate	caught
+static checks	the live test forgets the self-test of the static checks	caught
+static checks	the live test does not wait for a quiet host after the offline checks	caught
+static checks	the live test keeps the home path in the offline logs	caught
+static checks	root.sh holds a password	caught
+static checks	the HTTPRoute health is 'Healthy once it exists' again	caught
+static checks	the workflow forgets the chart digests	caught
+static checks	the workflow holds a kubeconfig	caught
+static checks	the decision record is missing	caught
+static checks	the verification of the charts is missing	caught
+static checks	versions.env digest of a chart differs	caught
+static checks	a child source has inline Helm values	caught
+static checks	the collector searches another tag-commit message	caught
+static checks	update-dev-overlay.sh writes another message	caught
+static checks	the caller job of the build is renamed	caught
+static checks	the tag step is renamed	caught
+static checks	the tag job is renamed	caught
+static checks	the build step is renamed	caught
+static checks	the collector reads the run of another workflow	caught
+static checks	the document forgets the end of the operation	caught
+static checks	the document forgets the refresh annotation	caught
+static checks	a legacy recording rule returns	caught
+static checks	a document names a metric that ArgoCD does not export	caught
+static checks	the collector patches an Application	caught
+static checks	the collector calls kubectl without a kubeconfig	caught
+static checks	the collector uses a shell	caught
+static checks	the collector does not refuse a non-loopback cluster	caught
+static checks	the real run approves a deployment	caught
+static checks	the real run runs without --github	caught
+static checks	the real run forgets to revert	caught
+static checks	the real run does not validate	caught
+static checks	the real run masks a failure	caught
+static checks	the real run force-pushes	caught
+static checks	the real run does not start the watch	caught
+static checks	the real run reads the watch before it stops it	caught
+static checks	the real run does not check the clock in the pre-flight	caught
+static checks	the real run pushes although the watch or the clock cannot be used	caught
+static checks	the real run does not record the variant	caught
+static checks	the real run does not check for webhooks of a quick tunnel	caught
+static checks	the real run leaves its webhook when it aborts	caught
+static checks	the real run does not name the webhook treatment	caught
+static checks	the workflow does not run the self-test of the collector's tests	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the vocabulary table is edited by hand	caught
+static checks	the chain table is edited by hand	caught
+static checks	the chain table drops the note that the pair of a promotion is for push only	caught
+static checks	the document forgets the promotion	caught
+static checks	the document forgets exit 3 of the drift command	caught
+static checks	the document forgets the creation time of the watch	caught
+static checks	the collector loses the drift command	caught
+static checks	the collector loses the fault command	caught
+static checks	the collector loses the flag that allows a failed operation	caught
+static checks	the collector stops telling the three signals	caught
+static checks	the document forgets the progress deadline	caught
+static checks	the document forgets the signals	caught
+static checks	the document forgets the pause of the node	caught
+static checks	the document forgets the push command that reads a failed run	caught
+static checks	the document forgets the message of the operation	caught
+static checks	the document forgets the health field	caught
+static checks	the document drops the scrape interval argument	caught
+static checks	a driver names dev in a command	caught
+static checks	a place bound to dev gives no reason	caught
+static checks	a scenario names the namespace of dev	caught
+static checks	the context names the kubeconfig of dev	caught
+static checks	a check names the cluster of dev	caught
+static checks	the runner forces a push	caught
+static checks	the runner changes the kubectl context	caught
+static checks	the runner masks a failure	caught
+static checks	the runner skips CI in a message	caught
+static checks	the runner runs a string through a shell	caught
+static checks	the runner reads KUBECONFIG	caught
+static checks	the runner calls kubectl without a kubeconfig	caught
+static checks	the runner names the user's kube directory	caught
+static checks	the user's kubeconfig is opened for writing	caught
+static checks	the runner approves a deployment	caught
+static checks	the runner runs without --github	caught
+static checks	the scenario names a treatment	caught
+static checks	the scenario names a driver	caught
+static checks	the message of the change skips CI	caught
+static checks	the message of the bad release skips CI	caught
+static checks	the message of the invalid commit imitates the bot's	caught
+static checks	the message of the change imitates the bot's	caught
+static checks	the pull driver reads another workflow	caught
+static checks	the pull driver keeps the log of another job	caught
+static checks	the push driver reads another workflow	caught
+static checks	the push driver keeps the log of another job	caught
+static checks	the pull driver calls a script that does not exist	caught
+static checks	the push driver calls a script that does not exist	caught
+static checks	a treatment is not in the shared schema	caught
+static checks	the document's table differs from the matrix	caught
+static checks	a scenario of the runner is not in the matrix	caught
+static checks	an expectation cites a document that does not exist	caught
+static checks	an expectation has no source	caught
+static checks	a field of the result is not described	caught
+static checks	an outcome class is not defined	caught
+static checks	the workflow does not run the self-test	caught
+static checks	the workflow does not install Pillow	caught
+static checks	the workflow installs an unpinned Pillow	caught
+static checks	the workflow does not run the static checks	caught
+static checks	the sampler names a treatment	caught
+static checks	the sampler calls kubectl without a kubeconfig	caught
+static checks	a scenario brings the environment up itself	caught
+static checks	the drift scenario commits	caught
+static checks	the window of the runner differs from the matrix	caught
+static checks	the limit of the runner differs from the matrix	caught
+static checks	the window of the matrix differs from the runner	caught
+static checks	the parameters table of the document differs	caught
+static checks	a cell that is not run has no reason	caught
+static checks	a cell that is not run names no treatment	caught
+static checks	the readme does not name the sampler	caught
+static checks	the registry lacks a drift	caught
+static checks	the rollback is not in the registry	caught
+static checks	the outage is not in the registry	caught
+static checks	a fault of the runner is not in the matrix	caught
+static checks	the window of the bad image differs from the matrix	caught
+static checks	the window of the invalid manifest differs from the matrix	caught
+static checks	the quiet time differs from the matrix	caught
+static checks	the outage of the runner differs from the matrix	caught
+static checks	the recovery limit of the matrix differs from the runner	caught
+static checks	the parameters table of the document lacks the outage	caught
+static checks	a fault scenario commits a second time	caught
+static checks	a fault scenario pushes by itself	caught
+static checks	a fault scenario brings the environment up itself	caught
+static checks	a fault scenario does not restore through the helper	caught
+static checks	the restore does not count the commits of a change that starts runs	caught
+static checks	the restore does not count the commits of a manifest-only change	caught
+static checks	the scale limit of the runner differs from the matrix	caught
+static checks	the scale limit of the matrix differs from the runner	caught
+static checks	the synthetic applications of a scale differ from the matrix	caught
+static checks	the scales are not in the registry	caught
+static checks	a scale scenario commits a source change	caught
+static checks	the stimulus of a scale pushes by itself	caught
+static checks	a scale scenario does not revert its stimulus	caught
+static checks	a scale scenario reverts twice	caught
+static checks	the message of the synthetic applications skips CI	caught
+static checks	the message of the synthetic applications imitates the bot's	caught
+static checks	the stimulus writes before it checks the paths	caught
+static checks	the cell of the scales that is not run is lost	caught
+static checks	the pull driver does not add the synthetic applications to the list	caught
+static checks	the stimulus of push goes to a branch	caught
+static checks	the stimulus of pull goes to main	caught
+static checks	a scale scenario does not delete its branch	caught
+static checks	any branch can be deleted	caught
+static checks	the readme does not name the generator	caught
+static checks	the readme does not name the figure of the scales	caught
+static checks	the runner stops a container	caught
+static checks	the runner pauses a container a second time	caught
+static checks	the runner names the node container	caught
+static checks	the node is paused without the port being checked	caught
+static checks	the port of the node is not asked from docker	caught
+static checks	the outage is resumed outside a finally	caught
+static checks	the abort does not resume a paused node	caught
+static checks	the outage is paused twice	caught
+static checks	the lagging tag of the runner differs from the matrix	caught
+static checks	the lagging tag of the matrix differs from the runner	caught
+static checks	the target of the promotion in the registry differs from the matrix	caught
+static checks	the promotion is not in the registry	caught
+static checks	the bootstrap is a row of 013e again	caught
+static checks	the promotion scenario commits by hand	caught
+static checks	the promotion scenario prepares twice	caught
+static checks	the promotion scenario publishes twice	caught
+static checks	the promotion script is run for real by the runner	caught
+static checks	the promotion script is named in a second place	caught
+static checks	commit_lag accepts a tag that is not immutable	caught
+static checks	any branch can be deleted as a promotion branch	caught
+static checks	the merge is not bound to the commit that was looked at	caught
+static checks	a second merge is added	caught
+static checks	the pull driver merges a draft	caught
+static checks	the promotion branch is deleted without a guard	caught
+static checks	a second DELETE is added	caught
+static checks	the message of the preparation skips CI	caught
+static checks	the message of the preparation imitates the bot's	caught
+static checks	run.py builds the context without the environment of the scenario	caught
+static checks	a module of the runner does not parse	caught
