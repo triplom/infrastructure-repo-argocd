@@ -414,6 +414,10 @@ def check_experiments(root, res):
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("a judgement is not one of the three words", sub("validation/findings.json", r'"agrees"', '"mostly"')),
+        ("a cell with a result has no judgement", sub("validation/findings.json", r'^    \{"scenario": "rollback", "treatment": "push".*\n', "")),
+        ("a result of a modified tree counts", sub("specs/013d-scale/evidence/real/scale-3/push/env-manifest.json", r'"tracked_files_modified": false', '"tracked_files_modified": true')),
+        ("a matrix document while cells have no result", create("validation/matrix.md", "# by hand\n")),
         ("a driver names dev in a command", sub("experiments/xp/drivers.py", r'"argocd/bootstrap\.sh", ctx\.env\]', '"argocd/bootstrap.sh", "dev"]')),
         ("a place bound to dev gives no reason", sub("experiments/xp/drivers.py", r"# dev: the job of deploy-apps, which applies to dev only", "# dev:")),
         ("a scenario names the namespace of dev", sub("experiments/xp/scenarios.py", r"ns = ctx\.app_name\(APP\)", 'ns = f"{APP}-dev"')),
