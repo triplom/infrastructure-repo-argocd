@@ -32,6 +32,9 @@
     {"scenario": "scale-10", "treatment": "pull-polling", "judgement": "agrees", "reason": "After the platform and monitoring waves, the Applications synced with overlapping operations."},
     {"scenario": "promotion", "treatment": "push", "judgement": "agrees", "reason": "One job committed the qa overlay and applied it. qa has no required reviewer (its gate is the branch rule), so the approval gate of prod was not measured."},
     {"scenario": "promotion", "treatment": "pull-polling", "judgement": "agrees", "reason": "The pull request changed the qa overlay only and ArgoCD applied it after the merge. A person dispatched the workflow and the runner merged the pull request: two actions."},
-    {"scenario": "promotion", "treatment": "pull-webhook", "judgement": "agrees", "reason": "The pull request changed the qa overlay only and ArgoCD applied it after the merge. A person dispatched the workflow and the runner merged the pull request: two actions."}
+    {"scenario": "promotion", "treatment": "pull-webhook", "judgement": "agrees", "reason": "The pull request changed the qa overlay only and ArgoCD applied it after the merge. A person dispatched the workflow and the runner merged the pull request: two actions."},
+    {"scenario": "bootstrap", "treatment": "push", "judgement": "agrees", "reason": "Seven documented commands from a fresh clone of main (cb2233f), three of them workflow dispatches that need a GitHub login, reached the baseline; the images were reused. The three one-time steps (runner, environments, token settings) were not repeated. No document of the push repository gave this sequence before 013f wrote it."},
+    {"scenario": "bootstrap", "treatment": "pull-polling", "judgement": "agrees", "reason": "Five documented commands from a fresh clone of main (f9bea6d), none of which needs a login, reached the baseline."},
+    {"scenario": "bootstrap", "treatment": "pull-webhook", "judgement": "agrees", "reason": "Six documented commands from a fresh clone of main (f9bea6d) reached the baseline; the sixth, the webhook, needs a GitHub login."}
   ]
 }
