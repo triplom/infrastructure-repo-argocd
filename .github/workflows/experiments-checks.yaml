@@ -58,6 +58,11 @@ jobs:
           python3 experiments/tests/runner_test.py
           python3 experiments/tests/runner_test.py --self-test
 
+      - name: Tests of the driver of the final pass and proof that they fail when the code is defective
+        run: |
+          python3 experiments/tests/final_pass_test.py
+          python3 experiments/tests/final_pass_test.py --self-test
+
       - name: The matrix and its document agree
         run: python3 experiments/matrix_tables.py --check
 

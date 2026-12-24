@@ -447,8 +447,8 @@ def mutations():
         ("any reason is a cause", 'return cause.strip() in causes and text.strip() != ""', "return True"),
         ("a reason without text is a cause", 'and text.strip() != ""', ""),
         ("a run without result is done", 'os.path.isfile(os.path.join(directory, "result.json"))', "True"),
-        ("a run of other code is done", 'tree["commit"] == record["repositories"][name]["commit"] and', ""),
-        ("a run of a modified tree is done", 'and tree["tracked_files_modified"] is False', ""),
+        ("a run of other code is done", 'tree["commit"] == record["repositories"][name]["commit"]', "True"),
+        ("a run of a modified tree is done", 'tree["tracked_files_modified"] is False', "True"),
         ("a refusal counts as an attempt", "if rc == 2:", "if rc == -1:"),
         ("the pass begins on another main", 'if world.main_tree(name) != repo["tree"]:', "if False:"),
         ("the pass goes on after the code moved", 'if world.commit(name) != repo["commit"]:', "if False:"),
@@ -458,7 +458,7 @@ def mutations():
         ("running workflows are not waited for", "lambda: not any(world.busy(name) for name in SLUGS)", "lambda: True"),
         ("a busy host is not waited for", "lambda: quiet(world.host())", "lambda: True"),
         ("every cluster is kept", "keep = args.keep_last and cell == order[-1]", "keep = True"),
-        ("an attempt without result is accepted", 'if not os.path.isfile(os.path.join(source, "result.json")):', "if False:"),
+        ("an attempt without result is accepted", "if not complete(source, record):", "if False:"),
         ("queued runs are not busy", 'if status != "completed":', 'if status == "in_progress":'),
         ("an offline runner counts", 'int(count) >= 1', "True"),
         ("every cluster of the host counts", "if c in CLUSTERS", "if c"),
@@ -488,6 +488,12 @@ def self_test():
             copy = os.path.join(d, "final_pass.py")
             with open(copy, "w") as f:
                 f.write(text.replace(old, new))
+            try:
+                compile(text.replace(old, new), copy, "exec")
+            except SyntaxError:
+                print(f"FAIL self-test: the defect '{name}' does not leave a program")
+                failures += 1
+                continue
             if run_tests(copy).returncode == 0:
                 print(f"FAIL self-test: the tests did not catch '{name}'")
                 failures += 1

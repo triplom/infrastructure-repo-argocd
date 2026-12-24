@@ -18,8 +18,10 @@ The runner itself does not change.
 
 ## Design decisions (approved by the owner on 2026-12-24, g6 with them)
 - **g1 All 35 cells**, `bootstrap` included, although it is not a scenario of the protocol: it costs about 25 minutes and leaves the matrix without exceptions.
-- **g2 A driver, not a change of the runner.** `final_pass.py --evidence DIR` with `--list` (the cells and their state), `--retry CELL --reason "network: ..."` and `--keep-last` (leaves the cluster of the last
-  cell for the ArgoCD screenshot).
+- **g2 A driver, not a change of the runner.** `final_pass.py --evidence DIR` with `--list` (the cells and their state), `--retry CELL --reason "network: ..."`, `--accept CELL --reason "result: ..."`
+  (keeps a failed check that is how the treatment behaved; added while implementing, because without it the only way on would be to run the cell again) and `--keep-last` (leaves the cluster of the last
+  cell for the ArgoCD screenshot). The driver passes `--push-repo` to every cell, so that every manifest names both commits.
+- **The pass runs from `main`.** The driver is merged first; the results and the change of the generator come in a second pull request.
 - **g3 The same code, not the same commit of `main`.** Cells that change `main` revert it, so its history grows. Before each cell the driver compares the files of `main` on GitHub with those of the recorded
   commit; a difference stops the pass.
 - **g4 A failed cell stops the pass.** I read the log, say which of the four causes it is, and repeat only for one of them. A surprising behaviour of a treatment is a result and stays.

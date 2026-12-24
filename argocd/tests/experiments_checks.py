@@ -421,10 +421,14 @@ def check_experiments(root, res):
     res.check(re.search(r"pip\" install [^\n]*\"Pillow==\d+\.\d+\.\d+\"", wf) is not None, "the workflow experiments-checks.yaml installs a pinned Pillow (the tests that draw the figures are skipped without it, and their defects are not caught)", f"{WORKFLOW_FILE} must install Pillow==<version> before the tests")
     res.check("experiments/tests/runner_test.py" in wf and "--self-test" in wf and "argocd/tests/static-checks.sh" in wf, "the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks", f"{WORKFLOW_FILE} must run runner_test.py, --self-test and static-checks.sh")
 
+    res.check(re.search(r"^\s*python3 experiments/tests/final_pass_test\.py$", wf, re.M) is not None and re.search(r"^\s*python3 experiments/tests/final_pass_test\.py --self-test$", wf, re.M) is not None,
+              "the workflow experiments-checks.yaml runs the tests of the final pass and their self-test", f"{WORKFLOW_FILE} must run experiments/tests/final_pass_test.py and experiments/tests/final_pass_test.py --self-test")
 
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("the workflow does not test the driver of the final pass", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/final_pass_test\.py\n", "")),
+        ("the workflow does not prove the tests of the driver", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/final_pass_test\.py --self-test\n", "")),
         ("a finding is lost from the register", sub("specs/013-validation-matrix-and-parity/defects.md", r"^\| L-07 \|.*\n", "")),
         ("a closed finding cites evidence that is not there", sub("specs/013-validation-matrix-and-parity/defects.md", r"`versions\.env`", "`versions.none`")),
         ("an accepted finding names no threat", sub("specs/013-validation-matrix-and-parity/defects.md", r"^(\| L-18 \|.*\|) The gates do not validate[^|]*\|$", r"\1 |")),
