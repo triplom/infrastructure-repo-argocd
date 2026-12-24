@@ -34,10 +34,10 @@ mkdir -p "${BIN}" "${LOGDIR}" "${SCRATCH}" "${KUBEDIR}"
 cat >"${BIN}/stub" <<'STUB'
 #!/usr/bin/env bash
 tool="$(basename "$0")"
-n="$(($(cat "${STUB_LOG}/count" 2>/dev/null || echo 0) + 1))"
-echo "${n}" >"${STUB_LOG}/count"
+# one capture file per call, unique also when calls run at once (both sides of a pipe): a shared counter gave two calls the same name and lost an input (issue #74)
+capture=""
 { printf '%s' "${tool}"; for a in "$@"; do printf '\t%s' "${a}"; done; printf '\n'; } >>"${STUB_LOG}/argv.log"
-if [ ! -t 0 ]; then cat >"${STUB_LOG}/stdin-${n}-${tool}.txt"; fi
+if [ ! -t 0 ]; then capture="$(mktemp "${STUB_LOG}/stdin-XXXXXXXX-${tool}.txt")"; cat >"${capture}"; fi
 args=" $* "
 case "${tool}" in
   kubectl)
@@ -46,7 +46,7 @@ case "${tool}" in
       *" exec "*) if [ "${STUB_INTERVAL}" = unset ]; then exit 1; fi; case "${args}" in *ARGOCD_RECONCILIATION_JITTER*) echo 60s ;; *) echo "${STUB_INTERVAL}" ;; esac ;;
       *" get deployment webhook-relay "*) [ "${STUB_RELAY}" = 1 ] || exit 1 ;;
       *" patch "*"/data/webhook.github.secret"*) touch "${STUB_LOG}/secret-removed" ;;
-      *" patch "*) if grep -q stringData "${STUB_LOG}/stdin-${n}-${tool}.txt" 2>/dev/null; then touch "${STUB_LOG}/secret-set"; fi ;;
+      *" patch "*) if grep -q stringData "${capture:-/dev/null}" 2>/dev/null; then touch "${STUB_LOG}/secret-set"; fi ;;
       *" logs "*) echo "INF |  https://stub-relay-test.trycloudflare.com  |"; if [ "${STUB_NO_REGISTER:-0}" != 1 ]; then echo "INF Registered tunnel connection connIndex=0 location=stub protocol=quic"; fi ;;
       *" get configmap argocd-cm "*go-template*) printf 'timeout.reconciliation\ntimeout.reconciliation.jitter\n' ;;
       *go-template*) printf 'admin.password\n'; if [ -e "${STUB_LOG}/secret-set" ] || { [ "${STUB_SECRET_PRESENT}" = 1 ] && [ ! -e "${STUB_LOG}/secret-removed" ]; }; then printf 'webhook.github.secret\n'; fi ;;
@@ -64,6 +64,19 @@ esac
 exit 0
 STUB
 chmod +x "${BIN}/stub"
+
+# The stub itself (issue #74): calls that run at the same time, as the two sides of a pipe do, must each keep their own input. Forty at once; a capture name that two calls can share loses inputs.
+concurrent_captures() {
+  local i pids=() dir="${TMP}/concurrent"
+  mkdir -p "${dir}"
+  ln -sf "${BIN}/stub" "${TMP}/concurrent-tool"
+  for i in $(seq 40); do
+    printf 'input-%s\n' "${i}" | env STUB_LOG="${dir}" "${TMP}/concurrent-tool" call "${i}" >/dev/null 2>&1 &
+    pids+=("$!")
+  done
+  for i in "${pids[@]}"; do wait "${i}"; done
+  [ "$(cat "${dir}"/stdin-*-concurrent-tool.txt | LC_ALL=C sort -u | grep -c '^input-')" = 40 ]
+}
 for t in kubectl gh curl kustomize; do ln -s stub "${BIN}/${t}"; done
 cat >"${KUBEDIR}/dev-cluster.kubeconfig" <<'KC'
 apiVersion: v1
@@ -91,6 +104,7 @@ check() { # DESC CMD...
   CHECKS=$((CHECKS + 1))
   if "$@" >/dev/null 2>&1; then echo "ok   ${desc}" | tee -a "${LOG}"; else echo "FAIL ${desc}" | tee -a "${LOG}"; FAILED=$((FAILED + 1)); fi
 }
+check "the stub keeps the input of each call when forty calls run at once (a shared capture name loses input, issue #74)" concurrent_captures
 run_script() { # NAME INTERVAL SECRET_PRESENT HOOK_ID ARGS...
   local name="$1" interval="$2" present="$3" hook="$4"
   shift 4
