@@ -1,0 +1,36 @@
+{
+  "class": "needs-action",
+  "files_touched": 0,
+  "lines_changed": 0,
+  "manual_actions": [
+    {
+      "action": "git clone https://github.com/triplom/infrastructure-repo-argocd.git",
+      "ts": "2026-12-24T17:27:32.837Z"
+    },
+    {
+      "action": "scripts/ci/install-tools.sh smoke",
+      "ts": "2026-12-24T17:27:36.462Z"
+    },
+    {
+      "action": "kind/setup-kind.sh dev",
+      "ts": "2026-12-24T17:27:41.520Z"
+    },
+    {
+      "action": "argocd/bootstrap.sh dev",
+      "ts": "2026-12-24T17:28:24.320Z"
+    },
+    {
+      "action": "argocd/root.sh --revision main dev",
+      "ts": "2026-12-24T17:29:29.654Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261224T172716Z",
+  "scenario": "bootstrap",
+  "schema": "gitops-result/1",
+  "service_kept": null,
+  "treatment": "pull-polling",
+  "unchanged": false
+}

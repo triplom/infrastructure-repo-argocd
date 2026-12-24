@@ -1,0 +1,70 @@
+{
+    "branch": "98-remove-leftovers",
+    "commit": "96285ec70744284e7b7d9f8ccb707f374d2c13d7",
+    "conclusion": "success",
+    "created_utc": "2026-12-24T16:15:29Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-24T16:22:37Z",
+            "conclusion": "success",
+            "name": "platform-checks",
+            "started_utc": "2026-12-24T16:15:36Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Download the pinned charts and compare each SHA-256 with its pin",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of the verification (a fake helm) and proof that it fails when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51622738862/job/159562336255"
+        }
+    ],
+    "run_id": 51622738862,
+    "status": "completed",
+    "updated_utc": "2026-12-24T16:22:38Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51622738862"
+}

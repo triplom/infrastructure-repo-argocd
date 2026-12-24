@@ -1,0 +1,33 @@
+== experiments/tests/evidence.sh: exit codes
+suite	exit
+matrix and document agree	0
+runner tests	0
+runner self-test	0
+workflow-prs stub test	0
+workflow-prs self-test	0
+static checks	0
+static checks self-test	0
+validation/matrix.md is what is generated	0
+defects register	0
+parity, seen from this repository	0
+parity, seen from the push repository	0
+
+== the tests of the runner
+wrote /tmp/tmpgmctyt2a/a.png
+wrote /tmp/tmpgmctyt2a/b.png
+written /tmp/tmpzjht43ib/tables.md
+written /tmp/tmp4uugnaf1/tables.md
+== the deliberate defects of the runner
+605 defects caught
+none missed
+== the static checks
+argocd static checks: all passed
+== the static checks, deliberate drifts
+ok   self-test: 'the message of the preparation imitates the bot's' is detected
+ok   self-test: 'run.py builds the context without the environment of the scenario' is detected
+ok   self-test: 'a module of the runner does not parse' is detected
+== the defects register
+55 findings: 49 closed, 5 accepted, 1 carried
+== parity, both directions
+parity: all files of scripts/parity-files.txt are identical
+parity: all files of scripts/parity-files.txt are identical

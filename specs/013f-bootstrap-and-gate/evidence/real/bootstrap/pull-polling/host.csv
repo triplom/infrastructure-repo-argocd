@@ -1,0 +1,3 @@
+phase,time_utc,mem_available_mib,load1
+before,2026-12-24T17:27:32Z,12095,0.7
+after,2026-12-24T17:36:09Z,9230,1.65

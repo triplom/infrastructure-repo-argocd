@@ -4,9 +4,18 @@
   matrix_tables.py --print          the Markdown tables (the scenarios, the parameters, the cells that are not run)
   matrix_tables.py --write          rewrite the tables between the markers of docs/validation-matrix.md
   matrix_tables.py --check          exit 1 when a table of the document differs from the JSON
+
+The gate of the matrix (spec 013f): what was observed, against what was expected before the runs.
+
+  matrix_tables.py --results [--write|--check]   validation/matrix.md from the committed results (specs/013*/evidence/real/), validation/expected.json and validation/findings.json;
+                                                 it fails when a cell has no result, two results or no judgement, or a result comes from a tree with modified files
+  matrix_tables.py --extract-expected COMMIT     validation/expected.json: the expectations as the table of docs/validation-matrix.md had them at that commit
 """
+import glob
 import json
 import os
+import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +40,15 @@ PARAMETER_TEXT = {
     "promotion": "the promotion of 013e: the applications of `source` are promoted to `target`; the run prepares one application, `lag_app`, by setting its `target` tag to the older immutable `lag_tag` (one commit of the runner), so that the promotion has exactly one change to make and undoes the preparation; every application must be Ready `ready_limit_seconds` after the request at the latest",
     "scale_ready_limit_seconds": "how long after the request every application of a scale must be Ready (the last all_ready), or the cell fails: 900 s is the wait of the root application and of the collector for the first deploy, far more than three applications need, so a scale that is not Ready by then did not converge",
 }
+
+
+TREATMENTS = ("push", "pull-polling", "pull-webhook")
+JUDGEMENTS = ("agrees", "partly", "differs")
+EXPECTED = "validation/expected.json"
+FINDINGS = "validation/findings.json"
+MATRIX_MD = "validation/matrix.md"
+RESULTS = "specs/013*/evidence/real/**/result.json"
+LISTED_ACTIONS = 3  # more manual actions than this are counted in the table, not written out
 
 
 def load(path=JSON):
@@ -88,8 +106,181 @@ def replace_block(text, begin, end, body):
     return head + begin + "\n" + body + "\n" + end + rest.split(end, 1)[1]
 
 
-def main(argv):
+def cells(data):
+    """(scenario, treatment) for every cell the matrix runs, in its order."""
+    return [(i, t) for s in data["scenarios"] for i in s["ids"] for t in TREATMENTS if t not in s.get("not_run", [])]
+
+
+def expectations_from(text):
+    """{scenario: {"push": ..., "pull": ...}} from the rows of the table of the scenarios of docs/validation-matrix.md."""
+    found = {}
+    for line in text.splitlines():
+        row = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if not line.startswith("| `") or len(row) != len(HEAD):
+            continue
+        for i in re.findall(r"`([\w-]+)`", row[0]):
+            found[i] = {"push": row[3], "pull": row[4]}
+    return found
+
+
+def read_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def committed_results(root):
+    """{(scenario, treatment): [(directory below root, result, environment)]}."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(root, RESULTS), recursive=True)):
+        d = os.path.dirname(path)
+        result = read_json(path)
+        found.setdefault((result["scenario"], result["treatment"]), []).append((os.path.relpath(d, root), result, read_json(os.path.join(d, "env-manifest.json"))))
+    return found
+
+
+def gate(root):
+    """What the gate is made of, with what is wrong in it and, apart, the cells that have no result yet."""
+    data = load(os.path.join(root, "experiments", "matrix.json"))
+    wanted = cells(data)
+    found = committed_results(root)
+    expected = read_json(os.path.join(root, EXPECTED))
+    judged = {}
+    for j in read_json(os.path.join(root, FINDINGS))["judgements"]:
+        judged.setdefault((j["scenario"], j["treatment"]), []).append(j)
+    problems, missing = [], []
+    for s in data["scenarios"]:
+        problems += [f"{i}: no expectation of before the runs in {EXPECTED}" for i in s["ids"] if i not in expected["expected"]]
+    problems += [f"{s} {t}: a result, but the matrix does not run this cell" for s, t in sorted(set(found) - set(wanted))]
+    problems += [f"{s} {t}: a judgement, but the matrix does not run this cell" for s, t in sorted(set(judged) - set(wanted))]
+    for s, t in wanted:
+        results, judgements = found.get((s, t), []), judged.get((s, t), [])
+        if not results:
+            missing.append(f"{s} {t}: no result")
+            if not judgements:
+                continue
+        if len(results) > 1:
+            problems.append(f"{s} {t}: {len(results)} results ({', '.join(r[0] for r in results)})")
+        for _, _, env in results:
+            trees = [env["git"]] + ([env["git_other_repository"]] if env.get("git_other_repository") else [])
+            if any(tree.get("tracked_files_modified") is not False for tree in trees):
+                problems.append(f"{s} {t}: not from a clean committed tree")
+        if not judgements:
+            problems.append(f"{s} {t}: no judgement")
+        if len(judgements) > 1:
+            problems.append(f"{s} {t}: {len(judgements)} judgements")
+        for j in judgements:
+            if j.get("judgement") not in JUDGEMENTS:
+                problems.append(f"{s} {t}: the judgement is not one of {', '.join(JUDGEMENTS)}")
+            if not str(j.get("reason", "")).strip():
+                problems.append(f"{s} {t}: the judgement has no reason")
+    return {"data": data, "found": found, "expected": expected, "judged": judged, "problems": problems, "missing": missing}
+
+
+def cell_text(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def markdown_table(head, rows):
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(cell_text(c) for c in row) + " |" for row in rows]
+
+
+def yes_no(value):
+    return "-" if value is None else "yes" if value else "no"
+
+
+def observed_row(scenario, treatment, directory, result, env):
+    actions = [a["action"] for a in result["manual_actions"]]
+    listed = f"{len(actions)}: {'; '.join(actions)}" if 0 < len(actions) <= LISTED_ACTIONS else str(len(actions))
+    other = env.get("git_other_repository")
+    return [f"`{scenario}`", treatment, result["class"], result["reported"], yes_no(result["reached"]), yes_no(result["unchanged"]), yes_no(result["service_kept"]),
+            yes_no(result["reported"] == "success" and not result["reached"]), listed, f"[{directory.removeprefix('specs/')}](../{directory})",
+            f"`{env['git']['commit'][:7]}`", f"`{other['commit'][:7]}`" if other else "-"]
+
+
+def results_markdown(root=REPO):
+    g = gate(root)
+    if g["problems"] or g["missing"]:
+        raise ValueError("\n".join(g["problems"] + g["missing"]))
+    data, found, judged, expected = g["data"], g["found"], g["judged"], g["expected"]
+    wanted = cells(data)
+    ids = [i for s in data["scenarios"] for i in s["ids"]]
+    lines = ["# The validation matrix: the results", "",
+             f"Generated by `experiments/matrix_tables.py --results --write` from the committed results (`specs/013*/evidence/real/`), the expectations written before the first run (`{EXPECTED}`)"
+             f" and the author's judgements (`{FINDINGS}`). Do not edit by hand.", "",
+             "- One run per cell: neither the variance nor which treatment is faster follows from it (spec 010).",
+             "- Each cell ran at the commits in its row, not at one final commit: a change made after a cell ran is not tested by it.",
+             "- The judgement and its reason are the author's; every other column is read from the files of the run.", "",
+             "## Summary", ""]
+    lines += markdown_table(["Scenario", *TREATMENTS], [[f"`{i}`", *[f"{found[(i, t)][0][1]['class']}, {judged[(i, t)][0]['judgement']}" if (i, t) in wanted else "not run" for t in TREATMENTS]] for i in ids])
+    lines += ["", "## Observed", ""]
+    lines += markdown_table(["Scenario", "Treatment", "Class", "Reported", "Reached", "Objects unchanged", "Service kept", "False success", "Manual actions", "Evidence",
+                             "Commit of this repository", "Commit of the push repository"], [observed_row(s, t, *found[(s, t)][0]) for s, t in wanted])
+    lines += ["", "## Expected and observed", "",
+              f"The expectations are the words of `{expected['source']['file']}` at `{expected['source']['commit'][:7]}`; later texts of that document say what was observed and are not used here."]
+    for s in data["scenarios"]:
+        lines += ["", "### " + ", ".join(f"`{i}`" for i in s["ids"]), "",
+                  f"- Expected of push: {expected['expected'][s['ids'][0]]['push']}",
+                  f"- Expected of pull: {expected['expected'][s['ids'][0]]['pull']}", ""]
+        lines += markdown_table(["Scenario", "Treatment", "Judgement (author)", "Why"],
+                                [[f"`{i}`", t, judged[(i, t)][0]["judgement"], judged[(i, t)][0]["reason"]] for i, t in wanted if i in s["ids"]])
+    return "\n".join(lines) + "\n"
+
+
+def gate_problems(root=REPO):
+    """What is wrong with the committed gate: the results and the judgements, and the generated document, which is required as soon as every cell has a result."""
+    g = gate(root)
+    if g["problems"]:
+        return g["problems"]
+    path = os.path.join(root, MATRIX_MD)
+    if g["missing"]:
+        return [f"{MATRIX_MD} exists, but {'; '.join(g['missing'])}"] if os.path.exists(path) else []
+    if not os.path.exists(path):
+        return [f"every cell has a result but {MATRIX_MD} is not there (run experiments/matrix_tables.py --results --write)"]
+    with open(path) as f:
+        same = f.read() == results_markdown(root)
+    return [] if same else [f"{MATRIX_MD} differs from what is generated (run experiments/matrix_tables.py --results --write)"]
+
+
+def results_main(mode, root):
+    try:
+        text = results_markdown(root)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    path = os.path.join(root, MATRIX_MD)
+    if mode == "--write":
+        with open(path, "w") as f:
+            f.write(text)
+    elif mode == "--check":
+        if not os.path.exists(path):
+            print(f"{MATRIX_MD} is not there (run experiments/matrix_tables.py --results --write)", file=sys.stderr)
+            return 1
+        with open(path) as f:
+            if f.read() != text:
+                print(f"{MATRIX_MD} differs from what is generated (run experiments/matrix_tables.py --results --write)", file=sys.stderr)
+                return 1
+    else:
+        print(text, end="")
+    return 0
+
+
+def extract_expected(commit, root):
+    source = "docs/validation-matrix.md"
+    full = subprocess.run(["git", "-C", root, "rev-parse", "--verify", commit + "^{commit}"], capture_output=True, text=True, check=True).stdout.strip()
+    text = subprocess.run(["git", "-C", root, "show", f"{full}:{source}"], capture_output=True, text=True, check=True).stdout
+    os.makedirs(os.path.join(root, os.path.dirname(EXPECTED)), exist_ok=True)
+    with open(os.path.join(root, EXPECTED), "w") as f:
+        json.dump({"source": {"commit": full, "file": source}, "expected": expectations_from(text)}, f, indent=2)
+        f.write("\n")
+    return 0
+
+
+def main(argv, root=REPO):
     mode = argv[0] if argv else "--print"
+    if mode == "--results":
+        return results_main(argv[1] if len(argv) > 1 else "--print", root)
+    if mode == "--extract-expected" and len(argv) == 2:
+        return extract_expected(argv[1], root)
     data = load()
     want = {"table": table(data), "parameters": parameters_table(data), "not-run": not_run_table(data)}
     if mode == "--print":
@@ -110,7 +301,7 @@ def main(argv):
             print(f"docs/validation-matrix.md differs from experiments/matrix.json in: {', '.join(bad)} (run experiments/matrix_tables.py --write)", file=sys.stderr)
             return 1
         return 0
-    print("usage: matrix_tables.py --print|--write|--check", file=sys.stderr)
+    print("usage: matrix_tables.py --print|--write|--check|--results [--write|--check]|--extract-expected COMMIT", file=sys.stderr)
     return 2
 
 

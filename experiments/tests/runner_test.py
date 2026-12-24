@@ -5,6 +5,7 @@ every failure path that must end in the abort phase. No network, no cluster, no 
 
 usage: runner_test.py [--report FILE] | --self-test [TEXT] [--learn]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
 """
+import base64
 import concurrent.futures
 import contextlib
 import datetime
@@ -13,9 +14,11 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import unittest.mock
 
@@ -24,10 +27,11 @@ SRC_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 ROOT = os.environ.get("XP_ROOT", os.path.join(SRC_ROOT, "experiments"))
 sys.path.insert(0, ROOT)
 import cell_tables  # noqa: E402
+import defects_check  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_samples  # noqa: E402
 import plot_scale  # noqa: E402
-from xp import core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
+from xp import bootstrap, core, drivers, gitops, observe, results, sampler, scenarios, synthetic  # noqa: E402
 from xp.core import Clock, Ctx, NoManualCorrection, Out, Refused  # noqa: E402
 
 E = core.E
@@ -93,10 +97,11 @@ class FakeSh:
     """Records every call; `routes` are functions (args, cwd, env) -> Out or None; the first that answers wins; the default answer is success with no output."""
 
     def __init__(self, routes=()):
-        self.calls, self.routes, self.spawned = [], list(routes), []
+        self.calls, self.routes, self.spawned, self.cleaned = [], list(routes), [], []
 
-    def run(self, args, cwd=None, env=None, timeout=None, stdin=None):
+    def run(self, args, cwd=None, env=None, timeout=None, stdin=None, clean=False):
         self.calls.append((list(args), cwd, env))
+        self.cleaned.append(clean)
         for r in self.routes:
             out = r(list(args), cwd, env)
             if out is not None:
@@ -182,6 +187,13 @@ class ResultTests(unittest.TestCase):
 
 
 class CoreTests(unittest.TestCase):
+    def test_a_clean_command_gets_the_given_environment_and_nothing_else(self):
+        with unittest.mock.patch.dict(os.environ, {"XP_LEAK": "yes"}):
+            sh = core.Sh(dict(os.environ, XP_BASE="yes"))
+            out = sh.run(["/usr/bin/env"], env={"ONLY": "this"}, clean=True).out.split()
+            self.assertEqual(out, ["ONLY=this"])
+            self.assertIn("XP_BASE=yes", sh.run(["/usr/bin/env"], env={"ONLY": "this"}).out)
+
     def test_wait_until_succeeds_at_once_and_after_some_time(self):
         c = FakeClock()
         self.assertTrue(core.wait_until(c, 10, lambda: True))
@@ -2171,8 +2183,8 @@ class XpScenarioTests(unittest.TestCase):
         return [r["event"] for r in self.events(ctx)]
 
     # -- the registry of the scenarios
-    def test_every_scenario_of_013a_to_013e_is_registered_with_its_abort(self):
-        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "promotion", "rollback",
+    def test_every_scenario_of_013a_to_013f_is_registered_with_its_abort(self):
+        self.assertEqual(sorted(scenarios.SCENARIOS), ["api-outage", "bad-image", "bootstrap", "drift-delete", "drift-edit", "drift-scale", "first-deploy", "incremental-change", "invalid-manifest", "promotion", "rollback",
                                                        "scale-10", "scale-3", "scale-5"])
         for run_fn, abort_fn in scenarios.SCENARIOS.values():
             self.assertTrue(callable(run_fn) and callable(abort_fn))
@@ -5010,6 +5022,565 @@ class ScaleFigureTests(unittest.TestCase):
 
 
 # Not a defect (it was one until 013e): leaving the start of the band 'control plane paused' out of x_min in plot_samples.layout changes nothing, that start is the mark of outage_started, which is in the list already.
+# -- bootstrap (spec 013f)
+BOOT_SHA = "b" * 40
+APPS_DEV = ("app1-dev", "app2-dev", "php-web-app-dev")
+PULL_COMMANDS = ["git clone https://github.com/triplom/infrastructure-repo-argocd.git", "scripts/ci/install-tools.sh smoke", "kind/setup-kind.sh dev", "argocd/bootstrap.sh dev",
+                 "argocd/root.sh --revision main dev"]
+HOOK_COMMAND = "DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook dev"
+PUSH_COMMANDS = ["git clone https://github.com/triplom/infrastructure-repo.git", "scripts/ci/install-tools.sh smoke", "kind/setup-kind.sh dev", "runner/publish-kubeconfigs.sh dev",
+                 "gh workflow run deploy-infrastructure.yaml --ref main", "gh workflow run deploy-monitoring.yaml --ref main", "gh workflow run deploy-apps.yaml --ref main"]
+COMMANDS = {"push": PUSH_COMMANDS, "pull-polling": PULL_COMMANDS, "pull-webhook": PULL_COMMANDS + [HOOK_COMMAND]}
+
+
+def boot_doc(treatment):
+    return f"# Bootstrap\n\n<!-- bootstrap:{treatment} -->\n```bash\n" + "\n".join(COMMANDS[treatment]) + "\n```\n"
+
+
+class BootCluster:
+    """A dev cluster after a bootstrap: every attribute can be broken to see the one condition that notices."""
+
+    def __init__(self):
+        self.nodes = [True, True, True]
+        self.workloads = [["cert-manager", "Deployment", "cert-manager", "quay.io/jetstack/cert-manager:v1", 1, 1], ["traefik", "Deployment", "traefik", "traefik:v3", 1, 1],
+                          ["monitoring", "StatefulSet", "prometheus", "prom/prometheus:v2", 1, 1], ["monitoring", "DaemonSet", "node-exporter", "prom/node-exporter:v1", 3, 3]]
+        self.workloads += [[ns, "Deployment", ns[:-4], f"ghcr.io/triplom/{ns[:-4]}:sha-1", 2 if ns == "app1-dev" else 1, 2 if ns == "app1-dev" else 1] for ns in APPS_DEV]
+        self.gatewayclass, self.gateway, self.certs, self.issuers = "True", "True", ["True"], ["True", "True"]
+        self.routes = {ns: ("True", "True") for ns in (*APPS_DEV, "monitoring")}
+        self.https = {a: ("200", "ok") for a in ("app1", "app2", "php-web-app")}
+        self.targets, self.top, self.password = 3, True, "correct-horse-battery"
+        self.stale, self.unseen = None, None  # the index of a workload that is not updated, or not yet observed
+
+    @staticmethod
+    def cond(kind, status):
+        return {"type": kind, "status": status}
+
+    def workload_items(self):
+        items = []
+        for i, (ns, kind, name, image, want, ready) in enumerate(self.workloads):
+            item = {"kind": kind, "metadata": {"namespace": ns, "name": name, "generation": 1}, "spec": {"template": {"spec": {"containers": [{"name": name, "image": image}]}}}}
+            if kind == "DaemonSet":
+                item["status"] = {"desiredNumberScheduled": want, "numberReady": ready, "observedGeneration": 1}
+            else:
+                item["spec"]["replicas"] = want
+                item["status"] = {"replicas": want, "readyReplicas": ready, "updatedReplicas": 0 if i == self.stale else ready, "observedGeneration": 0 if i == self.unseen else 1}
+            items.append(item)
+        return items
+
+    def route(self, args, cwd, env):
+        joined = " ".join(args)
+        ok = lambda doc: Out(0, json.dumps(doc), "")
+        if args[0] == "curl":
+            app = next(a for a in self.https if f"https://{a}-dev.gitops.local" in joined)
+            code, body = self.https[app]
+            return Out(0, f"{body}\n{code}", "")
+        if args[0] != "kubectl":
+            return None
+        if "get nodes" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", "True" if r else "False")]}} for r in self.nodes]})
+        if "get deploy,sts,ds" in joined:
+            return ok({"items": self.workload_items()})
+        if "get gatewayclass traefik" in joined:
+            return ok({"status": {"conditions": [self.cond("Accepted", self.gatewayclass)]}})
+        if "get gateway gitops-gateway" in joined:
+            return ok({"status": {"conditions": [self.cond("Programmed", self.gateway)]}})
+        if "get certificates.cert-manager.io" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", s)]}} for s in self.certs]})
+        if "get clusterissuers.cert-manager.io" in joined:
+            return ok({"items": [{"status": {"conditions": [self.cond("Ready", s)]}} for s in self.issuers]})
+        if "get httproutes" in joined:
+            return ok({"items": [{"metadata": {"namespace": ns, "name": ns}, "status": {"parents": [{"conditions": [self.cond("Accepted", a), self.cond("ResolvedRefs", r)]}]}}
+                                 for ns, (a, r) in self.routes.items()]})
+        if "get secret gitops-gateway-tls" in joined:
+            return Out(0, base64.b64encode(b"THE CA").decode(), "")
+        if "get secret grafana-admin" in joined:
+            return Out(1, "", "NotFound") if self.password is None else Out(0, base64.b64encode(self.password.encode()).decode(), "")
+        if "get --raw" in joined:
+            return ok({"data": {"result": [{"value": [0, str(self.targets)]}]}})
+        if "top nodes" in joined:
+            return Out(0, "node 1% 1%", "") if self.top else Out(1, "", "Metrics API not available")
+        return None
+
+
+class BootGh:
+    """GitHub as the bootstrap scenario uses it: the pre-flight questions and one successful run for each dispatch."""
+
+    def __init__(self):
+        self.dispatched, self.conclusion, self.fail_workflow = [], "success", ""
+
+    def api(self, path, jq=None):
+        if path.endswith("/environments"):
+            return '[{"branch_policy":null,"name":"dev","reviewers":0}]'
+        return "0" if "busy" in (jq or "") else "1"
+
+    def workflows_idle(self, workflow, name_re):
+        return True, True
+
+    def quick_tunnel_hooks(self):
+        return 0
+
+    def latest_run_id(self, workflow):
+        return 100 + len(self.dispatched)
+
+    def dispatch(self, workflow, ref, inputs=None):
+        self.dispatched.append(workflow)
+
+    def find_dispatched(self, workflow, above, tries=60):
+        return str(above + 1)
+
+    def wait_run(self, run_id, limit=2700):
+        return "failure" if self.dispatched[-1] == self.fail_workflow else self.conclusion
+
+
+class BootWorld:
+    """A fresh clone and the commands of a bootstrap, faked: git, the scripts (by the side effects the runner looks for), docker and the cluster."""
+
+    def __init__(self, tmp, treatment):
+        self.tmp, self.treatment = tmp, treatment
+        self.cluster, self.gh = BootCluster(), BootGh()
+        self.doc, self.failing, self.containers, self.head_after = boot_doc(treatment), "", "", BOOT_SHA
+        self.clone_has_tools, self.images, self.leak, self.writes_default = False, "reused", False, False
+        self.sh = FakeSh([self.route, self.cluster.route])
+        self.ctx = make_ctx(tmp, sh=self.sh, treatment=treatment, scenario="bootstrap", push_repo=os.path.join(tmp, "push"))
+        url = drivers.DRIVERS[treatment].github_repo
+        self.drv = drivers.DRIVERS[treatment](self.gh, os.path.join(tmp, "repo"), os.path.join(tmp, "push"))
+        self.work = gitops.Work(self.sh, f"https://github.com/{url}.git", os.path.join(tmp, "work", "clone"))
+
+    def route(self, args, cwd, env):
+        joined = " ".join(args)
+        clone = self.work.dir if hasattr(self, "work") else ""
+        if args[0] == "git" and "clone" in args:
+            os.makedirs(os.path.join(clone, ".git"), exist_ok=True)
+            write(os.path.join(clone, "docs", "bootstrap.md"), self.doc)
+            if self.clone_has_tools:
+                write(os.path.join(clone, ".tools", "bin", "kind"), "#!/bin/sh\n")
+            return Out(0, "", "")
+        if args[0] == "git" and "rev-parse" in args:
+            return Out(0, (self.head_after if "origin/main" in args else BOOT_SHA) + "\n", "")
+        if args[0] == "bash" and args[1] == "-c":
+            command = args[2]
+            if self.failing and self.failing in command:
+                return Out(1, "", "boom")
+            if self.writes_default and "bootstrap.sh" in command:
+                write(os.path.join(env["HOME"], ".kube", "config"), "written by a command\n")
+            if self.leak and "root.sh" in command:
+                return Out(0, f"the password is {self.cluster.password}\n", "")
+            if "publish-kubeconfigs.sh" in command:
+                write(os.path.join(self.tmp, "published", "dev-cluster.kubeconfig"), "x\n")
+            if "git clone" in command:
+                return self.route(["git", "clone"], cwd, env)
+            if "install-tools.sh" in command:
+                for tool in ("kind", "kubectl", "kustomize"):
+                    write(os.path.join(clone, ".tools", "bin", tool), "#!/bin/sh\n")
+            if "setup-kind.sh" in command:
+                write(os.path.join(clone, ".kube", "dev-cluster.kubeconfig"), "current-context: kind-dev-cluster\nclusters:\n- cluster:\n    server: https://127.0.0.1:6443\n")
+            return Out(0, "", "")
+        if args[0] == "docker":
+            return Out(0, self.containers, "")
+        if "runner/publish-kubeconfigs.sh" in args and "--remove" in args:
+            os.remove(os.path.join(self.tmp, "published", "dev-cluster.kubeconfig"))
+            return Out(0, "", "")
+        if args[0].endswith("collect-ci-run.sh"):
+            _, _, run_id, label, out_dir = args[:5]
+            write(os.path.join(out_dir, label, "job.log"), "log\n")
+            write(os.path.join(out_dir, label, "images.json"), json.dumps([{"name": "app1", "state": self.images}]))
+            return Out(0, "", "")
+        return None
+
+    def run(self, busy=()):
+        with unittest.mock.patch.object(bootstrap, "port_busy", lambda port: port in busy), unittest.mock.patch.object(bootstrap.Sampler, "start", lambda s: s.take()), \
+                unittest.mock.patch.object(bootstrap.Sampler, "stop", lambda s: None), unittest.mock.patch.object(drivers, "PUBLISHED", os.path.join(self.tmp, "published")):
+            return scenarios.SCENARIOS["bootstrap"][0](self.ctx, self.drv, self.work, self.gh)
+
+    def commands_run(self):
+        return [c[0][2] for c in self.sh.calls if c[0][:2] == ["bash", "-c"]]
+
+    def failed_checks(self):
+        return [line.split("\t")[1] for line in cat(self.ctx.path("checks.tsv")).splitlines()[1:] if line.endswith("FAIL")]
+
+
+class BootstrapTestCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+
+class BootstrapDocsTests(BootstrapTestCase):
+    def test_the_commands_are_the_block_after_the_marker_without_comments_blank_lines_and_cd(self):
+        text = ("intro\n```bash\nnot this\n```\n<!-- bootstrap:pull-polling -->\nwords\n```bash\n# a comment\ngit clone URL\ncd repo\n\n  a.sh dev  \n```\nafter\n```bash\nnor this\n```\n")
+        self.assertEqual(bootstrap.documented(text, "pull-polling"), ["git clone URL", "a.sh dev"])
+        self.assertIsNone(bootstrap.documented(text, "push"))
+        self.assertIsNone(bootstrap.documented("<!-- bootstrap:push -->\nno block\n", "push"))
+
+    def test_the_documents_of_this_repository_name_exactly_the_commands_that_are_run(self):
+        text = cat(os.path.join(SRC_ROOT, "docs", "bootstrap.md"))
+        for treatment in ("pull-polling", "pull-webhook"):
+            self.assertEqual(bootstrap.documented(text, treatment), COMMANDS[treatment], treatment)
+
+
+class BootstrapStepTests(BootstrapTestCase):
+    def plan(self, treatment):
+        world = BootWorld(self.tmp, treatment)
+        return world, world.drv.bootstrap_steps(world.ctx, world.work, os.path.join(self.tmp, "home"), [])
+
+    def test_the_steps_of_each_treatment_are_its_documented_commands_in_order(self):
+        for treatment, commands in COMMANDS.items():
+            self.assertEqual([s.command for s in self.plan(treatment)[1]], commands, treatment)
+
+    def test_only_the_steps_that_need_a_github_login_say_so(self):
+        self.assertEqual([s.name for s in self.plan("pull-polling")[1] if s.credential != "none"], [])
+        self.assertEqual([s.name for s in self.plan("pull-webhook")[1] if s.credential != "none"], ["webhook"])
+        self.assertEqual([s.name for s in self.plan("push")[1] if s.credential != "none"], ["platform", "monitoring", "apps"])
+
+    def test_the_one_time_steps_of_push_are_listed_and_are_not_commands_of_the_run(self):
+        one_time = [c for c, _ in drivers.PushDriver.one_time]
+        self.assertEqual(len(one_time), 3)
+        self.assertTrue(any("setup-runner.sh" in c and "sudo" in c for c in one_time))
+        self.assertTrue(any("environments.sh" in c for c in one_time) and any("settings.sh" in c for c in one_time))
+        self.assertFalse(set(one_time) & set(PUSH_COMMANDS))
+
+    def test_a_command_runs_from_the_clone_with_an_environment_that_holds_nothing_of_this_host(self):
+        world, steps = self.plan("pull-webhook")
+        os.makedirs(world.work.dir)
+        with unittest.mock.patch.dict(os.environ, {"GH_TOKEN": "tok", "KUBECONFIG": "/somewhere", "KIND_KUBECONFIG_DIR": "/elsewhere"}):
+            for step in steps[1:]:
+                step.run(world.ctx)
+        for (args, cwd, env), clean in zip(world.sh.calls, world.sh.cleaned):
+            command = args[2]
+            self.assertTrue(clean, command)
+            self.assertEqual(cwd, world.work.dir, command)
+            self.assertEqual(env["PATH"], "/usr/sbin:/usr/bin:/sbin:/bin", command)
+            self.assertEqual(env["HOME"], os.path.join(self.tmp, "home"), command)
+            self.assertNotIn("KUBECONFIG", env, command)
+            self.assertNotIn("KIND_KUBECONFIG_DIR", env, command)
+            self.assertEqual("GH_TOKEN" in env, command == HOOK_COMMAND, command)
+
+    def test_the_steps_are_recorded_and_a_failing_one_stops_the_rest(self):
+        ctx = make_ctx(self.tmp, scenario="bootstrap")
+        ran = []
+
+        def step(name, rc, seconds):
+            def run(c):
+                ran.append(name)
+                c.clock.sleep(seconds)
+                return rc
+            return bootstrap.Step(name, f"do {name}", "none", run)
+
+        t0 = ctx.clock.now()
+        rows = bootstrap.run_steps(ctx, [step("a", 0, 3), step("b", 1, 7), step("c", 0, 1)], t0, number=1)
+        self.assertEqual(ran, ["a", "b"])
+        self.assertEqual([(r["n"], r["step"], r["command"], r["start_s"], r["seconds"], r["exit_code"]) for r in rows], [(1, "a", "do a", 0.0, 3.0, 0), (2, "b", "do b", 3.0, 7.0, 1)])
+        self.assertEqual(rows[1]["start_utc"], rows[0]["end_utc"])
+        saved = read_csv_rows(ctx.path("steps.csv"))
+        self.assertEqual(list(saved[0]), ["n", "step", "command", "credential", "start_utc", "end_utc", "start_s", "seconds", "exit_code"])
+        self.assertEqual([r["exit_code"] for r in saved], ["0", "1"])
+        bootstrap.run_steps(ctx, [step("d", 0, 1)], t0, number=3)
+        self.assertEqual([r["n"] for r in read_csv_rows(ctx.path("steps.csv"))], ["1", "2", "3"])
+
+
+class BootstrapSampleTests(BootstrapTestCase):
+    def sample(self, change=lambda c: None, kubeconfig="https://127.0.0.1:6443"):
+        cluster = BootCluster()
+        change(cluster)
+        sh = FakeSh([cluster.route])
+        ctx = make_ctx(self.tmp, sh=sh, scenario="bootstrap")
+        if kubeconfig:
+            write(ctx.kubeconfig, f"clusters:\n- cluster:\n    server: {kubeconfig}\n")
+        elif os.path.exists(ctx.kubeconfig):
+            os.remove(ctx.kubeconfig)
+        conditions, _ = bootstrap.sample(ctx, ("app1", "app2", "php-web-app"))
+        return conditions, sh
+
+    def failing(self, change):
+        return [k for k, v in self.sample(change)[0].items() if not v]
+
+    def test_a_finished_cluster_meets_every_condition(self):
+        conditions, _ = self.sample()
+        self.assertEqual(list(conditions), list(bootstrap.CONDITIONS))
+        self.assertEqual([k for k, v in conditions.items() if not v], [])
+
+    def test_each_thing_that_is_not_ready_is_noticed_by_its_condition(self):
+        def workload(index, column, value):
+            return lambda c: c.workloads[index].__setitem__(column, value)
+
+        cases = [("nodes", lambda c: c.nodes.__setitem__(2, False)), ("nodes", lambda c: c.nodes.clear()),
+                 ("workloads", workload(0, 5, 0)), ("workloads", workload(2, 5, 0)), ("workloads", workload(3, 5, 2)), ("workloads", lambda c: c.workloads[3].__setitem__(slice(4, 6), [0, 0])),
+                 ("workloads", lambda c: setattr(c, "stale", 1)), ("workloads", lambda c: setattr(c, "unseen", 0)),
+                 ("workloads", lambda c: c.workloads.pop()), ("gateway", lambda c: setattr(c, "gatewayclass", "False")), ("gateway", lambda c: setattr(c, "gateway", "Unknown")),
+                 ("gateway", lambda c: setattr(c, "certs", ["True", "False"])), ("gateway", lambda c: setattr(c, "certs", [])), ("gateway", lambda c: setattr(c, "issuers", ["False"])),
+                 ("gateway", lambda c: setattr(c, "issuers", [])), ("routes", lambda c: c.routes.__setitem__("monitoring", ("False", "True"))),
+                 ("routes", lambda c: c.routes.__setitem__("app2-dev", ("True", "False"))), ("routes", lambda c: c.routes.pop("app1-dev")), ("routes", lambda c: c.routes.pop("monitoring")),
+                 ("https", lambda c: c.https.__setitem__("app2", ("503", "ok"))), ("https", lambda c: c.https.__setitem__("php-web-app", ("200", "no"))),
+                 ("metrics", lambda c: setattr(c, "targets", 2)), ("top", lambda c: setattr(c, "top", False))]
+        for i, (name, change) in enumerate(cases):
+            self.assertEqual(self.failing(change), [name], f"case {i} ({name})")
+
+    def test_nothing_is_asked_without_a_kubeconfig_of_a_loopback_cluster(self):
+        for server in ("", "https://10.0.0.1:6443"):
+            conditions, sh = self.sample(kubeconfig=server)
+            self.assertEqual([v for v in conditions.values() if v], [], server)
+            self.assertEqual(sh.calls, [], server)
+
+    def test_the_time_to_the_baseline_is_the_first_sample_with_every_condition(self):
+        row = lambda seconds, *off: dict({k: int(k not in off) for k in bootstrap.CONDITIONS}, seconds=seconds)
+        self.assertEqual(bootstrap.time_to_baseline([row(10, "https"), row(20), row(30, "top"), row(40)]), 20)
+        self.assertIsNone(bootstrap.time_to_baseline([row(10, "nodes")]))
+        self.assertIsNone(bootstrap.time_to_baseline([]))
+
+    def test_the_sampler_writes_one_row_for_each_look_with_the_seconds_since_the_start(self):
+        cluster = BootCluster()
+        ctx = make_ctx(self.tmp, sh=FakeSh([cluster.route]), scenario="bootstrap")
+        write(ctx.kubeconfig, "clusters:\n- cluster:\n    server: https://127.0.0.1:6443\n")
+        sampler = bootstrap.Sampler(ctx, ("app1", "app2", "php-web-app"), ctx.clock.now())
+        ctx.clock.sleep(12)
+        cluster.top = False
+        sampler.take()
+        cluster.top = True
+        ctx.clock.sleep(10)
+        sampler.take()
+        rows = read_csv_rows(ctx.path("baseline.csv"))
+        self.assertEqual(list(rows[0]), ["seconds", "utc", "took_s", *bootstrap.CONDITIONS])
+        self.assertEqual([(r["seconds"], r["top"], r["https"]) for r in rows], [("12.0", "0", "1"), ("22.0", "1", "1")])
+        self.assertEqual(bootstrap.time_to_baseline(sampler.rows), 22.0)
+
+    def test_the_sampler_thread_looks_at_once_and_ends_when_it_is_stopped(self):
+        ctx = make_ctx(self.tmp, scenario="bootstrap")
+        sampler = bootstrap.Sampler(ctx, ("app1",), ctx.clock.now(), interval=0.01)
+        sampler.start()
+        for _ in range(200):
+            if len(sampler.rows) >= 2:
+                break
+            threading.Event().wait(0.01)
+        sampler.stop()
+        count = len(sampler.rows)
+        self.assertGreaterEqual(count, 2)
+        threading.Event().wait(0.05)
+        self.assertEqual(len(sampler.rows), count)
+
+    def test_the_workloads_are_listed_with_their_images(self):
+        ctx = make_ctx(self.tmp, sh=FakeSh([BootCluster().route]), scenario="bootstrap")
+        rows = bootstrap.workloads(ctx)
+        self.assertEqual(rows[0], ("app1-dev", "Deployment", "app1", "ghcr.io/triplom/app1:sha-1", 2, 2))
+        self.assertEqual(rows, sorted(rows))
+        self.assertIn(("monitoring", "DaemonSet", "node-exporter", "prom/node-exporter:v1", 3, 3), rows)
+
+    def test_a_password_in_any_file_of_the_evidence_or_the_logs_is_found_and_tools_and_git_are_not_searched(self):
+        cluster = BootCluster()
+        ctx = make_ctx(self.tmp, sh=FakeSh([cluster.route]), scenario="bootstrap")
+        dirs = (ctx.evid, ctx.work)
+        self.assertTrue(bootstrap.password_absent(ctx, dirs))
+        for name in (os.path.join(ctx.evid, "real.log"), os.path.join(ctx.work, "clone", "x.txt"), os.path.join(ctx.evid, "ci", "run", "job.log")):
+            write(name, f"... {cluster.password} ...\n")
+            self.assertFalse(bootstrap.password_absent(ctx, dirs), name)
+            os.remove(name)
+        for name in (os.path.join(ctx.work, "clone", ".tools", "c"), os.path.join(ctx.work, "clone", ".git", "c")):
+            write(name, cluster.password)
+        self.assertTrue(bootstrap.password_absent(ctx, dirs))
+        cluster.password = None
+        self.assertFalse(bootstrap.password_absent(ctx, dirs))
+
+    def test_a_port_that_something_listens_on_is_busy(self):
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", 0))
+            server.listen(1)
+            port = server.getsockname()[1]
+            self.assertTrue(bootstrap.port_busy(port))
+        self.assertFalse(bootstrap.port_busy(port))
+
+
+class BootstrapScenarioTests(BootstrapTestCase):
+    def test_each_treatment_runs_its_commands_from_the_clone_and_records_the_baseline(self):
+        for treatment, commands in COMMANDS.items():
+            with self.subTest(treatment):
+                tmp = tempfile.mkdtemp(dir=self.tmp)
+                world = BootWorld(tmp, treatment)
+                self.assertEqual(world.run(), 0, world.failed_checks())
+                ctx = world.ctx
+                steps = read_csv_rows(ctx.path("steps.csv"))
+                self.assertEqual([r["command"] for r in steps], commands)
+                self.assertEqual({r["exit_code"] for r in steps}, {"0"})
+                self.assertEqual(world.commands_run(), [c for c in commands if not c.startswith("gh workflow run")])
+                self.assertEqual(world.work.dir, os.path.join(tmp, "work", "fresh", commands[0].rsplit("/", 1)[1][:-4]))
+                self.assertEqual(world.sh.calls[world.sh.index("bash", "git clone")][1], os.path.dirname(world.work.dir))
+                self.assertEqual(world.gh.dispatched, [c.split()[3] for c in commands if c.startswith("gh workflow run")])
+                result = read_json(ctx.path("result.json"))
+                self.assertEqual((result["class"], result["reached"], result["reported"], result["files_touched"]), ("needs-action", True, "success", 0))
+                self.assertEqual([a["action"] for a in result["manual_actions"]], commands)
+                state = dict(line.split(",", 1) for line in cat(ctx.path("state.csv")).splitlines()[1:])
+                self.assertEqual(state["clone_commit"], BOOT_SHA)
+                self.assertEqual(state["node_image_cached"], "yes")
+                self.assertGreaterEqual(float(state["time_to_baseline_s"]), 0)
+                self.assertTrue(read_csv_rows(ctx.path("workloads.csv")))
+                self.assertTrue(read_csv_rows(ctx.path("baseline.csv")))
+                self.assertEqual(ctx.kubeconfig, os.path.join(world.work.dir, ".kube", "dev-cluster.kubeconfig"))
+                self.assertTrue(world.sh.seen("teardown-kind.sh", "dev"))
+                if treatment == "push":
+                    self.assertEqual(len(world.sh.seen("collect-ci-run.sh")), 3)
+                    self.assertEqual(len(world.sh.seen("collect-ci-run.sh", "--images")), 1)
+                    self.assertEqual(len(read_csv_rows(ctx.path("one-time.csv"))), 3)
+                    self.assertTrue(world.sh.seen("publish-kubeconfigs.sh", "--remove"))
+
+    def test_the_run_is_refused_before_a_command_when_the_host_is_not_empty(self):
+        for case, expected in (("girus", "girus"), ("port", "ports")):
+            world = BootWorld(tempfile.mkdtemp(dir=self.tmp), "pull-polling")
+            if case == "girus":
+                world.containers = "girus-control-plane\n"
+            with self.assertRaises(Refused):
+                world.run(busy=(8443,) if case == "port" else ())
+            self.assertEqual(world.commands_run(), [], case)
+            self.assertIn(expected, " ".join(world.failed_checks()), case)
+
+    def test_the_run_stops_after_the_clone_when_its_documents_name_other_commands(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.doc = world.doc.replace("argocd/bootstrap.sh dev", "argocd/bootstrap.sh qa")
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [PULL_COMMANDS[0]])
+        self.assertEqual(world.ctx.load_state().get("BASE_SHA"), BOOT_SHA)
+
+    def test_a_command_that_fails_ends_the_run_red_and_nothing_after_it_runs(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.failing = "argocd/bootstrap.sh"
+        self.assertEqual(world.run(), 1)
+        self.assertEqual(world.commands_run(), PULL_COMMANDS[:4])
+        result = read_json(world.ctx.path("result.json"))
+        self.assertEqual((result["reported"], result["reached"], result["class"]), ("failure", False, "degraded"))
+        self.assertTrue(any("argocd/bootstrap.sh dev" in c for c in world.failed_checks()))
+
+    def test_a_workflow_run_that_fails_ends_the_run_red(self):
+        world = BootWorld(self.tmp, "push")
+        world.gh.fail_workflow = "deploy-monitoring.yaml"
+        self.assertEqual(world.run(), 1)
+        self.assertEqual(world.gh.dispatched, ["deploy-infrastructure.yaml", "deploy-monitoring.yaml"])
+        self.assertEqual([r["exit_code"] for r in read_csv_rows(world.ctx.path("steps.csv"))], ["0", "0", "0", "0", "0", "1"])
+
+    def test_a_cluster_that_never_meets_the_baseline_is_not_reported_reached(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.cluster.top = False
+        self.assertEqual(world.run(), 1)
+        result = read_json(world.ctx.path("result.json"))
+        self.assertEqual((result["reported"], result["reached"], result["class"]), ("success", False, "false-success"))
+        self.assertIn("time_to_baseline_s,\n", cat(world.ctx.path("state.csv")))
+        self.assertGreater(len(read_csv_rows(world.ctx.path("baseline.csv"))), 30)
+
+    def test_each_thing_that_would_make_the_run_say_too_much_ends_it_red(self):
+        for treatment, attribute, value, expected in (("pull-polling", "leak", True, "password"), ("pull-polling", "writes_default", True, "seeded"), ("push", "images", "built", "reused")):
+            with self.subTest(attribute):
+                world = BootWorld(tempfile.mkdtemp(dir=self.tmp), treatment)
+                setattr(world, attribute, value)
+                self.assertEqual(world.run(), 1)
+                self.assertEqual([c for c in world.failed_checks() if expected not in c], [])
+                self.assertTrue(world.failed_checks())
+
+    def test_a_clone_that_already_holds_tools_is_not_an_empty_host(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.clone_has_tools = True
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [PULL_COMMANDS[0]])
+
+    def test_a_platform_workflow_of_push_that_is_running_refuses_the_run(self):
+        world = BootWorld(self.tmp, "push")
+        world.gh.workflows_idle = lambda workflow, name_re: (True, "monitoring" not in workflow)
+        with self.assertRaises(Refused):
+            world.run()
+        self.assertEqual(world.commands_run(), [])
+        self.assertIn("deploy-monitoring.yaml", " ".join(world.failed_checks()))
+
+    def test_a_commit_that_appears_on_main_during_the_run_is_noticed(self):
+        world = BootWorld(self.tmp, "pull-polling")
+        world.head_after = "c" * 40
+        self.assertEqual(world.run(), 1)
+        self.assertTrue(any("new commit" in c for c in world.failed_checks()))
+
+
+def boot_cell(root, treatment, steps, first, workloads, one_time=0, ttb="300.0"):
+    d = os.path.join(root, treatment)
+    write(os.path.join(d, "steps.csv"), "n,step,command,credential,start_utc,end_utc,start_s,seconds,exit_code\n" + "".join(
+        f"{i + 1},{name},cmd {name},{credential},a,b,0.0,{seconds},0\n" for i, (name, credential, seconds) in enumerate(steps)))
+    write(os.path.join(d, "baseline.csv"), "seconds,utc,took_s," + ",".join(bootstrap.CONDITIONS) + "\n" + "".join(
+        f"{t},u,1.0," + ",".join("1" if t >= first.get(k, 0) else "0" for k in bootstrap.CONDITIONS) + "\n" for t in (10.0, 100.0, 200.0, 300.0)))
+    write(os.path.join(d, "workloads.csv"), "namespace,kind,name,images,desired,ready\n" + "".join(f"{ns},Deployment,{name},{image},1,1\n" for ns, name, image in workloads))
+    write(os.path.join(d, "state.csv"), f"what,value\ntreatment,{treatment}\nclone_commit,{BOOT_SHA}\nnode_image_cached,yes\ntime_to_baseline_s,{ttb}\n")
+    write(os.path.join(d, "result.json"), json.dumps(results.make("r", "bootstrap", treatment, "success", True, False, None, [{"action": f"cmd {n}", "ts": "t"} for n, _, _ in steps], 0, 0)))
+    if one_time:
+        write(os.path.join(d, "one-time.csv"), "command,note\n" + "c,n\n" * one_time)
+
+
+class BootstrapTableTests(BootstrapTestCase):
+    def three(self, pull_image="img:2"):
+        shared = [("traefik", "traefik", "img:1"), ("app1-dev", "app1", "img:2")]
+        boot_cell(self.tmp, "push", [("clone", "none", 2.0), ("install-tools", "none", 9.0), ("apps", "gh", 50.0)], {"https": 200.0}, shared, one_time=3)
+        boot_cell(self.tmp, "pull-polling", [("clone", "none", 3.0), ("install-tools", "none", 8.0), ("root", "none", 400.0)], {}, [shared[0], ("app1-dev", "app1", pull_image), ("argocd", "server", "a:1")])
+        boot_cell(self.tmp, "pull-webhook", [("clone", "none", 3.0), ("install-tools", "none", 8.0), ("webhook", "gh", 40.0)], {}, shared + [("argocd", "relay", "r:1")], ttb="")
+        return cat(cell_tables.bootstrap_tables(self.tmp))
+
+    def row(self, text, label):
+        line = next(l for l in text.splitlines() if l.startswith(f"| {label} |"))
+        return [c.strip() for c in line.strip("|").split("|")][1:]
+
+    def test_steps_totals_conditions_and_workloads_of_the_three_treatments(self):
+        text = self.three()
+        self.assertIn("Generated by `experiments/cell_tables.py bootstrap`", text)
+        self.assertEqual(self.row(text, "clone"), ["2.0", "3.0", "3.0"])
+        self.assertEqual(self.row(text, "root"), ["-", "400.0", "-"])
+        self.assertEqual(self.row(text, "apps"), ["50.0", "-", "-"])
+        names = [l.split("|")[1].strip() for l in text.splitlines() if l.startswith("| ")]
+        self.assertLess(names.index("install-tools"), names.index("root"))
+        self.assertLess(names.index("root"), names.index("webhook"))
+        self.assertEqual(self.row(text, "Commands"), ["3", "3", "3"])
+        self.assertEqual(self.row(text, "Commands that need a GitHub login"), ["1", "0", "1"])
+        self.assertEqual(self.row(text, "One-time steps, not run again"), ["3", "0", "0"])
+        self.assertEqual(self.row(text, "Time to the baseline (s)"), ["300.0", "300.0", "not reached"])
+        self.assertEqual(self.row(text, "of which installing the tools (s)"), ["9.0", "8.0", "8.0"])
+        self.assertEqual(self.row(text, "https"), ["200.0", "10.0", "10.0"])
+        self.assertIn("No workload outside `argocd` differs", text)
+
+    def test_a_workload_that_differs_between_the_treatments_is_listed_and_argocd_is_not(self):
+        text = self.three(pull_image="img:3")
+        self.assertNotIn("No workload outside", text)
+        self.assertEqual(self.row(text, "app1-dev"), ["Deployment", "app1", "img:2", "img:3", "img:2"])
+        self.assertFalse([l for l in text.splitlines() if l.startswith("| argocd |")])
+
+    def test_a_workload_that_a_treatment_does_not_have_is_absent_there(self):
+        boot_cell(self.tmp, "push", [("clone", "none", 1.0)], {}, [("monitoring", "extra", "x:1")])
+        boot_cell(self.tmp, "pull-polling", [("clone", "none", 1.0)], {}, [])
+        text = cat(cell_tables.bootstrap_tables(self.tmp))
+        self.assertEqual(self.row(text, "monitoring"), ["Deployment", "extra", "x:1", "absent"])
+
+    def test_the_command_line_writes_the_table_of_a_directory_of_bootstrap_cells(self):
+        self.three()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cell_tables.main(["bootstrap", self.tmp]), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, "tables.md")))
+
+
+class BootstrapRunTests(BootstrapTestCase):
+    def evidence(self, scenario):
+        sys.path.insert(0, ROOT)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("runner_main", os.path.join(ROOT, "run.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        write(os.path.join(self.tmp, "real.log"), "-- a step\n")
+        sh = FakeSh()
+        a = mod.parse(["--treatment", "pull-polling", "--scenario", scenario, "--github", "--evidence", self.tmp])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(mod.evidence(a, self.tmp, sh), 0)
+        return sh
+
+    def test_a_bootstrap_has_no_event_tables_and_the_other_scenarios_keep_them(self):
+        self.assertFalse(self.evidence("bootstrap").seen("events_tables.py"))
+        self.assertTrue(self.evidence("bootstrap").seen("cell_tables.py", "run"))
+        self.assertTrue(self.evidence("incremental-change").seen("events_tables.py"))
+
+    def test_the_files_of_a_bootstrap_are_removed_before_the_next_run(self):
+        src = cat(os.path.join(ROOT, "run.py"))
+        stale = src.split("STALE = (", 1)[1].split(")", 1)[0]
+        for name in ("steps.csv", "baseline.csv", "workloads.csv", "one-time.csv"):
+            self.assertIn(f'"{name}"', stale)
+
+
 DEFECTS = [
     ("two values that agree within the sum of the uncertainties differ", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\" if abs(difference) <= u_a else \"differs\""),
     ("a difference beyond the uncertainties is within", "cell_tables.py", "return \"within\" if abs(difference) <= u_a + u_b else \"differs\"", "return \"within\""),
@@ -5168,7 +5739,7 @@ DEFECTS = [
     ("the rollback collects against the changed tag", "scenarios.py", "drv.collect(ctx, work, revert_sha, run_id, ts_revert, base_tag)", "drv.collect(ctx, work, revert_sha, run_id, ts_revert, new_tag)"),
     ("the rollback does not name its steps", "scenarios.py", '["steps to roll back: 1 (the revert of the change)"])', "[])"),
     ("a change that is not delivered goes on to the revert", "scenarios.py", '    if ctx.failed:\n        raise RuntimeError("the change was not delivered: there is nothing to roll back")', "    if False:\n        raise RuntimeError(\"x\")"),
-    ("the samples of an earlier run are kept", "run.py", '"settings-after.json", "samples.csv", "result.json"', '"settings-after.json", "result.json"'),
+    ("the samples of an earlier run are kept", "run.py", '"settings-after.json", "samples.csv", ', '"settings-after.json", '),
     ("the baseline image of a drift is the first one seen", "plot_samples.py", "present = [r for r in rows if r[\"state\"] == \"present\"]\n    if not present:\n        return \"\"\n    return present[0 if scenario in FAULTS else -1][\"tag\"]", "present = [r for r in rows if r[\"state\"] == \"present\"]\n    if not present:\n        return \"\"\n    return present[0][\"tag\"]"),
     ("the bands ignore a Deployment that is gone", "plot_samples.py", '"deployment absent" if r["state"] == "absent" else', 'None if r["state"] == "absent" else'),
     ("the marks are in absolute seconds", "plot_samples.py", 'round(seconds_of(e["ts"]) - t0, 3)', 'round(seconds_of(e["ts"]), 3)'),
@@ -5477,6 +6048,108 @@ DEFECTS = [
     ('a promotion with the wrong number of manual actions is tabulated', 'cell_tables.py', '        if len(res["manual_actions"]) != PROMOTION_ACTIONS[t]:', '        if False:'),
     ('a promotion without its total is tabulated', 'cell_tables.py', '        if "manual_action->all_ready" not in intervals(os.path.join(cell, "intervals.csv")):', '        if False:'),
     ('a directory without a cell is tabulated', 'cell_tables.py', '    if not cells:\n        raise SystemExit(f"no promotion cell', '    if False:\n        raise SystemExit(f"no promotion cell'),
+    # spec 013f: the bootstrap
+    ('the commands of a document keep its comments', 'bootstrap.py', 'not line.startswith(("#", "cd "))', 'not line.startswith("cd ")'),
+    ('the commands of a document keep the cd line', 'bootstrap.py', 'not line.startswith(("#", "cd "))', 'not line.startswith("#")'),
+    ('a command of the bootstrap keeps the environment of the runner', 'bootstrap.py', 'timeout=timeout, clean=True)', 'timeout=timeout)'),
+    ('a command of the bootstrap sees the tools of the host', 'bootstrap.py', 'SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"', 'SYSTEM_PATH = "/usr/local/bin:/usr/bin:/bin"'),
+    ('every command of the bootstrap gets the GitHub token', 'bootstrap.py', 'if credential == "gh" else ""', 'if credential != "x" else ""'),
+    ('a failing command of the bootstrap does not stop the rest', 'bootstrap.py', '        if rc != 0:\n            break\n    return rows', '    return rows'),
+    ('the steps are not timed from the first command', 'bootstrap.py', 'round(start - t0, 1), seconds, rc]', '0.0, seconds, rc]'),
+    ('a dispatch succeeds whatever its run concluded', 'bootstrap.py', 'return 0 if conclusion == "success" else 1', 'return 0'),
+    ('a node that is not Ready meets the baseline', 'bootstrap.py', 'return items and all(_is(n, "Ready") for n in items)', 'return items'),
+    ('a workload that is not ready meets the baseline', 'bootstrap.py', 'or ready != want:', 'or ready > want:'),
+    ('a Deployment that is not updated meets the baseline', 'bootstrap.py', 'return item["kind"] != "Deployment" or status.get("updatedReplicas", 0) == want', 'return True'),
+    ('a DaemonSet that wants no pod meets the baseline', 'bootstrap.py', 'return want > 0\n    return item', 'return True\n    return item'),
+    ('a workload the controller has not seen meets the baseline', 'bootstrap.py', 'status.get("observedGeneration", 0) < item["metadata"].get("generation", 0) or ', ''),
+    ('an application without a Deployment meets the baseline', 'bootstrap.py', 'set(namespaces.values()) <= deployed and ', ''),
+    ('a Gateway that is not Programmed meets the baseline', 'bootstrap.py', '_is(ctx.kubectl_json("-n", "traefik", "get", "gateway", "gitops-gateway"), "Programmed")', 'True'),
+    ('a cluster without a certificate meets the baseline', 'bootstrap.py', 'and certificates and all', 'and all'),
+    ('a cluster without an issuer meets the baseline', 'bootstrap.py', 'and issuers and all', 'and all'),
+    ('a route whose references are not resolved meets the baseline', 'bootstrap.py', '_is({"status": p}, "Accepted") and _is({"status": p}, "ResolvedRefs")', '_is({"status": p}, "Accepted")'),
+    ('the route of the monitoring is not needed', 'bootstrap.py', 'set(namespaces.values()) | {"monitoring"} <=', 'set(namespaces.values()) <='),
+    ('any HTTP status is healthy', 'bootstrap.py', 'code.strip() != "200" or ', ''),
+    ('any body is healthy', 'bootstrap.py', ' or "ok" not in body', ''),
+    ('fewer scraped targets than replicas meet the baseline', 'bootstrap.py', 'found[0]["value"][1])) == want', 'found[0]["value"][1])) <= want'),
+    ('kubectl top is not asked', 'bootstrap.py', 'return ctx.kubectl("top", "nodes").rc == 0', 'return True'),
+    ('a cluster that is not loopback is asked', 'bootstrap.py', '        loopback_kubeconfig(ctx.kubeconfig)\n', '        pass\n'),
+    ('the time to the baseline is the last sample that held', 'bootstrap.py', 'for r in rows if all(r[k] for k in CONDITIONS)', 'for r in reversed(rows) if all(r[k] for k in CONDITIONS)'),
+    ('one condition is enough for the baseline', 'bootstrap.py', 'if all(r[k] for k in CONDITIONS)), None)', 'if any(r[k] for k in CONDITIONS)), None)'),
+    ('the sampler looks once', 'bootstrap.py', '                if self.ended.wait(self.interval):\n                    return\n', '                return\n'),
+    ('the workloads are listed in the order of the server', 'bootstrap.py', 'return sorted((i["metadata"]["namespace"]', 'return list((i["metadata"]["namespace"]'),
+    ('without the Secret the password counts as absent', 'bootstrap.py', '    if not password:\n        return False\n', '    if not password:\n        return True\n'),
+    ('the password is searched in the top directory only', 'bootstrap.py', 'inner[:] = [d for d in inner if d not in (".git", ".tools")]', 'inner[:] = []'),
+    ('a busy port is free', 'bootstrap.py', 'port)) == 0', 'port)) != 0'),
+    ('the clone keeps the tools of the host', 'drivers.py', '"scripts/ci/install-tools.sh smoke"', '"scripts/ci/install-tools.sh all"'),
+    ('the cluster of the bootstrap is re-created by force', 'drivers.py', 'f"kind/setup-kind.sh {ctx.env}"', 'f"kind/setup-kind.sh --force {ctx.env}"'),
+    ('the root application of the bootstrap follows another revision', 'drivers.py', 'argocd/root.sh --revision main', 'argocd/root.sh --revision HEAD'),
+    ('the webhook command asks for no login', 'drivers.py', ', credential="gh", timeout=1500)', ', timeout=1500)'),
+    ('push installs no monitoring', 'drivers.py', '("platform", "deploy-infrastructure.yaml"), ("monitoring", "deploy-monitoring.yaml"))', '("platform", "deploy-infrastructure.yaml"),)'),
+    ('a platform workflow that is running is ignored', 'drivers.py', 'ctx.check(f"the workflow {workflow} is active on main and none of its runs is in progress or queued", active and idle)', 'pass'),
+    ('the learning cluster may run', 'scenarios.py', '"girus" not in ctx.sh.run(', '"absent-cluster" not in ctx.sh.run('),
+    ('a busy port is accepted', 'scenarios.py', 'or \'none\'})", not busy)', 'or \'none\'})", True)'),
+    ('any document of the clone is accepted', 'scenarios.py', '== [s.command for s in steps])', 'is not None)'),
+    ('a clone with tools is accepted', 'scenarios.py', 'not os.path.exists(os.path.join(work.dir, ".tools", "bin")))', 'True)'),
+    ('the baseline is not waited for', 'scenarios.py', 'held = wait_until(ctx.clock, BASELINE_LIMIT, lambda: all(sampler_.take().values()), bootstrap.SAMPLE_INTERVAL)', 'held = all(sampler_.take().values())'),
+    ('a run whose command failed reaches the baseline', 'scenarios.py', '        sampler_.take()\n        held = False\n', '        sampler_.take()\n        held = True\n'),
+    ('a commit on main is not noticed', 'scenarios.py', 'work.origin_main() == clone_sha', 'clone_sha == clone_sha'),
+    ('a run whose command failed reports success', 'scenarios.py', '"success" if ran_all else "failure", held', '"success", held'),
+    ('the commands of a bootstrap are not manual actions', 'scenarios.py', '[{"action": r["command"], "ts": r["start_utc"]} for r in rows], 0, 0)', '[], 0, 0)'),
+    ('images built by the apps run are accepted', 'scenarios.py', 'all(i["state"] == "reused" for i in all_images(ctx, f"run-{name}"))', 'True'),
+    ('the Grafana password is not searched for', 'scenarios.py', 'lambda: bootstrap.password_absent(ctx, (ctx.evid, ctx.work)))', 'lambda: True)'),
+    ('a command that writes the default kubeconfig is not noticed', 'scenarios.py', 'lambda: bootstrap.seeded_unchanged(home))', 'lambda: True)'),
+    ('the cluster of the clone is not the one observed', 'scenarios.py', 'ctx.kube_dir = bootstrap.clone_kube_dir(work.dir)', 'ctx.kube_dir = ctx.kube_dir'),
+    ('the event tables are asked of a bootstrap', 'run.py', 'if a.scenario not in scenarios.NO_EVENTS:', 'if True:'),
+    ('the steps of an earlier bootstrap are kept', 'run.py', '"steps.csv", "baseline.csv", ', ''),
+    ('a clean command keeps the environment of the runner', 'core.py', 'e = {} if clean else dict(', 'e = dict('),
+    ('the workloads of argocd are compared', 'cell_tables.py', 'if r["namespace"] != "argocd"}', '}'),
+    ('a workload that a treatment lacks is not listed as absent', 'cell_tables.py', 'deployed[t].get(key, "absent")', 'deployed[t].get(key, deployed[present[0]].get(key, "absent"))'),
+    ('two different images are not a difference', 'cell_tables.py', 'if len(set(images)) > 1:', 'if len(set(images)) > 2:'),
+    ('every command needs a GitHub login', 'cell_tables.py', 'sum(r["credential"] != "none" for r in steps[t].values())', 'len(steps[t])'),
+    ('the table shows the last time a condition held', 'cell_tables.py', 'for r in samples[t] if r[c] == "1"', 'for r in reversed(samples[t]) if r[c] == "1"'),
+    ('a baseline that was never reached shows a time', 'cell_tables.py', 'or "not reached"', 'or "0"'),
+    ('the steps of the table are in another order', 'cell_tables.py', 'BOOT_STEPS = ("clone", "install-tools", "cluster", "publish", "argocd", "root",', 'BOOT_STEPS = ("root", "clone", "install-tools", "cluster", "publish", "argocd",'),
+    # spec 013f: validation/matrix.md
+    ('a cell that is not run is expected all the same', 'matrix_tables.py', 'if t not in s.get("not_run", [])', 'if t'),
+    ('the expectations of today are read as those of before', 'matrix_tables.py', '"push": row[3], "pull": row[4]', '"push": row[4], "pull": row[3]'),
+    ('only the first scenario of a row of the design gets its expectation', 'matrix_tables.py', 'for i in re.findall(r"`([\\w-]+)`", row[0]):', 'for i in re.findall(r"`([\\w-]+)`", row[0])[:1]:'),
+    ('two results of a cell are one', 'matrix_tables.py', 'if len(results) > 1:', 'if len(results) > 2:'),
+    ('a result of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(found) - set(wanted))]', 'for s, t in []]'),
+    ('a judgement of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(judged) - set(wanted))]', 'for s, t in []]'),
+    ('a result of a modified tree is accepted', 'matrix_tables.py', 'tree.get("tracked_files_modified") is not False', 'tree.get("tracked_files_modified") is True'),
+    ('the tree of the other repository is not looked at', 'matrix_tables.py', ' + ([env["git_other_repository"]] if env.get("git_other_repository") else [])', ''),
+    ('a cell without a judgement is accepted', 'matrix_tables.py', 'problems.append(f"{s} {t}: no judgement")', 'pass'),
+    ('two judgements of a cell are one', 'matrix_tables.py', 'if len(judgements) > 1:', 'if len(judgements) > 2:'),
+    ('any word is a judgement', 'matrix_tables.py', 'if j.get("judgement") not in JUDGEMENTS:', 'if not j.get("judgement"):'),
+    ('a judgement needs no reason', 'matrix_tables.py', 'if not str(j.get("reason", "")).strip():', 'if "reason" not in j:'),
+    ('a scenario needs no expectation', 'matrix_tables.py', 'if i not in expected["expected"]]', 'if False]'),
+    ('a cell without a result is left out without a word', 'matrix_tables.py', 'if g["problems"] or g["missing"]:', 'if g["problems"]:'),
+    ('only the first problem is told', 'matrix_tables.py', 'raise ValueError("\\n".join(g["problems"] + g["missing"]))', 'raise ValueError((g["problems"] + g["missing"])[0])'),
+    ('a bar breaks the table', 'matrix_tables.py', 'return str(text).replace("|", "\\\\|")', 'return str(text)'),
+    ('every number of manual actions is written out', 'matrix_tables.py', 'if 0 < len(actions) <= LISTED_ACTIONS', 'if 0 < len(actions)'),
+    ('a success that did not reach is not flagged', 'matrix_tables.py', 'result["reported"] == "success" and not result["reached"]', 'result["class"] == "false-success"'),
+    ('a value that was not measured reads as no', 'matrix_tables.py', 'return "-" if value is None else', 'return "no" if value is None else'),
+    ('a cell that is not run is not said to be so', 'matrix_tables.py', 'if (i, t) in wanted else "not run"', 'if (i, t) in wanted else "-"'),
+    ('the gate does not ask for the document', 'matrix_tables.py', 'return [f"every cell has a result but {MATRIX_MD} is not there (run experiments/matrix_tables.py --results --write)"]', 'return []'),
+    ('the gate keeps a document that outlived a result', 'matrix_tables.py', 'if os.path.exists(path) else []', 'if not os.path.exists(path) else []'),
+    ('the gate judges nothing while a cell is missing', 'matrix_tables.py', '    if g["problems"]:\n        return g["problems"]\n', '    if g["problems"] and not g["missing"]:\n        return g["problems"]\n'),
+    ('a stale document passes the gate', 'matrix_tables.py', 'return [] if same else', 'return [] if same or True else'),
+    ('a stale document passes the check', 'matrix_tables.py', '            if f.read() != text:\n', '            if not f.read():\n'),
+    ('a refused write writes all the same', 'matrix_tables.py', '        print(e, file=sys.stderr)\n        return 1\n', '        print(e, file=sys.stderr)\n        text = ""\n'),
+    # spec 013f: the defects register
+    ('a missing finding is not named', 'defects_check.py', 'for i in wanted if i not in ids]', 'for i in wanted if False]'),
+    ('a finding with two rows passes', 'defects_check.py', 'if ids.count(i) > 1]', 'if ids.count(i) > 2]'),
+    ('a row of an unknown finding passes', 'defects_check.py', 'for i in sorted(set(ids) - set(wanted))]', 'for i in []]'),
+    ('the push baseline is not compared', 'defects_check.py', 'for i in baseline_ids(push) if i not in P_IDS]', 'for i in []]'),
+    ('any status passes', 'defects_check.py', 'if status not in STATUSES:', 'if not status:'),
+    ('a finding needs no reason', 'defects_check.py', 'if not why:', 'if False:'),
+    ('closed needs no evidence', 'defects_check.py', 'if status == "closed" and not paths:', 'if status == "closed" and not evidence and False:'),
+    ('only the first evidence path is looked at', 'defects_check.py', 'for p in paths:\n', 'for p in paths[:1]:\n'),
+    ('evidence that is not there passes', 'defects_check.py', 'if base and not os.path.exists(os.path.join(base, rel)):', 'if base and not os.path.exists(base):'),
+    ('the evidence of the push repository is looked for here', 'defects_check.py', '(push, p[5:]) if p.startswith("push:")', '(root, p[5:]) if p.startswith("push:")'),
+    ('accepted needs no threat', 'defects_check.py', 'if status == "accepted" and not target:', 'if False:'),
+    ('carried needs no target', 'defects_check.py', 'not re.search(r"#\\d+|spec \\d{3}", target):', 'not target:'),
+    ('the command reports success with problems', 'defects_check.py', '        print("\\n".join(bad), file=sys.stderr)\n        return 1\n', '        print("\\n".join(bad), file=sys.stderr)\n        return 0\n'),
 ]
 
 
@@ -6986,10 +7659,276 @@ class PromotionTableTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "tables.md")))
 
 
+MATRIX_DATA = {"schema": 1, "parameters": {}, "scenarios": [
+    {"ids": ["alpha"], "sub_spec": "013x", "stimulus": "s", "push": "push text of today", "pull": "pull text of today", "recorded": "r", "not_run": ["pull-webhook"], "not_run_reason": "why"},
+    {"ids": ["beta-1", "beta-2"], "sub_spec": "013y", "stimulus": "s", "push": "bp", "pull": "bq", "recorded": "r", "not_run": ["pull-polling", "pull-webhook"], "not_run_reason": "why"},
+]}
+MATRIX_CELLS = [("alpha", "push"), ("alpha", "pull-polling"), ("beta-1", "push"), ("beta-2", "push")]
+
+
+class MatrixResults(unittest.TestCase):
+    """validation/matrix.md (013f): generated from the committed results, the expectations of before the runs and the hand-written judgements; it refuses to say anything about a gap."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        write(os.path.join(self.tmp, "experiments", "matrix.json"), json.dumps(MATRIX_DATA))
+        self.expected = {"alpha": {"push": "push text of before", "pull": "pull text of before"}, "beta-1": {"push": "bp", "pull": "bq"}, "beta-2": {"push": "bp", "pull": "bq"}}
+        self.judgements = [{"scenario": s, "treatment": t, "judgement": "agrees", "reason": f"as written for {s} in {t}"} for s, t in MATRIX_CELLS]
+        self.dirs = {cell: self.result(*cell) for cell in MATRIX_CELLS}
+        self.files()
+
+    def files(self):
+        write(os.path.join(self.tmp, "validation", "expected.json"), json.dumps({"source": {"commit": "c" * 40, "file": "docs/validation-matrix.md"}, "expected": self.expected}))
+        write(os.path.join(self.tmp, "validation", "findings.json"), json.dumps({"schema": 1, "judgements": self.judgements}))
+
+    def result(self, scenario, treatment, where="013x-one", commit="a" * 40, dirty=False, other_dirty=False, **fields):
+        d = os.path.join(self.tmp, "specs", where, "evidence", "real", scenario, treatment)
+        record = {"schema": 1, "scenario": scenario, "treatment": treatment, "class": "converged", "reported": "success", "reached": True, "unchanged": False, "service_kept": True, "manual_actions": []}
+        record.update(fields)
+        write(os.path.join(d, "result.json"), json.dumps(record))
+        env = {"git": {"commit": commit, "tracked_files_modified": dirty}}
+        if treatment == "push":
+            env["git_other_repository"] = {"commit": "b" * 40, "tracked_files_modified": other_dirty}
+        write(os.path.join(d, "env-manifest.json"), json.dumps(env))
+        return d
+
+    def md(self):
+        return matrix_tables.results_markdown(self.tmp)
+
+    def refused(self):
+        with self.assertRaises(ValueError) as e:
+            self.md()
+        return str(e.exception)
+
+    def row(self, *words):
+        found = [line for line in self.md().splitlines() if line.startswith("|") and all(w in line for w in words)]
+        self.assertTrue(found, words)
+        return [c.strip() for c in found[0].strip("|").split(" | ")]
+
+    def test_the_cells_are_every_scenario_in_every_treatment_that_is_run(self):
+        self.assertEqual(matrix_tables.cells(MATRIX_DATA), MATRIX_CELLS)
+
+    def test_the_summary_says_the_class_and_the_judgement_and_what_is_not_run(self):
+        summary = self.md().split("## Summary", 1)[1].split("## ", 1)[0]
+        self.assertIn("| `alpha` | converged, agrees | converged, agrees | not run |", summary)
+        self.assertIn("| `beta-2` | converged, agrees | not run | not run |", summary)
+
+    def test_a_row_carries_what_the_result_files_say_and_where_it_ran(self):
+        self.result("alpha", "push", **{"class": "needs-action", "reported": "failure", "reached": False, "unchanged": True, "service_kept": None, "manual_actions": [{"action": "dispatch x", "ts": "t"}]})
+        observed = self.md().split("## Observed", 1)[1].split("## ", 1)[0]
+        cells = [c.strip() for c in next(line for line in observed.splitlines() if "`alpha` | push |" in line).strip("|").split(" | ")]
+        self.assertEqual(cells, ["`alpha`", "push", "needs-action", "failure", "no", "yes", "-", "no", "1: dispatch x",
+                                 "[013x-one/evidence/real/alpha/push](../specs/013x-one/evidence/real/alpha/push)", "`aaaaaaa`", "`bbbbbbb`"])
+        self.assertEqual(self.row("`alpha` | pull-polling |", "013x-one")[-1], "-")
+
+    def test_a_success_reported_for_a_state_that_was_not_reached_is_flagged(self):
+        self.result("alpha", "push", reached=False)
+        self.assertEqual(self.row("`alpha` | push |", "013x-one")[7], "yes")
+
+    def test_many_manual_actions_are_counted_and_not_listed(self):
+        self.result("alpha", "push", manual_actions=[{"action": f"command {i}", "ts": "t"} for i in range(4)])
+        self.assertEqual(self.row("`alpha` | push |", "013x-one")[8], "4")
+
+    def test_the_expectation_shown_is_the_one_written_before_the_runs(self):
+        text = self.md()
+        self.assertIn("push text of before", text)
+        self.assertIn("pull text of before", text)
+        self.assertNotIn("of today", text)
+        self.assertIn("ccccccc", text)
+        self.assertIn("as written for alpha in pull-polling", text)
+
+    def test_a_bar_in_a_text_does_not_break_a_table(self):
+        self.judgements[0]["reason"] = "a | b"
+        self.files()
+        self.assertIn("a \\| b", self.md())
+
+    def test_a_cell_without_a_result_is_named(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertIn("beta-2 push: no result", self.refused())
+
+    def test_a_cell_with_two_results_names_both(self):
+        self.result("alpha", "push", where="013z-two")
+        message = self.refused()
+        self.assertIn("alpha push: 2 results", message)
+        self.assertIn("013x-one", message)
+        self.assertIn("013z-two", message)
+
+    def test_a_result_of_a_cell_that_the_matrix_does_not_run_is_refused(self):
+        self.result("alpha", "pull-webhook")
+        self.result("gamma", "push")
+        message = self.refused()
+        self.assertIn("alpha pull-webhook: a result, but the matrix does not run this cell", message)
+        self.assertIn("gamma push: a result, but the matrix does not run this cell", message)
+
+    def test_each_cell_needs_exactly_one_judgement_of_a_known_word_with_a_reason(self):
+        for change, expected in (
+                (lambda j: j.pop(0), "alpha push: no judgement"),
+                (lambda j: j.append(dict(j[0])), "alpha push: 2 judgements"),
+                (lambda j: j.append(dict(j[0], scenario="gamma")), "gamma push: a judgement, but the matrix does not run this cell"),
+                (lambda j: j[0].update(judgement="mostly"), "alpha push: the judgement is not one of agrees, partly, differs"),
+                (lambda j: j[0].update(reason="  "), "alpha push: the judgement has no reason")):
+            with self.subTest(expected):
+                keep = json.loads(json.dumps(self.judgements))
+                change(self.judgements)
+                self.files()
+                self.assertIn(expected, self.refused())
+                self.judgements = keep
+
+    def test_a_result_from_a_tree_with_modified_tracked_files_is_refused(self):
+        for kwargs in ({"dirty": True}, {"other_dirty": True}, {"dirty": None}):
+            with self.subTest(str(kwargs)):
+                self.result("alpha", "push", **kwargs)
+                self.assertIn("alpha push: not from a clean committed tree", self.refused())
+
+    def test_a_scenario_without_an_expectation_of_before_is_refused(self):
+        del self.expected["beta-2"]
+        self.files()
+        self.assertIn("beta-2: no expectation", self.refused())
+
+    def test_every_problem_is_listed_at_once(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.judgements.pop(0)
+        self.files()
+        message = self.refused()
+        self.assertIn("beta-2 push: no result", message)
+        self.assertIn("alpha push: no judgement", message)
+
+    def main(self, *argv):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = matrix_tables.main(list(argv), root=self.tmp)
+        return code, err.getvalue()
+
+    def test_write_then_check_and_a_hand_edit_is_noticed(self):
+        path = os.path.join(self.tmp, "validation", "matrix.md")
+        self.assertEqual(self.main("--results", "--write"), (0, ""))
+        self.assertEqual(cat(path), self.md())
+        self.assertEqual(self.main("--results", "--check"), (0, ""))
+        write(path, cat(path).replace("agrees", "differs", 1))
+        code, err = self.main("--results", "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("matrix.md", err)
+
+    def test_write_with_a_problem_writes_nothing_and_says_why(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        code, err = self.main("--results", "--write")
+        self.assertEqual(code, 1)
+        self.assertIn("beta-2 push: no result", err)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "validation", "matrix.md")))
+
+    def test_the_gate_asks_for_the_document_as_soon_as_every_cell_has_a_result(self):
+        path = os.path.join(self.tmp, "validation", "matrix.md")
+        self.assertIn("is not there", " ".join(matrix_tables.gate_problems(self.tmp)))
+        write(path, self.md())
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), [])
+        write(path, self.md() + "by hand\n")
+        self.assertIn("differs from what is generated", " ".join(matrix_tables.gate_problems(self.tmp)))
+
+    def test_the_gate_waits_for_missing_cells_but_judges_what_is_there(self):
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), [])
+        self.judgements.pop(0)
+        self.files()
+        self.assertEqual(matrix_tables.gate_problems(self.tmp), ["alpha push: no judgement"])
+
+    def test_the_gate_refuses_a_document_that_outlived_a_result(self):
+        write(os.path.join(self.tmp, "validation", "matrix.md"), self.md())
+        shutil.rmtree(self.dirs[("beta-2", "push")])
+        self.assertIn("beta-2 push: no result", " ".join(matrix_tables.gate_problems(self.tmp)))
+
+    def test_the_expectations_are_read_from_the_table_of_the_design(self):
+        doc = "\n".join(["| Scenario | Sub-spec | Stimulus | push (expected, source) | pull (expected, source) | Recorded |", "|---|---|---|---|---|---|",
+                         "| `alpha` | 013a | s | pushed (`docs/cd.md`) | pulled | r |", "| `beta-1`, `beta-2` | 013b | s | bp | bq | r |", "| `converged` | a class |"])
+        self.assertEqual(matrix_tables.expectations_from(doc), {"alpha": {"push": "pushed (`docs/cd.md`)", "pull": "pulled"}, "beta-1": {"push": "bp", "pull": "bq"}, "beta-2": {"push": "bp", "pull": "bq"}})
+
+    def test_the_committed_expectations_are_those_of_the_design_before_the_first_run(self):
+        committed = read_json(os.path.join(SRC_ROOT, "validation", "expected.json"))
+        self.assertTrue(committed["source"]["commit"].startswith("35dd48f"))
+        design = subprocess.run(["git", "-C", SRC_ROOT, "show", f"{committed['source']['commit']}:{committed['source']['file']}"], capture_output=True, text=True)
+        if design.returncode != 0:
+            self.skipTest("the history of the repository is not here (a shallow clone)")
+        self.assertEqual(committed["expected"], matrix_tables.expectations_from(design.stdout))
+
+
+class DefectsRegister(unittest.TestCase):
+    """The register of the gate (013f): every finding of both baselines once, closed with evidence that is there, accepted with a threat, or carried to a named spec or issue."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.root, self.push = os.path.join(self.tmp, "pull"), os.path.join(self.tmp, "push")
+        write(os.path.join(self.root, "specs", "000-sdd-bootstrap", "baseline.md"), "| ID | Finding |\n|---|---|\n| L-01 | x |\n| L-02 | y |\n")
+        write(os.path.join(self.push, "specs", "000-sdd-bootstrap", "baseline.md"), "".join(f"| P-{n:02d} | x |\n" for n in range(1, 27)))
+        write(os.path.join(self.root, "docs", "a.md"), "a")
+        write(os.path.join(self.push, "docs", "b.md"), "b")
+        self.rows = {"L-01": ["closed", "fixed", "`docs/a.md`", ""], "L-02": ["accepted", "kept", "", "the thesis says so"]}
+        self.rows.update({f"P-{n:02d}": ["closed", "fixed", "`push:docs/b.md`", ""] for n in range(1, 27)})
+
+    def register(self, extra=""):
+        table = "".join(f"| {i} | " + " | ".join(cells) + " |\n" for i, cells in self.rows.items())
+        write(os.path.join(self.root, "specs", "013-validation-matrix-and-parity", "defects.md"), "# R\n\n| ID | Status | Why | Evidence | Threat, or carried to |\n|---|---|---|---|---|\n" + table + extra)
+
+    def problems(self, push=True, extra=""):
+        self.register(extra)
+        return defects_check.problems(self.root, self.push if push else None)
+
+    def test_a_complete_register_has_no_problem(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems(push=False), [])
+
+    def test_a_finding_that_is_missing_twice_or_unknown_is_named(self):
+        del self.rows["P-26"]
+        self.rows["L-09"] = ["closed", "fixed", "`docs/a.md`", ""]
+        found = self.problems(extra="| L-01 | closed | again | `docs/a.md` |  |\n")
+        self.assertEqual(sorted(found), ["L-01: 2 rows", "L-09: not a finding of the baselines", "P-26: not in the register"])
+
+    def test_the_findings_of_the_push_baseline_are_those_the_register_expects(self):
+        write(os.path.join(self.push, "specs", "000-sdd-bootstrap", "baseline.md"), "".join(f"| P-{n:02d} | x |\n" for n in range(1, 28)))
+        self.assertIn("P-27", " ".join(self.problems()))
+
+    def test_each_status_needs_what_it_claims(self):
+        for row, expected in (
+                (["done", "x", "`docs/a.md`", ""], "L-01: the status is not one of closed, accepted, carried"),
+                (["closed", " ", "`docs/a.md`", ""], "L-01: no reason"),
+                (["closed", "x", "", ""], "L-01: closed without evidence"),
+                (["closed", "x", "`docs/none.md`", ""], "L-01: the evidence docs/none.md is not there"),
+                (["closed", "x", "`docs/a.md`, `docs/none.md`", ""], "L-01: the evidence docs/none.md is not there"),
+                (["closed", "x", "`push:docs/none.md`", ""], "L-01: the evidence push:docs/none.md is not there"),
+                (["accepted", "x", "", " "], "L-01: accepted without a threat to the thesis"),
+                (["carried", "x", "", "later"], "L-01: carried without a spec or an issue")):
+            with self.subTest(expected):
+                self.rows["L-01"] = row
+                self.assertEqual(self.problems(), [expected])
+
+    def test_what_is_carried_names_a_spec_or_an_issue(self):
+        for target in ("spec 010", "#24", "push#12"):
+            with self.subTest(target):
+                self.rows["L-01"] = ["carried", "x", "", target]
+                self.assertEqual(self.problems(), [])
+
+    def test_without_the_push_repository_its_evidence_is_not_checked(self):
+        self.rows["P-01"] = ["closed", "x", "`push:docs/none.md`", ""]
+        self.assertEqual(self.problems(push=False), [])
+        self.assertEqual(self.problems(), ["P-01: the evidence push:docs/none.md is not there"])
+
+    def test_the_command_says_each_problem_and_fails(self):
+        self.register()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            self.assertEqual(defects_check.main(["--push", self.push], root=self.root), 0)
+        self.assertIn("28 findings", out.getvalue())
+        del self.rows["L-02"]
+        self.register()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            self.assertEqual(defects_check.main(["--push", self.push], root=self.root), 1)
+        self.assertIn("L-02: not in the register", err.getvalue())
+
+
 def code_copy(d):
     """A copy of the code under test in `d` (the tests are not copied): the tests run against it with XP_ROOT."""
     shutil.copytree(os.path.join(SRC_ROOT, "experiments"), os.path.join(d, "experiments"), ignore=shutil.ignore_patterns("__pycache__", "tests"))
-    for link in ("scripts", "argocd", "docs"):
+    for link in ("scripts", "argocd", "docs", "versions.env"):
         os.symlink(os.path.join(SRC_ROOT, link), os.path.join(d, link))
 
 
@@ -7000,7 +7939,7 @@ def run_in_copy(d, *args):
     return subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True, env=dict(os.environ, XP_ROOT=os.path.join(d, "experiments")), timeout=COPY_TIMEOUT)
 
 
-TOP_LEVEL_CODE = ("run.py", "cell_tables.py", "matrix_tables.py", "plot_samples.py", "plot_scale.py")
+TOP_LEVEL_CODE = ("run.py", "cell_tables.py", "matrix_tables.py", "defects_check.py", "plot_samples.py", "plot_scale.py")
 
 
 def defect_file(root, fname):

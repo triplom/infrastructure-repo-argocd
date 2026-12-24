@@ -6,7 +6,7 @@ Treatments: **push** (`triplom/infrastructure-repo`: the pipeline applies; self-
 
 An expectation cites the document that states it; where no document does, it is marked **hypothesis** and the run is what documents it.
 
-Status of this document: the table and the two small tables after it are generated from `experiments/matrix.json`, and a static check fails on any difference. The runner implements `incremental-change` (013a) and `rollback`, `first-deploy` and the three drifts (013b); the other rows are the design of their sub-specs (013c to 013e).
+Status of this document: the table and the two small tables after it are generated from `experiments/matrix.json`, and a static check fails on any difference. The runner implements every row (013a to 013f); what was observed in every cell, against what was expected before the runs, is in [validation/matrix.md](../validation/matrix.md).
 
 ## Rules for every scenario
 - **Baseline**: dev at the head of `main`, the baseline tags, every application Ready, nothing pending (no operation, no run in progress, no pull request open). The pre-flight refuses otherwise.

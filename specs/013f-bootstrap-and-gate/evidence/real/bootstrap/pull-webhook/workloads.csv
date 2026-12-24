@@ -1,0 +1,26 @@
+namespace,kind,name,images,desired,ready
+app1-dev,Deployment,app1,ghcr.io/triplom/app1:sha-9d2ac38,1,1
+app2-dev,Deployment,app2,ghcr.io/triplom/app2:sha-2b010fa,1,1
+argocd,Deployment,argocd-applicationset-controller,quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91,1,1
+argocd,Deployment,argocd-dex-server,ghcr.io/dexidp/dex@sha256:b8469881d3cb3a73001506f0d3aaefecb9c45d2311c1e0f405d8ac538316c59d,0,0
+argocd,Deployment,argocd-notifications-controller,quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91,1,1
+argocd,Deployment,argocd-redis,public.ecr.aws/docker/library/redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba,1,1
+argocd,Deployment,argocd-repo-server,quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91,1,1
+argocd,Deployment,argocd-server,quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91,1,1
+argocd,Deployment,webhook-relay,nginxinc/nginx-unprivileged@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6 cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254,1,1
+argocd,StatefulSet,argocd-application-controller,quay.io/argoproj/argocd@sha256:7362cdd8d87651c878f3c7159f4efab9dc8452f031bb6497d345232cf424bc91,1,1
+cert-manager,Deployment,cert-manager,quay.io/jetstack/cert-manager-controller:v1.20.5,1,1
+cert-manager,Deployment,cert-manager-cainjector,quay.io/jetstack/cert-manager-cainjector:v1.20.5,1,1
+cert-manager,Deployment,cert-manager-webhook,quay.io/jetstack/cert-manager-webhook:v1.20.5,1,1
+kube-system,DaemonSet,kindnet,docker.io/kindest/kindnetd:v20250214-acbabc1a,3,3
+kube-system,DaemonSet,kube-proxy,registry.k8s.io/kube-proxy:v1.32.2,3,3
+kube-system,Deployment,coredns,registry.k8s.io/coredns/coredns:v1.11.3,2,2
+kube-system,Deployment,metrics-server,registry.k8s.io/metrics-server/metrics-server:v0.9.0,1,1
+local-path-storage,Deployment,local-path-provisioner,docker.io/kindest/local-path-provisioner:v20250214-acbabc1a,1,1
+monitoring,Deployment,kube-prometheus-stack-grafana,quay.io/kiwigrid/k8s-sidecar:2.14.3 quay.io/kiwigrid/k8s-sidecar:2.14.3 docker.io/grafana/grafana:13.3.0-distroless,1,1
+monitoring,Deployment,kube-prometheus-stack-kube-state-metrics,registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0,1,1
+monitoring,Deployment,kube-prometheus-stack-operator,quay.io/prometheus-operator/prometheus-operator:v0.94.2,1,1
+monitoring,StatefulSet,prometheus-kube-prometheus-stack-prometheus,quay.io/prometheus/prometheus:v3.16.0-distroless quay.io/prometheus-operator/prometheus-config-reloader:v0.94.2,1,1
+php-web-app-dev,Deployment,nginx-deployment,ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d,1,1
+php-web-app-dev,Deployment,php-fpm-deployment,ghcr.io/triplom/php-web-app-fpm:sha-74e7a95,1,1
+traefik,Deployment,traefik,docker.io/traefik:v3.7.20,1,1

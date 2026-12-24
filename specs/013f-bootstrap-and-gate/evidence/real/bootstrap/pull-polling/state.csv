@@ -1,0 +1,7 @@
+what,value
+treatment,pull-polling
+variant,poll
+clone_commit,f9bea6d54e34c61719fbf2f7aaae072394e9ef26
+node_image_cached,yes
+time_to_baseline_s,512.6
+steps_total_s,448.0

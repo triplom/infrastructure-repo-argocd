@@ -6,6 +6,7 @@ Each check prints "ok   ..." or "FAIL ..."; exit 1 when any failed. --self-test 
 repository and requires the checks to fail for each.
 """
 import argparse
+import glob
 import os
 import re
 import shutil
@@ -198,7 +199,7 @@ def self_test(only=None):
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "specs/013d-scale/evidence/real/tables.md", "Makefile", "README.md"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "specs/013d-scale/evidence/real/tables.md", "validation", "specs/013-validation-matrix-and-parity", "specs/000-sdd-bootstrap", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
             if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
@@ -207,6 +208,23 @@ def self_test(only=None):
                 shutil.copy2(s, os.path.join(base, p))
         for f in (".gitignore", "versions.env", "scripts/parity-files.txt"):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
+        for name in ("result.json", "env-manifest.json"):  # what validation/ is made from; the rest of the evidence is large and no check reads it
+            for f in glob.glob(os.path.join(REPO, "specs/013*/evidence/real/**", name), recursive=True):
+                dst = os.path.join(base, os.path.relpath(f, REPO))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(f, dst)
+        sys.path.insert(0, os.path.join(REPO, "experiments"))
+        import defects_check  # the paths the defects register names: the check only asks whether they are there
+        with open(os.path.join(REPO, defects_check.REGISTER), encoding="utf-8") as f:
+            named = [p for row in defects_check.rows(f.read()) for p in defects_check.evidence_paths(row[3]) if not p.startswith("push:")]
+        for p in named:
+            dst = os.path.join(base, p)
+            if not os.path.exists(dst):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                if os.path.isdir(os.path.join(REPO, p)):
+                    os.makedirs(dst)
+                else:
+                    open(dst, "w").close()
         subprocess.run(["git", "init", "-q", base], check=True)
         res = run_checks(base)
         if res.fails:

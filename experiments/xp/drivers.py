@@ -8,7 +8,7 @@ import os
 import re
 import sys
 
-from xp import observe, synthetic
+from xp import bootstrap, observe, synthetic
 from xp.core import REPO, NoManualCorrection, Refused, loopback_kubeconfig, wait_until
 
 import argocd_events  # noqa: E402  (scripts/events is on the path through xp.core)
@@ -58,10 +58,27 @@ class Driver:
     scripts_repo = ""
     tables_script = ""
     person_starts = False
+    one_time = ()  # (command, when) of the setup that a bootstrap does not run again (spec 013f)
 
     def __init__(self, gh, repo=REPO, push_repo=""):
         self.gh, self.repo, self.push_repo = gh, repo, push_repo
         self.url = f"https://github.com/{self.github_repo}.git"
+
+    # -- the bootstrap (spec 013f): the documented commands, from a fresh clone
+    def bootstrap_preflight(self, ctx):
+        pass
+
+    def bootstrap_steps(self, ctx, work, home, runs):
+        def command(name, line, cwd=lambda: work.dir, **kw):
+            return bootstrap.command_step(name, line, cwd, home, **kw)
+
+        first = [command("clone", f"git clone {self.url}", cwd=lambda: os.path.dirname(work.dir), timeout=300),
+                 command("install-tools", "scripts/ci/install-tools.sh smoke"),
+                 command("cluster", f"kind/setup-kind.sh {ctx.env}")]
+        return first + self.delivery_steps(ctx, command, runs)
+
+    def delivery_steps(self, ctx, command, runs):
+        raise NotImplementedError
 
     # -- helpers
     def logged(self, ctx, name, args, cwd=None, timeout=900, env=None):
@@ -286,6 +303,10 @@ class PushDriver(Driver):
     manual_action = "dispatch of deploy-apps on main"
     person_starts = True
     empty_step = "1. a throw-away {cluster} (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD, its kubeconfig published to the runner; no application is deployed"
+    one_time = (('sudo --preserve-env=RUNNER_REGISTRATION_TOKEN runner/setup-runner.sh --owner "$USER"', "once per host: the self-hosted runner, with a registration token (spec 004)"),
+                ("runner/environments.sh", "once per repository: the GitHub Environments dev, qa and prod"),
+                ("runner/settings.sh", "once per repository: the token of the workflows reads only; approval for external contributors"))
+    platform_workflows = (("platform", "deploy-infrastructure.yaml"), ("monitoring", "deploy-monitoring.yaml"))
 
     def __init__(self, gh, repo=REPO, push_repo=""):
         super().__init__(gh, repo, push_repo)
@@ -500,6 +521,19 @@ class PushDriver(Driver):
             if self.logged(ctx, "unpublish", ["bash", "runner/publish-kubeconfigs.sh", "--remove", ctx.env]) != 0:
                 ctx.out(f"WARNING: could not unpublish the kubeconfig of {ctx.env} (runner/publish-kubeconfigs.sh --remove {ctx.env})")
 
+    def bootstrap_job(self, ctx, step):
+        """(the job whose log is kept, whether its run has images) for the run of a step of a bootstrap."""
+        return {"platform": (f"Apply the platform ({ctx.env})", False), "monitoring": (f"Apply the monitoring ({ctx.env})", False), "apps": (self.log_job, True)}[step]
+
+    def bootstrap_preflight(self, ctx):
+        for _, workflow in self.platform_workflows:
+            active, idle = self.gh.workflows_idle(workflow, workflow.replace(".", r"\.") + "$")
+            ctx.check(f"the workflow {workflow} is active on main and none of its runs is in progress or queued", active and idle)
+
+    def delivery_steps(self, ctx, command, runs):
+        return ([command("publish", f"runner/publish-kubeconfigs.sh {ctx.env}", timeout=120)]
+                + [bootstrap.dispatch_step(name, workflow, self.gh, runs) for name, workflow in (*self.platform_workflows, ("apps", self.workflow))])
+
     def down(self, ctx):
         self.unpublish(ctx)
         self.teardown_cluster(ctx)
@@ -529,6 +563,9 @@ class PullDriver(Driver):
     @property
     def argoev(self):
         return os.path.join(self.repo, "scripts", "events", "argocd_events.py")
+
+    def delivery_steps(self, ctx, command, runs):
+        return [command("argocd", f"argocd/bootstrap.sh {ctx.env}"), command("root", f"argocd/root.sh --revision main {ctx.env}", timeout=1500)]
 
     def preflight(self, ctx):
         active, idle = self.gh.workflows_idle(self.workflow, self.workflow_re)
@@ -939,6 +976,10 @@ class PullPollDriver(PullDriver):
 class PullHookDriver(PullDriver):
     treatment = "pull-webhook"
     variant = "webhook"
+
+    def delivery_steps(self, ctx, command, runs):
+        hook = command("webhook", f"DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook {ctx.env}", credential="gh", timeout=1500)
+        return super().delivery_steps(ctx, command, runs) + [hook]
 
 
 DRIVERS = {"push": PushDriver, "pull-polling": PullPollDriver, "pull-webhook": PullHookDriver}

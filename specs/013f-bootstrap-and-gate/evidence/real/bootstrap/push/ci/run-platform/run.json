@@ -1,0 +1,58 @@
+{
+    "branch": "main",
+    "commit": "cb2233f59fb085ea1ca234d17251f71afab97e13",
+    "conclusion": "success",
+    "created_utc": "2026-12-24T17:47:34Z",
+    "event": "workflow_dispatch",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-24T17:48:44Z",
+            "conclusion": "success",
+            "name": "Apply the platform (dev)",
+            "started_utc": "2026-12-24T17:47:38Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout the commit that triggered the run",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned kubectl, kustomize and Helm (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout the commit that triggered the run",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/51637563340/job/159611934470"
+        }
+    ],
+    "run_id": 51637563340,
+    "status": "completed",
+    "updated_utc": "2026-12-24T17:48:44Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/51637563340"
+}

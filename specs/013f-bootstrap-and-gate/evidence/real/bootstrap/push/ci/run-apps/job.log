@@ -1,0 +1,185 @@
+2026-12-24T17:53:45.2246801Z Current runner version: '2.338.2'
+2026-12-24T17:53:45.2255616Z Runner name: '<redacted>'
+2026-12-24T17:53:45.2256556Z Runner group name: 'Default'
+2026-12-24T17:53:45.2257650Z Machine name: '<redacted>'
+2026-12-24T17:53:45.2261039Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T17:53:45.2263838Z Contents: read
+2026-12-24T17:53:45.2264523Z Metadata: read
+2026-12-24T17:53:45.2265186Z ##[endgroup]
+2026-12-24T17:53:45.2269092Z Secret source: Actions
+2026-12-24T17:53:45.2270175Z Cache mode: write
+2026-12-24T17:53:45.2271319Z Prepare workflow directory
+2026-12-24T17:53:45.2849578Z Prepare all required actions
+2026-12-24T17:53:45.2901840Z Getting action download info
+2026-12-24T17:53:45.9345362Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-24T17:53:46.6686777Z Complete job name: Apply to dev
+2026-12-24T17:53:46.7649368Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-24T17:53:46.7651090Z with:
+2026-12-24T17:53:46.7651901Z   ref: cb2233f59fb085ea1ca234d17251f71afab97e13
+2026-12-24T17:53:46.7652923Z   fetch-depth: 0
+2026-12-24T17:53:46.7653712Z   persist-credentials: false
+2026-12-24T17:53:46.7654651Z   repository: triplom/infrastructure-repo
+2026-12-24T17:53:46.7662285Z   token: ***
+2026-12-24T17:53:46.7663079Z   ssh-strict: true
+2026-12-24T17:53:46.7663832Z   ssh-user: git
+2026-12-24T17:53:46.7664547Z   clean: true
+2026-12-24T17:53:46.7665317Z   sparse-checkout-cone-mode: true
+2026-12-24T17:53:46.7666233Z   fetch-tags: false
+2026-12-24T17:53:46.7667176Z   show-progress: true
+2026-12-24T17:53:46.7668229Z   lfs: false
+2026-12-24T17:53:46.7668957Z   submodules: false
+2026-12-24T17:53:46.7669736Z   set-safe-directory: true
+2026-12-24T17:53:46.7670622Z   allow-unsafe-pr-checkout: false
+2026-12-24T17:53:46.7672369Z ##[endgroup]
+2026-12-24T17:53:46.8729208Z Syncing repository: triplom/infrastructure-repo
+2026-12-24T17:53:46.8733628Z ##[group]Getting Git version info
+2026-12-24T17:53:46.8736621Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+2026-12-24T17:53:46.8739974Z [command]/usr/bin/git version
+2026-12-24T17:53:46.8741163Z git version 2.48.1
+2026-12-24T17:53:46.8746201Z ##[endgroup]
+2026-12-24T17:53:46.8755632Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/4976862c-f43f-4e87-91a8-591dff197241' before making global git config changes
+2026-12-24T17:53:46.8759568Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T17:53:46.8764395Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+2026-12-24T17:53:46.8793314Z [command]/usr/bin/git config --local --get remote.origin.url
+2026-12-24T17:53:46.8805892Z https://github.com/triplom/infrastructure-repo
+2026-12-24T17:53:46.8819103Z ##[group]Removing previously created refs, to avoid conflicts
+2026-12-24T17:53:46.8822729Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+2026-12-24T17:53:46.8846459Z refs/heads/main
+2026-12-24T17:53:46.8854869Z [command]/usr/bin/git checkout --detach
+2026-12-24T17:53:46.8946224Z HEAD is now at cb2233f chore: remove the unused leftovers that still carried baseline findings (#67)
+2026-12-24T17:53:46.8998384Z [command]/usr/bin/git branch --delete --force main
+2026-12-24T17:53:46.9030569Z Deleted branch main (was cb2233f).
+2026-12-24T17:53:46.9034715Z ##[endgroup]
+2026-12-24T17:53:46.9040289Z [command]/usr/bin/git submodule status
+2026-12-24T17:53:46.9272805Z ##[group]Cleaning the repository
+2026-12-24T17:53:46.9275860Z [command]/usr/bin/git clean -ffdx
+2026-12-24T17:53:46.9437970Z Removing .tools/
+2026-12-24T17:53:46.9452237Z [command]/usr/bin/git reset --hard HEAD
+2026-12-24T17:53:46.9550751Z HEAD is now at cb2233f chore: remove the unused leftovers that still carried baseline findings (#67)
+2026-12-24T17:53:46.9575502Z ##[endgroup]
+2026-12-24T17:53:46.9576951Z ##[group]Disabling automatic garbage collection
+2026-12-24T17:53:46.9578522Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T17:53:46.9596427Z ##[endgroup]
+2026-12-24T17:53:46.9598269Z ##[group]Setting up auth
+2026-12-24T17:53:46.9599590Z Removing SSH command configuration
+2026-12-24T17:53:46.9602078Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T17:53:46.9646952Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T17:53:46.9890688Z Removing HTTP extra header
+2026-12-24T17:53:46.9892688Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T17:53:46.9923815Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T17:53:47.0145603Z Removing includeIf entries pointing to credentials config files
+2026-12-24T17:53:47.0149302Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T17:53:47.0180473Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T17:53:47.0442813Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T17:53:47.0481445Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.0510021Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.0544722Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.0569266Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.0597313Z ##[endgroup]
+2026-12-24T17:53:47.0598878Z ##[group]Fetching the repository
+2026-12-24T17:53:47.0603243Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-24T17:53:47.6569024Z [command]/usr/bin/git rev-parse --verify --quiet cb2233f59fb085ea1ca234d17251f71afab97e13^{object}
+2026-12-24T17:53:47.6602175Z cb2233f59fb085ea1ca234d17251f71afab97e13
+2026-12-24T17:53:47.6607051Z ##[endgroup]
+2026-12-24T17:53:47.6608282Z ##[group]Determining the checkout info
+2026-12-24T17:53:47.6610073Z ##[endgroup]
+2026-12-24T17:53:47.6611655Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T17:53:47.6681041Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T17:53:47.6729433Z ##[group]Checking out the ref
+2026-12-24T17:53:47.6731719Z [command]/usr/bin/git checkout --progress --force cb2233f59fb085ea1ca234d17251f71afab97e13
+2026-12-24T17:53:47.6777530Z HEAD is now at cb2233f chore: remove the unused leftovers that still carried baseline findings (#67)
+2026-12-24T17:53:47.6784735Z ##[endgroup]
+2026-12-24T17:53:47.6820482Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T17:53:47.6847557Z cb2233f59fb085ea1ca234d17251f71afab97e13
+2026-12-24T17:53:47.6854780Z ##[group]Removing auth
+2026-12-24T17:53:47.6856299Z Removing SSH command configuration
+2026-12-24T17:53:47.6859619Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T17:53:47.6897557Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T17:53:47.7120098Z Removing HTTP extra header
+2026-12-24T17:53:47.7122649Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T17:53:47.7150994Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T17:53:47.7376539Z Removing includeIf entries pointing to credentials config files
+2026-12-24T17:53:47.7378171Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T17:53:47.7402389Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+2026-12-24T17:53:47.7404805Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+2026-12-24T17:53:47.7406548Z includeif.gitdir:/github/workspace/.git.path
+2026-12-24T17:53:47.7407702Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-24T17:53:47.7411294Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+2026-12-24T17:53:47.7431706Z /srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.7441121Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-be4686b2\-8e8b\-4a29\-b2f1\-2d60fb4367e9\.config
+2026-12-24T17:53:47.7477178Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+2026-12-24T17:53:47.7500955Z /srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.7512577Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-be4686b2\-8e8b\-4a29\-b2f1\-2d60fb4367e9\.config
+2026-12-24T17:53:47.7585923Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-24T17:53:47.7611832Z /github/runner_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.7629507Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-be4686b2\-8e8b\-4a29\-b2f1\-2d60fb4367e9\.config
+2026-12-24T17:53:47.7651320Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-24T17:53:47.7676019Z /github/runner_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config
+2026-12-24T17:53:47.7687001Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-be4686b2\-8e8b\-4a29\-b2f1\-2d60fb4367e9\.config
+2026-12-24T17:53:47.7717810Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T17:53:47.7939852Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-be4686b2-8e8b-4a29-b2f1-2d60fb4367e9.config'
+2026-12-24T17:53:47.7942604Z ##[endgroup]
+2026-12-24T17:53:47.8148755Z ##[group]Run scripts/ci/install-tools.sh smoke
+2026-12-24T17:53:47.8149897Z [36;1mscripts/ci/install-tools.sh smoke[0m
+2026-12-24T17:53:47.8150905Z [36;1mecho "${PWD}/.tools/bin" >> "${GITHUB_PATH}"[0m
+2026-12-24T17:53:47.8181051Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-24T17:53:47.8182108Z ##[endgroup]
+2026-12-24T17:53:50.3466140Z installed kubectl 1.32.13 (sha256 verified)
+2026-12-24T17:53:51.6278319Z installed kind 0.27.0 (sha256 verified)
+2026-12-24T17:53:52.4813031Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-24T17:53:52.4813665Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+2026-12-24T17:53:52.4960414Z ##[group]Run printf '%s' "${IMAGES}" > images.json
+2026-12-24T17:53:52.4961084Z [36;1mprintf '%s' "${IMAGES}" > images.json[0m
+2026-12-24T17:53:52.4961617Z [36;1mscripts/cd/apply-env.sh --env dev --all --rollout-timeout 300 --images images.json --verify-registry[0m
+2026-12-24T17:53:52.4986872Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-24T17:53:52.4987506Z env:
+2026-12-24T17:53:52.4991035Z   IMAGES: [{"name":"app1","ref":"ghcr.io/triplom/app1:sha-9d2ac38","tag":"sha-9d2ac38","state":"reused","digest":"sha256:70d63cac6ef544a25ee0869f894d1396107a722b973e5bb865b487dcc119c17b","build_seconds":0,"published":false,"note":"","revision":"cb2233f59fb085ea1ca234d17251f71afab97e13"},{"name":"app2","ref":"ghcr.io/triplom/app2:sha-2b010fa","tag":"sha-2b010fa","state":"reused","digest":"sha256:c8c8c88ec3149255ef77d474cb427372049b12664c68eefa45b9dc47a08c318d","build_seconds":0,"published":false,"note":"","revision":"cb2233f59fb085ea1ca234d17251f71afab97e13"},{"name":"php-web-app-fpm","ref":"ghcr.io/triplom/php-web-app-fpm:sha-74e7a95","tag":"sha-74e7a95","state":"reused","digest":"sha256:2407c5bd32e931bb0ef4468370f2f2af7b789202e44952464aac179f304ff18a","build_seconds":0,"published":false,"note":"","revision":"cb2233f59fb085ea1ca234d17251f71afab97e13"},{"name":"php-web-app-nginx","ref":"ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d","tag":"sha-97e3d6d","state":"reused","digest":"sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc","build_seconds":0,"published":false,"note":"","revision":"cb2233f59fb085ea1ca234d17251f71afab97e13"}]
+2026-12-24T17:53:52.4994547Z ##[endgroup]
+2026-12-24T17:53:53.3487943Z COMMIT cb2233f59fb085ea1ca234d17251f71afab97e13
+2026-12-24T17:53:53.3500454Z TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
+2026-12-24T17:53:59.5406799Z APPLIED app1 configmap/app1-config serverside-applied
+2026-12-24T17:53:59.5407752Z APPLIED app1 service/app1 serverside-applied
+2026-12-24T17:53:59.5408543Z APPLIED app1 deployment.apps/app1 serverside-applied
+2026-12-24T17:53:59.5409412Z APPLIED app1 httproute.gateway.networking.k8s.io/app1 serverside-applied
+2026-12-24T17:53:59.5410090Z APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+2026-12-24T17:53:59.8418740Z APPLIED app2 configmap/app2-config serverside-applied
+2026-12-24T17:53:59.8419654Z APPLIED app2 service/app2 serverside-applied
+2026-12-24T17:53:59.8420034Z APPLIED app2 deployment.apps/app2 serverside-applied
+2026-12-24T17:53:59.8420615Z APPLIED app2 httproute.gateway.networking.k8s.io/app2 serverside-applied
+2026-12-24T17:53:59.8421148Z APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+2026-12-24T17:54:00.1541054Z APPLIED php-web-app service/nginx-service serverside-applied
+2026-12-24T17:54:00.1542131Z APPLIED php-web-app service/php-fpm-service serverside-applied
+2026-12-24T17:54:00.1542994Z APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+2026-12-24T17:54:00.1543914Z APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+2026-12-24T17:54:00.1544581Z APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
+2026-12-24T17:54:00.2731368Z Waiting for deployment "app1" rollout to finish: 0 of 1 updated replicas are available...
+2026-12-24T17:54:15.8624612Z deployment "app1" successfully rolled out
+2026-12-24T17:54:15.8704572Z ROLLOUT ok deployment/app1 app1-dev 15s
+2026-12-24T17:54:15.9647990Z Waiting for deployment "app2" rollout to finish: 0 of 1 updated replicas are available...
+2026-12-24T17:54:22.0755911Z deployment "app2" successfully rolled out
+2026-12-24T17:54:22.0808332Z ROLLOUT ok deployment/app2 app2-dev 7s
+2026-12-24T17:54:22.1375231Z deployment "nginx-deployment" successfully rolled out
+2026-12-24T17:54:22.1406856Z ROLLOUT ok deployment/nginx-deployment php-web-app-dev 0s
+2026-12-24T17:54:22.1988209Z deployment "php-fpm-deployment" successfully rolled out
+2026-12-24T17:54:22.2036662Z ROLLOUT ok deployment/php-fpm-deployment php-web-app-dev 0s
+2026-12-24T17:54:22.2805595Z DIGEST ok app1 ghcr.io/triplom/app1:sha-9d2ac38 sha256:70d63cac6ef5
+2026-12-24T17:54:22.3545148Z DIGEST ok app2 ghcr.io/triplom/app2:sha-2b010fa sha256:c8c8c88ec314
+2026-12-24T17:54:22.4349989Z DIGEST ok nginx-deployment ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d sha256:a93469b2b8fb
+2026-12-24T17:54:22.5161446Z DIGEST ok php-fpm-deployment ghcr.io/triplom/php-web-app-fpm:sha-74e7a95 sha256:2407c5bd32e9
+2026-12-24T17:54:22.5208739Z RESULT ok env=dev commit=cb2233f59fb085ea1ca234d17251f71afab97e13 apps=app1,app2,php-web-app
+2026-12-24T17:54:22.5378508Z Post job cleanup.
+2026-12-24T17:54:22.6306778Z [command]/usr/bin/git version
+2026-12-24T17:54:22.6347742Z git version 2.48.1
+2026-12-24T17:54:22.6403228Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/f46810e7-3123-4df8-8643-03b8c143fe97' before making global git config changes
+2026-12-24T17:54:22.6404081Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T17:54:22.6409452Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+2026-12-24T17:54:22.6441827Z Removing SSH command configuration
+2026-12-24T17:54:22.6447182Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T17:54:22.6483514Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T17:54:22.6694478Z Removing HTTP extra header
+2026-12-24T17:54:22.6698458Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T17:54:22.6731135Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T17:54:22.6950393Z Removing includeIf entries pointing to credentials config files
+2026-12-24T17:54:22.6956479Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T17:54:22.6988252Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T17:54:22.7371702Z Cleaning up orphan processes

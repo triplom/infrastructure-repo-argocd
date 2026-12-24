@@ -1,0 +1,4 @@
+command,when
+"sudo --preserve-env=RUNNER_REGISTRATION_TOKEN runner/setup-runner.sh --owner ""$USER""","once per host: the self-hosted runner, with a registration token (spec 004)"
+runner/environments.sh,"once per repository: the GitHub Environments dev, qa and prod"
+runner/settings.sh,once per repository: the token of the workflows reads only; approval for external contributors

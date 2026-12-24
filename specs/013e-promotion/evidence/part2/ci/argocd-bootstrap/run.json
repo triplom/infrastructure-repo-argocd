@@ -1,0 +1,64 @@
+{
+    "branch": "013e-promotion",
+    "commit": "adc1cd7864e805f747e690d58d82838064906b03",
+    "conclusion": "success",
+    "created_utc": "2026-12-24T11:03:04Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-24T11:13:36Z",
+            "conclusion": "success",
+            "name": "argocd-bootstrap",
+            "started_utc": "2026-12-24T11:03:11Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the bootstrap and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Acceptance test on a throw-away dev-cluster (creates it, installs ArgoCD v3.4.x, removes both)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51571321897/job/159390482742"
+        }
+    ],
+    "run_id": 51571321897,
+    "status": "completed",
+    "updated_utc": "2026-12-24T11:13:36Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51571321897"
+}

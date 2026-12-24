@@ -1,0 +1,24 @@
+step	check	result
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the workflow ci-pipeline is active on main and none of its runs is in progress or queued	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	this checkout is clean: the evidence comes from a committed tree	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the repository whose scripts the treatment runs is clean	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB	ok
+0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there	the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)	ok
+1. the host is empty for this run: the ports of the cluster are free, the learning cluster is stopped, a fresh directory for the clone and an empty HOME	no container of the learning cluster `girus` is running	ok
+1. the host is empty for this run: the ports of the cluster are free, the learning cluster is stopped, a fresh directory for the clone and an empty HOME	nothing listens on the ports the cluster publishes on the loopback (6443, 8080, 8443, 30000, 30001, 30002; busy: none)	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	`git clone https://github.com/triplom/infrastructure-repo-argocd.git` exits 0	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	docs/bootstrap.md of the cloned commit names exactly the commands that are run, in order	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	the fresh clone holds no tool yet	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	`scripts/ci/install-tools.sh smoke` exits 0 (5.1 s)	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	`kind/setup-kind.sh dev` exits 0 (42.8 s)	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	`argocd/bootstrap.sh dev` exits 0 (65.3 s)	ok
+2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run	`argocd/root.sh --revision main dev` exits 0 (331.2 s)	ok
+3. the baseline: every condition, after the last command	every condition of the baseline holds after the last command, within 600 s (nodes, workloads, gateway, routes, https, metrics, top)	ok
+3. the baseline: every condition, after the last command	kind, kubectl and kustomize are in the .tools/bin of the clone, installed by its command (missing: none)	ok
+3. the baseline: every condition, after the last command	main has no new commit: the bootstrap committed nothing	ok
+3. the baseline: every condition, after the last command	the kubeconfig seeded in the empty HOME is unchanged: no command wrote the default one	ok
+3. the baseline: every condition, after the last command	the workloads of the cluster are listed with their images	ok
+3. the baseline: every condition, after the last command	the Grafana admin password of the cluster is in no file of the evidence or of the run's directory	ok
+4. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged	the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)	ok

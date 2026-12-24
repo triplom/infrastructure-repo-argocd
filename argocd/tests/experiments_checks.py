@@ -25,19 +25,19 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "experiments")
 
 RUN = "experiments/run.py"
 XP = ("experiments/xp/core.py", "experiments/xp/gitops.py", "experiments/xp/observe.py", "experiments/xp/results.py", "experiments/xp/sampler.py", "experiments/xp/drivers.py", "experiments/xp/scenarios.py",
-      "experiments/xp/synthetic.py")
+      "experiments/xp/synthetic.py", "experiments/xp/bootstrap.py")
 PLOT = "experiments/plot_samples.py"
 PLOT_SCALE = "experiments/plot_scale.py"
-IMPLEMENTED = ("013a", "013b", "013c", "013d", "013e")
+IMPLEMENTED = ("013a", "013b", "013c", "013d", "013e", "013f")
 FAULTS = ("bad_image", "invalid_manifest", "api_outage")
-SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS, "promotion")
+SCENARIO_FUNCTIONS = ("run", "rollback", "first_deploy", "stimulus_synthetic", "drift", *FAULTS, "promotion", "bootstrap_scenario")
 PROMOTION_PARAMETERS = {"PROMOTION_SOURCE": "source", "PROMOTION_LAG_APP": "lag_app", "PROMOTION_LAG_TAG": "lag_tag", "PROMOTION_READY_LIMIT": "ready_limit_seconds"}
 PARAMETERS = {"DRIFT_WINDOW": "drift_window_seconds", "DRIFT_LIMIT": "drift_limit_seconds", "BAD_IMAGE_WINDOW": "bad_image_window_seconds", "INVALID_MANIFEST_WINDOW": "invalid_manifest_window_seconds",
               "QUIET_SECONDS": "quiet_seconds", "OUTAGE_SECONDS": "outage_seconds", "OUTAGE_RECOVERY": "outage_recovery_seconds", "SCALE_READY_LIMIT": "scale_ready_limit_seconds"}
 COMMITS_BY_HAND = re.compile(r"commit_change|commit_invalid|work\.git\(|work\.run\(|\"push\"|\"commit\"")
 STIMULUS = re.compile(r"\bwork\.commit_(?:change|invalid)\(")
 GIT_BY_HAND = re.compile(r"work\.(?:git|run)\(|\.revert\(")
-DOCKER_COMMANDS = {"port", "pause", "unpause"}
+DOCKER_COMMANDS = {"port", "pause", "unpause", "ps", "image"}  # ps and image (inspect only) read: the empty host of a bootstrap
 ENVIRONMENT_CALLS = re.compile(r"\bdrv\.(up|bring_up|deploy_baseline|connect|down|post_checks|preflight|begin)\(")
 COMMITS = re.compile(r"commit_change|\.revert\(|work\.git\(|\"push\"|\"commit\"")
 MATRIX = "experiments/matrix.json"
@@ -46,7 +46,7 @@ DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
 FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
-         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md")
+         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "validation/expected.json", "validation/findings.json", "experiments/defects_check.py", "specs/013-validation-matrix-and-parity/defects.md")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
                 "argocd/tests/events_tables.py")
@@ -108,12 +108,12 @@ def method_source(code, name):
 
 def implemented_scenarios(code):
     """The scenarios the registry of scenarios.py names, read from its text: the constants, the kinds of drift and the registry lines."""
-    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE|PROMOTION) = "([^"]+)"', code, re.M)}
+    names = {v for _, v in re.findall(r'^(NAME|ROLLBACK|FIRST_DEPLOY|BAD_IMAGE|INVALID_MANIFEST|API_OUTAGE|PROMOTION|BOOTSTRAP) = "([^"]+)"', code, re.M)}
     kinds = re.search(r"^DRIFT_KINDS = \(([^)]*)\)", code, re.M)
     names |= {f"drift-{k}" for k in re.findall(r'"([^"]+)"', kinds.group(1))} if kinds else set()
     scales = scale_synthetic(code)
     names |= set(scales)
-    registry = all(x in code for x in ("SCENARIOS = {NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
+    registry = all(x in code for x in ("SCENARIOS = {BOOTSTRAP: (bootstrap_scenario, abort), NAME: (run, abort), ROLLBACK: (rollback, abort), FIRST_DEPLOY: (first_deploy, abort), BAD_IMAGE: (bad_image, abort), INVALID_MANIFEST: (invalid_manifest, abort), API_OUTAGE: (api_outage, abort), PROMOTION: (promotion, abort_promotion)}", 'SCENARIOS.update({f"drift-{k}": (functools.partial(drift, kind=k), abort)',
                                    "SCENARIOS.update({name: (functools.partial(first_deploy, scenario=name, synthetic_apps=count), abort) for name, count in SCALE_SYNTHETIC.items()})")) and bool(scales)
     return names, registry
 
@@ -251,9 +251,12 @@ def check_experiments(root, res):
         for m in re.finditer(r"\[\"kubectl\"([^\]]*)\]", text):
             if f != "experiments/xp/core.py" or '"--kubeconfig"' not in m.group(1):
                 bad.append(f)
-        if re.search(r"(?<!\w)\.kube(?!\w)", text) and f != "experiments/xp/core.py":
+        if re.search(r"(?<!\w)\.kube(?!\w)", text) and f not in ("experiments/xp/core.py", "experiments/xp/bootstrap.py"):
             bad.append(f"{f} names a kube directory")
-    res.check(not bad, "kubectl is called only through Ctx.kubectl with the explicit kubeconfig, and only core.py names the user's ~/.kube (to read its checksum)", f"{sorted(set(bad))}")
+    res.check(not bad, "kubectl is called only through Ctx.kubectl with the explicit kubeconfig; only core.py names the user's ~/.kube (to read its checksum) and bootstrap.py the .kube of its clone and empty HOME", f"{sorted(set(bad))}")
+    boot = code_only(code["experiments/xp/bootstrap.py"])
+    res.check("expanduser" not in boot and 'environ["HOME"]' not in boot and 'environ.get("HOME"' not in boot, "the bootstrap module never builds a path from the user's HOME: its .kube paths are below the clone and the empty HOME of the run",
+              "experiments/xp/bootstrap.py reads the user's HOME (its kube paths must come from the clone or from the HOME the run made)")
     core = code["experiments/xp/core.py"]
     res.check(bool(re.search(r"def real_kube_sha\(\):.*?open\(f, \"rb\"\)", core, re.S)) and not re.search(r"\.kube[^\n]*\"[wa]b?\"", core), "the user's kubeconfig is only read (its checksum), never written", "core.py must open ~/.kube/config for reading only")
     check_args = re.search(r"def check_args\(a\):\s*\n\s*if not a\.github:", code[RUN])
@@ -304,8 +307,9 @@ def check_experiments(root, res):
     docker = sorted({m for f in code for m in re.findall(r'\["docker",\s*"(\w+)"', code[f])})
     pause, resume = method_source(drv, "pause_cluster"), method_source(drv, "resume_cluster")
     port_first = "published_port(" in pause and '"pause"' in pause and pause.index("published_port(") < pause.index('"pause"') and '"port"' in method_source(drv, "published_port")
-    res.check(set(docker) <= DOCKER_COMMANDS and drv.count('"pause"') == 1 and drv.count('"unpause"') == 1 and port_first and '"unpause"' in resume,
-              "the only docker commands of the runner are port, pause and unpause, each once; the pause comes after the check of the published port", f"docker commands {docker}; pause after port {port_first}")
+    images = {m for f in code for m in re.findall(r'\["docker",\s*"image",\s*"(\w+)"', code[f])}
+    res.check(set(docker) <= DOCKER_COMMANDS and images <= {"inspect"} and drv.count('"pause"') == 1 and drv.count('"unpause"') == 1 and port_first and '"unpause"' in resume,
+              "the only docker commands of the runner are port, pause and unpause (each once) and the read-only ps and image inspect; the pause comes after the check of the published port", f"docker commands {docker}, of image {sorted(images)}; pause after port {port_first}")
     named = [f for f, text in code.items() if re.search(r"(?:dev|qa|prod)-cluster-control-plane", code_only(text))]
     res.check(not named and "node_container" in drv, "no runner code names the node container: it is derived from the kubeconfig of the run", f"names the node: {named}")
     outage = fault_src["api_outage"]
@@ -364,10 +368,21 @@ def check_experiments(root, res):
     except ValueError as e:
         in_doc = str(e)
     res.check(in_doc == M.table(data), "the table of docs/validation-matrix.md is the table generated from experiments/matrix.json", "docs/validation-matrix.md differs from experiments/matrix.json: run experiments/matrix_tables.py --write")
+    try:
+        gate = M.gate_problems(root)
+    except (ValueError, KeyError, OSError) as e:
+        gate = [f"it cannot be read: {e!r}"]
+    res.check(not gate, "validation/: every committed result of a real run is a cell of the matrix, once, from a clean tree and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
+    import defects_check as D
+    try:
+        lost = D.problems(root, push_repo(root))
+    except (ValueError, OSError) as e:
+        lost = [f"it cannot be read: {e!r}"]
+    res.check(not lost, "the defects register has every finding of both baselines once, with evidence that is there, a threat for what is accepted and a target for what is carried", "; ".join(lost[:5]))
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
-    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013e), each in the registry",
+    res.check(registry and implemented == rows and implemented <= ids, "the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013f), each in the registry",
               f"registry {registry}; implemented {sorted(implemented)}; rows of {IMPLEMENTED}: {sorted(rows)}")
     params = data.get("parameters", {})
     window, limit = constant(code["experiments/xp/scenarios.py"], "DRIFT_WINDOW"), constant(code["experiments/xp/scenarios.py"], "DRIFT_LIMIT")
@@ -410,6 +425,13 @@ def check_experiments(root, res):
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("a finding is lost from the register", sub("specs/013-validation-matrix-and-parity/defects.md", r"^\| L-07 \|.*\n", "")),
+        ("a closed finding cites evidence that is not there", sub("specs/013-validation-matrix-and-parity/defects.md", r"`versions\.env`", "`versions.none`")),
+        ("an accepted finding names no threat", sub("specs/013-validation-matrix-and-parity/defects.md", r"^(\| L-18 \|.*\|) The gates do not validate[^|]*\|$", r"\1 |")),
+        ("a judgement is not one of the three words", sub("validation/findings.json", r'"agrees"', '"mostly"')),
+        ("a cell with a result has no judgement", sub("validation/findings.json", r'^    \{"scenario": "rollback", "treatment": "push".*\n', "")),
+        ("a result of a modified tree counts", sub("specs/013d-scale/evidence/real/scale-3/push/env-manifest.json", r'"tracked_files_modified": false', '"tracked_files_modified": true')),
+        ("the matrix document is written by hand", create("validation/matrix.md", "# by hand\n")),
         ("a driver names dev in a command", sub("experiments/xp/drivers.py", r'"argocd/bootstrap\.sh", ctx\.env\]', '"argocd/bootstrap.sh", "dev"]')),
         ("a place bound to dev gives no reason", sub("experiments/xp/drivers.py", r"# dev: the job of deploy-apps, which applies to dev only", "# dev:")),
         ("a scenario names the namespace of dev", sub("experiments/xp/scenarios.py", r"ns = ctx\.app_name\(APP\)", 'ns = f"{APP}-dev"')),
@@ -508,7 +530,10 @@ def mutations(sub, append, create):
         ("the lagging tag of the matrix differs from the runner", sub(MATRIX, r'"lag_tag": "sha-9422a87"', '"lag_tag": "sha-0000000"')),
         ("the target of the promotion in the registry differs from the matrix", sub("experiments/xp/scenarios.py", r'^ENVIRONMENTS = \{PROMOTION: "qa"\}', 'ENVIRONMENTS = {PROMOTION: "prod"}')),
         ("the promotion is not in the registry", sub("experiments/xp/scenarios.py", r", PROMOTION: \(promotion, abort_promotion\)\}", "}")),
-        ("the bootstrap is a row of 013e again", sub(MATRIX, r'"sub_spec": "013f"', '"sub_spec": "013e"')),
+        ("the bootstrap is a row of a sub-spec that is not implemented", sub(MATRIX, r'"sub_spec": "013f"', '"sub_spec": "013g"')),
+        ("the bootstrap is not in the registry", sub("experiments/xp/scenarios.py", r"BOOTSTRAP: \(bootstrap_scenario, abort\), ", "")),
+        ("the bootstrap reads the user's HOME", append("experiments/xp/bootstrap.py", '\nHOME = os.path.expanduser("~")\n')),
+        ("the runner removes an image", append("experiments/xp/drivers.py", '\nRM = ["docker", "image", "rm", "x"]\n')),
         ("the promotion scenario commits by hand", sub("experiments/xp/scenarios.py", r"(?s)(def promotion\(.*?kube_before = preflight\(ctx, drv, work\)\n)", r'\1    work.git("commit", "-q", "-am", "x")\n')),
         ("the promotion scenario prepares twice", sub("experiments/xp/scenarios.py", r"(    prep_sha = work\.commit_lag\(PROMOTION_LAG_APP, ctx\.env, PROMOTION_LAG_TAG, LAG_MESSAGE, branch\)\n)", r"\1    work.commit_lag(PROMOTION_LAG_APP, ctx.env, PROMOTION_LAG_TAG, LAG_MESSAGE, branch)\n")),
         ("the promotion scenario publishes twice", sub("experiments/xp/scenarios.py", r"(    work\.publish_lag\(branch\)\n)", r"\1    work.publish_lag(branch)\n")),
