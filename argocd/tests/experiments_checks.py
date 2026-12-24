@@ -419,6 +419,9 @@ def check_experiments(root, res):
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("a finding is lost from the register", sub("specs/013-validation-matrix-and-parity/defects.md", r"^\| L-07 \|.*\n", "")),
+        ("a closed finding cites evidence that is not there", sub("specs/013-validation-matrix-and-parity/defects.md", r"`versions\.env`", "`versions.none`")),
+        ("an accepted finding names no threat", sub("specs/013-validation-matrix-and-parity/defects.md", r"^(\| L-18 \|.*\|) The gates do not validate[^|]*\|$", r"\1 |")),
         ("a judgement is not one of the three words", sub("validation/findings.json", r'"agrees"', '"mostly"')),
         ("a cell with a result has no judgement", sub("validation/findings.json", r'^    \{"scenario": "rollback", "treatment": "push".*\n', "")),
         ("a result of a modified tree counts", sub("specs/013d-scale/evidence/real/scale-3/push/env-manifest.json", r'"tracked_files_modified": false', '"tracked_files_modified": true')),
