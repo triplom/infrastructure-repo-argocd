@@ -50,7 +50,7 @@ root  (Helm chart: root-app/, parameters: environment and targetRevision, applie
     └── php-web-app-<env>    → apps/php-web-app/overlays/<env>/    namespace php-web-app-<env>
 ```
 
-**Bootstrap sequence:** `argocd/bootstrap.sh` installs ArgoCD (spec 004); `argocd/root.sh --revision <branch or tag> <env>` applies the `root` project and the root Application, which renders `root-app/` for that environment and creates the layer projects and the children in wave order. All subsequent reconciliation is automatic.
+**Bootstrap sequence:** `argocd/bootstrap.sh` installs ArgoCD (spec 004); `argocd/root.sh --revision <branch or tag> <env>` applies the `root` project and the root Application, which renders `root-app/` for that environment and creates the layer projects and the children in wave order. All subsequent reconciliation is automatic. The whole environment from an empty host, with the exact commands the experiment measures: [docs/bootstrap.md](docs/bootstrap.md).
 
 ---
 
@@ -189,7 +189,7 @@ kube-prometheus-stack (Prometheus, Grafana; no Alertmanager, no node-exporter: t
 | Aspect | Push-Based ([infrastructure-repo](https://github.com/triplom/infrastructure-repo)) | Pull-Based (this repo) |
 |---|---|---|
 | Who applies manifests | CI pipeline (`kubectl apply`) | ArgoCD operator (pull from Git) |
-| Cluster credentials in CI | Required (`KUBECONFIG` secret) | Only for one-time bootstrap |
+| Cluster credentials in CI | Required (a kubeconfig file per environment on the self-hosted runner) | None: a person runs the bootstrap |
 | Drift correction | None — manual re-run needed | Automatic (ArgoCD self-heals) |
 | Deployment trigger | Pipeline run | Git commit detected by ArgoCD |
 | Promotion mechanism | CI applies to next cluster | CI commits to Git; ArgoCD syncs |
