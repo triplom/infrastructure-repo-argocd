@@ -25,11 +25,11 @@
 - [x] T014 `scripts/promote/workflow-prs.sh`, `docs/promotion.md` (what the setting allows and why it is ON only for the cells)
 - [x] T015 `experiments/cell_tables.py promotion`, `experiments/tests/evidence.sh`, `experiments/README.md`
 - [x] T016 `experiments/matrix.json`, `docs/validation-matrix.md` (parameters; the expectations stay hypotheses until the runs)
-- [ ] T017 Local: every CI step of both repositories, parity, the runner and static tests with their defects, `promotion_check.sh`
+- [x] T017 Local: every CI step of both repositories, parity, the runner and static tests with their defects, `promotion_check.sh`
 
 ## Part 3: real runs and evidence
 ### Phase 5
-- [ ] T018 Pull request (draft) in this repository; hosted CI
-- [ ] T019 The owner's go-ahead for the list of three real runs and for switching the setting ON for the pull cells (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
+- [x] T018 Pull request (draft) in this repository; hosted CI
+- [x] T019 The owner's go-ahead for the list of three real runs and for switching the setting ON for the pull cells (plan.md); the runs; E4 to E6, `figure-map.md`, `screenshots/README.md`
 - [ ] T020 The CI runs collected (E8); the PR body; the documents corrected where a result disproves an expectation
 - [ ] T021 The owner's go-ahead to merge both pull requests; `parity-check --other` on both mains; the issues closed; #15 commented; the umbrella plan says "six sub-specs" (013f is the gate)

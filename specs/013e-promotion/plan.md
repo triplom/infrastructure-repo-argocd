@@ -45,6 +45,17 @@ A failure after the preparation is published ends in `abort_promotion`: in push,
 ## Found by E3 before any real run (`experiments/tests/promotion_check.sh`)
 The preparation commit to push `main` turned `CD checks` red: `scripts/cd/tests/stub_test.py::test_nothing_to_promote_still_applies` of the push repository assumed that the repository holds `qa` on the tags of `dev`. The check runs every `run:` step of both repositories on the prepared tree, which is what found it (the lesson of 013d: a CI step that was not run on the stimulus commit turns red on the real one). The test now sets `qa` to the tags of `dev` itself (push repository, counterpart pull request). Red alone: the old test fails on the prepared tree, the new one passes there, and on an unprepared copy the old test passed 12 of 12 runs (no flake).
 
+## What the real runs changed (as built)
+One run per cell; the numbers are in `evidence/real/tables.md`. Found by the first real runs and fixed with a test seen red first:
+1. The manual action of a promotion was named after the first deploy (the tests compared with an attribute of the fake driver).
+2. Both table generators described a promotion as a first deploy, had no text for two intervals and did not tabulate the promotion run.
+3. The seconds the repository setting was ON were not recorded (now `setting_on_seconds` in `state.csv` and a check).
+4. The push collector was asked for the run of the promotion commit; a dispatched run carries the head of `main` at the dispatch (the preparation). The unit test asserted the wrong value.
+
+Deviations from the evidence plan: E4 says `ci/` holds the pull request; it holds the promotion run only, and the pull request (number, promotion commit, merge commit, merge time) is in `state.csv` and `events.jsonl`. The push evidence of part 1 went into its own pull request of the push repository, because #62 was merged before the push cell could be run (the fix of the stub test had to be on `main`). The E8 runs are linked in the pull requests.
+
+Commits the cells ran at: `push` pull `573c9b6` and push `8a7ab1d`; `pull-polling` and `pull-webhook` pull `7289725` and push `f7b7ee5` (the tree of `8a7ab1d`). Between `7289725` and `573c9b6` only the collection of the push driver and its tests differ, which the pull cells do not execute.
+
 ## Technical risks
 - **A refactor of six modules.** The environment parameter is mechanical but wide; the existing 391 tests and the deliberate defects are the net, the new tests for `qa` and the static check keep `dev` from coming back, and `git grep -n '"dev"'` of the modules is reviewed by hand at the end.
 - **The older tag may not run, or may be unusable in `qa`.** `sha-9422a87` ran in spec 007's evidence; E3 deploys it in a throw-away `qa-cluster` before any real run, and the preparation checks the registry.
