@@ -19,10 +19,11 @@ A scenario `bootstrap` in the runner that runs the documented commands of a trea
 ## Design decisions (the owner approves them before the code)
 - **f1 Three cells, `dev`, one run each.** The result is a description, not a speed comparison: one run, and network downloads dominate part of it. Spec 010 decides whether to repeat it.
 - **f2 Steps.**
-  - `pull-polling`: clone, `install-tools.sh all`, `setup-kind.sh dev`, `bootstrap.sh dev`, `root.sh --revision main dev`.
+  - `pull-polling`: clone, `install-tools.sh smoke`, `setup-kind.sh dev`, `bootstrap.sh dev`, `root.sh --revision main dev`.
   - `pull-webhook`: the same plus `set-detection.sh webhook dev`.
-  - `push`: clone, `install-tools.sh all`, `setup-kind.sh dev`, `publish-kubeconfigs.sh dev`, then dispatch `deploy-infrastructure`, `deploy-monitoring`, `deploy-apps`, each awaited.
+  - `push`: clone, `install-tools.sh smoke`, `setup-kind.sh dev`, `publish-kubeconfigs.sh dev`, then dispatch `deploy-infrastructure`, `deploy-monitoring`, `deploy-apps`, each awaited.
   - One-time, listed and not executed again (push): register the runner (`setup-runner.sh`, `sudo`), `environments.sh`, `settings.sh`.
+  `smoke` (changed while implementing, both repositories): the pinned kind, kubectl and kustomize are all a bootstrap needs; `all` would add the gate tools.
   The number of commands depends on how the author cut the scripts; the thesis says so next to the count.
 - **f3 One baseline check for all**, sampled every 10 s from the first step; "time to the baseline" is the first sample in which all conditions hold, and the run ends green only if they still hold after the last step.
 - **f4 No `events.jsonl`** (a written deviation from FR-004 of spec 013): the shared schema describes the delivery of one change, and a bootstrap is not one. `steps.csv` and `baseline.csv` are the data, so no shared file and no push pull request is needed.
