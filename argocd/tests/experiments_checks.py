@@ -46,7 +46,7 @@ DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
 FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
-         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "validation/expected.json", "validation/findings.json")
+         "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "validation/expected.json", "validation/findings.json", "experiments/defects_check.py", "specs/013-validation-matrix-and-parity/defects.md")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
                 "argocd/tests/events_tables.py")
@@ -373,6 +373,12 @@ def check_experiments(root, res):
     except (ValueError, KeyError, OSError) as e:
         gate = [f"it cannot be read: {e!r}"]
     res.check(not gate, "validation/: every committed result of a real run is a cell of the matrix, once, from a clean tree and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
+    import defects_check as D
+    try:
+        lost = D.problems(root, push_repo(root))
+    except (ValueError, OSError) as e:
+        lost = [f"it cannot be read: {e!r}"]
+    res.check(not lost, "the defects register has every finding of both baselines once, with evidence that is there, a threat for what is accepted and a target for what is carried", "; ".join(lost[:5]))
     ids = {i for s in data["scenarios"] for i in s["ids"]}
     implemented, registry = implemented_scenarios(code["experiments/xp/scenarios.py"])
     rows = {i for s in data["scenarios"] if s["sub_spec"] in IMPLEMENTED for i in s["ids"]}
