@@ -14,6 +14,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
+# shellcheck source=argocd/tests/diagnose.sh
+. "${HERE}/diagnose.sh"
 export PATH="${REPO}/.tools/bin:${PATH}"
 GITHUB_REPO="triplom/infrastructure-repo-argocd"
 URL="https://github.com/${GITHUB_REPO}.git"
@@ -219,6 +221,7 @@ rc=0
 check "kind/setup-kind.sh creates the cluster (exit 0)" same "${rc}" 0
 rc=0
 bash "${REPO}/argocd/bootstrap.sh" dev >"${WORKROOT}/bootstrap.log" 2>&1 || rc=$?
+[ "${rc}" -eq 0 ] || diagnose_install dev "${WORKROOT}/bootstrap.log" "${KUBECONFIG_DEV}"
 check "argocd/bootstrap.sh installs ArgoCD (exit 0)" same "${rc}" 0
 rc=0
 bash "${HERE}/fixtures/no-platform.sh" --kubeconfig "${KUBECONFIG_DEV}" >"${WORKROOT}/no-platform.log" 2>&1 || rc=$?

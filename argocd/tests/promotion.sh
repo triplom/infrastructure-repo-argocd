@@ -15,6 +15,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
+# shellcheck source=argocd/tests/diagnose.sh
+. "${HERE}/diagnose.sh"
 # shellcheck source=/dev/null
 . "${REPO}/argocd/versions.env"
 export ARGOCD_IMAGE ARGOCD_IMAGE_DIGEST DEX_IMAGE DEX_IMAGE_DIGEST REDIS_IMAGE REDIS_IMAGE_DIGEST
@@ -255,6 +257,7 @@ for e in "${ENVS[@]}"; do
 done
 for e in "${ENVS[@]}"; do
   run bash "${BOOTSTRAP}" "${e}"
+  [ "${RC}" -eq 0 ] || diagnose_install "${e}" "${OUT}" "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
   check "${e}: argocd/bootstrap.sh installs ArgoCD (exit 0)" same "${RC}" 0
   run bash "${HERE}/fixtures/no-platform.sh" --kubeconfig "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
   check "${e}: the no-platform fixture installs the Gateway API CRDs and the test-only HTTPRoute health (exit 0)" same "${RC}" 0

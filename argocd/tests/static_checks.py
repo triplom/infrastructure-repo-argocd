@@ -175,6 +175,31 @@ def check_docs_and_workflow(root, res, v):
     res.check(not unpinned, f"{wf}: actions pinned by commit SHA", f"{wf}: unpinned actions {unpinned}")
 
 
+# The installs of ArgoCD that each test expects to succeed
+INSTALL_TESTS = {"bootstrap.sh": 2, "detection.sh": 1, "root.sh": 2, "platform.sh": 1, "promotion.sh": 1, "real-events-run.sh": 1}
+
+
+def check_install_diagnosis(root, res):
+    for name, expected in INSTALL_TESTS.items():
+        rel = f"argocd/tests/{name}"
+        lines = [l.strip() for l in read(root, rel).splitlines()] if exists(root, rel) else []
+        sites = []
+        for i, line in enumerate(lines[:-1]):
+            m = re.fullmatch(r'run bash "\$\{BOOTSTRAP\}" "\$\{(e|E1)\}"', line)
+            if m:
+                v = m.group(1)
+                sites.append(lines[i + 1] == f'[ "${{RC}}" -eq 0 ] || diagnose_install "${{{v}}}" "${{OUT}}" "${{KIND_KUBECONFIG_DIR}}/${{{v}}}-cluster.kubeconfig"')
+            elif line.startswith('bash "${REPO}/argocd/bootstrap.sh" dev >"${WORKROOT}/bootstrap.log"'):
+                sites.append(lines[i + 1] == '[ "${rc}" -eq 0 ] || diagnose_install dev "${WORKROOT}/bootstrap.log" "${KUBECONFIG_DEV}"')
+        res.check('. "${HERE}/diagnose.sh"' in lines and len(sites) == expected and all(sites),
+                  f"{name}: every install of ArgoCD that should succeed is diagnosed when it fails ({expected})",
+                  f"{rel} must source diagnose.sh and call diagnose_install with the log and the cluster of the run right after each of its {expected} installs (found {len(sites)}, diagnosed {sum(sites)}; issue #101)")
+    wf = read(root, ".github/workflows/argocd-bootstrap.yaml") if exists(root, ".github/workflows/argocd-bootstrap.yaml") else ""
+    res.check(re.search(r"^\s*python3 argocd/tests/diagnose_test\.py$", wf, re.M) is not None and re.search(r"^\s*python3 argocd/tests/diagnose_test\.py --self-test$", wf, re.M) is not None,
+              "argocd-bootstrap.yaml: runs the test of the diagnosis and its self-test",
+              ".github/workflows/argocd-bootstrap.yaml must run argocd/tests/diagnose_test.py and argocd/tests/diagnose_test.py --self-test")
+
+
 def run_checks(root):
     res = Result()
     v = versions(root)
@@ -190,6 +215,7 @@ def run_checks(root):
     platform_checks.check_platform(root, res)
     events_checks.check_events(root, res)
     experiments_checks.check_experiments(root, res)
+    check_install_diagnosis(root, res)
     return res
 
 
@@ -267,6 +293,9 @@ def self_test(only=None):
         H = "root-app/templates/_helpers.tpl"
         V = "root-app/values.yaml"
         muts = [
+            *[(f"{t}: a failed install is not diagnosed", sub(f"argocd/tests/{t}", r"^.*\|\| diagnose_install .*\n", "")) for t in INSTALL_TESTS],
+            ("the diagnosis reads another log than that of the run", sub("argocd/tests/bootstrap.sh", r'diagnose_install "\$\{e\}" "\$\{OUT\}"', 'diagnose_install "${e}" "${TMP}/run-1.log"')),
+            ("the workflow does not test the diagnosis", sub(".github/workflows/argocd-bootstrap.yaml", r"^\s*python3 argocd/tests/diagnose_test\.py\n", "")),
             ("commit not in the manifest URL", sub(KUSTOMIZATION, r"argo-cd/[0-9a-f]{40}/", "argo-cd/stable/")),
             ("manifest by tag", sub(KUSTOMIZATION, r"argo-cd/[0-9a-f]{40}/manifests", "argo-cd/v3.4.16/manifests")),
             ("kustomization digest differs", sub(KUSTOMIZATION, r"digest: sha256:[0-9a-f]{4}", "digest: sha256:0000")),

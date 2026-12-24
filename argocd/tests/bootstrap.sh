@@ -21,6 +21,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
+# shellcheck source=argocd/tests/diagnose.sh
+. "${HERE}/diagnose.sh"
 # shellcheck source=/dev/null
 . "${REPO}/argocd/versions.env"
 export ARGOCD_IMAGE ARGOCD_IMAGE_DIGEST DEX_IMAGE DEX_IMAGE_DIGEST REDIS_IMAGE REDIS_IMAGE_DIGEST
@@ -367,6 +369,7 @@ APPEOF
 for e in "${ENVS[@]}"; do
   step "2. ${e}-cluster: install from zero, idempotent re-run"
   run bash "${BOOTSTRAP}" "${e}"
+  [ "${RC}" -eq 0 ] || diagnose_install "${e}" "${OUT}" "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
   check "${e}: bootstrap exits 0" same "${RC}" 0
   check "${e}: result line says installed with the pinned version" out_has "^RESULT ${e}-cluster argocd installed elapsed=[0-9]+s version=v${ARGOCD_VERSION}\$"
   while read -r line; do
@@ -375,6 +378,7 @@ for e in "${ENVS[@]}"; do
   printf '%s,total (RESULT line),%s\n' "${e}" "$(sed -n "s/^RESULT ${e}-cluster argocd installed elapsed=\([0-9]*\)s.*/\1/p" "${OUT}")" >>"${DATA}/timings.csv"
   check "${e}: the READY lines name the six workloads" bash -c "[ \$(grep -c '^READY ${e}-cluster ' '${OUT}') -ge 6 ]"
   run bash "${BOOTSTRAP}" "${e}"
+  [ "${RC}" -eq 0 ] || diagnose_install "${e}" "${OUT}" "${KIND_KUBECONFIG_DIR}/${e}-cluster.kubeconfig"
   check "${e}: re-run exits 0 and reports reconciled" bash -c "[ ${RC} = 0 ] && grep -qE '^RESULT ${e}-cluster argocd reconciled' '${OUT}'"
   if [ "${SETTLE}" -gt 0 ]; then echo "settling for ${SETTLE}s to sample the idle footprint"; sleep "${SETTLE}"; fi
   host_sample "after-${e}"
