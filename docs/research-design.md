@@ -2,7 +2,7 @@
 
 Status: **ACCEPTED by the author on 2026-12-07, amended by the author on 2026-12-24** (security question removed; one run per scenario;
 no practitioner feedback; the webhook relay stays; experiment built from scratch).
-Supervisor confirmation is still to be recorded (§8, item 1). Issue: #17 (T1).
+The amended design is reviewed and approved, as reported by the author on 2026-12-25 (§8, item 1). Issue: #17 (T1).
 Replaces the objectives, RQs and hypotheses of thesis v13 Chapter 1 and defines what Chapter 6 may claim.
 
 ## 1. Problem and gap (as it must be stated in Chapter 1)
@@ -105,7 +105,7 @@ all results in v14 come from the new harness. Documents that carry the v13 numbe
 ## 8. Decisions
 | # | Decision | Status |
 |---|---|---|
-| 1 | RQ3 (security) and the revised, mechanism-conditional hypotheses | RQ3 included on 2026-12-07 and **removed** by the author on 2026-12-24; the other hypotheses stay. Supervisor confirmation of the amended design: *pending, to be recorded here* |
+| 1 | RQ3 (security) and the revised, mechanism-conditional hypotheses | RQ3 included on 2026-12-07 and **removed** by the author on 2026-12-24; the other hypotheses stay. The amended design is reviewed and approved (reported by the author, 2026-12-25) |
 | 2 | v13 raw data | **Resolved**: none exists; experiment from scratch (author, 2026-12-07) |
 | 3 | PULL-HOOK: relay (smee.io/cloudflared) as the way to deliver webhooks to a local cluster | **Accepted** (author, 2026-12-07); the relay and its limits are described in Chapter 6 (spec 006) |
 | 4 | Collect expert/practitioner feedback (promised in Chapter 1 and §3.1.5) or drop the promise | **Dropped** (author, 2026-12-24): the promise is removed from the text |
