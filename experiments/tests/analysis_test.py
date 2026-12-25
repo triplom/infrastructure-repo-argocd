@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXPERIMENTS = os.path.dirname(HERE)
 REPO = os.path.dirname(EXPERIMENTS)
 CODE = os.environ.get("ANALYSIS_DIR", EXPERIMENTS)
-MODULES = ("analysis.py",)
+MODULES = ("analysis.py", "analysis_figures.py")
 sys.path[:0] = [CODE, EXPERIMENTS]
 
 
@@ -34,6 +34,8 @@ def load(name):
 
 
 A = load("analysis")
+F = load("analysis_figures")
+HAS_PIL = importlib.util.find_spec("PIL") is not None
 
 
 def read(path):
@@ -246,8 +248,7 @@ class Hypotheses(unittest.TestCase):
 
     def test_drift_and_effort_compare_the_manual_actions_scenario_by_scenario(self):
         self.assertEqual(self.observed("RQ2_H1"),
-                         "Drift corrected after the injection (drift-scale, drift-edit): push 402.6, 401.0 s; pull-polling 1.9, 1.8 s. "
-                         "Manual actions on drift: push 1, 1; pull-polling 0, 0. "
+                         "Drift corrected (drift-scale, drift-edit): push 162.3, 160.0 s after a person acted; pull-polling 1.9, 1.8 s after the injection, without a person. "
                          "Manual actions of pull-polling against push, scenarios run with both: fewer in drift-scale; the same in rollback; more in promotion.")
 
     def test_scale_is_shown_from_the_request_and_from_the_apply(self):
@@ -282,6 +283,103 @@ class Hypotheses(unittest.TestCase):
         self.refused([dict(j, reason=" ") if j["hypothesis"] == "RQ2_H1" else j for j in judgements()], "RQ2_H1: no reason")
 
 
+def of(figure, kind):
+    return [shape for shape in figure.shapes if shape[0] == kind]
+
+
+def texts(figure):
+    return [shape[2] for shape in of(figure, "text")]
+
+
+def width(rect):
+    return rect[1][2] - rect[1][0]
+
+
+class Figures(unittest.TestCase):
+    BARS = [("first", [("one", 100.0), ("two", 50.0)], "150.0"), ("second", [("one", 30.0)], "30.0")]
+
+    def bars(self):
+        figure = F.bars_figure("a title", self.BARS, "a note")
+        area = [r for r in of(figure, "rect") if r[1][0] >= F.LEFT]
+        rows = sorted({r[1][1] for r in area if width(r) > 12})
+        return figure, [[r for r in area if r[1][1] == y] for y in rows]
+
+    def test_a_bar_is_as_long_as_its_seconds_and_its_segments_follow_each_other(self):
+        figure, (first, second) = self.bars()
+        self.assertAlmostEqual(width(first[0]), 2 * width(first[1]))
+        self.assertAlmostEqual(first[1][1][0], first[0][1][2])
+        self.assertAlmostEqual(width(second[0]), 0.3 * width(first[0]))
+        self.assertEqual(first[0][2], second[0][2])
+        self.assertNotEqual(first[0][2], first[1][2])
+        self.assertLessEqual(first[1][1][2], figure.width)
+        for word in ("a title", "a note", "first", "second", "150.0 s", "30.0 s", "one", "two"):
+            self.assertIn(word, texts(figure))
+
+    def test_the_time_bars_are_the_stages_of_the_table(self):
+        row = ["rollback", "push", "189.8", "0.5", "162.2", "4.0", "23.6", "27.6", "1.3"]
+        made = table("T2-deployment-time", observed_tables()["T2-deployment-time"].header, [row])
+        self.assertEqual(F.time_bars(made), [("rollback, push", [("build and tag", 162.2), ("pick-up", 4.0), ("detected to Ready", 23.6)], "189.8")])
+
+    def test_the_drift_bars_part_the_wait_for_a_person_from_the_correction(self):
+        made = F.drift_bars(table("T4-drift", observed_tables()["T4-drift"].header, [["drift-scale", "push", "not noticed", "402.6", "162.3", "1", "yes"],
+                                                                                     ["drift-scale", "pull-polling", "0.7", "1.9", "-", "0", "yes"]]))
+        self.assertEqual([(label, [(n, round(v, 1)) for n, v in parts], end) for label, parts, end in made],
+                         [("drift-scale, push", [("waiting for a person", 240.3), ("after the person acted", 162.3)], "402.6"),
+                          ("drift-scale, pull-polling", [("without a person", 1.9)], "1.9")])
+
+    def test_every_sample_is_a_dot_and_the_median_is_where_its_value_is(self):
+        figure = F.strips_figure("t", [("poll", [10.0, 20.0, 40.0], "20.0"), ("webhook", [2.0], "2.0")], "n")
+        dots = of(figure, "dot")
+        rows = sorted({round(d[1][1], -1) for d in dots})
+        first = [d[1][0] for d in dots if d[1][1] < (rows[0] + rows[-1]) / 2]
+        self.assertEqual(len(dots), 4)
+        self.assertEqual(len(first), 3)
+        self.assertAlmostEqual(first[2] - first[0], 3 * (first[1] - first[0]))
+        marks = [line for line in of(figure, "line") if line[2] == F.MEDIAN]
+        self.assertAlmostEqual(marks[0][1][0], first[1])
+        self.assertEqual(len(marks), 2)
+        self.assertIn("poll: 3 samples, median 20.0 s", texts(figure))
+
+    def test_the_scale_figure_shows_both_measures_for_each_treatment(self):
+        figure = F.scale_figure("t", observed_tables()["T7-scale"])
+        self.assertIn("from the request to all Ready", texts(figure))
+        self.assertIn("from the start of the apply to all Ready", texts(figure))
+        dots = of(figure, "dot")
+        self.assertEqual(len(dots), 8)
+        self.assertEqual({d[3] for d in dots}, {F.COLOURS["push"], F.COLOURS["pull-polling"]})
+        top = [d for d in dots if d[1][1] < figure.height / 2]
+        push = sorted((d for d in top if d[3] == F.COLOURS["push"]), key=lambda d: d[1][0])
+        pull = sorted((d for d in top if d[3] == F.COLOURS["pull-polling"]), key=lambda d: d[1][0])
+        self.assertLess(push[0][1][1], pull[0][1][1], "a longer time is drawn higher")
+        self.assertLess(push[0][1][1], push[1][1][1], "192.3 s for 3 applications is higher than 182.0 s for 5")
+        for value in ("192.3", "182.0", "29.9", "25.0"):
+            self.assertIn(value, texts(figure))
+
+    def test_the_grid_colours_every_cell_by_its_class_and_says_what_was_not_run(self):
+        rows = [["rollback", "push", "converged", "agrees"], ["rollback", "pull-webhook", "degraded", "partly"], ["drift-scale", "push", "needs-action", "agrees"]]
+        figure = F.grid_figure("t", table("T1-outcomes", ["Scenario", "Treatment", "Class", "Judgement"], rows))
+        coloured = [r[2] for r in of(figure, "rect")]
+        self.assertEqual([coloured.count(F.CLASS_COLOURS[c]) for c in ("converged", "degraded", "needs-action")], [2, 2, 2])
+        self.assertEqual(len(set(F.CLASS_COLOURS.values())), 5)
+        self.assertEqual(texts(figure).count("not run"), 3)
+        for word in ("rollback", "drift-scale", "push", "pull-polling", "pull-webhook", "degraded, partly"):
+            self.assertIn(word, texts(figure))
+
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
+    def test_the_shapes_are_drawn_where_they_are_said_to_be(self):
+        from PIL import Image
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        figure = F.Figure(100, 60, [("rect", (10, 10, 40, 30), (200, 0, 0)), ("dot", (70, 20), 4, (0, 200, 0)), ("line", (0, 50, 99, 50), (0, 0, 200), 2)])
+        for name in ("a.png", "b.png"):
+            F.render(figure, os.path.join(d, name))
+        with Image.open(os.path.join(d, "a.png")) as img:
+            self.assertEqual(img.size, (100, 60))
+            self.assertEqual([img.getpixel(xy) for xy in ((25, 20), (70, 20), (50, 50), (90, 5))], [(200, 0, 0), (0, 200, 0), (0, 0, 200), (255, 255, 255)])
+        with open(os.path.join(d, "a.png"), "rb") as a, open(os.path.join(d, "b.png"), "rb") as b:
+            self.assertEqual(a.read(), b.read())
+
+
 INPUTS = ("experiments/matrix.json", "validation", "specs/010-final-pass/evidence/real", "specs/006-change-detection-variants/evidence/detect-poll.csv",
           "specs/006-change-detection-variants/evidence/detect-webhook.csv", "specs/008-platform-and-monitoring/evidence/footprint.csv", "specs/004-argocd-bootstrap/evidence/resources.csv",
           "docs/research-design.md")
@@ -307,6 +405,14 @@ class CommittedData(unittest.TestCase):
             rc = A.main(list(argv), root=self.tmp)
         return rc, err.getvalue()
 
+    def test_every_figure_says_what_it_rests_on(self):
+        made = F.figures(self.tmp, A.tables(self.tmp))
+        self.assertEqual(list(made), list(F.NAMES))
+        for name, figure in made.items():
+            words = " ".join(texts(figure))
+            self.assertIn("samples" if name == "F2-change-detection" else "one run per cell", words, name)
+        self.assertEqual(len(of(made["F2-change-detection"], "dot")), 330)
+
     def test_every_table_has_the_cells_of_the_final_pass(self):
         tables = {t.name: t for t in A.tables(self.tmp)}
         self.assertEqual({name: len(t.rows) for name, t in tables.items()},
@@ -319,6 +425,15 @@ class CommittedData(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "rollback push: no result"):
             A.load(self.tmp)
 
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
+    def test_a_figure_that_is_missing_is_named(self):
+        self.run_main("--write")
+        os.remove(os.path.join(self.tmp, A.RESULTS, "figures", "F5-outcomes.png"))
+        rc, err = self.run_main("--check")
+        self.assertEqual(rc, 1)
+        self.assertIn("figures/F5-outcomes.png is missing", err)
+
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
     def test_what_is_written_passes_the_check_and_a_changed_number_does_not(self):
         self.assertEqual(self.run_main("--write")[0], 0)
         self.assertEqual(self.run_main("--check")[0], 0)
@@ -328,6 +443,7 @@ class CommittedData(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("T7-scale.csv differs", err)
 
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
     def test_the_check_names_a_table_that_is_missing_and_one_that_should_not_be_there(self):
         self.run_main("--write")
         os.remove(os.path.join(self.tmp, A.RESULTS, "T1-outcomes.csv"))
@@ -340,6 +456,7 @@ class CommittedData(unittest.TestCase):
     def test_the_check_fails_when_nothing_was_written(self):
         self.assertEqual(self.run_main("--check")[0], 1)
 
+    @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
     def test_the_markdown_has_a_caption_and_a_source_for_every_table(self):
         self.run_main("--write")
         text = read(os.path.join(self.tmp, A.RESULTS, "tables.md"))
