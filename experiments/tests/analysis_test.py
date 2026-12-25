@@ -4,6 +4,7 @@ that a column that takes another value is seen; what is refused (a missing cell,
 
 usage: analysis_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
 """
+import concurrent.futures
 import contextlib
 import csv
 import datetime
@@ -107,7 +108,7 @@ class Tables(Fixture):
             A.deployment(cells)
 
     def samples(self, variant, seconds, missed=0):
-        rows = ["variant,seconds,detected"] + [f"{variant},{s},yes" for s in seconds] + [f"{variant},,no"] * missed
+        rows = ["variant,seconds,detected"] + [f"{variant},{s},yes" for s in seconds] + [f"{variant},900,no"] * missed
         write(os.path.join(self.tmp, A.DETECT.format(variant)), "\n".join(rows) + "\n")
 
     def test_change_detection_gives_the_quartiles_and_counts_what_was_missed(self):
@@ -211,13 +212,14 @@ def observed_tables():
     faults = [["bad-image", "push", "failure", "316.0", "316.0", "failure", "no", "no", "yes", "0", "no"],
               ["bad-image", "pull-polling", "success", "0.3", "601.4", "failure", "no", "no", "yes", "0", "yes"],
               ["api-outage", "push", "failure", "24.0", "24.0", "failure", "yes", "no", "yes", "1", "no"],
-              ["api-outage", "pull-polling", "success", "0.3", "-", "success", "yes", "no", "yes", "0", "no"]]
+              ["api-outage", "pull-polling", "success", "0.3", "-", "success", "yes", "no", "yes", "0", "no"],
+              ["invalid-manifest", "pull-polling", "success", "0.3", "9.0", "failure", "no", "yes", "yes", "0", "yes"]]
     effort = [[s, t, a, "0", "0", "0"] for s, t, a in [
         ("drift-scale", "push", "1"), ("drift-scale", "pull-polling", "0"), ("rollback", "push", "0"), ("rollback", "pull-polling", "0"), ("rollback", "pull-webhook", "9"),
         ("promotion", "push", "1"), ("promotion", "pull-polling", "2"), ("bootstrap", "push", "7")]]
     scale = [["3", "push", "192.3", "0.5", "29.9", "1.0", "1.0"], ["3", "pull-polling", "69.8", "0.5", "25.0", "1.0", "1.0"],
              ["5", "push", "182.0", "0.5", "32.9", "1.0", "1.0"], ["5", "pull-polling", "65.8", "0.5", "18.0", "1.0", "1.0"]]
-    loaded = [["dev", "6", "48", "428"], ["qa", "6", "14", "420"], ["prod", "6", "20", "425"]]
+    loaded = [["dev", "6", "48", "428"], ["qa", "6", "9", "420"], ["prod", "6", "20", "425"]]
     made = {"T2-deployment-time": (["Scenario", "Treatment", "Commit to Ready (s)", "Commit to Ready ± (s)", "Build and tag (s)", "Pick-up (s)", "Detected to Ready (s)",
                                     "Desired state to Ready (s)", "Desired state to Ready ± (s)"], deployment),
             "T3-change-detection": (["Variant", "Samples", "Not detected", "Minimum (s)", "Q1 (s)", "Median (s)", "Q3 (s)", "Maximum (s)"], detection),
@@ -243,8 +245,8 @@ class Hypotheses(unittest.TestCase):
 
     def test_reliability_counts_false_successes_and_faults_without_a_person(self):
         self.assertEqual(self.observed("RQ1_H2"),
-                         "False successes in the fault scenarios: push 0 of 2, pull-polling 1 of 2; by the last report: push 0, pull-polling 0. "
-                         "Faults that needed no manual action: push 1 of 2, pull-polling 2 of 2.")
+                         "False successes in the fault scenarios: push 0 of 2, pull-polling 2 of 3; by the last report: push 0, pull-polling 0. "
+                         "Faults that needed no manual action: push 1 of 2, pull-polling 3 of 3.")
 
     def test_drift_and_effort_compare_the_manual_actions_scenario_by_scenario(self):
         self.assertEqual(self.observed("RQ2_H1"),
@@ -255,7 +257,7 @@ class Hypotheses(unittest.TestCase):
         self.assertEqual(self.observed("RQ2_H2"),
                          "Request to all Ready with 3, 5 applications: push 192.3, 182.0 s; pull-polling 69.8, 65.8 s. "
                          "From the start of the apply: push 29.9, 32.9 s; pull-polling 25.0, 18.0 s. "
-                         "ArgoCD under load, per cluster: 6 pods, 14 to 48 millicores, 420 to 428 MiB; the push runner was not measured.")
+                         "ArgoCD under load, per cluster: 6 pods, 9 to 48 millicores, 420 to 428 MiB; the push runner was not measured.")
 
     def test_every_hypothesis_has_its_outcome_and_reason(self):
         t = A.hypotheses(observed_tables(), DESIGN, judgements(RQ1_H2="partly", RQ2_H2="not consistent"))
@@ -479,5 +481,121 @@ class CommittedData(unittest.TestCase):
         self.assertEqual(len(A.tables(self.tmp)[-1].rows), 4)
 
 
+DEFECTS = (
+    ('analysis', 'a cell without a result is accepted', 'if g["problems"] or g["missing"]:', 'if g["problems"]:'),
+    ('analysis', 'the class and the judgement are swapped', 'c["result"]["class"], c["judgement"]]', 'c["judgement"], c["result"]["class"]]'),
+    ('analysis', 'every scenario is timed', 'if c["scenario"] not in DELIVERY:', 'if c["scenario"] in ():'),
+    ('analysis', 'commit to Ready is the desired state', 'seconds(total), seconds(total_pm)', 'seconds(desired), seconds(total_pm)'),
+    ('analysis', 'the build stage is the whole time', 'seconds(total - desired)', 'seconds(total)'),
+    ('analysis', 'detected to Ready includes the pick-up', 'seconds(desired - pickup)', 'seconds(desired)'),
+    ('analysis', 'a missing interval reads as zero', 'raise ValueError(f"{cell_name(cell)}: no interval {name}")', 'return (0.0, 0.0)'),
+    ('analysis', 'a sample that was not detected counts', 'if r["detected"] == "yes")', 'if r["seconds"])'),
+    ('analysis', 'the quartiles are the exclusive ones', 'method="inclusive"', 'method="exclusive"'),
+    ('analysis', 'a drift that nothing noticed reads as noticed at once', 'if noticed else "not noticed"', 'if noticed else "0.0"'),
+    ('analysis', 'a drift without a person has a time after the person', 'if after else "-"', 'if after else "0.0"'),
+    ('analysis', 'the end of any apply is a success report', 'and e.get("detail", {}).get("phase") == "Succeeded":', ':'),
+    ('analysis', 'the later report is the first', 'word = min(said)[1]', 'word = max(said)[1]'),
+    ('analysis', 'a success is timed like a failure', 'if word == "success":', 'if word == "never":'),
+    ('analysis', 'a success that was reached is false', 'word == "success" and not r["reached"]', 'word == "success"'),
+    ('analysis', 'a false success goes by the last report', 'word == "success" and not r["reached"]', 'r["reported"] == "success" and not r["reached"]'),
+    ('analysis', 'a failure time is shown when nothing failed', 'if failed else "-"', 'if True else "-"'),
+    ('analysis', 'a fault without a report is accepted', 'if not said:', 'if said is None:'),
+    ('analysis', 'every event is a commit of the person', 'sum(e["event"] == "change_pushed" for e in happened)', 'len(happened)'),
+    ('analysis', 'a cell without events made no commit', 'commits = "-" if happened is None', 'commits = "0" if happened is None'),
+    ('analysis', 'files and lines are swapped', 'str(c["result"]["files_touched"]), str(c["result"]["lines_changed"])', 'str(c["result"]["lines_changed"]), str(c["result"]["files_touched"])'),
+    ('analysis', 'ten applications come before three', 'sorted(rows, key=lambda r: int(r[0]))', 'sorted(rows, key=lambda r: r[0])'),
+    ('analysis', 'the apply itself is left out of the apply', 'applying = need(found, "apply_started->apply_finished", c)[0] + ', 'applying = '),
+    ('analysis', 'the spread of Ready is the spread of the applies', 'seconds(spread["ready_spread"][0])', 'seconds(spread["apply_spread"][0])'),
+    ('analysis', 'every pod is ArgoCD', 'if r["pod"].startswith("argocd/"):', 'if r["pod"]:'),
+    ('analysis', 'the difference of the install is the memory after', 'str(v["after"][0] - v["before"][0])', 'str(v["after"][0])'),
+    ('analysis', 'false successes are counted by the last report', "sum(r['False success'] == 'yes' for r in v)", "sum(r['Last report'] == 'success' for r in v)"),
+    ('analysis', 'a fault with a person needed none', "r['Manual actions'] == '0' for r in v", "r['Manual actions'] != '' for r in v"),
+    ('analysis', 'push is said to correct by itself', 'column = "Corrected after the injection (s)" if alone else "Corrected after the person acted (s)"', 'column = "Corrected after the injection (s)"'),
+    ('analysis', 'as many actions are fewer', '"fewer" if pull < push', '"fewer" if pull <= push'),
+    ('analysis', 'the webhook is compared instead of polling', 'done[(scenario, "pull-polling")]', 'done.get((scenario, "pull-webhook"), done[(scenario, "pull-polling")])'),
+    ('analysis', 'a range is ordered as text', 'values = sorted(set(values), key=float)', 'values = sorted(set(values))'),
+    ('analysis', 'a hypothesis needs no judgement', 'if len(mine) != 1:', 'if len(mine) > 1:'),
+    ('analysis', 'a judgement of no hypothesis is ignored', 'if j.get("hypothesis") not in [i for i, _ in claims]:', 'if False:'),
+    ('analysis', 'any word is an outcome', 'if mine[0].get("outcome") not in OUTCOMES:', 'if mine[0].get("outcome") is None:'),
+    ('analysis', 'a blank reason is a reason', 'if not str(mine[0].get("reason", "")).strip():', 'if not str(mine[0].get("reason", "")):'),
+    ('analysis', 'a table that should not be there passes', 'for n in sorted(have - set(want))]', 'for n in []]'),
+    ('analysis', 'a changed table passes', 'if read_text(os.path.join(out, n)) != want[n]]', 'if False]'),
+    ('analysis', 'a missing figure passes', 'if not os.path.isfile(figure_path(out, n))]', 'if False]'),
+    ('analysis', 'the check writes', 'if argv == ["--write"]:', 'if argv:'),
+    ('analysis', 'the check succeeds with problems', '(run experiments/analysis.py --write)", file=sys.stderr)\n        return 1', '(run experiments/analysis.py --write)", file=sys.stderr)\n        return 0'),
+    ('analysis', 'an unknown command is a check', 'if argv not in (["--write"], ["--check"]):', 'if not argv:'),
+    ('analysis_figures', 'segments are drawn on top of each other', 'x = end\n', 'x = x\n'),
+    ('analysis_figures', 'a segment is not as long as its seconds', 'end = x + scale(value, top) - scale(0.0, top)', 'end = x + 60'),
+    ('analysis_figures', 'every segment has one colour', '(x, y, end, y + 20), colours[name]))', '(x, y, end, y + 20), GREY))'),
+    ('analysis_figures', 'the pick-up bar is another stage', '("pick-up", "Pick-up (s)")', '("pick-up", "Detected to Ready (s)")'),
+    ('analysis_figures', 'the wait for a person is the whole time', 'total - float(acted)', 'total'),
+    ('analysis_figures', 'a sample is not drawn', 'for i, v in enumerate(samples)]', 'for i, v in enumerate(samples[:-1])]'),
+    ('analysis_figures', 'the median is drawn at the maximum', '(scale(float(median), top), y + 12, scale(float(median), top), y + 68)', '(scale(max(samples), top), y + 12, scale(max(samples), top), y + 68)'),
+    ('analysis_figures', 'a panel does not start at zero', 'base - (base - high) * float(r[column]) / top', 'base - (base - high) * (float(r[column]) - 10) / top'),
+    ('analysis_figures', 'both panels show the same measure', '("Apply start to all Ready (s)", "from', '("Request to all Ready (s)", "from'),
+    ('analysis_figures', 'every class has one colour', '(x, y, x + 232, y + 28), CLASS_COLOURS[r["Class"]])', '(x, y, x + 232, y + 28), CLASS_COLOURS["converged"])'),
+    ('analysis_figures', 'a cell that was not run is blank', 'y + 6, "not run", 13, GREY)', 'y + 6, "", 13, GREY)'),
+    ('analysis_figures', 'a figure does not say what it rests on', 'all Ready; one run per cell."', 'all Ready."'),
+    ('analysis_figures', 'a rectangle is not filled', 'd.rectangle(list(at), fill=rest[0])', 'd.rectangle(list(at), outline=rest[0])'),
+    ('analysis_figures', 'a dot is not filled', 'at[1] + radius], fill=colour)', 'at[1] + radius], outline=colour)'),
+)
+
+
+def run_tests(directory):
+    return subprocess.run([sys.executable, os.path.abspath(__file__), "-f"], capture_output=True, text=True, env=dict(os.environ, ANALYSIS_DIR=directory, PYTHONDONTWRITEBYTECODE="1"), timeout=600)
+
+
+def try_defect(case):
+    """One defect in its own copy of the code: (the line to print, whether the tests caught it)."""
+    module, name, old, new = case
+    d = tempfile.mkdtemp()
+    try:
+        for m in MODULES:
+            shutil.copy(os.path.join(CODE, m), d)
+        path = os.path.join(d, module + ".py")
+        text = read(path)
+        if text.count(old) != 1:
+            return f"FAIL self-test: cannot apply the defect '{name}' (pattern found {text.count(old)} times)", False
+        write(path, text.replace(old, new))
+        try:
+            compile(text.replace(old, new), path, "exec")
+        except SyntaxError:
+            return f"FAIL self-test: the defect '{name}' does not leave a program", False
+        r = run_tests(d)
+        if r.returncode == 0:
+            return f"FAIL self-test: the tests did not catch '{name}'", False
+        if any(x in r.stderr for x in ("NameError", "ImportError", "ModuleNotFoundError")):
+            return f"FAIL self-test: the defect '{name}' breaks the code instead of failing a test", False
+        return f"ok   self-test: '{name}' is caught", True
+    finally:
+        shutil.rmtree(d)
+
+
+def self_test():
+    if not HAS_PIL:
+        print("FAIL self-test: Pillow is not installed, so the figures would not be tested")
+        return 1
+    d = tempfile.mkdtemp()
+    try:
+        for m in MODULES:
+            shutil.copy(os.path.join(CODE, m), d)
+        control = run_tests(d)
+    finally:
+        shutil.rmtree(d)
+    if control.returncode != 0:
+        print("FAIL self-test: the tests fail in an unmodified copy of the code\n" + control.stderr[-800:])
+        return 1
+    print("ok   self-test: an unmodified copy passes")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as pool:
+        outcomes = list(pool.map(try_defect, DEFECTS))
+    for line, _ in outcomes:
+        print(line)
+    missed = sum(not ok for _, ok in outcomes)
+    print(f"analysis self-test: {len(outcomes)} defects, " + ("all caught" if not missed else f"{missed} not caught"))
+    return 1 if missed else 0
+
+
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
     unittest.main()
