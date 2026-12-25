@@ -1,0 +1,7 @@
+interval,seconds,plus_minus_seconds
+drift_injected->drift_detected,0.595,0.5005
+drift_detected->apply_started,-0.725,1.0
+apply_started->apply_finished,1.0,1.0
+apply_started->drift_corrected,1.924,1.0
+apply_finished->drift_corrected,0.924,1.0
+drift_injected->drift_corrected,1.795,0.5005

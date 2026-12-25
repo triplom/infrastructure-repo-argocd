@@ -1,0 +1,14 @@
+what,value
+base_commit,cf7b67028f980409188803db2eed5b720d65010d
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,webhook
+outage_seconds,60
+outage_recovery_seconds,300
+delivery_moment,2026-12-25T11:52:41.970Z
+tag_commit,a5b6295cb929dd0b6fb7e55a7767608bcfffba65
+new_tag_app1,sha-f3825f6
+changed_commit,556138dfa8360080dcaae126b8c1449eac36912f
+revert_commit,b1d8c213fc25dcc2b6d6df511667239521df9d90
+final_tag_app1,sha-9d2ac38
+final_commit,510fc9e3366317ba89fa42081bd95672e1a1da33

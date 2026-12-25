@@ -1,0 +1,20 @@
+{
+  "class": "needs-action",
+  "files_touched": 17,
+  "lines_changed": 306,
+  "manual_actions": [
+    {
+      "action": "argocd/root.sh (the root application is started by hand)",
+      "ts": "2026-12-25T12:54:22.698Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261225T125215Z",
+  "scenario": "scale-5",
+  "schema": "gitops-result/1",
+  "service_kept": null,
+  "treatment": "pull-polling",
+  "unchanged": false
+}

@@ -1,0 +1,4 @@
+phase,time_utc,mem_available_mib,load1
+before,2026-12-25T00:19:03Z,12085,1.1
+after-bootstrap,2026-12-25T00:20:58Z,10883,2.58
+after-sync,2026-12-25T00:23:21Z,10523,1.82

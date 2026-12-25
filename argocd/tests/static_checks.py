@@ -234,8 +234,8 @@ def self_test(only=None):
                 shutil.copy2(s, os.path.join(base, p))
         for f in (".gitignore", "versions.env", "scripts/parity-files.txt"):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
-        for name in ("result.json", "env-manifest.json"):  # what validation/ is made from; the rest of the evidence is large and no check reads it
-            for f in glob.glob(os.path.join(REPO, "specs/013*/evidence/real/**", name), recursive=True):
+        for name in ("result.json", "env-manifest.json", "pass.json", "pass.csv"):  # what validation/ is made from; the rest of the evidence is large and no check reads it
+            for f in glob.glob(os.path.join(REPO, "specs/013*/evidence/real/**", name), recursive=True) + glob.glob(os.path.join(REPO, "specs/010-final-pass/evidence/real/**", name), recursive=True):
                 dst = os.path.join(base, os.path.relpath(f, REPO))
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(f, dst)

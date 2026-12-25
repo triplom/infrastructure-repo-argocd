@@ -1,0 +1,250 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/sync-wave": "10",
+      "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app1-dev",
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app1-dev\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"dev\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app1-dev\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app1-dev\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app1/overlays/dev\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"main\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+    },
+    "creationTimestamp": "2026-12-25T11:24:38Z",
+    "finalizers": [
+      "resources-finalizer.argocd.argoproj.io"
+    ],
+    "generation": 20,
+    "labels": {
+      "app.kubernetes.io/part-of": "root-app",
+      "gitops.thesis/environment": "dev",
+      "gitops.thesis/layer": "apps"
+    },
+    "name": "app1-dev",
+    "namespace": "argocd",
+    "resourceVersion": "2301",
+    "uid": "392e3c76-90bc-449d-8209-8d4d745675c4"
+  },
+  "spec": {
+    "destination": {
+      "namespace": "app1-dev",
+      "server": "https://kubernetes.default.svc"
+    },
+    "project": "apps",
+    "source": {
+      "path": "apps/app1/overlays/dev",
+      "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+      "targetRevision": "main"
+    },
+    "syncPolicy": {
+      "automated": {
+        "prune": true,
+        "selfHeal": true
+      },
+      "retry": {
+        "backoff": {
+          "duration": "5s",
+          "factor": 2,
+          "maxDuration": "3m"
+        },
+        "limit": 5
+      },
+      "syncOptions": [
+        "CreateNamespace=true"
+      ]
+    }
+  },
+  "status": {
+    "controllerNamespace": "argocd",
+    "health": {
+      "lastTransitionTime": "2026-12-25T11:32:54Z",
+      "status": "Healthy"
+    },
+    "history": [
+      {
+        "deployStartedAt": "2026-12-25T11:24:40Z",
+        "deployedAt": "2026-12-25T11:24:41Z",
+        "id": 0,
+        "initiatedBy": {
+          "automated": true
+        },
+        "revision": "ae6d9f03a319b0034219e9775785cc5cde43557c",
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      },
+      {
+        "deployStartedAt": "2026-12-25T11:31:39Z",
+        "deployedAt": "2026-12-25T11:31:40Z",
+        "id": 1,
+        "initiatedBy": {
+          "automated": true
+        },
+        "revision": "9f6db657c61a9e10149084aa7db585d479767cfd",
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      }
+    ],
+    "operationState": {
+      "finishedAt": "2026-12-25T11:31:40Z",
+      "message": "successfully synced (all tasks run)",
+      "operation": {
+        "initiatedBy": {
+          "automated": true
+        },
+        "retry": {
+          "backoff": {
+            "duration": "5s",
+            "factor": 2,
+            "maxDuration": "3m"
+          },
+          "limit": 5
+        },
+        "sync": {
+          "prune": true,
+          "revision": "9f6db657c61a9e10149084aa7db585d479767cfd",
+          "source": {
+            "path": "apps/app1/overlays/dev",
+            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+            "targetRevision": "main"
+          },
+          "syncOptions": [
+            "CreateNamespace=true"
+          ]
+        }
+      },
+      "phase": "Succeeded",
+      "startedAt": "2026-12-25T11:31:39Z",
+      "syncResult": {
+        "resources": [
+          {
+            "group": "",
+            "hookPhase": "Running",
+            "kind": "ConfigMap",
+            "message": "configmap/app1-config unchanged",
+            "name": "app1-config",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "",
+            "hookPhase": "Running",
+            "kind": "Service",
+            "message": "service/app1 unchanged",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "apps",
+            "hookPhase": "Running",
+            "images": [
+              "ghcr.io/triplom/app1:sha-8b79656"
+            ],
+            "kind": "Deployment",
+            "message": "deployment.apps/app1 configured",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "gateway.networking.k8s.io",
+            "hookPhase": "Running",
+            "kind": "HTTPRoute",
+            "message": "httproute.gateway.networking.k8s.io/app1 configured",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "monitoring.coreos.com",
+            "hookPhase": "Running",
+            "kind": "ServiceMonitor",
+            "message": "servicemonitor.monitoring.coreos.com/app1 unchanged",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          }
+        ],
+        "revision": "9f6db657c61a9e10149084aa7db585d479767cfd",
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      }
+    },
+    "reconciledAt": "2026-12-25T11:31:39Z",
+    "resourceHealthSource": "appTree",
+    "resources": [
+      {
+        "kind": "ConfigMap",
+        "name": "app1-config",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "kind": "Service",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "apps",
+        "kind": "Deployment",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "gateway.networking.k8s.io",
+        "kind": "HTTPRoute",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "monitoring.coreos.com",
+        "kind": "ServiceMonitor",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      }
+    ],
+    "sourceHydrator": {},
+    "sourceType": "Kustomize",
+    "summary": {},
+    "sync": {
+      "comparedTo": {
+        "destination": {
+          "namespace": "app1-dev",
+          "server": "https://kubernetes.default.svc"
+        },
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      },
+      "revision": "9f6db657c61a9e10149084aa7db585d479767cfd",
+      "status": "Synced"
+    }
+  }
+}

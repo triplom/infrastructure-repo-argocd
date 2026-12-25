@@ -1,0 +1,9 @@
+what,value
+base_commit,794f1799b1307030b6e4003f45b86ec916e2fb4a
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+preparation_commit,52100c7928845ce89cce7ca88e2eb56786803746
+lag_app,app2
+lag_tag,sha-9422a87
+promoted_tag,sha-2b010fa
+promotion_commit,e9061b72362c951586ffabf1471a798cf3634225

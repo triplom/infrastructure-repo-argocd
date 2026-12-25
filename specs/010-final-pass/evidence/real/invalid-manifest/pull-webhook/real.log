@@ -1,0 +1,50 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   the workflow ci-pipeline is active on main and none of its runs is in progress or queued
+ok   no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002), ArgoCD (spec 004), the Gateway API CRDs (spec 008, no platform) and the root application (spec 005); ArgoCD follows main as it is
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   the no-platform fixture installs the pinned Gateway API CRDs and the test-only HTTPRoute health (exit 0)
+ok   argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)
+ok   argocd/set-detection.sh webhook deploys the relay and creates the GitHub webhook of its quick tunnel (exit 0)
+ok   the recorded variant is webhook and agrees with the live settings (--status exit 0)
+ok   the GitHub webhook of the relay is active and points at the tunnel of this cluster
+ok   app1-dev follows 95914b0 (main as it is): Synced, Healthy, operation Succeeded
+ok   app2-dev follows 95914b0 (main as it is): Synced, Healthy, operation Succeeded
+ok   php-web-app-dev follows 95914b0 (main as it is): Synced, Healthy, operation Succeeded
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+-- 2. the observation of the treatment is started BEFORE the change, and the clocks: GitHub's minus the host's, measured before the change
+ok   the watch has a first record of every application before anything is changed
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the baseline: the Deployment app1 of dev and the objects of app1-dev as they are before the commit
+-- 4. the invalid commit: an imagePullPolicy that is none of Always, IfNotPresent, Never; it changes no source, no overlay and no workflow; the runner records the time the transfer returns
+ok   the change_pushed event is written
+committed to main: c2411b2d6f133984583e9efb38ac1ca0f81e0330
+-- 5. the delivery moment is when the treatment notices the commit; then one row per second for 420 s
+ok   the sampler has no gap of more than 5 s between two rows (the Deployment was looked at the whole time)
+-- 6. the events of the fault: the treatment's own records and the report of the refusal; the clocks again
+ok   the head of main is the commit itself: no pipeline ran for it
+collected 2 events of ArgoCD for the revision c2411b2
+ok   argocd_events.py events --allow-failed: change_detected and apply_started, and apply_finished when the operation succeeded
+collected 1 event of ArgoCD for the fault of app1-dev: signal=sync-retried
+ok   the watch has no gap outside the pause of the node
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+result: class contained, reported failure, unchanged True, service kept True, 421 samples
+-- 7. the commit is reverted (git revert): no run starts; the treatment follows main back
+ok   main holds the manifests of the baseline again (git diff of apps/ is empty)
+ok   main moved by exactly two commits: the invalid change and its revert
+ok   app1-dev follows the head of main again (5bb2e11): Synced, Healthy, no operation pending (the change was never applied, so its revert needs none) (within 15 minutes)
+ok   dev runs the baseline image of app1 with a complete rollout again
+-- 8. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   no webhook of the repository points at a quick tunnel any more
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 35 checks, 0 failed

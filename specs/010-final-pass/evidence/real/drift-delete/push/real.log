@@ -1,0 +1,51 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   the stub of the ServiceMonitor CRD is applied
+ok   the pinned Gateway API CRDs are applied
+ok   apply-env.sh applies the baseline (main as it is) to dev: exit 0
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+-- 2. the observation of the treatment is started BEFORE the injection, and the clocks: GitHub's minus the host's, measured before the injection
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the baseline: the Deployment app1 of dev as it is before anything is injected
+baseline: replicas 1, image tag sha-9d2ac38, generation 1
+-- 4. the drift: a person changes the live Deployment by hand (kubectl delete deployment/app1); the runner records the time the command returns
+ok   the command exits 0 (kubectl delete deployment/app1)
+ok   the drift_injected event is written
+-- 5. one row per second until the Deployment is the baseline again or 240 s have passed after the injection
+ok   the injection took hold: the Deployment differed from the baseline in a sample, or changed before the first
+-- 6. the drift is still there after 240 s: a person corrects it, if the treatment has an action for that
+ok   the manual_action event is written
+ok   the Deployment is the baseline again after the manual action (within 300 s)
+ok   the dispatch of deploy-apps.yaml on main started a run
+ok   the run of the manual action ended with the conclusion success
+ok   the apply job ran on the self-hosted runner
+ok   the run built nothing: every image is reused
+ok   the sampler has no gap of more than 5 s between two rows (the Deployment was looked at the whole time)
+ok   the drift_corrected event is written
+-- 7. the events of the drift: the treatment's own records; the sequence must be ordered, and complete when the drift was corrected
+collected 6 events of the run of deploy-apps.yaml for 54c71bd
+ok   push_events.py reads the events of the run that corrected the drift
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+ok   main is where it was: a drift commits nothing to Git
+result: class needs-action, reported success, service kept False, 401 samples
+-- 8. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 37 checks, 0 failed

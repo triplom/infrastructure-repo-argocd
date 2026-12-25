@@ -1,0 +1,23 @@
+{
+  "class": "contained",
+  "files_touched": 1,
+  "lines_changed": 1,
+  "manual_actions": [
+    {
+      "action": "dispatch of deploy-apps on main",
+      "ts": "2026-12-25T04:40:20.844Z"
+    }
+  ],
+  "notes": [
+    "apply_finished: none within the window of 420 s",
+    "fault_reported: the first signal of a fault 179.2 s after the start of the window"
+  ],
+  "reached": false,
+  "reported": "failure",
+  "run_id": "xp-20261225T043729Z",
+  "scenario": "invalid-manifest",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "push",
+  "unchanged": true
+}

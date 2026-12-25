@@ -1,0 +1,11 @@
+what,value
+base_commit,95914b0381c018539be10004734b9ea1268b1fce
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,webhook
+invalid_manifest_window_seconds,420
+delivery_moment,2026-12-25T05:52:01.022Z
+changed_commit,c2411b2d6f133984583e9efb38ac1ca0f81e0330
+revert_commit,5bb2e11734a6c6a68e4be4dc3c3c0c3f2f6b2165
+final_tag_app1,sha-9d2ac38
+final_commit,5bb2e11734a6c6a68e4be4dc3c3c0c3f2f6b2165

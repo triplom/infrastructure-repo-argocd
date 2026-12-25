@@ -1,0 +1,244 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "annotations": {
+      "argocd.argoproj.io/sync-wave": "10",
+      "argocd.argoproj.io/tracking-id": "root:argoproj.io/Application:argocd/app1-dev",
+      "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"10\",\"argocd.argoproj.io/tracking-id\":\"root:argoproj.io/Application:argocd/app1-dev\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"labels\":{\"app.kubernetes.io/part-of\":\"root-app\",\"gitops.thesis/environment\":\"dev\",\"gitops.thesis/layer\":\"apps\"},\"name\":\"app1-dev\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"app1-dev\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"apps\",\"source\":{\"path\":\"apps/app1/overlays/dev\",\"repoURL\":\"https://github.com/triplom/infrastructure-repo-argocd.git\",\"targetRevision\":\"main\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"retry\":{\"backoff\":{\"duration\":\"5s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\"]}}}\n"
+    },
+    "creationTimestamp": "2026-12-25T05:50:18Z",
+    "finalizers": [
+      "resources-finalizer.argocd.argoproj.io"
+    ],
+    "generation": 38,
+    "labels": {
+      "app.kubernetes.io/part-of": "root-app",
+      "gitops.thesis/environment": "dev",
+      "gitops.thesis/layer": "apps"
+    },
+    "name": "app1-dev",
+    "namespace": "argocd",
+    "resourceVersion": "2070",
+    "uid": "2c65d63d-9aa2-4be0-a1a2-ee7fee2cb4ac"
+  },
+  "spec": {
+    "destination": {
+      "namespace": "app1-dev",
+      "server": "https://kubernetes.default.svc"
+    },
+    "project": "apps",
+    "source": {
+      "path": "apps/app1/overlays/dev",
+      "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+      "targetRevision": "main"
+    },
+    "syncPolicy": {
+      "automated": {
+        "prune": true,
+        "selfHeal": true
+      },
+      "retry": {
+        "backoff": {
+          "duration": "5s",
+          "factor": 2,
+          "maxDuration": "3m"
+        },
+        "limit": 5
+      },
+      "syncOptions": [
+        "CreateNamespace=true"
+      ]
+    }
+  },
+  "status": {
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-12-25T05:57:11Z",
+        "message": "Failed last sync attempt to [c2411b2d6f133984583e9efb38ac1ca0f81e0330]: one or more synchronization tasks completed unsuccessfully, reason: error when patching \"/dev/shm/2361046434\": Deployment.apps \"app1\" is invalid: spec.template.spec.containers[0].imagePullPolicy: Unsupported value: \"Sometimes\": supported values: \"Always\", \"IfNotPresent\", \"Never\" (retried 5 times).",
+        "type": "SyncError"
+      }
+    ],
+    "controllerNamespace": "argocd",
+    "health": {
+      "lastTransitionTime": "2026-12-25T05:50:27Z",
+      "status": "Healthy"
+    },
+    "history": [
+      {
+        "deployStartedAt": "2026-12-25T05:50:19Z",
+        "deployedAt": "2026-12-25T05:50:21Z",
+        "id": 0,
+        "initiatedBy": {
+          "automated": true
+        },
+        "revision": "95914b0381c018539be10004734b9ea1268b1fce",
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      }
+    ],
+    "operationState": {
+      "finishedAt": "2026-12-25T05:57:11Z",
+      "message": "one or more synchronization tasks completed unsuccessfully, reason: error when patching \"/dev/shm/2361046434\": Deployment.apps \"app1\" is invalid: spec.template.spec.containers[0].imagePullPolicy: Unsupported value: \"Sometimes\": supported values: \"Always\", \"IfNotPresent\", \"Never\" (retried 5 times).",
+      "operation": {
+        "initiatedBy": {
+          "automated": true
+        },
+        "retry": {
+          "backoff": {
+            "duration": "5s",
+            "factor": 2,
+            "maxDuration": "3m"
+          },
+          "limit": 5
+        },
+        "sync": {
+          "prune": true,
+          "revision": "c2411b2d6f133984583e9efb38ac1ca0f81e0330",
+          "source": {
+            "path": "apps/app1/overlays/dev",
+            "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+            "targetRevision": "main"
+          },
+          "syncOptions": [
+            "CreateNamespace=true"
+          ]
+        }
+      },
+      "phase": "Failed",
+      "retryCount": 5,
+      "startedAt": "2026-12-25T05:52:00Z",
+      "syncResult": {
+        "resources": [
+          {
+            "group": "",
+            "hookPhase": "Succeeded",
+            "kind": "ConfigMap",
+            "message": "configmap/app1-config unchanged",
+            "name": "app1-config",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "",
+            "hookPhase": "Succeeded",
+            "kind": "Service",
+            "message": "service/app1 unchanged",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "apps",
+            "hookPhase": "Failed",
+            "images": [
+              "ghcr.io/triplom/app1:sha-9d2ac38"
+            ],
+            "kind": "Deployment",
+            "message": "error when patching \"/dev/shm/2361046434\": Deployment.apps \"app1\" is invalid: spec.template.spec.containers[0].imagePullPolicy: Unsupported value: \"Sometimes\": supported values: \"Always\", \"IfNotPresent\", \"Never\"",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "SyncFailed",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "gateway.networking.k8s.io",
+            "hookPhase": "Succeeded",
+            "kind": "HTTPRoute",
+            "message": "test fixture: no Gateway controller on this cluster, an HTTPRoute counts as Healthy once it exists",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          },
+          {
+            "group": "monitoring.coreos.com",
+            "hookPhase": "Succeeded",
+            "kind": "ServiceMonitor",
+            "message": "servicemonitor.monitoring.coreos.com/app1 unchanged",
+            "name": "app1",
+            "namespace": "app1-dev",
+            "status": "Synced",
+            "syncPhase": "Sync",
+            "version": "v1"
+          }
+        ],
+        "revision": "c2411b2d6f133984583e9efb38ac1ca0f81e0330",
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      }
+    },
+    "reconciledAt": "2026-12-25T05:57:11Z",
+    "resourceHealthSource": "appTree",
+    "resources": [
+      {
+        "kind": "ConfigMap",
+        "name": "app1-config",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "kind": "Service",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "apps",
+        "kind": "Deployment",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "OutOfSync",
+        "version": "v1"
+      },
+      {
+        "group": "gateway.networking.k8s.io",
+        "kind": "HTTPRoute",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      },
+      {
+        "group": "monitoring.coreos.com",
+        "kind": "ServiceMonitor",
+        "name": "app1",
+        "namespace": "app1-dev",
+        "status": "Synced",
+        "version": "v1"
+      }
+    ],
+    "sourceHydrator": {},
+    "sourceType": "Kustomize",
+    "summary": {},
+    "sync": {
+      "comparedTo": {
+        "destination": {
+          "namespace": "app1-dev",
+          "server": "https://kubernetes.default.svc"
+        },
+        "source": {
+          "path": "apps/app1/overlays/dev",
+          "repoURL": "https://github.com/triplom/infrastructure-repo-argocd.git",
+          "targetRevision": "main"
+        }
+      },
+      "revision": "c2411b2d6f133984583e9efb38ac1ca0f81e0330",
+      "status": "OutOfSync"
+    }
+  }
+}

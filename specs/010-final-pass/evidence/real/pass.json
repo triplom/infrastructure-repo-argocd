@@ -1,0 +1,33 @@
+{
+  "started_utc": "2026-12-24T23:58:00Z",
+  "repositories": {
+    "pull": {
+      "slug": "triplom/infrastructure-repo-argocd",
+      "commit": "689905a1f0808ff253469c6856588581c9b6709f",
+      "tree": "fce2c382c1ecf3a26bc776cb62a700c0c7f55c04"
+    },
+    "push": {
+      "slug": "triplom/infrastructure-repo",
+      "commit": "08474b0b4709c8bdf6f372fc87c1aec43e21b12d",
+      "tree": "14f8c12fcc6266d951aca2fb07f6162e4a2049ec"
+    }
+  },
+  "changes": [
+    {
+      "utc": "2026-12-25T11:04:46Z",
+      "reason": "instrument: events.py required apply_finished before ready in api-outage, refusing a pause that began during an open sync (pull #105, push #69)",
+      "repositories": {
+        "pull": {
+          "slug": "triplom/infrastructure-repo-argocd",
+          "commit": "ae6d9f03a319b0034219e9775785cc5cde43557c",
+          "tree": "ad60204a02b4cc18c3acc238ae862d69f93559a4"
+        },
+        "push": {
+          "slug": "triplom/infrastructure-repo",
+          "commit": "fdcea39749f926586e721f3e5caf33a4fdf1f869",
+          "tree": "b7b905ce67ddacd5be9e485cff1b6c19f351aa9d"
+        }
+      }
+    }
+  ]
+}

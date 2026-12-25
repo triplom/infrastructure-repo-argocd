@@ -1,0 +1,18 @@
+{
+  "class": "degraded",
+  "files_touched": 1,
+  "lines_changed": 6,
+  "manual_actions": [],
+  "notes": [
+    "apply_finished: the sync or the apply said it had finished 14.2 s after the delivery moment",
+    "fault_reported: the first signal of a fault 314.6 s after the delivery moment"
+  ],
+  "reached": false,
+  "reported": "failure",
+  "run_id": "xp-20261225T025251Z",
+  "scenario": "bad-image",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "push",
+  "unchanged": false
+}

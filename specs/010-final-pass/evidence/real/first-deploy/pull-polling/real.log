@@ -1,0 +1,36 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   the workflow ci-pipeline is active on main and none of its runs is in progress or queued
+ok   no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002), ArgoCD (spec 004) and the Gateway API CRDs (spec 008, no platform); no root application is started, so ArgoCD follows nothing
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   argocd/bootstrap.sh installs ArgoCD (exit 0)
+ok   the no-platform fixture installs the pinned Gateway API CRDs and the test-only HTTPRoute health (exit 0)
+-- 2. the observation of the treatment is started BEFORE the first deploy, and the clocks: GitHub's minus the host's, measured before the first deploy
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the first deploy: a person deploys the applications; the runner records the time before the request is sent
+ok   argocd/root.sh starts the root application and every child is Synced and Healthy (exit 0)
+ok   argocd/set-detection.sh poll records the variant: ArgoCD as installed, no webhook (exit 0)
+ok   the recorded variant is poll and agrees with the live settings (--status exit 0)
+ok   the manual_action event is written
+the action: argocd/root.sh (the root application is started by hand)
+ok   main is where it was: the first deploy commits nothing
+-- 5. the events of the first deploy: the treatment's records, the pods, the clocks again; the sequence must be complete and ordered
+ok   every Application follows 689905a: Synced, Healthy, operation Succeeded (within 15 minutes)
+ok   every rollout is complete and app1 runs the baseline image: ready and all_ready are written (events.py cluster, within 2 minutes)
+collected 5 events of ArgoCD for the revision 689905a
+ok   argocd_events.py events --created: the Applications were created after the action and watched from their creation; change_detected, apply_started and apply_finished
+ok   the watch has no gap
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty
+ok   result.json is written and its class is needs-action (reached after the action of a person)
+-- 6. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 26 checks, 0 failed

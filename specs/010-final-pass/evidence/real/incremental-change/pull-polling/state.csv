@@ -1,0 +1,11 @@
+what,value
+base_commit,689905a1f0808ff253469c6856588581c9b6709f
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,poll
+tag_commit,c4d467c1e0ab7339303fa3e2faa3baa338fd0e12
+changed_commit,37219e968b4624bd92e4cadce2bdc6ebe4abe9f4
+new_tag_app1,sha-6fabddc
+revert_commit,5c45bd9643582a96b741db4ced98a5559d3452df
+final_tag_app1,sha-9d2ac38
+final_commit,9fa837028416449932095449df7ff7e9b55ff5a4

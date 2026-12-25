@@ -1,0 +1,20 @@
+{
+  "class": "needs-action",
+  "files_touched": 1,
+  "lines_changed": 2,
+  "manual_actions": [
+    {
+      "action": "dispatch of deploy-apps on main",
+      "ts": "2026-12-25T06:20:10.200Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "failure",
+  "run_id": "xp-20261225T061418Z",
+  "scenario": "api-outage",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "push",
+  "unchanged": false
+}

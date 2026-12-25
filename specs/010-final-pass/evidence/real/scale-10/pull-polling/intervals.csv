@@ -1,0 +1,6 @@
+interval,seconds,plus_minus_seconds
+manual_action->change_detected,46.513,0.5005
+change_detected->apply_started,-0.077,1.0
+apply_started->apply_finished,7.0,1.0
+apply_finished->all_ready,19.0,1.0
+manual_action->all_ready,72.437,0.5005

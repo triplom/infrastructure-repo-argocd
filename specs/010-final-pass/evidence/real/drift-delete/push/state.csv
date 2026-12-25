@@ -1,0 +1,7 @@
+what,value
+base_commit,54c71bdb6b238133c1c5229d19eeb748105b6c72
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+drift_kind,delete
+drift_window_seconds,240
+drift_limit_seconds,300

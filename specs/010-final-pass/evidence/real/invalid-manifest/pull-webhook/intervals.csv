@@ -1,0 +1,6 @@
+interval,seconds,plus_minus_seconds
+change_pushed->change_detected,7.978,0.5005
+change_detected->apply_started,-0.938,1.0
+change_detected->fault_reported,0.564,1.0
+apply_started->fault_reported,1.502,1.0
+change_pushed->fault_reported,8.543,0.5005
