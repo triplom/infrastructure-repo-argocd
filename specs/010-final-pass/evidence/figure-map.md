@@ -14,4 +14,4 @@ Paths are relative to this directory. `<cell>` is `real/<scenario>/<treatment>` 
 | `real/screenshots/github-*-push-run-NN.png` | Ch. 5, the push implementation; Appendix E | The jobs of the push pipeline and what the mechanism reported |
 | `failed/api-outage-pull-polling-1/` | Ch. 6, limitations | A pause that does catch an open sync is retried; whether it does depends on tenths of a second |
 | `tests/` | Appendix B | The driver and the generator cannot skip, repeat or replace a cell unnoticed |
-| `ci/` | Appendix B | The checks pass on a hosted runner |
+| `ci/` | Appendix B | The checks pass on a hosted runner (commit `c3d3bb1`) |

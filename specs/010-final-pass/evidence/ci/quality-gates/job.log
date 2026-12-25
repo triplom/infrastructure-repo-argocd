@@ -1,0 +1,740 @@
+2026-12-25T19:44:25.0837319Z Current runner version: '2.338.2'
+2026-12-25T19:44:25.0860687Z ##[group]Runner Image Provisioner
+2026-12-25T19:44:25.0861548Z Hosted Compute Agent
+2026-12-25T19:44:25.0862449Z Version: 20261207.648
+2026-12-25T19:44:25.0863202Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T19:44:25.0863980Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T19:44:25.0864703Z Worker ID: {887cce50-6d4d-414a-8790-54d0ba785ee3}
+2026-12-25T19:44:25.0865426Z Region: westus
+2026-12-25T19:44:25.0865970Z Cloud: Azure
+2026-12-25T19:44:25.0866542Z ##[endgroup]
+2026-12-25T19:44:25.0868366Z ##[group]Operating System
+2026-12-25T19:44:25.0868987Z Ubuntu
+2026-12-25T19:44:25.0869596Z 26.04.1
+2026-12-25T19:44:25.0870121Z LTS
+2026-12-25T19:44:25.0870660Z ##[endgroup]
+2026-12-25T19:44:25.0871235Z ##[group]Runner Image
+2026-12-25T19:44:25.0871813Z Image: ubuntu-26.04
+2026-12-25T19:44:25.0872815Z Version: 20261214.36.1
+2026-12-25T19:44:25.0874063Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-25T19:44:25.0875746Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-25T19:44:25.0876681Z ##[endgroup]
+2026-12-25T19:44:25.0877863Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T19:44:25.0879709Z Contents: read
+2026-12-25T19:44:25.0880447Z Metadata: read
+2026-12-25T19:44:25.0881004Z ##[endgroup]
+2026-12-25T19:44:25.0883317Z Secret source: Actions
+2026-12-25T19:44:25.0884284Z Cache mode: write
+2026-12-25T19:44:25.0885003Z Prepare workflow directory
+2026-12-25T19:44:25.1209803Z Prepare all required actions
+2026-12-25T19:44:25.1292646Z Getting action download info
+2026-12-25T19:44:25.5535455Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-25T19:44:25.6753347Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-25T19:44:25.8305751Z Complete job name: quality-gates
+2026-12-25T19:44:25.9242694Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-25T19:44:25.9243874Z with:
+2026-12-25T19:44:25.9244323Z   fetch-depth: 0
+2026-12-25T19:44:25.9244879Z   repository: triplom/infrastructure-repo-argocd
+2026-12-25T19:44:25.9249091Z   token: ***
+2026-12-25T19:44:25.9249582Z   ssh-strict: true
+2026-12-25T19:44:25.9250056Z   ssh-user: git
+2026-12-25T19:44:25.9250533Z   persist-credentials: true
+2026-12-25T19:44:25.9251056Z   clean: true
+2026-12-25T19:44:25.9251554Z   sparse-checkout-cone-mode: true
+2026-12-25T19:44:25.9252260Z   fetch-tags: false
+2026-12-25T19:44:25.9252755Z   show-progress: true
+2026-12-25T19:44:25.9253256Z   lfs: false
+2026-12-25T19:44:25.9253705Z   submodules: false
+2026-12-25T19:44:25.9254187Z   set-safe-directory: true
+2026-12-25T19:44:25.9254727Z   allow-unsafe-pr-checkout: false
+2026-12-25T19:44:25.9255586Z ##[endgroup]
+2026-12-25T19:44:26.0285743Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-25T19:44:26.0288731Z ##[group]Getting Git version info
+2026-12-25T19:44:26.0290457Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-25T19:44:26.0293023Z [command]/usr/bin/git version
+2026-12-25T19:44:26.0294031Z git version 2.56.1
+2026-12-25T19:44:26.0334532Z ##[endgroup]
+2026-12-25T19:44:26.0342364Z Temporarily overriding HOME='/home/runner/work/_temp/2bae504a-4e5c-46e6-80d9-73af07a96721' before making global git config changes
+2026-12-25T19:44:26.0345748Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:44:26.0352690Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T19:44:26.0389038Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-25T19:44:26.0397364Z ##[group]Determining repository object format
+2026-12-25T19:44:26.0398987Z ##[endgroup]
+2026-12-25T19:44:26.0400966Z ##[group]Initializing the repository
+2026-12-25T19:44:26.0402625Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T19:44:26.0513818Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T19:44:26.0516044Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T19:44:26.0518344Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T19:44:26.0520001Z hint: call:
+2026-12-25T19:44:26.0520995Z hint:
+2026-12-25T19:44:26.0522324Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T19:44:26.0523774Z hint:
+2026-12-25T19:44:26.0525137Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T19:44:26.0527218Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T19:44:26.0528897Z hint:
+2026-12-25T19:44:26.0529923Z hint: 	git branch -m <name>
+2026-12-25T19:44:26.0531051Z hint:
+2026-12-25T19:44:26.0532794Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T19:44:26.0535521Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-25T19:44:26.0542949Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-25T19:44:26.0636904Z ##[endgroup]
+2026-12-25T19:44:26.0638669Z ##[group]Disabling automatic garbage collection
+2026-12-25T19:44:26.0641545Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T19:44:26.0681435Z ##[endgroup]
+2026-12-25T19:44:26.0683218Z ##[group]Setting up auth
+2026-12-25T19:44:26.0684576Z Removing SSH command configuration
+2026-12-25T19:44:26.0686899Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:44:26.0742501Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:44:26.1210327Z Removing HTTP extra header
+2026-12-25T19:44:26.1220249Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:44:26.1249705Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:44:26.1541205Z Removing includeIf entries pointing to credentials config files
+2026-12-25T19:44:26.1548629Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T19:44:26.1590498Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T19:44:26.1875502Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T19:44:26.1921694Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:44:26.1964483Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:44:26.2011462Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:44:26.2046239Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:44:26.2077136Z ##[endgroup]
+2026-12-25T19:44:26.2078781Z ##[group]Fetching the repository
+2026-12-25T19:44:26.2086427Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +7b7ea6baf0e9f5a3d250b08670c08c9cf322c6ca:refs/remotes/pull/108/merge
+2026-12-25T19:44:28.1123440Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-25T19:44:28.1125417Z  * [new branch]      010-results                              -> origin/010-results
+2026-12-25T19:44:28.1127335Z  * [new branch]      dependabot/github_actions/github-actions-ec9f4ef640 -> origin/dependabot/github_actions/github-actions-ec9f4ef640
+2026-12-25T19:44:28.1129111Z  * [new branch]      main                                     -> origin/main
+2026-12-25T19:44:28.1130470Z  * [new tag]         thesis-v13-baseline                      -> thesis-v13-baseline
+2026-12-25T19:44:28.1133012Z  * [new tag]         thesis-v14-pre-remediation               -> thesis-v14-pre-remediation
+2026-12-25T19:44:28.1134862Z  * [new ref]         7b7ea6baf0e9f5a3d250b08670c08c9cf322c6ca -> pull/108/merge
+2026-12-25T19:44:28.1138049Z ##[endgroup]
+2026-12-25T19:44:28.1139417Z ##[group]Determining the checkout info
+2026-12-25T19:44:28.1140891Z ##[endgroup]
+2026-12-25T19:44:28.1141848Z [command]/usr/bin/git sparse-checkout disable
+2026-12-25T19:44:28.1187414Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-25T19:44:28.1219647Z ##[group]Checking out the ref
+2026-12-25T19:44:28.1221984Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/108/merge
+2026-12-25T19:44:28.5474993Z Note: switching to 'refs/remotes/pull/108/merge'.
+2026-12-25T19:44:28.5475823Z 
+2026-12-25T19:44:28.5476330Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-25T19:44:28.5477521Z changes and commit them, and you can discard any commits you make in this
+2026-12-25T19:44:28.5478479Z state without impacting any branches by switching back to a branch.
+2026-12-25T19:44:28.5479030Z 
+2026-12-25T19:44:28.5479900Z If you want to create a new branch to retain commits you create, you may
+2026-12-25T19:44:28.5481075Z do so (now or later) by using -c with the switch command. Example:
+2026-12-25T19:44:28.5481431Z 
+2026-12-25T19:44:28.5481590Z   git switch -c <new-branch-name>
+2026-12-25T19:44:28.5481845Z 
+2026-12-25T19:44:28.5481984Z Or undo this operation with:
+2026-12-25T19:44:28.5482442Z 
+2026-12-25T19:44:28.5482563Z   git switch -
+2026-12-25T19:44:28.5482750Z 
+2026-12-25T19:44:28.5483058Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-25T19:44:28.5483467Z 
+2026-12-25T19:44:28.5483891Z HEAD is now at 7b7ea6b Merge c3d3bb176203326310438e032f7f69f17d97b3f3 into 510fc9e3366317ba89fa42081bd95672e1a1da33
+2026-12-25T19:44:28.6129632Z ##[endgroup]
+2026-12-25T19:44:28.6643543Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T19:44:28.6670266Z 7b7ea6baf0e9f5a3d250b08670c08c9cf322c6ca
+2026-12-25T19:44:28.7595100Z ##[group]Run scripts/ci/install-tools.sh gates
+2026-12-25T19:44:28.7595557Z [36;1mscripts/ci/install-tools.sh gates[0m
+2026-12-25T19:44:28.7637476Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:44:28.7637751Z ##[endgroup]
+2026-12-25T19:44:29.3049293Z installed shellcheck 0.12.0 (sha256 verified)
+2026-12-25T19:44:29.4375884Z installed actionlint 1.7.12 (sha256 verified)
+2026-12-25T19:44:29.7119698Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-25T19:44:29.8860387Z installed kubeconform 0.8.0 (sha256 verified)
+2026-12-25T19:44:30.1088426Z installed gitleaks 8.30.1 (sha256 verified)
+2026-12-25T19:44:30.4380613Z installed helm 3.22.2 (sha256 verified)
+2026-12-25T19:44:34.0798059Z installed yamllint 1.38.0 (pip, version pinned)
+2026-12-25T19:44:34.0799521Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+2026-12-25T19:44:34.1153121Z ##[group]Run python3 scripts/ci/quality_gates.py --self-test
+2026-12-25T19:44:34.1153629Z [36;1mpython3 scripts/ci/quality_gates.py --self-test[0m
+2026-12-25T19:44:34.1188962Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:44:34.1189383Z ##[endgroup]
+2026-12-25T19:44:38.0704370Z [1] ratchet logic
+2026-12-25T19:44:38.0705258Z   ok   pass / unknown failure / known failure / fixed-but-listed / vanished-but-listed are classified correctly
+2026-12-25T19:44:38.0706396Z   ok   baseline entry without finding ID fails the run
+2026-12-25T19:44:38.0707184Z [2] every gate passes on the good fixtures (and has targets)
+2026-12-25T19:44:38.0707898Z   ok   no failures on good fixtures
+2026-12-25T19:44:38.0708490Z   ok   shellcheck has at least one good target
+2026-12-25T19:44:38.0709131Z   ok   actionlint has at least one good target
+2026-12-25T19:44:38.0709777Z   ok   yamllint has at least one good target
+2026-12-25T19:44:38.0710394Z   ok   kustomize has at least one good target
+2026-12-25T19:44:38.0711117Z   ok   kubeconform has at least one good target
+2026-12-25T19:44:38.0711808Z   ok   helm has at least one good target
+2026-12-25T19:44:38.0712626Z   ok   constitution-lint evaluated every rule on good files
+2026-12-25T19:44:38.0713265Z   ok   a chart with required values is linted and rendered with its ci/*-values.yaml
+2026-12-25T19:44:38.0713849Z [3] every gate fails on its bad fixture
+2026-12-25T19:44:38.0714294Z   ok   actionlint fails on .github/workflows/bad-workflow.yaml
+2026-12-25T19:44:38.0714937Z   ok   constitution-lint fails on .github/workflows/bad-masked.yaml [IV-masked-failure]
+2026-12-25T19:44:38.0715694Z   ok   constitution-lint fails on .github/workflows/bad-simulation.yaml [IV-simulation]
+2026-12-25T19:44:38.0716417Z   ok   constitution-lint fails on manifests/mutable.yaml [I-mutable-reference]
+2026-12-25T19:44:38.0717086Z   ok   constitution-lint fails on scripts/bad-usecontext.sh [IX-use-context]
+2026-12-25T19:44:38.0717624Z   ok   constitution-lint fails on scripts/bad-validate.sh [IV-validate-false]
+2026-12-25T19:44:38.0718032Z   ok   helm fails on charts/bad-chart [lint]
+2026-12-25T19:44:38.0718347Z   ok   helm fails on charts/required-no-ci [lint]
+2026-12-25T19:44:38.0718674Z   ok   kubeconform fails on kustomize/bad-schema
+2026-12-25T19:44:38.0719006Z   ok   kustomize fails on kustomize/missing-resource
+2026-12-25T19:44:38.0719319Z   ok   shellcheck fails on scripts/bad.sh
+2026-12-25T19:44:38.0719602Z   ok   yamllint fails on broken.yaml
+2026-12-25T19:44:38.0719949Z [4] gitleaks: generated secret is detected, clean directory passes
+2026-12-25T19:44:38.0720314Z   ok   gitleaks passes on a clean directory
+2026-12-25T19:44:38.0720638Z   ok   gitleaks fails on a generated high-entropy secret
+2026-12-25T19:44:38.0720966Z [5] installer rejects a tampered artefact
+2026-12-25T19:44:38.0721254Z   ok   installer fails on SHA-256 mismatch
+2026-12-25T19:44:38.0721555Z   ok   no binary is left behind after a mismatch
+2026-12-25T19:44:38.0721762Z 
+2026-12-25T19:44:38.0721858Z self-test: PASSED
+2026-12-25T19:44:38.0829247Z ##[group]Run python3 scripts/ci/quality_gates.py
+2026-12-25T19:44:38.0829653Z [36;1mpython3 scripts/ci/quality_gates.py[0m
+2026-12-25T19:44:38.0865165Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:44:38.0865430Z ##[endgroup]
+2026-12-25T19:45:09.9437662Z 
+2026-12-25T19:45:09.9438984Z gate               targets  units  pass  known  stale  FAIL
+2026-12-25T19:45:09.9439596Z shellcheck              60     60    60      0      0     0
+2026-12-25T19:45:09.9440093Z actionlint              11     11    11      0      0     0
+2026-12-25T19:45:09.9440620Z yamllint               107    107   107      0      0     0
+2026-12-25T19:45:09.9441135Z gitleaks                 1      2     2      0      0     0
+2026-12-25T19:45:09.9441660Z kustomize               25     25    25      0      0     0
+2026-12-25T19:45:09.9442399Z kubeconform             26     26    26      0      0     0
+2026-12-25T19:45:09.9442917Z helm                     1      3     3      0      0     0
+2026-12-25T19:45:09.9443555Z constitution-lint      170   1020  1020      0      0     0
+2026-12-25T19:45:09.9443991Z 
+2026-12-25T19:45:09.9444883Z OK: 0 unexpected, 0 known failure(s) in the baseline; 31s; report: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/report/quality-gates.json
+2026-12-25T19:45:09.9585832Z ##[group]Run kind/tests/static-checks.sh
+2026-12-25T19:45:09.9586201Z [36;1mkind/tests/static-checks.sh[0m
+2026-12-25T19:45:09.9586522Z [36;1mkind/tests/static-checks.sh --self-test[0m
+2026-12-25T19:45:09.9586856Z [36;1mscripts/parity-check.sh --self-test[0m
+2026-12-25T19:45:09.9621601Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:45:09.9621867Z ##[endgroup]
+2026-12-25T19:45:09.9756581Z ok   versions.env defines KIND_VERSION
+2026-12-25T19:45:09.9757109Z ok   versions.env defines KIND_NODE_IMAGE
+2026-12-25T19:45:09.9757598Z ok   versions.env defines KUBERNETES_VERSION
+2026-12-25T19:45:09.9762312Z ok   versions.env defines KUBECTL_VERSION
+2026-12-25T19:45:09.9762857Z ok   versions.env defines HELM_VERSION
+2026-12-25T19:45:09.9763382Z ok   versions.env defines KUSTOMIZE_VERSION
+2026-12-25T19:45:09.9764085Z ok   KIND_NODE_IMAGE is the node image of Kubernetes 1.32.2, pinned by digest
+2026-12-25T19:45:11.0842667Z ok   no file names a node image or kind version that differs from versions.env
+2026-12-25T19:45:11.1326553Z ok   docs/versions.md is in sync with versions.env
+2026-12-25T19:45:11.1709522Z ok   cluster configs match docs/kind-clusters.md (topology, loopback addresses, ports, no image or mounts)
+2026-12-25T19:45:11.1931141Z ok   kind/setup-kind.sh: no install, sudo, context switch or masked failure
+2026-12-25T19:45:11.2137162Z ok   kind/teardown-kind.sh: no install, sudo, context switch or masked failure
+2026-12-25T19:45:11.2331759Z ok   kind/lib/common.sh: no install, sudo, context switch or masked failure
+2026-12-25T19:45:11.2686032Z ok   no file of the toolkit is hidden by .gitignore
+2026-12-25T19:45:11.2832789Z ok   no kubeconfig file in the repository root
+2026-12-25T19:45:11.2847129Z ok   .kube/ is gitignored
+2026-12-25T19:45:11.2847716Z static checks: all passed
+2026-12-25T19:45:11.7657894Z ok   self-test: the unmodified copy passes
+2026-12-25T19:45:12.2295435Z ok   self-test: pin drift is detected (a node image other than the pin in a doc)
+2026-12-25T19:45:12.6980708Z ok   self-test: docs drift is detected (versions.env changed without regenerating docs/versions.md)
+2026-12-25T19:45:13.1582252Z ok   self-test: port drift is detected (a hostPort changed in a config)
+2026-12-25T19:45:13.6222868Z ok   self-test: image in config is detected (image: set on a node)
+2026-12-25T19:45:14.0819213Z ok   self-test: script drift is detected (a context switch added to setup-kind.sh)
+2026-12-25T19:45:17.8139065Z ok   self-test: identical copies pass
+2026-12-25T19:45:19.5727874Z ok   self-test: a changed file is reported
+2026-12-25T19:45:21.3208717Z ok   self-test: a missing file is reported
+2026-12-25T19:45:23.0963721Z ok   self-test: an extra file in a listed directory is reported
+2026-12-25T19:45:24.8695957Z ok   self-test: a different image tag in an overlay is not a difference
+2026-12-25T19:45:26.6334421Z ok   self-test: a different namespace in an overlay is a difference (only tags are masked)
+2026-12-25T19:45:28.4014387Z ok   self-test: a changed patch is a difference (only kustomization.yaml is masked)
+2026-12-25T19:45:30.1746976Z ok   self-test: an extra file in an application is reported
+2026-12-25T19:45:31.9290841Z ok   self-test: after undoing every defect the copies are identical again
+2026-12-25T19:45:31.9445390Z ##[group]Run scripts/images/static-checks.sh
+2026-12-25T19:45:31.9445785Z [36;1mscripts/images/static-checks.sh[0m
+2026-12-25T19:45:31.9446126Z [36;1mscripts/images/static-checks.sh --self-test[0m
+2026-12-25T19:45:31.9481228Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:45:31.9481486Z ##[endgroup]
+2026-12-25T19:45:33.1205635Z ok   images.tsv lists 4 images
+2026-12-25T19:45:33.1206172Z ok   docs/app-contract.md has an image table
+2026-12-25T19:45:33.1206612Z ok   app1: every FROM is pinned by digest
+2026-12-25T19:45:33.1206912Z ok   app1: no latest reference
+2026-12-25T19:45:33.1207219Z ok   app1: runs as a numeric non-root user (10001:10001)
+2026-12-25T19:45:33.1207549Z ok   app1: no sudo or pipe-to-shell
+2026-12-25T19:45:33.1208150Z ok   app1: has .dockerignore
+2026-12-25T19:45:33.1208413Z ok   app1: EXPOSE ['8080'] equals the contract
+2026-12-25T19:45:33.1208706Z ok   app1: user equals the contract
+2026-12-25T19:45:33.1208972Z ok   app1: 9 dependencies pinned exactly
+2026-12-25T19:45:33.1209345Z ok   app2: every FROM is pinned by digest
+2026-12-25T19:45:33.1209624Z ok   app2: no latest reference
+2026-12-25T19:45:33.1209906Z ok   app2: runs as a numeric non-root user (10001:10001)
+2026-12-25T19:45:33.1210242Z ok   app2: no sudo or pipe-to-shell
+2026-12-25T19:45:33.1210508Z ok   app2: has .dockerignore
+2026-12-25T19:45:33.1210772Z ok   app2: EXPOSE ['8080'] equals the contract
+2026-12-25T19:45:33.1211058Z ok   app2: user equals the contract
+2026-12-25T19:45:33.1211334Z ok   app2: 9 dependencies pinned exactly
+2026-12-25T19:45:33.1211657Z ok   php-web-app-fpm: every FROM is pinned by digest
+2026-12-25T19:45:33.1211992Z ok   php-web-app-fpm: no latest reference
+2026-12-25T19:45:33.1212724Z ok   php-web-app-fpm: runs as a numeric non-root user (10001:10001)
+2026-12-25T19:45:33.1213128Z ok   php-web-app-fpm: no sudo or pipe-to-shell
+2026-12-25T19:45:33.1213434Z ok   php-web-app-fpm: has .dockerignore
+2026-12-25T19:45:33.1213752Z ok   php-web-app-fpm: EXPOSE ['9000'] equals the contract
+2026-12-25T19:45:33.1214091Z ok   php-web-app-fpm: user equals the contract
+2026-12-25T19:45:33.1214423Z ok   php-web-app-nginx: every FROM is pinned by digest
+2026-12-25T19:45:33.1214753Z ok   php-web-app-nginx: no latest reference
+2026-12-25T19:45:33.1215092Z ok   php-web-app-nginx: runs as a numeric non-root user (101)
+2026-12-25T19:45:33.1215452Z ok   php-web-app-nginx: no sudo or pipe-to-shell
+2026-12-25T19:45:33.1215763Z ok   php-web-app-nginx: has .dockerignore
+2026-12-25T19:45:33.1216097Z ok   php-web-app-nginx: EXPOSE ['8080'] equals the contract
+2026-12-25T19:45:33.1216455Z ok   php-web-app-nginx: user equals the contract
+2026-12-25T19:45:33.1216796Z ok   the contract lists no image that is not in images.tsv
+2026-12-25T19:45:33.1217148Z ok   apps/app1/base references app1 without a tag
+2026-12-25T19:45:33.1217498Z ok   apps/app1/base has no imagePullSecrets (public images)
+2026-12-25T19:45:33.1217837Z ok   apps/app1/base: no Docker Hub or latest
+2026-12-25T19:45:33.1218224Z ok   apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38
+2026-12-25T19:45:33.1218666Z ok   apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38
+2026-12-25T19:45:33.1219096Z ok   apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38
+2026-12-25T19:45:33.1219483Z ok   apps/app2/base references app2 without a tag
+2026-12-25T19:45:33.1219844Z ok   apps/app2/base has no imagePullSecrets (public images)
+2026-12-25T19:45:33.1220200Z ok   apps/app2/base: no Docker Hub or latest
+2026-12-25T19:45:33.1220567Z ok   apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa
+2026-12-25T19:45:33.1221001Z ok   apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa
+2026-12-25T19:45:33.1221434Z ok   apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa
+2026-12-25T19:45:33.1221880Z ok   apps/php-web-app/base references php-web-app-fpm without a tag
+2026-12-25T19:45:33.1222525Z ok   apps/php-web-app/base references php-web-app-nginx without a tag
+2026-12-25T19:45:33.1223190Z ok   apps/php-web-app/base has no imagePullSecrets (public images)
+2026-12-25T19:45:33.1223586Z ok   apps/php-web-app/base: no Docker Hub or latest
+2026-12-25T19:45:33.1224086Z ok   apps/php-web-app/overlays/dev/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+2026-12-25T19:45:33.1224666Z ok   apps/php-web-app/overlays/dev/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+2026-12-25T19:45:33.1225233Z ok   apps/php-web-app/overlays/qa/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+2026-12-25T19:45:33.1225788Z ok   apps/php-web-app/overlays/qa/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+2026-12-25T19:45:33.1226359Z ok   apps/php-web-app/overlays/prod/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+2026-12-25T19:45:33.1226925Z ok   apps/php-web-app/overlays/prod/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+2026-12-25T19:45:33.1227551Z ok   .github/workflows/argocd-bootstrap.yaml: no Docker Hub
+2026-12-25T19:45:33.1227936Z ok   .github/workflows/argocd-detection.yaml: no Docker Hub
+2026-12-25T19:45:33.1228306Z ok   .github/workflows/argocd-events.yaml: no Docker Hub
+2026-12-25T19:45:33.1228745Z ok   .github/workflows/argocd-events.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1229201Z ok   .github/workflows/argocd-platform.yaml: no Docker Hub
+2026-12-25T19:45:33.1229561Z ok   .github/workflows/argocd-root.yaml: no Docker Hub
+2026-12-25T19:45:33.1229909Z ok   .github/workflows/build-images.yaml: no Docker Hub
+2026-12-25T19:45:33.1230330Z ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1230859Z ok   .github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA
+2026-12-25T19:45:33.1231390Z ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1231959Z ok   .github/workflows/ci-pipeline.yaml: no Docker Hub
+2026-12-25T19:45:33.1232818Z ok   .github/workflows/ci-pipeline.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1233289Z ok   .github/workflows/experiments-checks.yaml: no Docker Hub
+2026-12-25T19:45:33.1233657Z ok   .github/workflows/promote.yaml: no Docker Hub
+2026-12-25T19:45:33.1234010Z ok   .github/workflows/promotion-checks.yaml: no Docker Hub
+2026-12-25T19:45:33.1234374Z ok   .github/workflows/quality-gates.yaml: no Docker Hub
+2026-12-25T19:45:33.1234806Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1235339Z ok   .github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA
+2026-12-25T19:45:33.1235878Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1236385Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1236895Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+2026-12-25T19:45:33.1237534Z ok   build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)
+2026-12-25T19:45:33.1238111Z ok   build-images.yaml: workflow permissions are contents: read
+2026-12-25T19:45:33.1238537Z ok   build-images.yaml: packages: write only at job level (build)
+2026-12-25T19:45:33.1238946Z ok   build-images.yaml: concurrency group and job timeouts
+2026-12-25T19:45:33.1239427Z ok   build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret
+2026-12-25T19:45:33.1240030Z ok   build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked
+2026-12-25T19:45:33.1240518Z ok   build-images.yaml calls scripts/images/build.sh
+2026-12-25T19:45:33.1240975Z ok   .github/workflows/ci-pipeline.yaml: job images has no cluster credential or access
+2026-12-25T19:45:33.1241581Z ok   .github/workflows/ci-pipeline.yaml: job update-dev-overlay has no cluster credential or access
+2026-12-25T19:45:33.1242240Z ok   app1: image-tag.sh prints sha-9d2ac38
+2026-12-25T19:45:33.1242563Z ok   app2: image-tag.sh prints sha-2b010fa
+2026-12-25T19:45:33.1242885Z ok   php-web-app-fpm: image-tag.sh prints sha-74e7a95
+2026-12-25T19:45:33.1243527Z ok   php-web-app-nginx: image-tag.sh prints sha-97e3d6d
+2026-12-25T19:45:33.1243965Z ok   .github/dependabot.yml: version 2, 7 (ecosystem, directory) pairs
+2026-12-25T19:45:33.1244347Z ok   dependabot covers docker /src/app1
+2026-12-25T19:45:33.1244627Z ok   dependabot covers pip /src/app1
+2026-12-25T19:45:33.1244903Z ok   dependabot covers docker /src/app2
+2026-12-25T19:45:33.1245175Z ok   dependabot covers pip /src/app2
+2026-12-25T19:45:33.1245466Z ok   dependabot covers docker /src/php-web-app/fpm
+2026-12-25T19:45:33.1245810Z ok   dependabot covers docker /src/php-web-app/nginx
+2026-12-25T19:45:33.1246127Z ok   dependabot covers github-actions /
+2026-12-25T19:45:33.1246409Z ok   dependabot: docker /src/app1 exists
+2026-12-25T19:45:33.1246804Z ok   dependabot: docker /src/app2 exists
+2026-12-25T19:45:33.1247109Z ok   dependabot: docker /src/php-web-app/fpm exists
+2026-12-25T19:45:33.1247450Z ok   dependabot: docker /src/php-web-app/nginx exists
+2026-12-25T19:45:33.1247789Z ok   dependabot: github-actions uses directory /
+2026-12-25T19:45:33.1248108Z ok   dependabot: pip /src/app1 exists
+2026-12-25T19:45:33.1248379Z ok   dependabot: pip /src/app2 exists
+2026-12-25T19:45:33.1248663Z ok   dependabot docker /src/app1: schedule weekly
+2026-12-25T19:45:33.1248973Z ok   dependabot docker /src/app1: label deps
+2026-12-25T19:45:33.1249274Z ok   dependabot docker /src/app1: cooldown 7 days
+2026-12-25T19:45:33.1249618Z ok   dependabot docker /src/app1: commit prefix chore(deps)
+2026-12-25T19:45:33.1249963Z ok   dependabot docker /src/app2: schedule weekly
+2026-12-25T19:45:33.1250263Z ok   dependabot docker /src/app2: label deps
+2026-12-25T19:45:33.1250559Z ok   dependabot docker /src/app2: cooldown 7 days
+2026-12-25T19:45:33.1250902Z ok   dependabot docker /src/app2: commit prefix chore(deps)
+2026-12-25T19:45:33.1251286Z ok   dependabot docker /src/php-web-app/fpm: schedule weekly
+2026-12-25T19:45:33.1251653Z ok   dependabot docker /src/php-web-app/fpm: label deps
+2026-12-25T19:45:33.1252182Z ok   dependabot docker /src/php-web-app/fpm: cooldown 7 days
+2026-12-25T19:45:33.1252811Z ok   dependabot docker /src/php-web-app/fpm: commit prefix chore(deps)
+2026-12-25T19:45:33.1253242Z ok   dependabot docker /src/php-web-app/nginx: schedule weekly
+2026-12-25T19:45:33.1253623Z ok   dependabot docker /src/php-web-app/nginx: label deps
+2026-12-25T19:45:33.1253997Z ok   dependabot docker /src/php-web-app/nginx: cooldown 7 days
+2026-12-25T19:45:33.1254420Z ok   dependabot docker /src/php-web-app/nginx: commit prefix chore(deps)
+2026-12-25T19:45:33.1254822Z ok   dependabot github-actions /: schedule weekly
+2026-12-25T19:45:33.1255140Z ok   dependabot github-actions /: label deps
+2026-12-25T19:45:33.1255444Z ok   dependabot github-actions /: cooldown 7 days
+2026-12-25T19:45:33.1255791Z ok   dependabot github-actions /: commit prefix ci(deps)
+2026-12-25T19:45:33.1256128Z ok   dependabot pip /src/app1: schedule weekly
+2026-12-25T19:45:33.1256430Z ok   dependabot pip /src/app1: label deps
+2026-12-25T19:45:33.1256727Z ok   dependabot pip /src/app1: cooldown 7 days
+2026-12-25T19:45:33.1257052Z ok   dependabot pip /src/app1: commit prefix chore(deps)
+2026-12-25T19:45:33.1257381Z ok   dependabot pip /src/app2: schedule weekly
+2026-12-25T19:45:33.1257674Z ok   dependabot pip /src/app2: label deps
+2026-12-25T19:45:33.1257974Z ok   dependabot pip /src/app2: cooldown 7 days
+2026-12-25T19:45:33.1258304Z ok   dependabot pip /src/app2: commit prefix chore(deps)
+2026-12-25T19:45:33.1258762Z ok   evidence: all 501 files named by the SHA256SUMS of the specs exist and are visible to git
+2026-12-25T19:45:33.1259202Z image static checks: all passed
+2026-12-25T19:45:35.7173276Z ok   self-test: the unmodified copy passes
+2026-12-25T19:45:35.7173749Z ok   self-test: 'FROM without digest' is detected
+2026-12-25T19:45:35.7174225Z ok   self-test: 'latest in a Dockerfile' is detected
+2026-12-25T19:45:35.7174630Z ok   self-test: 'root user' is detected
+2026-12-25T19:45:35.7175002Z ok   self-test: 'contract port drift' is detected
+2026-12-25T19:45:35.7175644Z ok   self-test: 'unpinned requirement' is detected
+2026-12-25T19:45:35.7176048Z ok   self-test: 'overlay tag main' is detected
+2026-12-25T19:45:35.7176446Z ok   self-test: 'Docker Hub in a workflow' is detected
+2026-12-25T19:45:35.7176854Z ok   self-test: 'unpinned action' is detected
+2026-12-25T19:45:35.7177274Z ok   self-test: 'masked pipe (no pipefail shell)' is detected
+2026-12-25T19:45:35.7177773Z ok   self-test: 'new Dockerfile outside dependabot' is detected
+2026-12-25T19:45:35.7178289Z ok   self-test: 'new requirements file outside dependabot' is detected
+2026-12-25T19:45:35.7178808Z ok   self-test: 'dependabot directory misspelled' is detected
+2026-12-25T19:45:35.7179285Z ok   self-test: 'dependabot without github-actions' is detected
+2026-12-25T19:45:35.7179900Z ok   self-test: 'dependabot without schedule' is detected
+2026-12-25T19:45:35.7180332Z ok   self-test: 'dependabot without label' is detected
+2026-12-25T19:45:35.7180767Z ok   self-test: 'dependabot cooldown too short' is detected
+2026-12-25T19:45:35.7181236Z ok   self-test: 'evidence file hidden by .gitignore' is detected
+2026-12-25T19:45:35.7181694Z ok   self-test: 'evidence file missing' is detected
+2026-12-25T19:45:35.7182427Z ok   self-test: 'dependabot without commit prefix' is detected
+2026-12-25T19:45:35.7300062Z ##[group]Run scripts/platform/tests/static-checks.sh
+2026-12-25T19:45:35.7300510Z [36;1mscripts/platform/tests/static-checks.sh[0m
+2026-12-25T19:45:35.7300901Z [36;1mscripts/platform/tests/static-checks.sh --self-test[0m
+2026-12-25T19:45:35.7301286Z [36;1mscripts/platform/tests/crds_test.sh[0m
+2026-12-25T19:45:35.7301639Z [36;1mscripts/platform/tests/crds_test.sh --self-test[0m
+2026-12-25T19:45:35.7302002Z [36;1mscripts/platform/tests/secret_test.sh[0m
+2026-12-25T19:45:35.7302782Z [36;1mscripts/platform/tests/secret_test.sh --self-test[0m
+2026-12-25T19:45:35.7338012Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:45:35.7338266Z ##[endgroup]
+2026-12-25T19:45:35.8138241Z ok   versions.env pins the Gateway API version (v1.6.3)
+2026-12-25T19:45:35.8139208Z ok   the bundle URL is the standard-install.yaml of the pinned release
+2026-12-25T19:45:35.8140188Z ok   the bundle SHA-256 is a full digest
+2026-12-25T19:45:35.8140888Z ok   docs/versions.md names the pinned bundle
+2026-12-25T19:45:35.8141800Z ok   scripts/platform/gateway-api-crds.sh: set -euo pipefail
+2026-12-25T19:45:35.8142998Z ok   scripts/platform/gateway-api-crds.sh: no masked failure
+2026-12-25T19:45:35.8143808Z ok   scripts/platform/gateway-api-crds.sh: never switches the context
+2026-12-25T19:45:35.8144857Z ok   scripts/platform/gateway-api-crds.sh: server-side apply, checksum and bundle-version checks
+2026-12-25T19:45:35.8145883Z ok   scripts/platform/gateway-api-crds.sh is executable
+2026-12-25T19:45:35.8146447Z ok   no application file is an Ingress or mentions cert-manager or an ingress class
+2026-12-25T19:45:35.8147139Z ok   apps/app1/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8147860Z ok   apps/app1/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+2026-12-25T19:45:35.8148536Z ok   apps/app1/overlays/dev: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8149122Z ok   apps/app1/overlays/dev: hostname app1-dev.gitops.local
+2026-12-25T19:45:35.8149607Z ok   apps/app1/overlays/dev: one rule, one backend app1:80
+2026-12-25T19:45:35.8150152Z ok   apps/app1/overlays/dev: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8150811Z ok   apps/app1/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8151483Z ok   apps/app1/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+2026-12-25T19:45:35.8152375Z ok   apps/app1/overlays/qa: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8152963Z ok   apps/app1/overlays/qa: hostname app1-qa.gitops.local
+2026-12-25T19:45:35.8153431Z ok   apps/app1/overlays/qa: one rule, one backend app1:80
+2026-12-25T19:45:35.8153909Z ok   apps/app1/overlays/qa: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8154466Z ok   apps/app1/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8155034Z ok   apps/app1/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+2026-12-25T19:45:35.8155580Z ok   apps/app1/overlays/prod: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8156034Z ok   apps/app1/overlays/prod: hostname app1.gitops.local
+2026-12-25T19:45:35.8156410Z ok   apps/app1/overlays/prod: one rule, one backend app1:80
+2026-12-25T19:45:35.8156854Z ok   apps/app1/overlays/prod: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8157373Z ok   apps/app2/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8158284Z ok   apps/app2/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+2026-12-25T19:45:35.8158869Z ok   apps/app2/overlays/dev: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8159348Z ok   apps/app2/overlays/dev: hostname app2-dev.gitops.local
+2026-12-25T19:45:35.8159735Z ok   apps/app2/overlays/dev: one rule, one backend app2:80
+2026-12-25T19:45:35.8160377Z ok   apps/app2/overlays/dev: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8160981Z ok   apps/app2/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8161521Z ok   apps/app2/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+2026-12-25T19:45:35.8162237Z ok   apps/app2/overlays/qa: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8162704Z ok   apps/app2/overlays/qa: hostname app2-qa.gitops.local
+2026-12-25T19:45:35.8163073Z ok   apps/app2/overlays/qa: one rule, one backend app2:80
+2026-12-25T19:45:35.8163499Z ok   apps/app2/overlays/qa: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8164026Z ok   apps/app2/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8164571Z ok   apps/app2/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+2026-12-25T19:45:35.8165107Z ok   apps/app2/overlays/prod: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8165565Z ok   apps/app2/overlays/prod: hostname app2.gitops.local
+2026-12-25T19:45:35.8165927Z ok   apps/app2/overlays/prod: one rule, one backend app2:80
+2026-12-25T19:45:35.8166362Z ok   apps/app2/overlays/prod: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8166915Z ok   apps/php-web-app/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8167543Z ok   apps/php-web-app/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+2026-12-25T19:45:35.8168157Z ok   apps/php-web-app/overlays/dev: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8168697Z ok   apps/php-web-app/overlays/dev: hostname php-web-app-dev.gitops.local
+2026-12-25T19:45:35.8169188Z ok   apps/php-web-app/overlays/dev: one rule, one backend nginx-service:80
+2026-12-25T19:45:35.8169693Z ok   apps/php-web-app/overlays/dev: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8170259Z ok   apps/php-web-app/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8170872Z ok   apps/php-web-app/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+2026-12-25T19:45:35.8171469Z ok   apps/php-web-app/overlays/qa: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8171995Z ok   apps/php-web-app/overlays/qa: hostname php-web-app-qa.gitops.local
+2026-12-25T19:45:35.8172710Z ok   apps/php-web-app/overlays/qa: one rule, one backend nginx-service:80
+2026-12-25T19:45:35.8173224Z ok   apps/php-web-app/overlays/qa: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8173794Z ok   apps/php-web-app/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+2026-12-25T19:45:35.8174421Z ok   apps/php-web-app/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+2026-12-25T19:45:35.8175038Z ok   apps/php-web-app/overlays/prod: attaches to traefik/gitops-gateway listener https only
+2026-12-25T19:45:35.8175586Z ok   apps/php-web-app/overlays/prod: hostname php-web-app.gitops.local
+2026-12-25T19:45:35.8176073Z ok   apps/php-web-app/overlays/prod: one rule, one backend nginx-service:80
+2026-12-25T19:45:35.8176595Z ok   apps/php-web-app/overlays/prod: no annotations, labels or namespace on the route
+2026-12-25T19:45:35.8177109Z ok   apps/app1: the Service carries the labels its ServiceMonitor selects
+2026-12-25T19:45:35.8177608Z ok   apps/app1: the ServiceMonitor scrapes a named port of the Service (['http'])
+2026-12-25T19:45:35.8178239Z ok   apps/app2: the Service carries the labels its ServiceMonitor selects
+2026-12-25T19:45:35.8178715Z ok   apps/app2: the ServiceMonitor scrapes a named port of the Service (['http'])
+2026-12-25T19:45:35.8179156Z ok   docs/app-contract.md states the Gateway contract
+2026-12-25T19:45:35.8179510Z ok   scripts/parity-files.txt shares scripts/platform/
+2026-12-25T19:45:35.8179952Z ok   .github/workflows/quality-gates.yaml runs these checks and their self-tests
+2026-12-25T19:45:35.8180370Z platform static checks: all passed
+2026-12-25T19:45:36.7921791Z ok   self-test: the unmodified copy passes
+2026-12-25T19:45:36.7922603Z ok   self-test: caught: an Ingress comes back
+2026-12-25T19:45:36.7923157Z ok   self-test: caught: the kustomization lists ingress.yaml
+2026-12-25T19:45:36.7923772Z ok   self-test: caught: a route is missing from a kustomization
+2026-12-25T19:45:36.7924375Z ok   self-test: caught: the route attaches to another Gateway
+2026-12-25T19:45:36.7925037Z ok   self-test: caught: the route attaches to another namespace
+2026-12-25T19:45:36.7925697Z ok   self-test: caught: the route attaches to the plain listener
+2026-12-25T19:45:36.7926287Z ok   self-test: caught: a hostname outside gitops.local
+2026-12-25T19:45:36.7926851Z ok   self-test: caught: a hostname of another environment
+2026-12-25T19:45:36.7927367Z ok   self-test: caught: a second backend
+2026-12-25T19:45:36.7927850Z ok   self-test: caught: a wrong backend port
+2026-12-25T19:45:36.7928346Z ok   self-test: caught: a filter on the rule
+2026-12-25T19:45:36.7928914Z ok   self-test: caught: a cert-manager annotation on a route
+2026-12-25T19:45:36.7929561Z ok   self-test: caught: a namespace on a route
+2026-12-25T19:45:36.7930086Z ok   self-test: caught: the route is a v1beta1 object
+2026-12-25T19:45:36.7930657Z ok   self-test: caught: the pinned version is not a release
+2026-12-25T19:45:36.7931285Z ok   self-test: caught: the URL does not use the pinned version
+2026-12-25T19:45:36.7931895Z ok   self-test: caught: the checksum is truncated
+2026-12-25T19:45:36.7932663Z ok   self-test: caught: docs/versions.md forgets the bundle
+2026-12-25T19:45:36.7933290Z ok   self-test: caught: the script loses set -euo pipefail
+2026-12-25T19:45:36.7933876Z ok   self-test: caught: the script masks a failure
+2026-12-25T19:45:36.7934452Z ok   self-test: caught: the script switches the context
+2026-12-25T19:45:36.7935038Z ok   self-test: caught: the script applies client-side
+2026-12-25T19:45:36.7935611Z ok   self-test: caught: the script is not executable
+2026-12-25T19:45:36.7936292Z ok   self-test: caught: a Service loses the label its ServiceMonitor selects
+2026-12-25T19:45:36.7937124Z ok   self-test: caught: a ServiceMonitor scrapes a port the Service does not name
+2026-12-25T19:45:36.7937869Z ok   self-test: caught: the contract forgets the Gateway
+2026-12-25T19:45:36.7938474Z ok   self-test: caught: the parity list forgets the scripts
+2026-12-25T19:45:36.7939094Z ok   self-test: caught: the quality gates do not run the checks
+2026-12-25T19:45:36.7939653Z == self-test: 28 drifts, 0 not caught
+2026-12-25T19:45:36.8711801Z ok   a bundle with the pinned checksum and version is cached and its path printed (exit 0)
+2026-12-25T19:45:36.8944169Z ok   a second run uses the cache (the source is gone: no download) (exit 0)
+2026-12-25T19:45:36.9335140Z ok   a cached file that no longer matches the checksum is replaced by a fresh download (exit 0)
+2026-12-25T19:45:36.9617014Z ok   a download whose SHA-256 differs from the pin is refused and removed (exit 1)
+2026-12-25T19:45:36.9952638Z ok   a bundle of another version than the pin is refused and removed (checksum right, annotation wrong) (exit 1)
+2026-12-25T19:45:37.0188349Z ok   a download that fails is an error, not a silent skip (exit 1)
+2026-12-25T19:45:37.0275523Z ok   a versions file without the pins is a usage error (exit 2)
+2026-12-25T19:45:37.0349343Z ok   an unknown option is a usage error (exit 2)
+2026-12-25T19:45:37.0562568Z ok   --apply with a kubeconfig that does not exist is refused before any cluster call (exit 2)
+2026-12-25T19:45:37.0830651Z ok   --apply to an API server that is not loopback is refused before the apply (principle IX) (exit 2)
+2026-12-25T19:45:37.1244947Z ok   --apply to a loopback cluster applies server-side with an explicit kubeconfig and waits for Established (exit 0)
+2026-12-25T19:45:37.1571518Z ok   --apply fails (exit 1) when the CRDs do not become Established (exit 1)
+2026-12-25T19:45:37.1572576Z == 12 cases, 0 failed
+2026-12-25T19:45:37.5184696Z ok   self-test: caught: the checksum is not compared
+2026-12-25T19:45:37.8745535Z ok   self-test: caught: the bundle-version is not compared
+2026-12-25T19:45:38.1746132Z ok   self-test: caught: a cached file is trusted without verification
+2026-12-25T19:45:38.5464994Z ok   self-test: caught: a non-loopback API server is accepted
+2026-12-25T19:45:38.9046568Z ok   self-test: caught: the apply is client-side
+2026-12-25T19:45:39.2639742Z ok   self-test: caught: the apply does not name the kubeconfig
+2026-12-25T19:45:39.6272823Z ok   self-test: caught: the wait for Established is skipped
+2026-12-25T19:45:39.6273507Z == self-test: 7 defects, 0 not caught
+2026-12-25T19:45:39.6908186Z ok   the Secret is created once: from standard input, 24 alphanumeric characters, no trailing newline (exit 0)
+2026-12-25T19:45:39.7334699Z ok   the password is in no argument of any call, not in the output, not in a file of the working directory (exit 0)
+2026-12-25T19:45:39.7712424Z ok   the namespace is created when it does not exist, and only then (exit 0)
+2026-12-25T19:45:39.8066025Z ok   an existing namespace is not created again (exit 0)
+2026-12-25T19:45:39.8277199Z ok   an existing Secret is left as it is: no create, no password (exit 0)
+2026-12-25T19:45:39.8971119Z ok   two creations give two different passwords (exit 0)
+2026-12-25T19:45:39.9132765Z ok   an API server that is not loopback is refused before any call that changes anything (principle IX) (exit 2)
+2026-12-25T19:45:39.9240403Z ok   a kubeconfig that does not exist is refused (exit 2)
+2026-12-25T19:45:39.9336569Z ok   a missing --kubeconfig is a usage error (exit 2)
+2026-12-25T19:45:39.9431562Z ok   an unknown option is a usage error (exit 2)
+2026-12-25T19:45:39.9539964Z ok   a namespace or name that is not a DNS label is refused (exit 2)
+2026-12-25T19:45:39.9890338Z ok   a failing creation is an error (exit 1), not a silent success (exit 1)
+2026-12-25T19:45:39.9890786Z == 12 cases, 0 failed
+2026-12-25T19:45:40.3652382Z ok   self-test: caught: the password is an argument
+2026-12-25T19:45:40.7301323Z ok   self-test: caught: the password keeps a trailing newline
+2026-12-25T19:45:41.0856489Z ok   self-test: caught: an existing Secret is replaced
+2026-12-25T19:45:41.4739241Z ok   self-test: caught: a non-loopback API server is accepted
+2026-12-25T19:45:41.8376495Z ok   self-test: caught: the password is printed
+2026-12-25T19:45:42.1276226Z ok   self-test: caught: the password is too short
+2026-12-25T19:45:42.1276847Z == self-test: 6 defects, 0 not caught
+2026-12-25T19:45:42.1324718Z ##[group]Run python3 scripts/promote/tests/test_promote.py
+2026-12-25T19:45:42.1325195Z [36;1mpython3 scripts/promote/tests/test_promote.py[0m
+2026-12-25T19:45:42.1325599Z [36;1mpython3 scripts/promote/tests/test_promote.py --self-test[0m
+2026-12-25T19:45:42.1359880Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:45:42.1360136Z ##[endgroup]
+2026-12-25T19:45:45.7379879Z ........................
+2026-12-25T19:45:45.7380458Z ----------------------------------------------------------------------
+2026-12-25T19:45:45.7381064Z Ran 24 tests in 3.528s
+2026-12-25T19:45:45.7381306Z 
+2026-12-25T19:45:45.7381444Z OK
+2026-12-25T19:46:14.5445307Z ok   self-test: 'a promotion may skip qa' is caught
+2026-12-25T19:46:14.5446885Z ok   self-test: 'mutable tags are promoted' is caught
+2026-12-25T19:46:14.5447827Z ok   self-test: '--dry-run writes' is caught
+2026-12-25T19:46:14.5448416Z ok   self-test: 'quotes and indentation are lost' is caught
+2026-12-25T19:46:14.5449127Z ok   self-test: 'an image missing in the target is ignored' is caught
+2026-12-25T19:46:14.5452452Z ok   self-test: 'the registry is not asked' is caught
+2026-12-25T19:46:14.5453142Z ok   self-test: 'an unreachable registry counts as a pass' is caught
+2026-12-25T19:46:14.5454033Z ok   self-test: 'an unchanged tag is reported as a change' is caught
+2026-12-25T19:46:14.5600982Z ##[group]Run python3 scripts/events/tests/events_test.py
+2026-12-25T19:46:14.5601446Z [36;1mpython3 scripts/events/tests/events_test.py[0m
+2026-12-25T19:46:14.5601861Z [36;1mpython3 scripts/events/tests/events_test.py --self-test[0m
+2026-12-25T19:46:14.5637073Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:46:14.5637326Z ##[endgroup]
+2026-12-25T19:46:19.2887387Z ....................................................................................................................................
+2026-12-25T19:46:19.2889019Z ----------------------------------------------------------------------
+2026-12-25T19:46:19.2889965Z Ran 132 tests in 4.644s
+2026-12-25T19:46:19.2890347Z 
+2026-12-25T19:46:19.2890561Z OK
+2026-12-25T19:52:32.7720098Z ok   self-test: the tests pass in an unmodified copy
+2026-12-25T19:52:32.7720871Z ok   self-test: 'the scale scenarios have no chain of their own' is caught
+2026-12-25T19:52:32.7721626Z ok   self-test: 'the scale scenarios have the chain of a delivery' is caught
+2026-12-25T19:52:32.7722379Z ok   self-test: 'the scale scenarios have no pairs of their own' is caught
+2026-12-25T19:52:32.7722881Z ok   self-test: 'the scale of ten applications is not a scenario' is caught
+2026-12-25T19:52:32.7723335Z ok   self-test: 'promotion has no chain of its own' is caught
+2026-12-25T19:52:32.7723761Z ok   self-test: 'promotion has the chain of a delivery' is caught
+2026-12-25T19:52:32.7724175Z ok   self-test: 'promotion has no pairs of its own' is caught
+2026-12-25T19:52:32.7724635Z ok   self-test: 'promotion has no interval from the request to the commit' is caught
+2026-12-25T19:52:32.7725136Z ok   self-test: 'the pair of a promotion is ordered in push' is caught
+2026-12-25T19:52:32.7725608Z ok   self-test: 'another pair of a promotion is not ordered in push' is caught
+2026-12-25T19:52:32.7726130Z ok   self-test: 'the pair of a promotion is not ordered in pull either' is caught
+2026-12-25T19:52:32.7726636Z ok   self-test: 'the pair of every scenario is not ordered in push' is caught
+2026-12-25T19:52:32.7727112Z ok   self-test: 'the validator does not know the pair of push' is caught
+2026-12-25T19:52:32.7727609Z ok   self-test: 'the intervals of push keep the pair that is not ordered' is caught
+2026-12-25T19:52:32.7728146Z ok   self-test: 'the chain table does not say that the pair is for push only' is caught
+2026-12-25T19:52:32.7728637Z ok   self-test: 'the validator does not check the order' is caught
+2026-12-25T19:52:32.7729066Z ok   self-test: 'the validator accepts an unknown event' is caught
+2026-12-25T19:52:32.7729486Z ok   self-test: 'the clock may be any clock for a source' is caught
+2026-12-25T19:52:32.7729920Z ok   self-test: 'the GitHub clock is used without an offset' is caught
+2026-12-25T19:52:32.7730371Z ok   self-test: 'the offset is not applied to the GitHub clock' is caught
+2026-12-25T19:52:32.7730850Z ok   self-test: 'a file may mix runs, scenarios and treatments' is caught
+2026-12-25T19:52:32.7731279Z ok   self-test: 'a chain event may be there twice' is caught
+2026-12-25T19:52:32.7731643Z ok   self-test: 'all_ready may be anything' is caught
+2026-12-25T19:52:32.7732193Z ok   self-test: 'an application is compared with the apply of another' is caught
+2026-12-25T19:52:32.7732753Z ok   self-test: 'the offset is the widest window, not the intersection' is caught
+2026-12-25T19:52:32.7733225Z ok   self-test: 'an empty intersection is returned as a number' is caught
+2026-12-25T19:52:32.7733703Z ok   self-test: 'an offset with its bounds the wrong way round is accepted' is caught
+2026-12-25T19:52:32.7734136Z ok   self-test: 'a detail may be anything' is caught
+2026-12-25T19:52:32.7734471Z ok   self-test: 'emit rewrites the file' is caught
+2026-12-25T19:52:32.7734839Z ok   self-test: 'the timestamp loses its milliseconds' is caught
+2026-12-25T19:52:32.7735616Z ok   self-test: 'the cluster may be on the network' is caught
+2026-12-25T19:52:32.7736025Z ok   self-test: 'the cluster may be another environment's' is caught
+2026-12-25T19:52:32.7736696Z ok   self-test: 'a rollout that is not complete is accepted' is caught
+2026-12-25T19:52:32.7737119Z ok   self-test: 'a pod that is not Ready is accepted' is caught
+2026-12-25T19:52:32.7737505Z ok   self-test: 'ready is the earliest transition' is caught
+2026-12-25T19:52:32.7737871Z ok   self-test: 'a terminating pod counts' is caught
+2026-12-25T19:52:32.7738243Z ok   self-test: 'the expected image is not checked' is caught
+2026-12-25T19:52:32.7738662Z ok   self-test: 'every scenario has the chain of a delivery' is caught
+2026-12-25T19:52:32.7739136Z ok   self-test: 'an event outside the chain of the scenario is accepted' is caught
+2026-12-25T19:52:32.7739615Z ok   self-test: 'a required event of the chain may be missing' is caught
+2026-12-25T19:52:32.7740054Z ok   self-test: 'an optional event of the chain is required' is caught
+2026-12-25T19:52:32.7740550Z ok   self-test: 'the rules of ready and all_ready apply to a chain that has none' is caught
+2026-12-25T19:52:32.7741092Z ok   self-test: 'the intervals of every scenario are those of a delivery' is caught
+2026-12-25T19:52:32.7741541Z ok   self-test: 'a manual action may be anonymous' is caught
+2026-12-25T19:52:32.7741957Z ok   self-test: 'a drift injection may have any kind or no object' is caught
+2026-12-25T19:52:32.7742642Z ok   self-test: 'the kind of a drift may differ from the scenario's' is caught
+2026-12-25T19:52:32.7743114Z ok   self-test: 'the chain table does not mark an optional event' is caught
+2026-12-25T19:52:32.7743584Z ok   self-test: 'a source is invented for the push drift detection' is caught
+2026-12-25T19:52:32.7744106Z ok   self-test: 'the correction is ordered with the end of the operation again' is caught
+2026-12-25T19:52:32.7744587Z ok   self-test: 'every pair of a drift is unordered' is caught
+2026-12-25T19:52:32.7745044Z ok   self-test: 'the correction may be before the start of the operation' is caught
+2026-12-25T19:52:32.7745613Z ok   self-test: 'the time from the start of the operation to the correction is not tabulated' is caught
+2026-12-25T19:52:32.7746195Z ok   self-test: 'the chain table does not name the pair that is not ordered' is caught
+2026-12-25T19:52:32.7746708Z ok   self-test: 'the pair that is not ordered is named for every scenario' is caught
+2026-12-25T19:52:32.7747188Z ok   self-test: 'the bad-image chain does not require the report' is caught
+2026-12-25T19:52:32.7747660Z ok   self-test: 'the bad-image chain allows a pod that became ready' is caught
+2026-12-25T19:52:32.7748127Z ok   self-test: 'the report may come before the end of the apply' is caught
+2026-12-25T19:52:32.7748547Z ok   self-test: 'a refused manifest may be applied' is caught
+2026-12-25T19:52:32.7748967Z ok   self-test: 'a refused manifest must have started its apply' is caught
+2026-12-25T19:52:32.7749392Z ok   self-test: 'the outage chain requires a report' is caught
+2026-12-25T19:52:32.7749800Z ok   self-test: 'the pause is optional in the outage chain' is caught
+2026-12-25T19:52:32.7750220Z ok   self-test: 'everything is unordered with the pause' is caught
+2026-12-25T19:52:32.7750763Z ok   self-test: 'a pod that is ready before the control plane is back is a sequence that cannot be' is caught
+2026-12-25T19:52:32.7751360Z ok   self-test: 'the end of an interrupted operation must precede Ready' is caught
+2026-12-25T19:52:32.7751818Z ok   self-test: 'a pod may be ready before the sync began' is caught
+2026-12-25T19:52:32.7752587Z ok   self-test: 'Ready is unordered with the end of the apply in every scenario' is caught
+2026-12-25T19:52:32.7753122Z ok   self-test: 'the end of the delivery may precede the pause' is caught
+2026-12-25T19:52:32.7753585Z ok   self-test: 'a person may act before the node is back' is caught
+2026-12-25T19:52:32.7754085Z ok   self-test: 'the report of a refused apply is ordered with the end of the pause' is caught
+2026-12-25T19:52:32.7755172Z ok   self-test: 'the pause is ordered with the start of the apply' is caught
+2026-12-25T19:52:32.7755706Z ok   self-test: 'a report may name any signal' is caught
+2026-12-25T19:52:32.7756324Z ok   self-test: 'a pause may name no container' is caught
+2026-12-25T19:52:32.7756901Z ok   self-test: 'a pause may last any time' is caught
+2026-12-25T19:52:32.7757409Z ok   self-test: 'the intervals of a bad release are those of a delivery' is caught
+2026-12-25T19:52:32.7757999Z ok   self-test: 'the intervals of a refused manifest are those of a delivery' is caught
+2026-12-25T19:52:32.7758711Z ok   self-test: 'the duration of the pause is not tabulated' is caught
+2026-12-25T19:52:32.7819391Z ok   self-test: 'the time to the report is not tabulated' is caught
+2026-12-25T19:52:32.7820329Z ok   self-test: 'the vocabulary does not say that ArgoCD reports' is caught
+2026-12-25T19:52:32.7871495Z ##[group]Run scripts/evidence/tests/collect-ci-run-test.sh
+2026-12-25T19:52:32.7871976Z [36;1mscripts/evidence/tests/collect-ci-run-test.sh[0m
+2026-12-25T19:52:32.7872665Z [36;1mscripts/evidence/tests/collect-ci-run-test.sh --self-test[0m
+2026-12-25T19:52:32.7908484Z shell: /usr/bin/bash -e {0}
+2026-12-25T19:52:32.7908758Z ##[endgroup]
+2026-12-25T19:52:32.9104884Z ok   a job log is collected (exit 0)
+2026-12-25T19:52:32.9119782Z ok   the log was read through the API
+2026-12-25T19:52:32.9150535Z ok   gh run view --job --log is not used (it writes an empty file with GitHub CLI 2.45)
+2026-12-25T19:52:32.9249454Z ok   the log has its lines and no byte order mark
+2026-12-25T19:52:32.9296451Z ok   the machine name is redacted
+2026-12-25T19:52:32.9337553Z ok   run.json names the commit, the conclusion and the job
+2026-12-25T19:52:33.0267102Z ok   an empty log is an error (exit 1)
+2026-12-25T19:52:33.0283377Z ok   the error says that the log is empty
+2026-12-25T19:52:33.0284090Z ok   an empty log is not kept
+2026-12-25T19:52:33.1237991Z ok   a log with a token-like string is refused (exit 1)
+2026-12-25T19:52:33.1238817Z ok   a log with a token-like string is not kept
+2026-12-25T19:52:33.2147266Z ok   an API failure is an error (exit 1), not an empty file
+2026-12-25T19:52:33.2147786Z ok   a failed read leaves no log
+2026-12-25T19:52:33.3776658Z ok   a job that is not in the run is an error
+2026-12-25T19:52:33.4377463Z ok   without --log no log is collected
+2026-12-25T19:52:33.4377904Z == collect-ci-run test: 15 checks, 0 failed
+2026-12-25T19:52:34.6831302Z ok   self-test: 'the log is read with gh run view --log again' is caught
+2026-12-25T19:52:35.3334003Z ok   self-test: 'an empty log is accepted' is caught
+2026-12-25T19:52:35.9971600Z ok   self-test: 'a token-like string is kept' is caught
+2026-12-25T19:52:36.6348853Z ok   self-test: 'the machine name is not redacted' is caught
+2026-12-25T19:52:37.2767652Z ok   self-test: 'a failed read leaves a file' is caught
+2026-12-25T19:52:37.9557545Z ok   self-test: 'the byte order mark is kept' is caught
+2026-12-25T19:52:37.9647708Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-25T19:52:37.9648162Z with:
+2026-12-25T19:52:37.9648385Z   name: quality-gates-report
+2026-12-25T19:52:37.9648655Z   path: .tools/report/quality-gates.json
+2026-12-25T19:52:37.9648937Z   if-no-files-found: warn
+2026-12-25T19:52:37.9649178Z   compression-level: 6
+2026-12-25T19:52:37.9649397Z   overwrite: false
+2026-12-25T19:52:37.9649614Z   include-hidden-files: false
+2026-12-25T19:52:37.9649847Z   archive: true
+2026-12-25T19:52:37.9650053Z ##[endgroup]
+2026-12-25T19:52:38.1248401Z With the provided path, there will be 1 file uploaded
+2026-12-25T19:52:38.1254458Z Artifact name is valid!
+2026-12-25T19:52:38.1255160Z Root directory input is valid!
+2026-12-25T19:52:38.5212249Z Uploading artifact: quality-gates-report.zip
+2026-12-25T19:52:38.5256138Z Beginning upload of artifact content to blob storage
+2026-12-25T19:52:38.8178374Z Uploaded bytes 800
+2026-12-25T19:52:38.8884236Z Finished uploading artifact content to blob storage!
+2026-12-25T19:52:38.8885580Z SHA256 digest of uploaded artifact is e77a2c90e90042c4d587eb428791ab11b7065737d43f3270e06542833eae0d52
+2026-12-25T19:52:38.8887322Z Finalizing artifact upload
+2026-12-25T19:52:39.4119154Z Artifact quality-gates-report successfully finalized. Artifact ID 17868483713
+2026-12-25T19:52:39.4120380Z Artifact quality-gates-report has been successfully uploaded! Final size is 800 bytes. Artifact ID is 17868483713
+2026-12-25T19:52:39.4125637Z Artifact download URL: https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51838386129/artifacts/17868483713
+2026-12-25T19:52:39.4357555Z Post job cleanup.
+2026-12-25T19:52:39.5283788Z [command]/usr/bin/git version
+2026-12-25T19:52:39.5333213Z git version 2.56.1
+2026-12-25T19:52:39.5368738Z Temporarily overriding HOME='/home/runner/work/_temp/25644544-aa65-40b7-911d-a8bec17af61a' before making global git config changes
+2026-12-25T19:52:39.5370193Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T19:52:39.5376394Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T19:52:39.5424935Z Removing SSH command configuration
+2026-12-25T19:52:39.5434074Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T19:52:39.5484606Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T19:52:39.5883244Z Removing HTTP extra header
+2026-12-25T19:52:39.5889990Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T19:52:39.5945037Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T19:52:39.6320531Z Removing includeIf entries pointing to credentials config files
+2026-12-25T19:52:39.6327859Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T19:52:39.6369088Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-25T19:52:39.6370278Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-25T19:52:39.6379587Z includeif.gitdir:/github/workspace/.git.path
+2026-12-25T19:52:39.6380381Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-25T19:52:39.6383477Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-25T19:52:39.6415345Z /home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:52:39.6431947Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-01629389\-9d44\-44d4\-bf39\-908a9608431d\.config
+2026-12-25T19:52:39.6483835Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-25T19:52:39.6526890Z /home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:52:39.6540399Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-01629389\-9d44\-44d4\-bf39\-908a9608431d\.config
+2026-12-25T19:52:39.6587770Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-25T19:52:39.6622273Z /github/runner_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:52:39.6633601Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-01629389\-9d44\-44d4\-bf39\-908a9608431d\.config
+2026-12-25T19:52:39.6681584Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-25T19:52:39.6717818Z /github/runner_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config
+2026-12-25T19:52:39.6728057Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-01629389\-9d44\-44d4\-bf39\-908a9608431d\.config
+2026-12-25T19:52:39.6776756Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T19:52:39.7122365Z Removing credentials config '/home/runner/work/_temp/git-credentials-01629389-9d44-44d4-bf39-908a9608431d.config'
+2026-12-25T19:52:39.7294667Z Cleaning up orphan processes

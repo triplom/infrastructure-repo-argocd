@@ -1,0 +1,82 @@
+{
+    "branch": "010-results",
+    "commit": "c3d3bb176203326310438e032f7f69f17d97b3f3",
+    "conclusion": "success",
+    "created_utc": "2026-12-25T19:44:16Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-25T20:11:07Z",
+            "conclusion": "success",
+            "name": "experiments-checks",
+            "started_utc": "2026-12-25T19:44:24Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Pillow for the figures (pinned; without it the tests that draw them are skipped and their defects are not caught)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Unit tests of the runner and proof that they fail when the code is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Tests of the driver of the final pass and proof that they fail when the code is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "The matrix and its document agree",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51838386078/job/160263187907"
+        }
+    ],
+    "run_id": 51838386078,
+    "status": "completed",
+    "updated_utc": "2026-12-25T20:11:07Z",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/actions/runs/51838386078"
+}
