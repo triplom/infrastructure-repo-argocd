@@ -6117,7 +6117,7 @@ DEFECTS = [
     ('a result of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(found) - set(wanted))]', 'for s, t in []]'),
     ('a judgement of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(judged) - set(wanted))]', 'for s, t in []]'),
     ('the results of the sub-specs count again', 'matrix_tables.py', 'RESULTS = "specs/010-final-pass/evidence/real/*/*/result.json"', 'RESULTS = "specs/0*/evidence/real/**/result.json"'),
-    ('a result of any code is accepted', 'matrix_tables.py', 'if not at_code_of_the_pass(env, versions):', 'if False:'),
+    ('a result of any code is accepted', 'matrix_tables.py', 'if record and not at_code_of_the_pass(env, versions):', 'if False:'),
     ('the code of the push repository is not compared with the pass', 'matrix_tables.py', 'other.get("commit") == v["push"]["commit"]', 'True'),
     ('a change of code of the pass is not known', 'matrix_tables.py', '[record["repositories"]] + [c["repositories"] for c in record.get("changes", [])]', '[record["repositories"]]'),
     ('the matrix does not tell the changes of code', 'matrix_tables.py', 'for c in record.get("changes", [])])', 'for c in []])'),
