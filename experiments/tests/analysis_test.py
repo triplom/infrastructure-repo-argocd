@@ -354,6 +354,9 @@ class Figures(unittest.TestCase):
         self.assertLess(push[0][1][1], push[1][1][1], "192.3 s for 3 applications is higher than 182.0 s for 5")
         for value in ("192.3", "182.0", "29.9", "25.0"):
             self.assertIn(value, texts(figure))
+        zero = max(line[1][1] for line in of(figure, "line") if line[1][1] == line[1][3] and line[1][1] < figure.height / 2)
+        self.assertAlmostEqual((zero - push[0][1][1]) / (zero - pull[0][1][1]), 192.3 / 69.8, msg="the panel starts at zero")
+        self.assertEqual(texts(figure).count("0"), 2, "each panel has its scale")
 
     def test_the_grid_colours_every_cell_by_its_class_and_says_what_was_not_run(self):
         rows = [["rollback", "push", "converged", "agrees"], ["rollback", "pull-webhook", "degraded", "partly"], ["drift-scale", "push", "needs-action", "agrees"]]
@@ -364,6 +367,7 @@ class Figures(unittest.TestCase):
         self.assertEqual(texts(figure).count("not run"), 3)
         for word in ("rollback", "drift-scale", "push", "pull-polling", "pull-webhook", "degraded, partly"):
             self.assertIn(word, texts(figure))
+        self.assertIn("by the last report", " ".join(texts(figure)))
 
     @unittest.skipUnless(HAS_PIL, "Pillow is not installed")
     def test_the_shapes_are_drawn_where_they_are_said_to_be(self):
@@ -406,7 +410,7 @@ class CommittedData(unittest.TestCase):
         return rc, err.getvalue()
 
     def test_every_figure_says_what_it_rests_on(self):
-        made = F.figures(self.tmp, A.tables(self.tmp))
+        made = F.figures({t.name: t for t in A.tables(self.tmp)}, A.all_samples(self.tmp))
         self.assertEqual(list(made), list(F.NAMES))
         for name, figure in made.items():
             words = " ".join(texts(figure))

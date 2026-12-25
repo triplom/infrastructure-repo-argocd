@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""The tables of Chapter 6 (spec 011), from the committed data: the final pass (spec 010), the repeated change-detection samples (spec 006), the resource measurements (specs 004 and 008) and the
+"""The tables and figures of Chapter 6 (spec 011), from the committed data: the final pass (spec 010), the repeated change-detection samples (spec 006), the resource measurements (specs 004 and 008) and the
 author's judgements of the hypotheses (validation/hypotheses.json). Nothing is typed by hand (constitution principle VII). There is one run per cell: nothing is averaged or tested across
 treatments.
 
-  analysis.py --write   the tables (CSV, and tables.md with captions and sources) under specs/011-analysis-and-figures/evidence/results/
-  analysis.py --check   exit 1 when a committed table differs from what the data gives
+  analysis.py --write   the tables (CSV, and tables.md with captions and sources) and the figures (analysis_figures.py, Pillow) under specs/011-analysis-and-figures/evidence/results/
+  analysis.py --check   exit 1 when a committed table differs from what the data gives, or a figure is not there
 
 Times are those of each cell's intervals.csv, which is corrected for the offsets between the clocks; timestamps of different clocks are never subtracted here.
 """
@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.append(HERE)
+import analysis_figures  # noqa: E402
 import matrix_tables  # noqa: E402
 import plot_scale  # noqa: E402
 
@@ -31,6 +32,7 @@ INSTALL = "specs/004-argocd-bootstrap/evidence/resources.csv"
 DESIGN = "docs/research-design.md"
 HYPOTHESES = "validation/hypotheses.json"
 OUTCOMES = ("consistent", "partly", "not consistent")
+VARIANTS = ("poll", "webhook")
 DELIVERY = ("incremental-change", "rollback")
 DRIFTS = ("drift-scale", "drift-edit", "drift-delete")
 FAULTS = ("bad-image", "invalid-manifest", "api-outage")
@@ -115,15 +117,25 @@ def deployment(cells):
                   "Desired state to Ready ± (s)"], rows, f"{PASS}`intervals.csv`")
 
 
+def samples(root, variant):
+    """(the rows of a variant of the repeated detection, the seconds of those that were detected, sorted)."""
+    found = read_csv(os.path.join(root, DETECT.format(variant)))
+    detected = sorted(float(r["seconds"]) for r in found if r["detected"] == "yes")
+    if not detected:
+        raise ValueError(f"{variant}: no detected sample in {DETECT.format(variant)}")
+    return found, detected
+
+
+def all_samples(root):
+    return {variant: samples(root, variant)[1] for variant in VARIANTS}
+
+
 def detection(root):
     rows = []
-    for variant in ("poll", "webhook"):
-        found = read_csv(os.path.join(root, DETECT.format(variant)))
-        samples = sorted(float(r["seconds"]) for r in found if r["detected"] == "yes")
-        if not samples:
-            raise ValueError(f"{variant}: no detected sample in {DETECT.format(variant)}")
-        quartiles = statistics.quantiles(samples, n=4, method="inclusive")
-        rows.append([variant, str(len(found)), str(len(found) - len(samples)), *map(seconds, [samples[0], *quartiles, samples[-1]])])
+    for variant in VARIANTS:
+        found, detected = samples(root, variant)
+        quartiles = statistics.quantiles(detected, n=4, method="inclusive")
+        rows.append([variant, str(len(found)), str(len(found) - len(detected)), *map(seconds, [detected[0], *quartiles, detected[-1]])])
     return Table("T3-change-detection", "Time from the push of a commit until ArgoCD noticed it, repeated measurement: polling at the default interval and a webhook through the relay.",
                  ["Variant", "Samples", "Not detected", "Minimum (s)", "Q1 (s)", "Median (s)", "Q3 (s)", "Maximum (s)"], rows, f"`{DETECT.format('poll')}`, `{DETECT.format('webhook')}`")
 
@@ -332,27 +344,34 @@ def markdown(made):
     return "\n".join(lines)
 
 
-def texts(root):
+def texts(made):
     """{file name: content} of every table file."""
-    made = tables(root)
     return {**{t.name + ".csv": csv_text(t) for t in made}, "tables.md": markdown(made)}
 
 
+def figure_path(out, name):
+    return os.path.join(out, "figures", name + ".png")
+
+
 def problems(root):
-    want, out = texts(root), os.path.join(root, RESULTS)
+    want, out = texts(tables(root)), os.path.join(root, RESULTS)
     have = {os.path.basename(p) for pattern in ("*.csv", "*.md") for p in glob.glob(os.path.join(out, pattern))}
     bad = [f"{n} is missing" for n in sorted(set(want) - have)]
     bad += [f"{n} is not generated" for n in sorted(have - set(want))]
-    return bad + [f"{n} differs from what the data gives" for n in sorted(set(want) & have) if read_text(os.path.join(out, n)) != want[n]]
+    bad += [f"{n} differs from what the data gives" for n in sorted(set(want) & have) if read_text(os.path.join(out, n)) != want[n]]
+    return bad + [f"figures/{n}.png is missing" for n in analysis_figures.NAMES if not os.path.isfile(figure_path(out, n))]
 
 
 def write(root):
     out = os.path.join(root, RESULTS)
-    found = texts(root)
-    os.makedirs(out, exist_ok=True)
-    for name, text in found.items():
+    made = tables(root)
+    figures = analysis_figures.figures({t.name: t for t in made}, all_samples(root))
+    os.makedirs(os.path.join(out, "figures"), exist_ok=True)
+    for name, text in texts(made).items():
         with open(os.path.join(out, name), "w", newline="") as f:
             f.write(text)
+    for name, figure in figures.items():
+        analysis_figures.render(figure, figure_path(out, name))
 
 
 def main(argv, root=REPO):
