@@ -1,0 +1,7 @@
+interval,seconds,plus_minus_seconds
+apply_started->apply_finished,6.786,0.5005
+apply_started->drift_corrected,8.997,1.359
+apply_finished->drift_corrected,2.211,0.8595
+drift_injected->manual_action,240.326,0.001
+manual_action->drift_corrected,174.506,0.5005
+drift_injected->drift_corrected,414.832,0.5005

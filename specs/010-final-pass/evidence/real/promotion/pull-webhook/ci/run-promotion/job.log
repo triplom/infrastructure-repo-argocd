@@ -1,0 +1,175 @@
+2026-12-25T14:20:11.0094743Z Current runner version: '2.338.2'
+2026-12-25T14:20:11.0114725Z ##[group]Runner Image Provisioner
+2026-12-25T14:20:11.0115420Z Hosted Compute Agent
+2026-12-25T14:20:11.0115913Z Version: 20261207.648
+2026-12-25T14:20:11.0116479Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-25T14:20:11.0117069Z Build Date: 2026-12-07T12:11:09Z
+2026-12-25T14:20:11.0117632Z Worker ID: {93f921c3-4d5c-42b2-a49e-8510c5344000}
+2026-12-25T14:20:11.0118283Z Region: eastus2
+2026-12-25T14:20:11.0118742Z Cloud: Azure
+2026-12-25T14:20:11.0119255Z ##[endgroup]
+2026-12-25T14:20:11.0120285Z ##[group]Operating System
+2026-12-25T14:20:11.0120815Z Ubuntu
+2026-12-25T14:20:11.0121326Z 26.04.1
+2026-12-25T14:20:11.0121766Z LTS
+2026-12-25T14:20:11.0122251Z ##[endgroup]
+2026-12-25T14:20:11.0123031Z ##[group]Runner Image
+2026-12-25T14:20:11.0123751Z Image: ubuntu-26.04
+2026-12-25T14:20:11.0124472Z Version: 20261214.36.1
+2026-12-25T14:20:11.0126000Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-25T14:20:11.0127543Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-25T14:20:11.0128381Z ##[endgroup]
+2026-12-25T14:20:11.0129440Z ##[group]GITHUB_TOKEN Permissions
+2026-12-25T14:20:11.0131691Z Contents: write
+2026-12-25T14:20:11.0132225Z Metadata: read
+2026-12-25T14:20:11.0132993Z PullRequests: write
+2026-12-25T14:20:11.0133581Z ##[endgroup]
+2026-12-25T14:20:11.0135263Z Secret source: Actions
+2026-12-25T14:20:11.0136070Z Cache mode: write
+2026-12-25T14:20:11.0136887Z Prepare workflow directory
+2026-12-25T14:20:11.0558862Z Prepare all required actions
+2026-12-25T14:20:11.0614316Z Getting action download info
+2026-12-25T14:20:11.3063351Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-25T14:20:11.6134846Z Complete job name: Promote all dev to qa
+2026-12-25T14:20:11.6856733Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-25T14:20:11.6857574Z with:
+2026-12-25T14:20:11.6857944Z   ref: promo-xp-20261225T141505Z
+2026-12-25T14:20:11.6858425Z   repository: triplom/infrastructure-repo-argocd
+2026-12-25T14:20:11.6861754Z   token: ***
+2026-12-25T14:20:11.6862118Z   ssh-strict: true
+2026-12-25T14:20:11.6862618Z   ssh-user: git
+2026-12-25T14:20:11.6863005Z   persist-credentials: true
+2026-12-25T14:20:11.6863403Z   clean: true
+2026-12-25T14:20:11.6863774Z   sparse-checkout-cone-mode: true
+2026-12-25T14:20:11.6864192Z   fetch-depth: 1
+2026-12-25T14:20:11.6864547Z   fetch-tags: false
+2026-12-25T14:20:11.6864915Z   show-progress: true
+2026-12-25T14:20:11.6865278Z   lfs: false
+2026-12-25T14:20:11.6865614Z   submodules: false
+2026-12-25T14:20:11.6865983Z   set-safe-directory: true
+2026-12-25T14:20:11.6866404Z   allow-unsafe-pr-checkout: false
+2026-12-25T14:20:11.6866982Z env:
+2026-12-25T14:20:11.6867310Z   SOURCE: dev
+2026-12-25T14:20:11.6867688Z   TARGET: qa
+2026-12-25T14:20:11.6868025Z   APPLICATIONS: all
+2026-12-25T14:20:11.6868428Z   BASE_BRANCH: promo-xp-20261225T141505Z
+2026-12-25T14:20:11.6871662Z   GH_TOKEN: ***
+2026-12-25T14:20:11.6872022Z ##[endgroup]
+2026-12-25T14:20:11.7669019Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-25T14:20:11.7671254Z ##[group]Getting Git version info
+2026-12-25T14:20:11.7672639Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-25T14:20:11.7674325Z [command]/usr/bin/git version
+2026-12-25T14:20:11.7675055Z git version 2.56.1
+2026-12-25T14:20:11.7688217Z ##[endgroup]
+2026-12-25T14:20:11.7696835Z Temporarily overriding HOME='/home/runner/work/_temp/850cabe9-f1ef-455b-a33a-6f33b865aad7' before making global git config changes
+2026-12-25T14:20:11.7699158Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T14:20:11.7702731Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T14:20:11.7750462Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-25T14:20:11.7752427Z ##[group]Determining repository object format
+2026-12-25T14:20:11.9745482Z ##[endgroup]
+2026-12-25T14:20:11.9746531Z ##[group]Initializing the repository
+2026-12-25T14:20:11.9751122Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T14:20:11.9857047Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-25T14:20:11.9858893Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-25T14:20:11.9862133Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-25T14:20:11.9863789Z hint: call:
+2026-12-25T14:20:11.9864370Z hint:
+2026-12-25T14:20:11.9865112Z hint: 	git config --global init.defaultBranch <name>
+2026-12-25T14:20:11.9866011Z hint:
+2026-12-25T14:20:11.9866873Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-25T14:20:11.9868278Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-25T14:20:11.9869379Z hint:
+2026-12-25T14:20:11.9870007Z hint: 	git branch -m <name>
+2026-12-25T14:20:11.9870714Z hint:
+2026-12-25T14:20:11.9871711Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-25T14:20:11.9877781Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-25T14:20:11.9913984Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-25T14:20:11.9975305Z ##[endgroup]
+2026-12-25T14:20:11.9976435Z ##[group]Disabling automatic garbage collection
+2026-12-25T14:20:11.9977937Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-25T14:20:12.0014175Z ##[endgroup]
+2026-12-25T14:20:12.0015398Z ##[group]Setting up auth
+2026-12-25T14:20:12.0016574Z Removing SSH command configuration
+2026-12-25T14:20:12.0018984Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T14:20:12.0054982Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T14:20:12.0601224Z Removing HTTP extra header
+2026-12-25T14:20:12.0602331Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T14:20:12.0634526Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T14:20:12.0878073Z Removing includeIf entries pointing to credentials config files
+2026-12-25T14:20:12.0884637Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T14:20:12.0920958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T14:20:12.1160284Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-25T14:20:12.1196765Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:12.1227988Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:12.1262337Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:12.1294027Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:12.1322732Z ##[endgroup]
+2026-12-25T14:20:12.1323840Z ##[group]Fetching the repository
+2026-12-25T14:20:12.1330513Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/promo-xp-20261225T141505Z*:refs/remotes/origin/promo-xp-20261225T141505Z* +refs/tags/promo-xp-20261225T141505Z*:refs/tags/promo-xp-20261225T141505Z*
+2026-12-25T14:20:13.6834655Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-25T14:20:13.6836965Z  * [new branch]      promo-xp-20261225T141505Z -> origin/promo-xp-20261225T141505Z
+2026-12-25T14:20:13.6841315Z ##[endgroup]
+2026-12-25T14:20:13.6843041Z ##[group]Determining the checkout info
+2026-12-25T14:20:13.6845259Z [command]/usr/bin/git branch --list --remote origin/promo-xp-20261225T141505Z
+2026-12-25T14:20:13.6875469Z   origin/promo-xp-20261225T141505Z
+2026-12-25T14:20:13.6880110Z ##[endgroup]
+2026-12-25T14:20:13.6883139Z [command]/usr/bin/git sparse-checkout disable
+2026-12-25T14:20:13.6930462Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-25T14:20:13.6961909Z ##[group]Checking out the ref
+2026-12-25T14:20:13.6964570Z [command]/usr/bin/git checkout --progress --force -B promo-xp-20261225T141505Z refs/remotes/origin/promo-xp-20261225T141505Z
+2026-12-25T14:20:13.9094106Z Switched to a new branch 'promo-xp-20261225T141505Z'
+2026-12-25T14:20:13.9098273Z branch 'promo-xp-20261225T141505Z' set up to track 'origin/promo-xp-20261225T141505Z'.
+2026-12-25T14:20:13.9115321Z ##[endgroup]
+2026-12-25T14:20:13.9165194Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T14:20:13.9192784Z 1cdc1f4483ec9dd7238f18c1bb1fc8a14b4f3c7c
+2026-12-25T14:20:13.9379737Z ##[group]Run scripts/promote/open-pr.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --base "${BASE_BRANCH}"
+2026-12-25T14:20:13.9380494Z [36;1mscripts/promote/open-pr.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --base "${BASE_BRANCH}"[0m
+2026-12-25T14:20:13.9418883Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-25T14:20:13.9419182Z env:
+2026-12-25T14:20:13.9419346Z   SOURCE: dev
+2026-12-25T14:20:13.9419515Z   TARGET: qa
+2026-12-25T14:20:13.9419682Z   APPLICATIONS: all
+2026-12-25T14:20:13.9419891Z   BASE_BRANCH: promo-xp-20261225T141505Z
+2026-12-25T14:20:13.9422425Z   GH_TOKEN: ***
+2026-12-25T14:20:13.9422790Z ##[endgroup]
+2026-12-25T14:20:16.8092964Z remote: 
+2026-12-25T14:20:16.8094021Z remote: Create a pull request for 'promote/qa-all-51798710120' on GitHub by visiting:        
+2026-12-25T14:20:16.8094911Z remote:      https://github.com/triplom/infrastructure-repo-argocd/pull/new/promote/qa-all-51798710120        
+2026-12-25T14:20:16.8095483Z remote: 
+2026-12-25T14:20:19.5809467Z CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
+2026-12-25T14:20:19.5809986Z RESULT promoted=1 from=dev to=qa apps=app1,app2,php-web-app
+2026-12-25T14:20:19.5810843Z PR https://github.com/triplom/infrastructure-repo-argocd/pull/107
+2026-12-25T14:20:19.5812095Z RESULT opened https://github.com/triplom/infrastructure-repo-argocd/pull/107 branch=promote/qa-all-51798710120 base=promo-xp-20261225T141505Z from=dev to=qa apps=all
+2026-12-25T14:20:19.5928097Z Post job cleanup.
+2026-12-25T14:20:19.6606620Z [command]/usr/bin/git version
+2026-12-25T14:20:19.6685093Z git version 2.56.1
+2026-12-25T14:20:19.6715244Z Temporarily overriding HOME='/home/runner/work/_temp/d67f01bb-f873-4f86-9184-e441b9d36e73' before making global git config changes
+2026-12-25T14:20:19.6716282Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-25T14:20:19.6720078Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-25T14:20:19.6754250Z Removing SSH command configuration
+2026-12-25T14:20:19.6760529Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-25T14:20:19.6798060Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-25T14:20:19.7096112Z Removing HTTP extra header
+2026-12-25T14:20:19.7096817Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-25T14:20:19.7133773Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-25T14:20:19.7416006Z Removing includeIf entries pointing to credentials config files
+2026-12-25T14:20:19.7421674Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-25T14:20:19.7446693Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-25T14:20:19.7447720Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-25T14:20:19.7448398Z includeif.gitdir:/github/workspace/.git.path
+2026-12-25T14:20:19.7448826Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-25T14:20:19.7454780Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-25T14:20:19.7477657Z /home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:19.7492414Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8b23737c\-7c86\-40ec\-b022\-588bb053e4a8\.config
+2026-12-25T14:20:19.7518246Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-25T14:20:19.7546316Z /home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:19.7628685Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8b23737c\-7c86\-40ec\-b022\-588bb053e4a8\.config
+2026-12-25T14:20:19.7634370Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-25T14:20:19.7635099Z /github/runner_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:19.7636553Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8b23737c\-7c86\-40ec\-b022\-588bb053e4a8\.config
+2026-12-25T14:20:19.7648846Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-25T14:20:19.7669260Z /github/runner_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config
+2026-12-25T14:20:19.7675578Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8b23737c\-7c86\-40ec\-b022\-588bb053e4a8\.config
+2026-12-25T14:20:19.7705769Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-25T14:20:19.7944133Z Removing credentials config '/home/runner/work/_temp/git-credentials-8b23737c-7c86-40ec-b022-588bb053e4a8.config'
+2026-12-25T14:20:19.8082931Z Cleaning up orphan processes

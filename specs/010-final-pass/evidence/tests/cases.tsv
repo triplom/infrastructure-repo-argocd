@@ -1,0 +1,559 @@
+class	case
+BootstrapDocsTests	the commands are the block after the marker without comments blank lines and cd
+BootstrapDocsTests	the documents of this repository name exactly the commands that are run
+BootstrapRunTests	a bootstrap has no event tables and the other scenarios keep them
+BootstrapRunTests	the files of a bootstrap are removed before the next run
+BootstrapSampleTests	a finished cluster meets every condition
+BootstrapSampleTests	a password in any file of the evidence or the logs is found and tools and git are not searched
+BootstrapSampleTests	a port that something listens on is busy
+BootstrapSampleTests	each thing that is not ready is noticed by its condition
+BootstrapSampleTests	nothing is asked without a kubeconfig of a loopback cluster
+BootstrapSampleTests	the sampler thread looks at once and ends when it is stopped
+BootstrapSampleTests	the sampler writes one row for each look with the seconds since the start
+BootstrapSampleTests	the time to the baseline is the first sample with every condition
+BootstrapSampleTests	the workloads are listed with their images
+BootstrapScenarioTests	a clone that already holds tools is not an empty host
+BootstrapScenarioTests	a cluster that never meets the baseline is not reported reached
+BootstrapScenarioTests	a command that fails ends the run red and nothing after it runs
+BootstrapScenarioTests	a commit that appears on main during the run is noticed
+BootstrapScenarioTests	a platform workflow of push that is running refuses the run
+BootstrapScenarioTests	a workflow run that fails ends the run red
+BootstrapScenarioTests	each thing that would make the run say too much ends it red
+BootstrapScenarioTests	each treatment runs its commands from the clone and records the baseline
+BootstrapScenarioTests	the run is refused before a command when the host is not empty
+BootstrapScenarioTests	the run stops after the clone when its documents name other commands
+BootstrapStepTests	a command runs from the clone with an environment that holds nothing of this host
+BootstrapStepTests	only the steps that need a github login say so
+BootstrapStepTests	the one time steps of push are listed and are not commands of the run
+BootstrapStepTests	the steps are recorded and a failing one stops the rest
+BootstrapStepTests	the steps of each treatment are its documented commands in order
+BootstrapTableTests	a workload that a treatment does not have is absent there
+BootstrapTableTests	a workload that differs between the treatments is listed and argocd is not
+BootstrapTableTests	steps totals conditions and workloads of the three treatments
+BootstrapTableTests	the command line writes the table of a directory of bootstrap cells
+CoreTests	a clean command gets the given environment and nothing else
+CoreTests	a kubeconfig is accepted only when every server is loopback
+CoreTests	checks are counted written and an exception is a failed check
+CoreTests	clean tree is the absence of modified tracked files
+CoreTests	host rows carry the memory and the load
+CoreTests	kubectl always names the explicit kubeconfig
+CoreTests	the host is quiet only with memory and a low load
+CoreTests	the kubeconfig of a run is a file of the work directory
+CoreTests	the state survives a restart
+CoreTests	wait until gives up at the limit and treats an error as not yet
+CoreTests	wait until gives up within one interval of the limit and not much later
+CoreTests	wait until succeeds at once and after some time
+DefectsRegister	a complete register has no problem
+DefectsRegister	a finding that is missing twice or unknown is named
+DefectsRegister	each status needs what it claims
+DefectsRegister	the command says each problem and fails
+DefectsRegister	the findings of the push baseline are those the register expects
+DefectsRegister	what is carried names a spec or an issue
+DefectsRegister	without the push repository its evidence is not checked
+DriverTests	down keeps the cluster only when asked
+DriverTests	every script runs with the tools of its repository and the runs kubeconfig directory
+DriverTests	the command given to the push collector is accepted by its parser when the push repository is here
+DriverTests	the commands given to the pull collector are accepted by its parser
+DriverTests	the drivers are the three treatments
+DriverTests	the pull driver brings ArgoCD up in the order of the real run
+DriverTests	the pull driver fails a variant that the cluster does not record
+DriverTests	the pull driver fails the check when an application is not watched
+DriverTests	the pull driver reports the phase of the operation
+DriverTests	the pull driver settles after the revert of a refused change although its last operation failed
+DriverTests	the pull driver starts a watch with the explicit kubeconfig and stops it
+DriverTests	the pull driver still waits for a succeeded operation after a revert that started one
+DriverTests	the pull driver stops when ArgoCD cannot be installed
+DriverTests	the pull webhook driver waits for the name of the tunnel and checks the hook
+DriverTests	the push collector is not given a treatment and the pull collector is
+DriverTests	the push driver brings the environment up in the order of the real run
+DriverTests	the push driver publishes nothing when the cluster cannot be created
+DriverTests	the push driver redacts the name of the runner
+DriverTests	the push driver removes the publication and the cluster on down and on abort
+DriverTests	the push driver reports the conclusion of the run
+DriverTests	the webhook is removed on abort and after the run and the polling driver leaves none
+EnvironmentTests	an environment that is not one is refused
+EnvironmentTests	every collector of the drivers is told the environment of the run
+EnvironmentTests	the abort of both drivers removes the cluster and the file of the environment of the run
+EnvironmentTests	the baseline tag is the one of the overlay of the environment of the run
+EnvironmentTests	the context has dev by default and names everything from it
+EnvironmentTests	the context of qa names its cluster its kubeconfig and its applications
+EnvironmentTests	the first step of an empty environment names the cluster of the run
+EnvironmentTests	the node container of a run is the one of its kubeconfig and a cluster of another environment is refused
+EnvironmentTests	the observers read the namespace of the environment
+EnvironmentTests	the push preflight asks for the environment of the run
+EnvironmentTests	the stages of the pull driver name qa and never dev for both variants
+EnvironmentTests	the stages of the push driver name qa and never dev
+FaultDriverTests	a gap of the watch is allowed only inside the pause and a minute after it
+FaultDriverTests	a gap of the watch outside the pause fails the check and one inside it does not
+FaultDriverTests	a kubeconfig that is not loopback or names no experiment cluster has no node
+FaultDriverTests	a node with another port or a public port or none is not paused
+FaultDriverTests	a pause that fails is an error and is not recorded as a pause
+FaultDriverTests	pull delivery is noticed within a quarter of a second because the pause follows it and a sync lasts a second
+FaultDriverTests	pull delivery is the first record of app1 dev and not that of another application that follows main
+FaultDriverTests	pull delivery is the first record that names the tag commit of the pipeline
+FaultDriverTests	pull delivery of a commit without a pipeline is the first record that names the commit itself
+FaultDriverTests	pull delivery that never comes is an error after the limit
+FaultDriverTests	pull reports failure for a bad release when the health turned degraded and writes its events
+FaultDriverTests	pull reports failure for a refused manifest from the first retry and follows the commit itself
+FaultDriverTests	pull reports none when the application never started an operation
+FaultDriverTests	pull reports success when the sync succeeded and no signal came and the chain stays incomplete
+FaultDriverTests	push delivery is seen when the apply job is in progress polled every two seconds
+FaultDriverTests	push delivery that is already over when first seen is still a delivery moment
+FaultDriverTests	push delivery that never starts is an error
+FaultDriverTests	push reads the dispatched run by its event
+FaultDriverTests	push reads the failed run and its first failed step and reports the conclusion
+FaultDriverTests	push retry adds only the end of the apply of the dispatched run and the pods
+FaultDriverTests	push run that failed but cannot be read fails the check
+FaultDriverTests	push run that failed but has no fault to read fails the check and a run that succeeded with another exit than 3 too
+FaultDriverTests	push run that succeeded has no report and that is a finding not a failed check
+FaultDriverTests	the abort of a driver does not touch docker when the cluster has no kubeconfig and a refusal is a warning
+FaultDriverTests	the abort of a driver unpauses the node of the run before it removes the cluster without being told
+FaultDriverTests	the api is ready when readyz answers through the kubeconfig of the run
+FaultDriverTests	the driver says whether a person has to start the delivery
+FaultDriverTests	the node container is derived from the kubeconfig of the run
+FaultDriverTests	the node is paused by its name and only when its published port is the one of the kubeconfig
+FaultDriverTests	the resume refuses a container that is not the node of an experiment cluster
+FaultDriverTests	the resume unpauses the container that was paused and a container that is not paused is no error
+FaultDriverTests	the resume without a kubeconfig accepts only the name of an experiment node and one with it only the node of the run
+FaultDriverTests	the resume without a name derives it from the kubeconfig
+FaultDriverTests	the tag commit must be the head of main or the check fails
+FaultGitTests	a manifest without the image line is refused and nothing is pushed
+FaultGitTests	a module without the first constant is refused and nothing is pushed
+FaultGitTests	an invalid manifest for an application without a deployment is refused
+FaultGitTests	every run has its own source tree hence its own image
+FaultGitTests	the bad release is six lines of one file
+FaultGitTests	the commit says what it is and who made it and never skips ci
+FaultGitTests	the defect comes after the imports and before the first constant
+FaultGitTests	the defect ends the process with the exit code of a worker that failed to boot when the log level is debug and only then
+FaultGitTests	the invalid commit is one line of one file below the image
+FaultGitTests	the invalid commit says what it is and never skips ci
+FaultGitTests	the invalid commit touches nothing in the sources or the overlays
+FaultGitTests	the release that the pipeline verifies is the one without a log level
+FaultGitTests	the revert of each stimulus gives back the tree
+FaultGitTests	the status of a run is read without waiting for it
+FaultGitTests	without the flag the change is the comment alone
+FaultSamplerTests	a deployment that never named the new tag is not stuck the release did not take hold
+FaultSamplerTests	a kubectl that fails for another reason is an error not a missing kind
+FaultSamplerTests	a rollout of the new tag that never completes is stuck
+FaultSamplerTests	a rollout that completed at any row is not stuck
+FaultSamplerTests	a row that is absent or unreadable or no row at all does not hold it
+FaultSamplerTests	a status that changes while the object stays the same still holds it
+FaultSamplerTests	a status write is no change and a new generation or a new uid is one
+FaultSamplerTests	a stop that is true ends the window and the row is returned
+FaultSamplerTests	absent and unreadable rows neither make a rollout stuck nor complete it
+FaultSamplerTests	an object that appeared or disappeared is a change
+FaultSamplerTests	one row with another generation uid tag or replicas does not hold it
+FaultSamplerTests	rows that are all the baseline object hold it
+FaultSamplerTests	the snapshot has the uid and the generation of each object and skips a kind the cluster does not have
+FaultSamplerTests	the time the stop takes counts in the second
+FaultSamplerTests	the window gives one row a second until it has passed
+FaultSamplerTests	the window is counted from the given start not from the first row
+FaultScenarioTests	a bad release that nothing reports within the window is a false success
+FaultScenarioTests	a bad release that the sync delivers and the health reports is degraded and the service is kept
+FaultScenarioTests	a commit that the server accepted is not contained
+FaultScenarioTests	a delivery that never starts fails the run and the abort reverts the change
+FaultScenarioTests	a deployment that does not go back to the baseline fails the cell and says so
+FaultScenarioTests	a first run that is still going when the node is back is waited for and nobody dispatches if it succeeds
+FaultScenarioTests	a pause at the delivery moment that the treatment survives converges without an action
+FaultScenarioTests	a pause that landed after the delivery had finished fails the cell
+FaultScenarioTests	a person dispatches after the quiet time when nothing starts by itself
+FaultScenarioTests	a red run during the pause is dispatched again by a person after the node is back
+FaultScenarioTests	a red run of the apply is the report of a push and its ci is collected
+FaultScenarioTests	a release that took no hold fails the cell before any event is collected
+FaultScenarioTests	a revert whose run built an image met a commit of a person or left another tag fails the cell
+FaultScenarioTests	a run that is still going when the window ends is awaited
+FaultScenarioTests	a run that starts by itself for a manifest only commit fails the cell and nobody dispatches
+FaultScenarioTests	a sample that could not be read means the deployment cannot be said to be unchanged
+FaultScenarioTests	a service that was replaced is a change although every sample of the deployment is the baseline
+FaultScenarioTests	a slow read of the deployment is a gap between two rows and fails the cell in every fault
+FaultScenarioTests	a treatment that has no action and does not recover is a finding and not converged
+FaultScenarioTests	a treatment that starts the delivery by itself waits for the detection of the commit itself
+FaultScenarioTests	an api that does not come back fails the cell after the recovery limit and the node was resumed
+FaultScenarioTests	an invalid commit that the treatment refuses is contained and nothing changed
+FaultScenarioTests	the abort of a commit that starts no run does not look for one
+FaultScenarioTests	the abort of a run that never paused does not touch the node
+FaultScenarioTests	the abort resumes a paused node before anything else
+FaultScenarioTests	the budget after the resume is the recovery time and not longer
+FaultScenarioTests	the change is reverted and main holds what it held before
+FaultScenarioTests	the change of an outage is reverted like the change of an incremental change
+FaultScenarioTests	the delivery is waited for before the window and the events are collected after it
+FaultScenarioTests	the deployment is sampled during the quiet time and the window starts at the dispatch
+FaultScenarioTests	the deployment is sampled every second for the whole window from the delivery moment
+FaultScenarioTests	the events of a bad release are valid complete and have no pod that became ready
+FaultScenarioTests	the events of a refused commit have no end of the apply and no pod
+FaultScenarioTests	the events of the outage are valid complete and in the chain of the scenario
+FaultScenarioTests	the node is paused for the time of the design and resumed before anything is read
+FaultScenarioTests	the node is resumed when the wait is interrupted
+FaultScenarioTests	the notes say when the sync said success and when the first signal came
+FaultScenarioTests	the parameters are the values of the design
+FaultScenarioTests	the parameters of the run are in its state
+FaultScenarioTests	the pause that is recorded in the state until the node runs again
+FaultScenarioTests	the run is polled without waiting so that the sampler is never idle
+FaultScenarioTests	the samples of the outage start at the resume and end when the changed image runs complete
+FaultScenarioTests	the three scenarios are registered each with an abort
+FaultScenarioTests	the treatment is asked to wait for an operation after the revert of a bad release
+FaultScenarioTests	the treatment is not asked to wait for an operation after the revert of an invalid commit
+FaultScenarioTests	the two commits of an invalid commit are the commit and its revert
+FaultScenarioTests	the watch may have a gap only inside the pause and the collector is told where
+FaultScenarioTests	the window of an invalid commit is sampled from the detection
+GhDispatchTests	no dispatched run within the tries is none
+GhDispatchTests	the dispatch is one attempt and names the repository the workflow and main
+GhDispatchTests	the dispatched run is the lowest one above the run before and of the event dispatch
+GhDispatchTests	the history of the dev tags is newest first without repeats
+GhDispatchTests	the latest run id is zero when there is no run
+GhTests	a call is retried four times five seconds apart
+GhTests	find run gives up after the tries
+GhTests	find run waits for the run of the commit
+GhTests	quick tunnel hooks are counted by the api
+GhTests	wait run returns the conclusion and a failed watch is not a failed run
+GitTests	a change is committed pushed and counted
+GitTests	a change to an application without a source is refused
+GitTests	a missing overlay tag is an error
+GitTests	a revert fetches first so that the bot commit that came before is no reason to push twice
+GitTests	a revert refused because main moved after the fetch is rebased pushed again and never forced
+GitTests	a revert restores the sources and adds a commit
+GitTests	a revert that cannot be pushed is an error
+GitTests	a revert when the bot committed meanwhile rebases and never forces
+GitTests	the author of the runner is not a person
+GitTests	the overlay tag is read from origin main
+GitTests	the tree of a source directory is a hash
+MatrixResults	a bar in a text does not break a table
+MatrixResults	a cell with two results names both
+MatrixResults	a cell without a result is named
+MatrixResults	a kept failed check and a repeated cell are named with their reason
+MatrixResults	a result from a tree with modified tracked files is refused
+MatrixResults	a result of a cell that the matrix does not run is refused
+MatrixResults	a result of a later code of the pass counts and the change is told
+MatrixResults	a result of a sub spec does not count
+MatrixResults	a result of code that the pass does not name is refused
+MatrixResults	a result that the pass does not record as done is refused
+MatrixResults	a row carries what the result files say and where it ran
+MatrixResults	a scenario without an expectation of before is refused
+MatrixResults	a success reported for a state that was not reached is flagged
+MatrixResults	each cell needs exactly one judgement of a known word with a reason
+MatrixResults	every problem is listed at once
+MatrixResults	many manual actions are counted and not listed
+MatrixResults	results without the record of the pass are refused
+MatrixResults	the cells are every scenario in every treatment that is run
+MatrixResults	the committed expectations are those of the design before the first run
+MatrixResults	the expectation shown is the one written before the runs
+MatrixResults	the expectations are read from the table of the design
+MatrixResults	the gate asks for the document as soon as every cell has a result
+MatrixResults	the gate refuses a document that outlived a result
+MatrixResults	the gate waits for missing cells but judges what is there
+MatrixResults	the summary says the class and the judgement and what is not run
+MatrixResults	write then check and a hand edit is noticed
+MatrixResults	write with a problem writes nothing and says why
+ObserveTests	a failing kubectl is an error
+ObserveTests	a revert that needed no operation leaves the last operation alone
+ObserveTests	conditions are sorted types
+ObserveTests	converged needs every condition
+ObserveTests	the tag and the pods are read from kubectl json
+PlotTests	a fault draws the pods that exist as a fourth series and a drift does not
+PlotTests	a fault without events has no marks and no pause
+PlotTests	a fault without marks starts its axis at the first sample and so does a drift
+PlotTests	a mark that a band already names is not written twice and the texts of marks close together are on different rows
+PlotTests	a run without samples is an error
+PlotTests	a text that would run over the right edge of the panel is moved left
+PlotTests	the axis of a fault reaches back to the pause that came before the first sample
+PlotTests	the axis says what the seconds are counted from
+PlotTests	the bands of a fault are the new image and the pause of the node
+PlotTests	the baseline image is the tag of the last present row
+PlotTests	the baseline of a fault is the tag of the first present row because the run does not end on it
+PlotTests	the end of a delivery is a mark and so is the readiness that came during a pause
+PlotTests	the events of a fault are not marks of a drift and the drifts keep their layout
+PlotTests	the figure of a fault is drawn from the files of its run directory
+PlotTests	the label of a panel names the treatment the class and whether the service was kept
+PlotTests	the layout holds the three series the bands and the marks
+PlotTests	the marks of a fault are counted from the first sample and the axis starts at the earliest of them
+PlotTests	the marks of a fault are counted from the moment the first row was zero seconds into the run
+PlotTests	the panel draws the ticks of its own axis
+PlotTests	the pause before the first sample is drawn inside the panel from its left edge and the pods that exist in their colour
+PlotTests	the picture has the size of its panels and is not blank
+PlotTests	the position on the axis puts the start of the axis at its left edge and its end at the right
+PlotTests	the samples and the events of a run directory are read back
+PlotTests	the ticks of an axis that starts before the first sample run from its start to its end
+PlotTests	the ticks of the time axis are whole seconds for a long run and tenths for a short one
+PromotionDriverTests	a collector that failed is one failed check and the pushed line is not compared with nothing
+PromotionDriverTests	a dispatch that started no run is an error in both mechanisms
+PromotionDriverTests	a merge that is refused is one attempt and an error
+PromotionDriverTests	a promotion without the preparation in the state is refused before anything is collected
+PromotionDriverTests	a pull request that the run did not open is never merged and the wait is bounded
+PromotionDriverTests	a run that ended without a pull request is reported at once
+PromotionDriverTests	a setting that cannot be read fails the preflight and no dispatch follows
+PromotionDriverTests	a setting that could not be put back fails a check and records no seconds
+PromotionDriverTests	a setting that the script reports as still on after the switch off fails the check
+PromotionDriverTests	a setting that was on already is left on and is not recorded as changed
+PromotionDriverTests	cleanup deletes the promotion branch of the run and nothing else
+PromotionDriverTests	pull collects the merge the application of qa and the cluster
+PromotionDriverTests	pull merges the pull request of the run and no other
+PromotionDriverTests	pull names the base branch after the run and the root application follows it
+PromotionDriverTests	pull preflight records the setting as found and asks that promote yaml is active and idle
+PromotionDriverTests	pull switches the setting on just before the dispatch and dispatches on the base branch
+PromotionDriverTests	push checks that the promotion job ran on the self hosted runner
+PromotionDriverTests	push collects the promotion run and the cluster of qa
+PromotionDriverTests	push dispatches promote apps on main with the inputs and finds its run
+PromotionDriverTests	push has nothing to hand over and the commit of the promotion is the only one after the preparation
+PromotionDriverTests	push preflight of the promotion asks that promote apps is active and idle
+PromotionDriverTests	the abort of a run that changed nothing touches no setting and no branch
+PromotionDriverTests	the abort restores the setting and deletes the branch the state names
+PromotionDriverTests	the commit of the promotion is the head of the pull request and the state after the run is checked against the state before
+PromotionDriverTests	the merge is awaited until the pull request is merged and the wait is bounded
+PromotionDriverTests	the pull request is looked for every two seconds until it appears
+PromotionDriverTests	the pull requests are listed for the base branch of the run only
+PromotionDriverTests	the pushed line of the log must name the commit the job added to main
+PromotionDriverTests	the run of a promotion is looked up by the commit main had at the dispatch and not by the commit the job made
+PromotionDriverTests	the seconds the setting was on are recorded and checked when it is put back
+PromotionDriverTests	two open pull requests of the run are an error and nothing is merged
+PromotionGitTests	a branch that exists on origin is never overwritten
+PromotionGitTests	a branch that is not a promotion branch is not published
+PromotionGitTests	an overlay with two images is refused and the clone is back on main with nothing left
+PromotionGitTests	on a branch main does not move and the clone is back on main
+PromotionGitTests	only a promotion branch of a run is deleted
+PromotionGitTests	the lag is one commit of one file and two lines by the runner and is published when asked
+PromotionGitTests	the tree and the commits after a commit are read from origin
+PromotionGitTests	what is not a lag is refused and nothing is committed or published
+PromotionScenarioTests	a baseline that is not the prepared state stops the run before the dispatch
+PromotionScenarioTests	a dry run that plans anything but one change is refused before the preparation is published
+PromotionScenarioTests	a kubeconfig of the user that changed during the run fails the cell
+PromotionScenarioTests	a lagging tag that is not in the registry is refused
+PromotionScenarioTests	a lagging tag that is the tag of dev is refused
+PromotionScenarioTests	a merge that is refused ends in the same abort
+PromotionScenarioTests	a preparation of two files is refused before it is published
+PromotionScenarioTests	a promotion commit that a person made fails
+PromotionScenarioTests	a promotion commit that changes a second file fails
+PromotionScenarioTests	a promotion run that did not succeed fails the cell naming the conclusion
+PromotionScenarioTests	a promotion that changes nothing fails and the abort reverts the preparation on main
+PromotionScenarioTests	a promotion that leaves another tree than the one before fails although it is one file and two lines
+PromotionScenarioTests	a pull request that never appears fails and the abort deletes the branches and touches main not at all
+PromotionScenarioTests	a pull run that finds main changed by someone fails
+PromotionScenarioTests	a qa that is not the dev of main is refused because the promotion would not undo the preparation
+PromotionScenarioTests	an abort after a finished push run changes nothing and an abort before the preparation neither
+PromotionScenarioTests	an abort that cannot revert the preparation says so and fails
+PromotionScenarioTests	an application that is ready after the limit fails the cell
+PromotionScenarioTests	an application that was restarted by the promotion fails the cell
+PromotionScenarioTests	promotion is registered with its abort and runs on qa with the parameters of the matrix
+PromotionScenarioTests	pull prepares a branch merges the pull request and leaves main and the branches as they were
+PromotionScenarioTests	pull result has two manual actions the dispatch and the merge and records the pull request
+PromotionScenarioTests	push prepares main promotes by the workflow and ends with the tree it started with
+PromotionScenarioTests	push result is needs action with one manual action and one file two lines
+PromotionScenarioTests	run py makes the context of the environment of the scenario
+PromotionScenarioTests	the abort while the promotion commit is on main leaves it because the tree is the one before
+PromotionScenarioTests	the events of pull are valid complete in qa and the merge comes before the detection
+PromotionScenarioTests	the events of push are valid complete in qa and only the promoted application has apply finished and ready
+PromotionScenarioTests	the manual action event of pull names the dispatch of the promotion workflow on the base branch and not the action of a first deploy
+PromotionScenarioTests	the manual action event of push names the dispatch of the promotion workflow on main and not the action of a first deploy
+PromotionScenarioTests	the promotion of another tag than the one of dev fails the cell
+PromotionScenarioTests	the state is saved before the publication so that a publication that fails after the push can be aborted
+PromotionTableTests	a cell of another scenario a missing total or a cell that did not reach is refused naming it
+PromotionTableTests	a cell with the wrong number of manual actions is refused
+PromotionTableTests	a directory without a cell is refused
+PromotionTableTests	a stage that a treatment does not have is a dash not a zero
+PromotionTableTests	the command line has the subcommand
+PromotionTableTests	the manual actions the files and the lines are listed per treatment
+PromotionTableTests	the result and the checks of each cell are tabulated
+PromotionTableTests	the stages are rows and the treatments are columns with the uncertainty
+ResultTests	a malformed result is refused
+ResultTests	converged
+ResultTests	failure reported and changed is degraded
+ResultTests	failure reported unchanged and service kept is contained
+ResultTests	failure reported unchanged but service lost is degraded
+ResultTests	failure reported unchanged service not observed is degraded
+ResultTests	make writes the class and the file reads back
+ResultTests	nothing reported and not reached needs action
+ResultTests	reached after a manual action needs action
+ResultTests	success reported but not reached is false success
+RunTests	the leak scan finds the user and the host and the checksums cover every file
+RunTests	the runner refuses without github and for unknown scenarios and a push without its repository
+RunnerScenarioTests	every scenario of the registry is accepted by the runner and an unknown one is not
+RunnerScenarioTests	the samples of an earlier run are removed before a new one
+SamplerTests	a deployment is read into a row with the explicit kubeconfig
+SamplerTests	a deployment that is gone before the injection is refused
+SamplerTests	a deployment the api does not know is absent and any other failure is an error
+SamplerTests	a drift that stays is sampled to the window and then given up
+SamplerTests	a drift took hold when a sample differs or the deployment changed before the first sample
+SamplerTests	a rollout is complete only when every count equals the replicas and the generation is observed
+SamplerTests	a row is the baseline only when replicas and tag equal and the rollout is complete
+SamplerTests	a sample is taken every second even when the call takes time
+SamplerTests	a second phase appends to the same file without a second header
+SamplerTests	a status without counts means zero as the api omits them
+SamplerTests	an injection that changed nothing is noticed at the first sample
+SamplerTests	sampling takes one row per second and stops at the first corrected sample
+SamplerTests	the baseline of a deployment that is not ready is refused
+SamplerTests	the largest gap between two rows is a number and a run of one row has none
+SamplerTests	the service was kept when every row had an available replica
+ScaleDriverTests	push reads every application of the scale from the dispatched run and the cluster
+ScaleDriverTests	the applications of a driver are the three real ones until a scenario says otherwise
+ScaleDriverTests	the pull driver follows a branch of the run and the push driver main
+ScaleDriverTests	the pull scale edits the list of the root chart and starts the root with the fixture as before
+ScaleDriverTests	the push scale needs no extra file and its applications are discovered by the directory
+ScaleDriverTests	the root of the first deploy keeps the fixture when no scale says otherwise
+ScaleFigureTests	a directory without cells is an error and a cell without its events is named
+ScaleFigureTests	the events on github clock are drawn on the clock of the host with the offset of the run
+ScaleFigureTests	the panel of a cell has a row per application with its apply and ready seconds after the request
+ScaleFigureTests	the picture has the size of its panels and is not blank
+ScaleFigureTests	the rows are in the order the applications became ready
+ScaleFigureTests	the same data give the same file
+ScaleFigureTests	the trend is the time to all ready against the number of applications for each treatment
+ScaleGitTests	a branch is deleted by name and only a branch of a scale run
+ScaleGitTests	a branch that exists is never overwritten and main is not a branch of a scale run
+ScaleGitTests	a path that is not synthetic is refused and nothing is committed or pushed
+ScaleGitTests	a revert takes the synthetic applications away and main holds the tree it held
+ScaleGitTests	nothing to commit is refused
+ScaleGitTests	on a branch the synthetic applications are one commit above main and main does not move
+ScaleGitTests	the list of the root chart goes in the same commit
+ScaleGitTests	the source of a copy is read from the clone of main
+ScaleGitTests	the synthetic applications are one commit pushed to main and counted
+ScaleNumbersTests	a cell without an event it needs is refused naming it
+ScaleNumbersTests	apply events of two clocks cannot be subtracted without an offset and are refused
+ScaleNumbersTests	in push the apply started and apply finished are both github events with their own resolutions
+ScaleNumbersTests	the apply and the ready events are spread over the applications in the same clock
+ScaleNumbersTests	the latest apply finished of an application stands for it
+ScaleScenarioTests	a cluster that never converges fails the cell and the stimulus is still reverted by the abort
+ScaleScenarioTests	a scale whose applications are not all ready within the limit fails its check and the cell
+ScaleScenarioTests	a scale within the limit passes that check
+ScaleScenarioTests	a stimulus that goes to a branch leaves main where it was and the run deletes the branch
+ScaleScenarioTests	scale 10 commits the list of the root chart with the seven applications
+ScaleScenarioTests	scale 3 is the first deploy of the three applications and commits nothing
+ScaleScenarioTests	scale 5 commits two synthetic applications before the action and takes them away after
+ScaleScenarioTests	the abort deletes the branch of a stimulus that was not taken away and main is untouched
+ScaleScenarioTests	the commit of the stimulus is one commit and the check says so
+ScaleScenarioTests	the events have one apply finished and one ready for every application and validate under the name of the scale
+ScaleScenarioTests	the revision the collectors read is the stimulus commit when there is one and the base otherwise
+ScaleScenarioTests	the scale scenarios are registered with the synthetic applications of the matrix
+ScaleScenarioTests	the stimulus is recorded so that the abort can revert it without waiting for a run
+ScaleTableTests	a cell of a treatment that was not run is left out
+ScaleTableTests	a cell whose events name another number of applications is refused
+ScaleTableTests	no run at all and a missing file are errors
+ScaleTableTests	the cells are listed by scale and then by treatment
+ScaleTableTests	the command line knows the scale tables
+ScaleTableTests	the files and lines of the stimulus are those of the result of each cell
+ScaleTableTests	the result and the checks of each cell are in the tables
+ScaleTableTests	the spread of the applications is computed from the events
+ScaleTableTests	the time to all ready and the last apply to all ready are the intervals of the run
+ScenarioTableTests	a cell without a result is left out and no cell at all is an error
+ScenarioTableTests	a scenario with one treatment has a table of that treatment only
+ScenarioTableTests	an unreadable row is counted as such
+ScenarioTableTests	the caption of the samples says what the baseline of each kind of cell is
+ScenarioTableTests	the checks are counted for each cell
+ScenarioTableTests	the command writes the file and refuses another argument
+ScenarioTableTests	the faults follow the drifts in the order of the matrix
+ScenarioTableTests	the intervals of a scenario are side by side and what a treatment lacks is a dash
+ScenarioTableTests	the results are one row per cell in the order of the matrix and of the treatments
+ScenarioTableTests	the samples of a drift are summarised and other scenarios have none
+ScenarioTableTests	the samples of a fault are summarised against the first sample not the last
+ScenarioTableTests	the tables say that they are generated and name their sources
+ScenarioTableTests	the uncertainty is the clock offset and not the variance from run to run
+ScenarioTests	a change without a workflow run is an error and the abort reverts it
+ScenarioTests	a cluster that is left is a failed check and a kept cluster is not looked for
+ScenarioTests	a commit of a person among the four fails the count of commits
+ScenarioTests	a dirty checkout refuses before anything is created
+ScenarioTests	a failed bring up stops before the change
+ScenarioTests	a failed collection stops before the revert
+ScenarioTests	a failed run conclusion fails the check and stops before the events
+ScenarioTests	a failed treatment preflight refuses before anything is created
+ScenarioTests	a host that is not quiet refuses before anything is created
+ScenarioTests	a revert that leaves the wrong tag is a failed check
+ScenarioTests	a revert whose run built an image fails the cell
+ScenarioTests	an application outside the change that restarts is a failed check
+ScenarioTests	the abort after the revert does not revert again
+ScenarioTests	the abort without a clone only removes what the run created
+ScenarioTests	the change event is emitted before anything is collected
+ScenarioTests	the evidence files have the names of the earlier runs
+ScenarioTests	the result file says converged with the commit counted
+ScenarioTests	the scenario never changes the users kubeconfig check
+ScenarioTests	the validation output names no path of the host
+ScenarioTests	the whole scenario passes and main moves by four commits
+SyntheticTests	a copy is the same bytes every time in the directory of its own name
+SyntheticTests	a copy renders with kustomize into objects of its own namespace with the baseline image
+SyntheticTests	a name that is not synthetic is refused
+SyntheticTests	nothing says app1 any more except the image that is already published
+SyntheticTests	the applications are added to the list of the root chart and nothing else changes
+SyntheticTests	the list of the root chart refuses what it cannot edit without surprise
+SyntheticTests	the name the selector the service and the host are the copys
+SyntheticTests	the names are numbered from one and bounded
+SyntheticTests	the paths that a stimulus may touch are the synthetic applications and the list of the root chart
+SyntheticTests	the source is the base and the dev overlay of app1 and nothing else
+SyntheticTests	two copies share no name namespace or host
+TableTests	a treatment without a run is left out and no run at all is an error
+TableTests	an interval that the earlier run did not measure is said so
+TableTests	the catalogue table is generated and its document is compared
+TableTests	the check names the table that differs and the write repairs all of them
+TableTests	the comparison names a difference and its known cause only for a difference
+TableTests	the document of the repository holds the generated table
+TableTests	the hosted pipeline is named as the cause for every treatment and the timers only for polling
+TableTests	the markers of each table are required and each block is read back
+TableTests	the matrix names every scenario once with a sub spec
+TableTests	the parameters and the cells that are not run are tables of the json
+TableTests	the result row says yes no and not observed
+TableTests	the scale parameters and the cell of the scales that is not run are in the tables
+TableTests	the table of one run has the result and the counted checks
+TableTests	two values agree when their difference is within the sum of the uncertainties
+XpDriverTests	a correction whose run is not found is a failed check and an error and the dispatch waits for nothing
+XpDriverTests	a dispatch that starts no run is a failed check and an error
+XpDriverTests	a failed dispatch of a correction is an error and is not retried
+XpDriverTests	a failed root application is a failed check and an error
+XpDriverTests	a gap in the watch is a failed check not a none
+XpDriverTests	a run that does not exist has no report
+XpDriverTests	a selfheal that failed is a failed check because the collector refuses it
+XpDriverTests	a watch that connected late fails the first deploy
+XpDriverTests	applications that do not follow the revision fail the first deploy
+XpDriverTests	collecting a drift stops the watch
+XpDriverTests	pull bring up installs argocd and the fixture and starts no root application
+XpDriverTests	pull deploys the baseline with the root application and connects nothing
+XpDriverTests	pull first deploy starts the root application with the arguments of the baseline and returns no run
+XpDriverTests	pull has no way to correct a drift by hand
+XpDriverTests	pull reads a selfheal through the real collector and reports the phase of its operation
+XpDriverTests	pull reads the creation of the three applications through the real collector
+XpDriverTests	pull says none when its watch never reports the drift and that is not a failed check
+XpDriverTests	pull says none when the drift was reported but no operation corrected it
+XpDriverTests	pull waits for the application to follow the revision and push waits for nothing
+XpDriverTests	push bring up makes the cluster and the crds and applies and publishes nothing
+XpDriverTests	push corrects a drift by the same dispatch in two steps so that the sampler can run between
+XpDriverTests	push deploys the baseline in the clone and connect publishes the kubeconfig of the run
+XpDriverTests	push first deploy dispatches deploy apps on main and finds its run by id
+XpDriverTests	push has no report for a drift that needed no run
+XpDriverTests	push reads the dispatched run and the three applications of a first deploy
+XpDriverTests	push reads the run of the manual action for the one application and reports its conclusion
+XpDriverTests	the action of a person is named by the treatment
+XpDriverTests	the commands given to the push collector are accepted by its parser
+XpDriverTests	the watch of a first deploy is started without waiting for applications that do not exist
+XpScenarioTests	a baseline that is not ready is refused before the injection
+XpScenarioTests	a change that is not delivered stops the rollback before the revert and the abort reverts the change
+XpScenarioTests	a dispatch that builds an image fails the cell
+XpScenarioTests	a dispatch that commits a tag fails the cell
+XpScenarioTests	a dispatch within the limit is not a failed check
+XpScenarioTests	a drift run ends with the cluster removed and the user kubeconfig checked
+XpScenarioTests	a drift that heals itself is converged without a manual action and commits nothing
+XpScenarioTests	a drift that nobody corrects is a finding and not a failed check
+XpScenarioTests	a drift that stays is corrected by hand after the window and needs action
+XpScenarioTests	a failed bring up of the empty environment stops before the stimulus
+XpScenarioTests	a first deploy run that fails fails the cell before the events
+XpScenarioTests	a first deploy starts with no application and ends needs action by construction
+XpScenarioTests	a manual action that builds an image fails the cell
+XpScenarioTests	a manual action whose run fails fails the cell
+XpScenarioTests	a rollback delivers the change unmeasured and measures the revert
+XpScenarioTests	a rollback whose revert run built an image met a commit of a person or left another tag fails the cell
+XpScenarioTests	a run that builds nothing and commits nothing is what a dispatch must be
+XpScenarioTests	a slow dispatch is a gap in the samples and fails the cell beyond the limit
+XpScenarioTests	a treatment whose first deploy starts no run collects no ci
+XpScenarioTests	an edit without another tag in the registry is refused before anything is injected
+XpScenarioTests	an edit without any other tag in the history is refused
+XpScenarioTests	an injection that changed nothing fails the cell at once not after the window
+XpScenarioTests	each kind of drift is the command a person types
+XpScenarioTests	every scenario of 013a to 013f is registered with its abort
+XpScenarioTests	the abort after a drift removes what the run created and reverts nothing
+XpScenarioTests	the deployment is sampled while the manual action runs so that the correction is dated by the sampler
+XpScenarioTests	the drift window and the limit are the values of the design
+XpScenarioTests	the edit takes the most recent other tag that exists in the registry
+XpScenarioTests	the events of a drift are valid complete and in the chain of the scenario
+XpScenarioTests	the events of a first deploy start with the manual action and are complete
+XpScenarioTests	the manual action is recorded before the stimulus starts
+XpScenarioTests	the manual action is started only after the whole window
+XpScenarioTests	the manual action of a drift is recorded before the request is sent
+XpScenarioTests	the observation of a rollback starts only after the change is delivered
+XpScenarioTests	the result of a rollback names the steps to roll back and the revert commit
+XpScenarioTests	the run of the manual action is looked up after the deployment is the baseline again
+XpScenarioTests	the service was not kept when the deployment was gone
+XpScenarioTests	the unmeasured change of a rollback is checked like the change of the scenario of 013a
+XpScenarioTests	the window and the limit are recorded in the state of the run

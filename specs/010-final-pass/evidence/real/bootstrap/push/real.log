@@ -1,0 +1,58 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. the host is empty for this run: the ports of the cluster are free, the learning cluster is stopped, a fresh directory for the clone and an empty HOME
+ok   the workflow deploy-infrastructure.yaml is active on main and none of its runs is in progress or queued
+ok   the workflow deploy-monitoring.yaml is active on main and none of its runs is in progress or queued
+ok   no container of the learning cluster `girus` is running
+ok   nothing listens on the ports the cluster publishes on the loopback (6443, 8080, 8443, 30000, 30001, 30002; busy: none)
+-- 2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run
+$ git clone https://github.com/triplom/infrastructure-repo.git
+     exit 0 after 2.3 s
+ok   `git clone https://github.com/triplom/infrastructure-repo.git` exits 0
+ok   docs/bootstrap.md of the cloned commit names exactly the commands that are run, in order
+ok   the fresh clone holds no tool yet
+$ scripts/ci/install-tools.sh smoke
+     exit 0 after 5.4 s
+$ kind/setup-kind.sh dev
+     exit 0 after 40.7 s
+$ runner/publish-kubeconfigs.sh dev
+     exit 0 after 0.0 s
+$ gh workflow run deploy-infrastructure.yaml --ref main
+     exit 0 after 91.2 s
+$ gh workflow run deploy-monitoring.yaml --ref main
+     exit 0 after 170.5 s
+$ gh workflow run deploy-apps.yaml --ref main
+     exit 0 after 191.2 s
+ok   `scripts/ci/install-tools.sh smoke` exits 0 (5.4 s)
+ok   `kind/setup-kind.sh dev` exits 0 (40.7 s)
+ok   `runner/publish-kubeconfigs.sh dev` exits 0 (0.0 s)
+ok   `gh workflow run deploy-infrastructure.yaml --ref main` exits 0 (91.2 s)
+ok   `gh workflow run deploy-monitoring.yaml --ref main` exits 0 (170.5 s)
+ok   `gh workflow run deploy-apps.yaml --ref main` exits 0 (191.2 s)
+-- 3. the baseline: every condition, after the last command
+ok   every condition of the baseline holds after the last command, within 600 s (nodes, workloads, gateway, routes, https, metrics, top)
+ok   kind, kubectl and kustomize are in the .tools/bin of the clone, installed by its command (missing: none)
+ok   main has no new commit: the bootstrap committed nothing
+ok   the kubeconfig seeded in the empty HOME is unchanged: no command wrote the default one
+ok   the workloads of the cluster are listed with their images
+ok   the Grafana admin password of the cluster is in no file of the evidence or of the run's directory
+ok   the CI evidence of the run of deploy-infrastructure.yaml is collected
+ok   the CI evidence of the run of deploy-monitoring.yaml is collected
+ok   the CI evidence of the run of deploy-apps.yaml is collected
+ok   deploy-apps.yaml built nothing: every image is reused
+result: needs-action; time to the baseline: 539.5 s
+-- 4. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+ok   the kubeconfig is no longer published
+ok   the Environments are exactly as before the run
+ok   no KIND cluster dev-cluster is left
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 37 checks, 0 failed

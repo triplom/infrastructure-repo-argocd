@@ -7,10 +7,12 @@
 
 The gate of the matrix (spec 013f): what was observed, against what was expected before the runs.
 
-  matrix_tables.py --results [--write|--check]   validation/matrix.md from the committed results (specs/013*/evidence/real/), validation/expected.json and validation/findings.json;
-                                                 it fails when a cell has no result, two results or no judgement, or a result comes from a tree with modified files
+  matrix_tables.py --results [--write|--check]   validation/matrix.md from the results of the final pass (specs/010-final-pass/evidence/real/), validation/expected.json and validation/findings.json;
+                                                 it fails when a cell has no result, two results or no judgement, or a result comes from a tree with modified files, from commits that the pass does
+                                                 not name, or is not recorded as done in pass.csv
   matrix_tables.py --extract-expected COMMIT     validation/expected.json: the expectations as the table of docs/validation-matrix.md had them at that commit
 """
+import csv
 import glob
 import json
 import os
@@ -47,7 +49,9 @@ JUDGEMENTS = ("agrees", "partly", "differs")
 EXPECTED = "validation/expected.json"
 FINDINGS = "validation/findings.json"
 MATRIX_MD = "validation/matrix.md"
-RESULTS = "specs/013*/evidence/real/**/result.json"
+RESULTS = "specs/010-final-pass/evidence/real/*/*/result.json"
+PASS_JSON = "specs/010-final-pass/evidence/real/pass.json"
+PASS_CSV = "specs/010-final-pass/evidence/real/pass.csv"
 LISTED_ACTIONS = 3  # more manual actions than this are counted in the table, not written out
 
 
@@ -138,16 +142,40 @@ def committed_results(root):
     return found
 
 
+def pass_record(root):
+    path = os.path.join(root, PASS_JSON)
+    return read_json(path) if os.path.isfile(path) else None
+
+
+def pass_attempts(root):
+    """{(scenario, treatment): the rows of pass.csv, in order}."""
+    path, found = os.path.join(root, PASS_CSV), {}
+    if os.path.isfile(path):
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                found.setdefault(tuple(row["cell"].split("/")), []).append(row)
+    return found
+
+
+def at_code_of_the_pass(env, versions):
+    other = env.get("git_other_repository") or {}
+    return any(env["git"]["commit"] == v["pull"]["commit"] and other.get("commit") == v["push"]["commit"] for v in versions)
+
+
 def gate(root):
     """What the gate is made of, with what is wrong in it and, apart, the cells that have no result yet."""
     data = load(os.path.join(root, "experiments", "matrix.json"))
     wanted = cells(data)
     found = committed_results(root)
     expected = read_json(os.path.join(root, EXPECTED))
+    record, attempts = pass_record(root), pass_attempts(root)
+    versions = [record["repositories"]] + [c["repositories"] for c in record.get("changes", [])] if record else []
     judged = {}
     for j in read_json(os.path.join(root, FINDINGS))["judgements"]:
         judged.setdefault((j["scenario"], j["treatment"]), []).append(j)
     problems, missing = [], []
+    if found and record is None:
+        problems.append(f"{PASS_JSON} is missing: the code of the results cannot be checked")
     for s in data["scenarios"]:
         problems += [f"{i}: no expectation of before the runs in {EXPECTED}" for i in s["ids"] if i not in expected["expected"]]
     problems += [f"{s} {t}: a result, but the matrix does not run this cell" for s, t in sorted(set(found) - set(wanted))]
@@ -164,6 +192,12 @@ def gate(root):
             trees = [env["git"]] + ([env["git_other_repository"]] if env.get("git_other_repository") else [])
             if any(tree.get("tracked_files_modified") is not False for tree in trees):
                 problems.append(f"{s} {t}: not from a clean committed tree")
+            if record and not at_code_of_the_pass(env, versions):
+                problems.append(f"{s} {t}: not run at commits that pass.json names")
+        if results:
+            rows = attempts.get((s, t), [])
+            if not rows or rows[-1]["outcome"] not in ("done", "accepted"):
+                problems.append(f"{s} {t}: pass.csv does not record this result as done or accepted")
         if not judgements:
             problems.append(f"{s} {t}: no judgement")
         if len(judgements) > 1:
@@ -173,7 +207,7 @@ def gate(root):
                 problems.append(f"{s} {t}: the judgement is not one of {', '.join(JUDGEMENTS)}")
             if not str(j.get("reason", "")).strip():
                 problems.append(f"{s} {t}: the judgement has no reason")
-    return {"data": data, "found": found, "expected": expected, "judged": judged, "problems": problems, "missing": missing}
+    return {"data": data, "found": found, "expected": expected, "judged": judged, "record": record, "attempts": attempts, "problems": problems, "missing": missing}
 
 
 def cell_text(text):
@@ -197,6 +231,22 @@ def observed_row(scenario, treatment, directory, result, env):
             f"`{env['git']['commit'][:7]}`", f"`{other['commit'][:7]}`" if other else "-"]
 
 
+def pass_lines(record, attempts, wanted):
+    """The code the pass ran and the cells that were not simply run once."""
+    def commits(repositories):
+        return [f"`{repositories['pull']['commit'][:7]}`", f"`{repositories['push']['commit'][:7]}`"]
+
+    lines = ["## The pass", ""]
+    lines += markdown_table(["From", "Commit of this repository", "Commit of the push repository", "Why the code changed"],
+                            [["the start", *commits(record["repositories"]), "-"]] + [[c["utc"], *commits(c["repositories"]), c["reason"]] for c in record.get("changes", [])])
+    lines.append("")
+    again = [(s, t) for s, t in wanted if len(attempts.get((s, t), [])) > 1 or attempts[(s, t)][-1]["outcome"] == "accepted"]
+    if not again:
+        return lines + ["Every cell was run once, and no failed check was kept as a result."]
+    return lines + markdown_table(["Scenario", "Treatment", "Attempts", "Reason recorded for the one that counts"],
+                                  [[f"`{s}`", t, len(attempts[(s, t)]), attempts[(s, t)][-1]["reason"]] for s, t in again])
+
+
 def results_markdown(root=REPO):
     g = gate(root)
     if g["problems"] or g["missing"]:
@@ -205,12 +255,13 @@ def results_markdown(root=REPO):
     wanted = cells(data)
     ids = [i for s in data["scenarios"] for i in s["ids"]]
     lines = ["# The validation matrix: the results", "",
-             f"Generated by `experiments/matrix_tables.py --results --write` from the committed results (`specs/013*/evidence/real/`), the expectations written before the first run (`{EXPECTED}`)"
+             f"Generated by `experiments/matrix_tables.py --results --write` from the results of the final pass (`specs/010-final-pass/evidence/real/`), the expectations written before the first run (`{EXPECTED}`)"
              f" and the author's judgements (`{FINDINGS}`). Do not edit by hand.", "",
-             "- One run per cell: neither the variance nor which treatment is faster follows from it (spec 010).",
-             "- Each cell ran at the commits in its row, not at one final commit: a change made after a cell ran is not tested by it.",
-             "- The judgement and its reason are the author's; every other column is read from the files of the run.", "",
-             "## Summary", ""]
+             "- One run per cell: neither the variance nor which treatment is faster follows from it.",
+             "- Each cell ran at the commits in its row: a change made after a cell ran is not tested by it.",
+             "- The judgement and its reason are the author's; every other column is read from the files of the run.", ""]
+    lines += pass_lines(g["record"], g["attempts"], wanted)
+    lines += ["", "## Summary", ""]
     lines += markdown_table(["Scenario", *TREATMENTS], [[f"`{i}`", *[f"{found[(i, t)][0][1]['class']}, {judged[(i, t)][0]['judgement']}" if (i, t) in wanted else "not run" for t in TREATMENTS]] for i in ids])
     lines += ["", "## Observed", ""]
     lines += markdown_table(["Scenario", "Treatment", "Class", "Reported", "Reached", "Objects unchanged", "Service kept", "False success", "Manual actions", "Evidence",

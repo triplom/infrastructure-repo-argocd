@@ -1,0 +1,11 @@
+what,value
+base_commit,794b6df8758e11ec9faee2e62bd623872dbefb11
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,poll
+invalid_manifest_window_seconds,420
+delivery_moment,2026-12-25T05:25:52.376Z
+changed_commit,119b52108d6ffb222b03da7c3e23c13ee5aedbe0
+revert_commit,95914b0381c018539be10004734b9ea1268b1fce
+final_tag_app1,sha-9d2ac38
+final_commit,95914b0381c018539be10004734b9ea1268b1fce

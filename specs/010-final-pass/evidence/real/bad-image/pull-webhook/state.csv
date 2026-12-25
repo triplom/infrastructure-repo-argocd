@@ -1,0 +1,13 @@
+what,value
+base_commit,23f2e3626c00fadaf9f228a7dc24d1f1b2afe65a
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,webhook
+bad_image_window_seconds,900
+delivery_moment,2026-12-25T04:10:44.832Z
+tag_commit,8d85eda871ae4501e8e4273337c429599913ef8d
+new_tag_app1,sha-c83d5e8
+changed_commit,473a923316bc607d2e42bb3fee8a5f0a852c8ecc
+revert_commit,79cbdbe96be64face85bd3714177b91e4b7e5872
+final_tag_app1,sha-9d2ac38
+final_commit,794b6df8758e11ec9faee2e62bd623872dbefb11

@@ -1,0 +1,8 @@
+what,value
+base_commit,510fc9e3366317ba89fa42081bd95672e1a1da33
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,poll
+scale_applications,10
+stimulus_commit,9118b017765e53f883ba2290b027127b1c54e378
+stimulus_branch,xp-20261225T133104Z-scale

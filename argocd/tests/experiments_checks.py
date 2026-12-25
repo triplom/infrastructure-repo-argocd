@@ -372,7 +372,7 @@ def check_experiments(root, res):
         gate = M.gate_problems(root)
     except (ValueError, KeyError, OSError) as e:
         gate = [f"it cannot be read: {e!r}"]
-    res.check(not gate, "validation/: every committed result of a real run is a cell of the matrix, once, from a clean tree and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
+    res.check(not gate, "validation/: every result of the final pass is a cell of the matrix, once, from a clean tree at commits that pass.json names, recorded in pass.csv and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
     import defects_check as D
     try:
         lost = D.problems(root, push_repo(root))
@@ -434,7 +434,9 @@ def mutations(sub, append, create):
         ("an accepted finding names no threat", sub("specs/013-validation-matrix-and-parity/defects.md", r"^(\| L-18 \|.*\|) The gates do not validate[^|]*\|$", r"\1 |")),
         ("a judgement is not one of the three words", sub("validation/findings.json", r'"agrees"', '"mostly"')),
         ("a cell with a result has no judgement", sub("validation/findings.json", r'^    \{"scenario": "rollback", "treatment": "push".*\n', "")),
-        ("a result of a modified tree counts", sub("specs/013d-scale/evidence/real/scale-3/push/env-manifest.json", r'"tracked_files_modified": false', '"tracked_files_modified": true')),
+        ("a result of a modified tree counts", sub("specs/010-final-pass/evidence/real/scale-3/push/env-manifest.json", r'"tracked_files_modified": false', '"tracked_files_modified": true')),
+        ("a result of code that the pass does not name counts", sub("specs/010-final-pass/evidence/real/scale-3/push/env-manifest.json", r'"commit": "[0-9a-f]{7}', '"commit": "0000000')),
+        ("a result that the pass does not record counts", sub("specs/010-final-pass/evidence/real/pass.csv", r"^rollback/push,.*\n", "")),
         ("the matrix document is written by hand", create("validation/matrix.md", "# by hand\n")),
         ("a driver names dev in a command", sub("experiments/xp/drivers.py", r'"argocd/bootstrap\.sh", ctx\.env\]', '"argocd/bootstrap.sh", "dev"]')),
         ("a place bound to dev gives no reason", sub("experiments/xp/drivers.py", r"# dev: the job of deploy-apps, which applies to dev only", "# dev:")),

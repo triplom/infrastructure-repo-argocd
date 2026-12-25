@@ -1,0 +1,14 @@
+suite	exit
+matrix and document agree	0
+runner tests	0
+runner self-test	0
+final pass tests	0
+final pass self-test	0
+workflow-prs stub test	0
+workflow-prs self-test	0
+static checks	0
+static checks self-test	0
+validation/matrix.md is what is generated	0
+defects register	0
+parity, seen from this repository	0
+parity, seen from the push repository	0

@@ -1,0 +1,14 @@
+what,value
+base_commit,510fc9e3366317ba89fa42081bd95672e1a1da33
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,webhook
+preparation_commit,1cdc1f4483ec9dd7238f18c1bb1fc8a14b4f3c7c
+lag_app,app2
+lag_tag,sha-9422a87
+promoted_tag,sha-2b010fa
+base_branch,promo-xp-20261225T141505Z
+setting_on_seconds,18.3
+promotion_commit,7334e3224fa08421c49c53c7a31e69df58ad86c5
+pull_request,107
+merge_commit,29a9f7a5b94d4f147781ed6451174ca4d727486c

@@ -1,0 +1,13 @@
+interval,seconds,plus_minus_seconds
+change_pushed->build_started,19.012,0.8225
+build_started->image_pushed,24.0,1.0
+image_pushed->manifest_committed,141.0,1.0
+manifest_committed->change_detected,180.245,1.322
+change_detected->apply_started,-0.106,1.0
+apply_started->apply_finished,66.0,1.0
+apply_finished->all_ready,-55.0,1.0
+manifest_committed->all_ready,191.139,1.322
+change_pushed->all_ready,375.151,0.5005
+change_detected->outage_started,0.194,0.5005
+outage_started->outage_ended,60.125,0.001
+outage_ended->all_ready,-49.425,0.5005

@@ -1,0 +1,329 @@
+ok   self-test: the unmodified copy passes
+ok   self-test: 'bootstrap.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'detection.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'root.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'platform.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'promotion.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'real-events-run.sh: a failed install is not diagnosed' is detected
+ok   self-test: 'the diagnosis reads another log than that of the run' is detected
+ok   self-test: 'the workflow does not test the diagnosis' is detected
+ok   self-test: 'commit not in the manifest URL' is detected
+ok   self-test: 'manifest by tag' is detected
+ok   self-test: 'kustomization digest differs' is detected
+ok   self-test: 'versions.env digest malformed' is detected
+ok   self-test: 'ArgoCD 3.6 pinned' is detected
+ok   self-test: 'polling set in the patch' is detected
+ok   self-test: 'default revision cache recorded wrong' is detected
+ok   self-test: 'insecure removed' is detected
+ok   self-test: 'validate=false in bootstrap' is detected
+ok   self-test: 'masked failure in bootstrap' is detected
+ok   self-test: 'kubectl without kubeconfig' is detected
+ok   self-test: 'use-context in common.sh' is detected
+ok   self-test: 'legacy base back' is detected
+ok   self-test: 'script hidden by .gitignore' is detected
+ok   self-test: 'docs without the version' is detected
+ok   self-test: 'workflow with a kubeconfig secret' is detected
+ok   self-test: 'workflow action unpinned' is detected
+ok   self-test: 'environment gets a default' is detected
+ok   self-test: 'targetRevision gets the default HEAD' is detected
+ok   self-test: 'schema accepts staging' is detected
+ok   self-test: 'schema accepts HEAD' is detected
+ok   self-test: 'a child path does not exist' is detected
+ok   self-test: 'wave of the platform layer wrong' is detected
+ok   self-test: 'child in the default project' is detected
+ok   self-test: 'selfHeal off' is detected
+ok   self-test: 'retry removed' is detected
+ok   self-test: 'resources finalizer removed' is detected
+ok   self-test: 'directory recursion' is detected
+ok   self-test: 'wildcard kind in the apps project' is detected
+ok   self-test: 'wildcard source in the projects' is detected
+ok   self-test: 'environment-specific content in a template' is detected
+ok   self-test: 'an overlay renders a ClusterRole' is detected
+ok   self-test: 'an overlay sets the namespace of another environment' is detected
+ok   self-test: 'order fixture path missing' is detected
+ok   self-test: 'root project with a wildcard' is detected
+ok   self-test: 'default project not locked down' is detected
+ok   self-test: 'root application on HEAD' is detected
+ok   self-test: 'root application in the default project' is detected
+ok   self-test: 'root.sh accepts HEAD' is detected
+ok   self-test: 'root.sh accepts a wildcard revision' is detected
+ok   self-test: 'legacy app-of-apps chart back' is detected
+ok   self-test: 'legacy root application back' is detected
+ok   self-test: 'Application health removed from argocd-cm' is detected
+ok   self-test: 'the no-platform fixture does not install the Gateway API CRDs' is detected
+ok   self-test: 'the root test does not prepare the cluster with the fixture' is detected
+ok   self-test: 'the promotion test does not prepare the cluster with the fixture' is detected
+ok   self-test: 'the HTTPRoute health override is back in the shipped argocd-cm' is detected
+ok   self-test: 'fixture image is mutable' is detected
+ok   self-test: 'root workflow action unpinned' is detected
+ok   self-test: 'root workflow with a kubeconfig secret' is detected
+ok   self-test: 'root workflow puts the branch name in a script' is detected
+ok   self-test: 'php page shows another environment' is detected
+ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+ok   self-test: 'fallback 0' is detected
+ok   self-test: 'relay tunnel digest differs in the kustomization' is detected
+ok   self-test: 'relay image latest' is detected
+ok   self-test: 'relay container runs as root' is detected
+ok   self-test: 'relay root file system writable' is detected
+ok   self-test: 'relay container without limits' is detected
+ok   self-test: 'tunnel points at argocd-server' is detected
+ok   self-test: 'tunnel uses QUIC again' is detected
+ok   self-test: 'tunnel autoupdate allowed' is detected
+ok   self-test: 'gate proxies every path' is detected
+ok   self-test: 'gate allows every method' is detected
+ok   self-test: 'gate has a second proxied location' is detected
+ok   self-test: 'gate answers 200 for other paths' is detected
+ok   self-test: 'a failed detection run says nothing about the relay' is detected
+ok   self-test: 'the hosted test waits 300 s for the name of a quick tunnel' is detected
+ok   self-test: 'a failed switch is not diagnosed where it happens' is detected
+ok   self-test: 'the script probes the tunnel before it registered' is detected
+ok   self-test: 'script prints the secret' is detected
+ok   self-test: 'script puts the secret in an argument' is detected
+ok   self-test: 'script disables TLS verification' is detected
+ok   self-test: 'script checks the login with gh auth status' is detected
+ok   self-test: 'script turns xtrace on' is detected
+ok   self-test: 'script accepts any variant' is detected
+ok   self-test: 'docs forget the revision cache' is detected
+ok   self-test: 'the stub numbers its captures with a shared counter' is detected
+ok   self-test: 'the stub names its captures without mktemp' is detected
+ok   self-test: 'the calls that run at once are not tested' is detected
+ok   self-test: 'legacy promote-apps.yaml back' is detected
+ok   self-test: 'workflow triggered by a push' is detected
+ok   self-test: 'workflow with a kubeconfig' is detected
+ok   self-test: 'workflow masks a failure' is detected
+ok   self-test: 'workflow with [skip ci]' is detected
+ok   self-test: 'workflow with a personal token' is detected
+ok   self-test: 'workflow with a wider permission' is detected
+ok   self-test: 'workflow puts an input in a script' is detected
+ok   self-test: 'workflow action unpinned' is detected
+ok   self-test: 'workflow pushes by itself' is detected
+ok   self-test: 'CI does not run the unit tests' is detected
+ok   self-test: 'open-pr.sh pushes the base branch' is detected
+ok   self-test: 'CI does not run the stub test' is detected
+ok   self-test: 'CI does not run the stub test of the repository setting' is detected
+ok   self-test: 'gate test uses --admin' is detected
+ok   self-test: 'gate test approves a pull request' is detected
+ok   self-test: 'gate test runs without --github' is detected
+ok   self-test: 'open-pr.sh does not create the labels' is detected
+ok   self-test: 'open-pr.sh stages everything' is detected
+ok   self-test: 'open-pr.sh calls kubectl' is detected
+ok   self-test: 'protect.sh applies without --yes' is detected
+ok   self-test: 'CODEOWNERS without the production overlays' is detected
+ok   self-test: 'an overlay with a mutable tag' is detected
+ok   self-test: 'promote.py not shared' is detected
+ok   self-test: 'docs without the trade-off' is detected
+ok   self-test: 'cert-manager's chart version differs from versions.env' is detected
+ok   self-test: 'Traefik's chart repository differs from versions.env' is detected
+ok   self-test: 'a chart child loses its shared values file' is detected
+ok   self-test: 'a chart child takes another values file' is detected
+ok   self-test: 'Traefik starts before cert-manager' is detected
+ok   self-test: 'the Gateway starts before the issuers' is detected
+ok   self-test: 'cert-manager loses server-side apply' is detected
+ok   self-test: 'the monitoring manifests start with the chart' is detected
+ok   self-test: 'the stack is deployed into another namespace' is detected
+ok   self-test: 'a wildcard kind in the platform project' is detected
+ok   self-test: 'the platform project cannot create a ClusterIssuer' is detected
+ok   self-test: 'the platform project cannot deploy into kube-system (cert-manager's leader election)' is detected
+ok   self-test: 'the platform project may create a StatefulSet' is detected
+ok   self-test: 'the root chart loses the chart repositories of the projects' is detected
+ok   self-test: 'the vendored Gateway API bundle is altered' is detected
+ok   self-test: 'the vendored bundle is not listed' is detected
+ok   self-test: 'ingress-nginx comes back as a directory' is detected
+ok   self-test: 'the legacy app-of-apps-infra comes back' is detected
+ok   self-test: 'the hand-written Prometheus comes back' is detected
+ok   self-test: 'a workflow installs ingress-nginx' is detected
+ok   self-test: 'root.sh forgets the Grafana Secret' is detected
+ok   self-test: 'root.sh ignores the sources of a chart child' is detected
+ok   self-test: 'root.sh does not drop the empty comparedTo.source of a chart child' is detected
+ok   self-test: 'a child Application is Healthy for the root while its sync is not finished' is detected
+ok   self-test: 'a child Application is Healthy for the root while an operation of it is running' is detected
+ok   self-test: 'the window prints the injected header' is detected
+ok   self-test: 'the window timer keeps the process alive after the stop' is detected
+ok   self-test: 'the window does not verify the Gateway certificate' is detected
+ok   self-test: 'the live test forgets the self-test of the static checks' is detected
+ok   self-test: 'the live test does not wait for a quiet host after the offline checks' is detected
+ok   self-test: 'the live test keeps the home path in the offline logs' is detected
+ok   self-test: 'root.sh holds a password' is detected
+ok   self-test: 'the HTTPRoute health is 'Healthy once it exists' again' is detected
+ok   self-test: 'the workflow forgets the chart digests' is detected
+ok   self-test: 'the workflow holds a kubeconfig' is detected
+ok   self-test: 'the decision record is missing' is detected
+ok   self-test: 'the verification of the charts is missing' is detected
+ok   self-test: 'versions.env digest of a chart differs' is detected
+ok   self-test: 'a child source has inline Helm values' is detected
+ok   self-test: 'the collector searches another tag-commit message' is detected
+ok   self-test: 'update-dev-overlay.sh writes another message' is detected
+ok   self-test: 'the caller job of the build is renamed' is detected
+ok   self-test: 'the tag step is renamed' is detected
+ok   self-test: 'the tag job is renamed' is detected
+ok   self-test: 'the build step is renamed' is detected
+ok   self-test: 'the collector reads the run of another workflow' is detected
+ok   self-test: 'the document forgets the end of the operation' is detected
+ok   self-test: 'the document forgets the refresh annotation' is detected
+ok   self-test: 'a legacy recording rule returns' is detected
+ok   self-test: 'a document names a metric that ArgoCD does not export' is detected
+ok   self-test: 'the collector patches an Application' is detected
+ok   self-test: 'the collector calls kubectl without a kubeconfig' is detected
+ok   self-test: 'the collector uses a shell' is detected
+ok   self-test: 'the collector does not refuse a non-loopback cluster' is detected
+ok   self-test: 'the real run approves a deployment' is detected
+ok   self-test: 'the real run runs without --github' is detected
+ok   self-test: 'the real run forgets to revert' is detected
+ok   self-test: 'the real run does not validate' is detected
+ok   self-test: 'the real run masks a failure' is detected
+ok   self-test: 'the real run force-pushes' is detected
+ok   self-test: 'the real run does not start the watch' is detected
+ok   self-test: 'the real run reads the watch before it stops it' is detected
+ok   self-test: 'the real run does not check the clock in the pre-flight' is detected
+ok   self-test: 'the real run pushes although the watch or the clock cannot be used' is detected
+ok   self-test: 'the real run does not record the variant' is detected
+ok   self-test: 'the real run does not check for webhooks of a quick tunnel' is detected
+ok   self-test: 'the real run leaves its webhook when it aborts' is detected
+ok   self-test: 'the real run does not name the webhook treatment' is detected
+ok   self-test: 'the workflow does not run the self-test of the collector's tests' is detected
+ok   self-test: 'the workflow does not run the static checks' is detected
+ok   self-test: 'the vocabulary table is edited by hand' is detected
+ok   self-test: 'the chain table is edited by hand' is detected
+ok   self-test: 'the chain table drops the note that the pair of a promotion is for push only' is detected
+ok   self-test: 'the document forgets the promotion' is detected
+ok   self-test: 'the document forgets exit 3 of the drift command' is detected
+ok   self-test: 'the document forgets the creation time of the watch' is detected
+ok   self-test: 'the collector loses the drift command' is detected
+ok   self-test: 'the collector loses the fault command' is detected
+ok   self-test: 'the collector loses the flag that allows a failed operation' is detected
+ok   self-test: 'the collector stops telling the three signals' is detected
+ok   self-test: 'the document forgets the progress deadline' is detected
+ok   self-test: 'the document forgets the signals' is detected
+ok   self-test: 'the document forgets the pause of the node' is detected
+ok   self-test: 'the document forgets the push command that reads a failed run' is detected
+ok   self-test: 'the document forgets the message of the operation' is detected
+ok   self-test: 'the document forgets the health field' is detected
+ok   self-test: 'the document drops the scrape interval argument' is detected
+ok   self-test: 'the workflow does not test the driver of the final pass' is detected
+ok   self-test: 'the workflow does not prove the tests of the driver' is detected
+ok   self-test: 'a finding is lost from the register' is detected
+ok   self-test: 'a closed finding cites evidence that is not there' is detected
+ok   self-test: 'an accepted finding names no threat' is detected
+ok   self-test: 'a judgement is not one of the three words' is detected
+ok   self-test: 'a cell with a result has no judgement' is detected
+ok   self-test: 'a result of a modified tree counts' is detected
+ok   self-test: 'a result of code that the pass does not name counts' is detected
+ok   self-test: 'a result that the pass does not record counts' is detected
+ok   self-test: 'the matrix document is written by hand' is detected
+ok   self-test: 'a driver names dev in a command' is detected
+ok   self-test: 'a place bound to dev gives no reason' is detected
+ok   self-test: 'a scenario names the namespace of dev' is detected
+ok   self-test: 'the context names the kubeconfig of dev' is detected
+ok   self-test: 'a check names the cluster of dev' is detected
+ok   self-test: 'the runner forces a push' is detected
+ok   self-test: 'the runner changes the kubectl context' is detected
+ok   self-test: 'the runner masks a failure' is detected
+ok   self-test: 'the runner skips CI in a message' is detected
+ok   self-test: 'the runner runs a string through a shell' is detected
+ok   self-test: 'the runner reads KUBECONFIG' is detected
+ok   self-test: 'the runner calls kubectl without a kubeconfig' is detected
+ok   self-test: 'the runner names the user's kube directory' is detected
+ok   self-test: 'the user's kubeconfig is opened for writing' is detected
+ok   self-test: 'the runner approves a deployment' is detected
+ok   self-test: 'the runner runs without --github' is detected
+ok   self-test: 'the scenario names a treatment' is detected
+ok   self-test: 'the scenario names a driver' is detected
+ok   self-test: 'the message of the change skips CI' is detected
+ok   self-test: 'the message of the bad release skips CI' is detected
+ok   self-test: 'the message of the invalid commit imitates the bot's' is detected
+ok   self-test: 'the message of the change imitates the bot's' is detected
+ok   self-test: 'the pull driver reads another workflow' is detected
+ok   self-test: 'the pull driver keeps the log of another job' is detected
+ok   self-test: 'the push driver reads another workflow' is detected
+ok   self-test: 'the push driver keeps the log of another job' is detected
+ok   self-test: 'the pull driver calls a script that does not exist' is detected
+ok   self-test: 'the push driver calls a script that does not exist' is detected
+ok   self-test: 'a treatment is not in the shared schema' is detected
+ok   self-test: 'the document's table differs from the matrix' is detected
+ok   self-test: 'a scenario of the runner is not in the matrix' is detected
+ok   self-test: 'an expectation cites a document that does not exist' is detected
+ok   self-test: 'an expectation has no source' is detected
+ok   self-test: 'a field of the result is not described' is detected
+ok   self-test: 'an outcome class is not defined' is detected
+ok   self-test: 'the workflow does not run the self-test' is detected
+ok   self-test: 'the workflow does not install Pillow' is detected
+ok   self-test: 'the workflow installs an unpinned Pillow' is detected
+ok   self-test: 'the workflow does not run the static checks' is detected
+ok   self-test: 'the sampler names a treatment' is detected
+ok   self-test: 'the sampler calls kubectl without a kubeconfig' is detected
+ok   self-test: 'a scenario brings the environment up itself' is detected
+ok   self-test: 'the drift scenario commits' is detected
+ok   self-test: 'the window of the runner differs from the matrix' is detected
+ok   self-test: 'the limit of the runner differs from the matrix' is detected
+ok   self-test: 'the window of the matrix differs from the runner' is detected
+ok   self-test: 'the parameters table of the document differs' is detected
+ok   self-test: 'a cell that is not run has no reason' is detected
+ok   self-test: 'a cell that is not run names no treatment' is detected
+ok   self-test: 'the readme does not name the sampler' is detected
+ok   self-test: 'the registry lacks a drift' is detected
+ok   self-test: 'the rollback is not in the registry' is detected
+ok   self-test: 'the outage is not in the registry' is detected
+ok   self-test: 'a fault of the runner is not in the matrix' is detected
+ok   self-test: 'the window of the bad image differs from the matrix' is detected
+ok   self-test: 'the window of the invalid manifest differs from the matrix' is detected
+ok   self-test: 'the quiet time differs from the matrix' is detected
+ok   self-test: 'the outage of the runner differs from the matrix' is detected
+ok   self-test: 'the recovery limit of the matrix differs from the runner' is detected
+ok   self-test: 'the parameters table of the document lacks the outage' is detected
+ok   self-test: 'a fault scenario commits a second time' is detected
+ok   self-test: 'a fault scenario pushes by itself' is detected
+ok   self-test: 'a fault scenario brings the environment up itself' is detected
+ok   self-test: 'a fault scenario does not restore through the helper' is detected
+ok   self-test: 'the restore does not count the commits of a change that starts runs' is detected
+ok   self-test: 'the restore does not count the commits of a manifest-only change' is detected
+ok   self-test: 'the scale limit of the runner differs from the matrix' is detected
+ok   self-test: 'the scale limit of the matrix differs from the runner' is detected
+ok   self-test: 'the synthetic applications of a scale differ from the matrix' is detected
+ok   self-test: 'the scales are not in the registry' is detected
+ok   self-test: 'a scale scenario commits a source change' is detected
+ok   self-test: 'the stimulus of a scale pushes by itself' is detected
+ok   self-test: 'a scale scenario does not revert its stimulus' is detected
+ok   self-test: 'a scale scenario reverts twice' is detected
+ok   self-test: 'the message of the synthetic applications skips CI' is detected
+ok   self-test: 'the message of the synthetic applications imitates the bot's' is detected
+ok   self-test: 'the stimulus writes before it checks the paths' is detected
+ok   self-test: 'the cell of the scales that is not run is lost' is detected
+ok   self-test: 'the pull driver does not add the synthetic applications to the list' is detected
+ok   self-test: 'the stimulus of push goes to a branch' is detected
+ok   self-test: 'the stimulus of pull goes to main' is detected
+ok   self-test: 'a scale scenario does not delete its branch' is detected
+ok   self-test: 'any branch can be deleted' is detected
+ok   self-test: 'the readme does not name the generator' is detected
+ok   self-test: 'the readme does not name the figure of the scales' is detected
+ok   self-test: 'the runner stops a container' is detected
+ok   self-test: 'the runner pauses a container a second time' is detected
+ok   self-test: 'the runner names the node container' is detected
+ok   self-test: 'the node is paused without the port being checked' is detected
+ok   self-test: 'the port of the node is not asked from docker' is detected
+ok   self-test: 'the outage is resumed outside a finally' is detected
+ok   self-test: 'the abort does not resume a paused node' is detected
+ok   self-test: 'the outage is paused twice' is detected
+ok   self-test: 'the lagging tag of the runner differs from the matrix' is detected
+ok   self-test: 'the lagging tag of the matrix differs from the runner' is detected
+ok   self-test: 'the target of the promotion in the registry differs from the matrix' is detected
+ok   self-test: 'the promotion is not in the registry' is detected
+ok   self-test: 'the bootstrap is a row of a sub-spec that is not implemented' is detected
+ok   self-test: 'the bootstrap is not in the registry' is detected
+ok   self-test: 'the bootstrap reads the user's HOME' is detected
+ok   self-test: 'the runner removes an image' is detected
+ok   self-test: 'the promotion scenario commits by hand' is detected
+ok   self-test: 'the promotion scenario prepares twice' is detected
+ok   self-test: 'the promotion scenario publishes twice' is detected
+ok   self-test: 'the promotion script is run for real by the runner' is detected
+ok   self-test: 'the promotion script is named in a second place' is detected
+ok   self-test: 'commit_lag accepts a tag that is not immutable' is detected
+ok   self-test: 'any branch can be deleted as a promotion branch' is detected
+ok   self-test: 'the merge is not bound to the commit that was looked at' is detected
+ok   self-test: 'a second merge is added' is detected
+ok   self-test: 'the pull driver merges a draft' is detected
+ok   self-test: 'the promotion branch is deleted without a guard' is detected
+ok   self-test: 'a second DELETE is added' is detected
+ok   self-test: 'the message of the preparation skips CI' is detected
+ok   self-test: 'the message of the preparation imitates the bot's' is detected
+ok   self-test: 'run.py builds the context without the environment of the scenario' is detected
+ok   self-test: 'a module of the runner does not parse' is detected

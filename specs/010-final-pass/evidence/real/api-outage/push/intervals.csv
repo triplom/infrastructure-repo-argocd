@@ -1,0 +1,17 @@
+interval,seconds,plus_minus_seconds
+change_pushed->build_started,7.567,0.899
+build_started->image_pushed,18.0,1.0
+image_pushed->manifest_committed,139.0,1.0
+manifest_committed->change_detected,4.0,1.0
+change_detected->apply_started,9.0,1.0
+apply_started->apply_finished,243.395,0.5005
+apply_finished->all_ready,10.921,0.899
+manifest_committed->all_ready,267.316,1.3985
+change_pushed->all_ready,431.882,0.5005
+change_detected->outage_started,3.602,0.899
+outage_started->outage_ended,60.153,0.001
+outage_ended->all_ready,199.561,0.5005
+outage_ended->manual_action,1.261,0.001
+manual_action->all_ready,198.299,0.5005
+change_detected->fault_reported,24.0,1.0
+fault_reported->manual_action,41.016,0.899

@@ -1,0 +1,15 @@
+{
+  "class": "converged",
+  "files_touched": 1,
+  "lines_changed": 2,
+  "manual_actions": [],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261225T004658Z",
+  "scenario": "incremental-change",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "pull-webhook",
+  "unchanged": false
+}

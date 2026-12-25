@@ -1,0 +1,4 @@
+phase,time_utc,mem_available_mib,load1
+before,2026-12-25T02:25:14Z,12010,1.54
+after-bootstrap,2026-12-25T02:26:37Z,11106,1.92
+after-drift,2026-12-25T02:34:01Z,11069,0.34

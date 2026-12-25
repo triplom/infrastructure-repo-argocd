@@ -1,0 +1,24 @@
+{
+  "class": "needs-action",
+  "files_touched": 1,
+  "lines_changed": 2,
+  "manual_actions": [
+    {
+      "action": "dispatch of promote.yaml on promo-xp-20261225T140748Z",
+      "ts": "2026-12-25T14:11:55.224Z"
+    },
+    {
+      "action": "the merge of the pull request promote/qa-all-51797709612 into promo-xp-20261225T140748Z",
+      "ts": "2026-12-25T14:12:21.559Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261225T140748Z",
+  "scenario": "promotion",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "pull-polling",
+  "unchanged": false
+}

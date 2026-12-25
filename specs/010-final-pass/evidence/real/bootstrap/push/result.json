@@ -1,0 +1,44 @@
+{
+  "class": "needs-action",
+  "files_touched": 0,
+  "lines_changed": 0,
+  "manual_actions": [
+    {
+      "action": "git clone https://github.com/triplom/infrastructure-repo.git",
+      "ts": "2026-12-25T14:22:04.765Z"
+    },
+    {
+      "action": "scripts/ci/install-tools.sh smoke",
+      "ts": "2026-12-25T14:22:07.023Z"
+    },
+    {
+      "action": "kind/setup-kind.sh dev",
+      "ts": "2026-12-25T14:22:12.446Z"
+    },
+    {
+      "action": "runner/publish-kubeconfigs.sh dev",
+      "ts": "2026-12-25T14:22:53.098Z"
+    },
+    {
+      "action": "gh workflow run deploy-infrastructure.yaml --ref main",
+      "ts": "2026-12-25T14:22:53.109Z"
+    },
+    {
+      "action": "gh workflow run deploy-monitoring.yaml --ref main",
+      "ts": "2026-12-25T14:24:24.292Z"
+    },
+    {
+      "action": "gh workflow run deploy-apps.yaml --ref main",
+      "ts": "2026-12-25T14:27:14.810Z"
+    }
+  ],
+  "notes": [],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261225T142145Z",
+  "scenario": "bootstrap",
+  "schema": "gitops-result/1",
+  "service_kept": null,
+  "treatment": "push",
+  "unchanged": false
+}

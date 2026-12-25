@@ -1,0 +1,58 @@
+{
+    "branch": "main",
+    "commit": "52100c7928845ce89cce7ca88e2eb56786803746",
+    "conclusion": "success",
+    "created_utc": "2026-12-25T13:38:09Z",
+    "event": "workflow_dispatch",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-25T13:39:03Z",
+            "conclusion": "success",
+            "name": "Promote all dev to qa",
+            "started_utc": "2026-12-25T13:38:13Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout main",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned kubectl and kustomize (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Promote, commit to main, push, apply the target overlays and wait for the rollouts",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout main",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/51793594286/job/160120389518"
+        }
+    ],
+    "run_id": 51793594286,
+    "status": "completed",
+    "updated_utc": "2026-12-25T13:39:04Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/51793594286"
+}

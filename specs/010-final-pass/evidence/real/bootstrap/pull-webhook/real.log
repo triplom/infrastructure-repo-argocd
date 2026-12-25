@@ -1,0 +1,45 @@
+-- 0. pre-flight: nothing of ours exists yet, the tree is clean, the host is quiet, its clock is steady, and what the treatment needs is there
+ok   the workflow ci-pipeline is active on main and none of its runs is in progress or queued
+ok   no webhook of the repository points at a quick tunnel yet (the polling variant needs none, the webhook variant creates its own)
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the repository whose scripts the treatment runs is clean
+ok   the host is quiet (5500 MiB available, load below 4): one cluster with the applications needs about 3 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. the host is empty for this run: the ports of the cluster are free, the learning cluster is stopped, a fresh directory for the clone and an empty HOME
+ok   no container of the learning cluster `girus` is running
+ok   nothing listens on the ports the cluster publishes on the loopback (6443, 8080, 8443, 30000, 30001, 30002; busy: none)
+-- 2. the documented commands of the treatment from a fresh clone, each one timed; the cluster is looked at every 10 s while they run
+$ git clone https://github.com/triplom/infrastructure-repo-argocd.git
+     exit 0 after 4.2 s
+ok   `git clone https://github.com/triplom/infrastructure-repo-argocd.git` exits 0
+ok   docs/bootstrap.md of the cloned commit names exactly the commands that are run, in order
+ok   the fresh clone holds no tool yet
+$ scripts/ci/install-tools.sh smoke
+     exit 0 after 5.3 s
+$ kind/setup-kind.sh dev
+     exit 0 after 40.1 s
+$ argocd/bootstrap.sh dev
+     exit 0 after 63.4 s
+$ argocd/root.sh --revision main dev
+     exit 0 after 319.9 s
+$ DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook dev
+     exit 0 after 102.3 s
+ok   `scripts/ci/install-tools.sh smoke` exits 0 (5.3 s)
+ok   `kind/setup-kind.sh dev` exits 0 (40.1 s)
+ok   `argocd/bootstrap.sh dev` exits 0 (63.4 s)
+ok   `argocd/root.sh --revision main dev` exits 0 (319.9 s)
+ok   `DETECTION_DNS_WAIT=720 argocd/set-detection.sh webhook dev` exits 0 (102.3 s)
+-- 3. the baseline: every condition, after the last command
+ok   every condition of the baseline holds after the last command, within 600 s (nodes, workloads, gateway, routes, https, metrics, top)
+ok   kind, kubectl and kustomize are in the .tools/bin of the clone, installed by its command (missing: none)
+ok   main has no new commit: the bootstrap committed nothing
+ok   the kubeconfig seeded in the empty HOME is unchanged: no command wrote the default one
+ok   the workloads of the cluster are listed with their images
+ok   the Grafana admin password of the cluster is in no file of the evidence or of the run's directory
+result: needs-action; time to the baseline: 460.1 s
+-- 4. everything the run created is removed (the cluster unless --keep); the user's kubeconfig is unchanged
+note: --keep: the cluster stays for the screenshots; remove it with run.py --phase abort
+ok   no webhook of the repository points at a quick tunnel any more
+ok   the user's own kubeconfig file is byte-identical (the cluster used its own kubeconfig file)
+== run: 25 checks, 0 failed

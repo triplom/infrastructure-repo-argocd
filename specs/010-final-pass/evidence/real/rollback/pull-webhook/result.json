@@ -1,0 +1,17 @@
+{
+  "class": "converged",
+  "files_touched": 1,
+  "lines_changed": 2,
+  "manual_actions": [],
+  "notes": [
+    "steps to roll back: 1 (the revert of the change)"
+  ],
+  "reached": true,
+  "reported": "success",
+  "run_id": "xp-20261225T015055Z",
+  "scenario": "rollback",
+  "schema": "gitops-result/1",
+  "service_kept": true,
+  "treatment": "pull-webhook",
+  "unchanged": false
+}

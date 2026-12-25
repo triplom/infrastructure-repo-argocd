@@ -1,0 +1,9 @@
+what,value
+base_commit,5bb2e11734a6c6a68e4be4dc3c3c0c3f2f6b2165
+base_tag_app1,sha-9d2ac38
+base_tree_app1,9d2ac38e7c854c70e40391f8d4cf92043da38d3f
+variant,poll
+outage_seconds,60
+outage_recovery_seconds,300
+delivery_moment,2026-12-25T06:46:14.132Z
+tag_commit,8e63333cae42dfd1be9ef75bd0b839e2aa164768

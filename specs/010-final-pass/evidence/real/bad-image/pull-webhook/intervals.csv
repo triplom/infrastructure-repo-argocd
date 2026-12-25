@@ -1,0 +1,11 @@
+interval,seconds,plus_minus_seconds
+change_pushed->build_started,9.139,0.914
+build_started->image_pushed,20.0,1.0
+image_pushed->manifest_committed,144.0,1.0
+manifest_committed->change_detected,3.759,1.4135
+change_detected->apply_started,-0.719,1.0
+apply_started->apply_finished,1.0,1.0
+apply_finished->fault_reported,601.092,1.0
+change_detected->fault_reported,601.373,1.0
+apply_started->fault_reported,602.092,1.0
+change_pushed->fault_reported,778.27,0.5005
