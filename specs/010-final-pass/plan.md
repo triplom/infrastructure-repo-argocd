@@ -21,6 +21,9 @@ The runner itself does not change.
 - **g2 A driver, not a change of the runner.** `final_pass.py --evidence DIR` with `--list` (the cells and their state), `--retry CELL --reason "network: ..."`, `--accept CELL --reason "result: ..."`
   (keeps a failed check that is how the treatment behaved; added while implementing, because without it the only way on would be to run the cell again) and `--keep-last` (leaves the cluster of the last
   cell for the ArgoCD screenshot). The driver passes `--push-repo` to every cell, so that every manifest names both commits.
+- **A change of code during the pass (added at cell 22, approved by the owner).** `events.py validate` refused a real `api-outage`/pull-polling run: the pause began 0.8 s after the sync began, so the pod was
+  Ready before ArgoCD could record the end of the operation. The two events are not ordered for `api-outage` (a relaxation of one scenario: the cells before it pass under either rule and are checked again
+  with the new one). `--new-code` records the change; the idle wait rises from 30 to 60 minutes, because the CD checks of the push repository take about 30.
 - **The pass runs from `main`.** The driver is merged first; the results and the change of the generator come in a second pull request.
 - **g3 The same code, not the same commit of `main`.** Cells that change `main` revert it, so its history grows. Before each cell the driver compares the files of `main` on GitHub with those of the recorded
   commit; a difference stops the pass.

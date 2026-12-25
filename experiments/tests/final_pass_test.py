@@ -107,7 +107,7 @@ class FakeWorld:
         if what != "no-result":
             with open(os.path.join(directory, "result.json"), "w") as f:
                 json.dump({"scenario": scenario, "treatment": treatment}, f)
-        commits = dict(self.commits, pull="c" * 40) if what == "other-code" else self.commits
+        commits = {"other-code": dict(self.commits, pull="c" * 40), "first-code": {"pull": "a" * 40, "push": "b" * 40}}.get(what, self.commits)
         env = {"git": {"commit": commits["pull"], "tracked_files_modified": what == "modified-tree"}, "git_other_repository": {"commit": commits["push"], "tracked_files_modified": False}}
         with open(os.path.join(directory, "env-manifest.json"), "w") as f:
             json.dump(env, f)
@@ -317,6 +317,86 @@ class Pass(unittest.TestCase):
             self.assertEqual(rc, 2, (wrong, out))
             self.assertEqual(self.world.ran, [])
 
+    def test_a_workflow_that_takes_longer_than_half_an_hour_is_waited_for(self):
+        """The CD checks of the push repository take about 30 minutes on a commit of a run (the final pass stopped once on this)."""
+        self.world.busy_answers = [["CD checks"]] * 70
+        rc, out = self.call()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.world.ran, self.cells)
+
+    def change_code(self, pull="d" * 40, push="e" * 40):
+        self.world.commits = {"pull": pull, "push": push}
+        self.world.trees = {"pull": "tree-" + pull, "push": "tree-" + push}
+        self.world.main = dict(self.world.trees)
+
+    def record(self):
+        return json.loads(read(os.path.join(self.real, "pass.json")))
+
+    def stop_at_the_third_cell(self):
+        self.world.outcomes[self.cells[2]] = [(1, "good")]
+        self.call()
+
+    def test_a_change_of_code_is_recorded_with_its_cause_and_the_pass_goes_on_from_it(self):
+        self.stop_at_the_third_cell()
+        first = self.record()["repositories"]
+        self.change_code()
+        rc, out = self.call("--retry", self.cells[2], "--reason", "instrument: the validator")
+        self.assertEqual(rc, 2, out)  # not before the change is recorded
+        rc, out = self.call("--new-code", "--reason", "instrument: the validator was wrong")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.world.ran, self.cells[:3])  # it records, it runs nothing
+        rc, out = self.call("--retry", self.cells[2], "--reason", "instrument: the validator")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.world.ran, self.cells[:3] + self.cells[2:])
+        self.assertEqual(self.record()["repositories"], first)  # what the pass began with stays
+        (change,) = self.record()["changes"]
+        self.assertEqual(change["reason"], "instrument: the validator was wrong")
+        self.assertRegex(change["utc"], r"^2026-12-25T")
+        self.assertEqual({n: change["repositories"][n]["commit"] for n in ("pull", "push")}, self.world.commits)
+        self.assertEqual({n: change["repositories"][n]["tree"] for n in ("pull", "push")}, self.world.trees)
+
+    def test_a_second_change_of_code_is_added_to_the_first(self):
+        self.stop_at_the_third_cell()
+        self.change_code()
+        self.call("--new-code", "--reason", "instrument: one")
+        self.change_code("f" * 40, "0" * 40)
+        rc, out = self.call("--new-code", "--reason", "instrument: two")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([c["reason"] for c in self.record()["changes"]], ["instrument: one", "instrument: two"])
+        rc, out = self.call("--retry", self.cells[2], "--reason", "instrument: two")
+        self.assertEqual(rc, 0, out)
+
+    def test_a_run_of_the_code_before_the_change_is_not_done_after_it(self):
+        self.stop_at_the_third_cell()
+        self.change_code()
+        self.call("--new-code", "--reason", "instrument: one")
+        self.world.outcomes[self.cells[2]] = [(0, "first-code")]
+        rc, out = self.call("--retry", self.cells[2], "--reason", "instrument: one")
+        self.assertEqual(rc, 1, out)
+
+    def test_only_a_fault_of_the_instrument_is_a_cause_to_change_the_code(self):
+        self.stop_at_the_third_cell()
+        self.change_code()
+        for reason in ((), ("--reason", "network: x"), ("--reason", "result: x"), ("--reason", "instrument:")):
+            rc, out = self.call("--new-code", *reason)
+            self.assertEqual(rc, 2, (reason, out))
+        self.assertNotIn("changes", self.record())
+
+    def test_a_change_of_code_is_recorded_only_when_there_is_one_and_both_main_hold_it(self):
+        self.stop_at_the_third_cell()
+        rc, out = self.call("--new-code", "--reason", "instrument: x")
+        self.assertEqual(rc, 2, out)  # nothing changed
+        self.change_code()
+        self.world.main["push"] = "other"
+        rc, out = self.call("--new-code", "--reason", "instrument: x")
+        self.assertEqual(rc, 2, out)
+        self.assertNotIn("changes", self.record())
+
+    def test_a_change_of_code_needs_a_pass_that_has_begun(self):
+        rc, out = self.call("--new-code", "--reason", "instrument: x")
+        self.assertEqual(rc, 2, out)
+        self.assertFalse(os.path.exists(os.path.join(self.real, "pass.json")))
+
     def test_push_needs_its_runner_and_pull_does_not(self):
         self.world.runner = False
         rc, out = self.call()
@@ -447,7 +527,7 @@ def mutations():
         ("any reason is a cause", 'return cause.strip() in causes and text.strip() != ""', "return True"),
         ("a reason without text is a cause", 'and text.strip() != ""', ""),
         ("a run without result is done", 'os.path.isfile(os.path.join(directory, "result.json"))', "True"),
-        ("a run of other code is done", 'tree["commit"] == record["repositories"][name]["commit"]', "True"),
+        ("a run of other code is done", 'tree["commit"] == repositories[name]["commit"]', "True"),
         ("a run of a modified tree is done", 'tree["tracked_files_modified"] is False', "True"),
         ("a refusal counts as an attempt", "if rc == 2:", "if rc == -1:"),
         ("the pass begins on another main", 'if world.main_tree(name) != repo["tree"]:', "if False:"),
@@ -458,11 +538,17 @@ def mutations():
         ("running workflows are not waited for", "lambda: not any(world.busy(name) for name in SLUGS)", "lambda: True"),
         ("a busy host is not waited for", "lambda: quiet(world.host())", "lambda: True"),
         ("every cluster is kept", "keep = args.keep_last and cell == order[-1]", "keep = True"),
-        ("an attempt without result is accepted", "if not complete(source, record):", "if False:"),
+        ("an attempt without result is accepted", "if not complete(source, current(record)):", "if False:"),
         ("queued runs are not busy", 'if status != "completed":', 'if status == "in_progress":'),
         ("an offline runner counts", 'int(count) >= 1', "True"),
         ("every cluster of the host counts", "if c in CLUSTERS", "if c"),
         ("a command that fails is taken for an empty answer", "if r.returncode != 0:", "if False:"),
+        ("a change of code needs no cause", 'not reason_is(args.reason, ("instrument",))', "False"),
+        ("a change of code is recorded when nothing changed", 'if all(repositories[name]["commit"] == current(record)[name]["commit"] for name in repositories):', "if False:"),
+        ("a change of code is recorded from what main does not hold", "check_code(world, repositories)  # the new code is what both main hold", "pass"),
+        ("the pass goes on with the code it began with", 'return record["changes"][-1]["repositories"] if record.get("changes") else record["repositories"]', 'return record["repositories"]'),
+        ("a later change of code replaces the earlier in the record", 'record.setdefault("changes", []).append(', 'record.update(changes=[]) or record["changes"].append('),
+        ("a workflow of half an hour stops the pass", "IDLE_WAIT_S, QUIET_WAIT_S, POLL_S = 3600, 1200, 30", "IDLE_WAIT_S, QUIET_WAIT_S, POLL_S = 1800, 1200, 30"),
         ("the runner is called without the push checkout", '"--push-repo", self.repos["push"]', '"--push-repo", ""'),
     ]
 

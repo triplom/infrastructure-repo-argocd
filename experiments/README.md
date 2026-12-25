@@ -72,7 +72,8 @@ experiments/final_pass.py --evidence DIR --push-repo DIR [--keep-last]
 experiments/final_pass.py --evidence DIR --list
 experiments/final_pass.py --evidence DIR --push-repo DIR --retry SCENARIO/TREATMENT --reason "host|network|github|instrument: what happened"
 experiments/final_pass.py --evidence DIR --push-repo DIR --accept SCENARIO/TREATMENT --reason "result: what the treatment did"
+experiments/final_pass.py --evidence DIR --push-repo DIR --new-code --reason "instrument: what was wrong"
 ```
 
-Every run has side effects on GitHub and needs the owner's go-ahead. `pass.csv` has one row per attempt; the data of a failed attempt goes to `DIR/../failed/`.
+Every run has side effects on GitHub and needs the owner's go-ahead. `--new-code` records in `pass.json` that both checkouts and both `main` moved on because a fault of the instrument was fixed; the cells that have a result keep it, so the pull request of the fix must say why it cannot change them. `pass.csv` has one row per attempt; the data of a failed attempt goes to `DIR/../failed/`.
 
