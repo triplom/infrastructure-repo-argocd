@@ -6116,6 +6116,16 @@ DEFECTS = [
     ('two results of a cell are one', 'matrix_tables.py', 'if len(results) > 1:', 'if len(results) > 2:'),
     ('a result of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(found) - set(wanted))]', 'for s, t in []]'),
     ('a judgement of a cell that is not run is ignored', 'matrix_tables.py', 'for s, t in sorted(set(judged) - set(wanted))]', 'for s, t in []]'),
+    ('the results of the sub-specs count again', 'matrix_tables.py', 'RESULTS = "specs/010-final-pass/evidence/real/*/*/result.json"', 'RESULTS = "specs/0*/evidence/real/**/result.json"'),
+    ('a result of any code is accepted', 'matrix_tables.py', 'if not at_code_of_the_pass(env, versions):', 'if False:'),
+    ('the code of the push repository is not compared with the pass', 'matrix_tables.py', 'other.get("commit") == v["push"]["commit"]', 'True'),
+    ('a change of code of the pass is not known', 'matrix_tables.py', '[record["repositories"]] + [c["repositories"] for c in record.get("changes", [])]', '[record["repositories"]]'),
+    ('the matrix does not tell the changes of code', 'matrix_tables.py', 'for c in record.get("changes", [])])', 'for c in []])'),
+    ('a result that the pass does not record is accepted', 'matrix_tables.py', 'if not rows or rows[-1]["outcome"] not in ("done", "accepted"):', 'if False:'),
+    ('any attempt that was done is enough', 'matrix_tables.py', 'rows[-1]["outcome"] not in ("done", "accepted")', 'not any(r["outcome"] in ("done", "accepted") for r in rows)'),
+    ('a repeated cell is not named', 'matrix_tables.py', 'if len(attempts.get((s, t), [])) > 1 or', 'if False or'),
+    ('a kept failed check is not named', 'matrix_tables.py', 'or attempts[(s, t)][-1]["outcome"] == "accepted"', 'or False'),
+    ('a pass without its record is judged', 'matrix_tables.py', 'problems.append(f"{PASS_JSON} is missing: the code of the results cannot be checked")', 'pass'),
     ('a result of a modified tree is accepted', 'matrix_tables.py', 'tree.get("tracked_files_modified") is not False', 'tree.get("tracked_files_modified") is True'),
     ('the tree of the other repository is not looked at', 'matrix_tables.py', ' + ([env["git_other_repository"]] if env.get("git_other_repository") else [])', ''),
     ('a cell without a judgement is accepted', 'matrix_tables.py', 'problems.append(f"{s} {t}: no judgement")', 'pass'),
@@ -7664,6 +7674,7 @@ MATRIX_DATA = {"schema": 1, "parameters": {}, "scenarios": [
     {"ids": ["beta-1", "beta-2"], "sub_spec": "013y", "stimulus": "s", "push": "bp", "pull": "bq", "recorded": "r", "not_run": ["pull-polling", "pull-webhook"], "not_run_reason": "why"},
 ]}
 MATRIX_CELLS = [("alpha", "push"), ("alpha", "pull-polling"), ("beta-1", "push"), ("beta-2", "push")]
+PASS = os.path.join("specs", "010-final-pass", "evidence", "real")
 
 
 class MatrixResults(unittest.TestCase):
@@ -7676,20 +7687,34 @@ class MatrixResults(unittest.TestCase):
         self.expected = {"alpha": {"push": "push text of before", "pull": "pull text of before"}, "beta-1": {"push": "bp", "pull": "bq"}, "beta-2": {"push": "bp", "pull": "bq"}}
         self.judgements = [{"scenario": s, "treatment": t, "judgement": "agrees", "reason": f"as written for {s} in {t}"} for s, t in MATRIX_CELLS]
         self.dirs = {cell: self.result(*cell) for cell in MATRIX_CELLS}
+        self.code = [("a" * 40, "b" * 40)]  # the code of the pass: what it began with, then each change
+        self.attempts = [(scenario, treatment, 1, "done", "") for scenario, treatment in MATRIX_CELLS]
         self.files()
 
+    def pass_files(self):
+        def repositories(pull, push):
+            return {"pull": {"commit": pull}, "push": {"commit": push}}
+
+        record = {"repositories": repositories(*self.code[0])}
+        if len(self.code) > 1:
+            record["changes"] = [{"utc": "2026-12-25T11:04:46Z", "reason": f"instrument: change {n}", "repositories": repositories(*code)} for n, code in enumerate(self.code[1:], 1)]
+        write(os.path.join(self.tmp, PASS, "pass.json"), json.dumps(record))
+        rows = ["cell,attempt,start_utc,end_utc,exit_code,outcome,reason"] + [f"{s}/{t},{n},start,end,0,{outcome},{reason}" for s, t, n, outcome, reason in self.attempts]
+        write(os.path.join(self.tmp, PASS, "pass.csv"), "\n".join(rows) + "\n")
+
     def files(self):
+        self.pass_files()
         write(os.path.join(self.tmp, "validation", "expected.json"), json.dumps({"source": {"commit": "c" * 40, "file": "docs/validation-matrix.md"}, "expected": self.expected}))
         write(os.path.join(self.tmp, "validation", "findings.json"), json.dumps({"schema": 1, "judgements": self.judgements}))
 
-    def result(self, scenario, treatment, where="013x-one", commit="a" * 40, dirty=False, other_dirty=False, **fields):
-        d = os.path.join(self.tmp, "specs", where, "evidence", "real", scenario, treatment)
+    def result(self, scenario, treatment, where="010-final-pass", folder=None, commit="a" * 40, other="b" * 40, dirty=False, other_dirty=False, **fields):
+        d = os.path.join(self.tmp, "specs", where, "evidence", "real", folder or scenario, treatment)
         record = {"schema": 1, "scenario": scenario, "treatment": treatment, "class": "converged", "reported": "success", "reached": True, "unchanged": False, "service_kept": True, "manual_actions": []}
         record.update(fields)
         write(os.path.join(d, "result.json"), json.dumps(record))
         env = {"git": {"commit": commit, "tracked_files_modified": dirty}}
-        if treatment == "push":
-            env["git_other_repository"] = {"commit": "b" * 40, "tracked_files_modified": other_dirty}
+        if other:
+            env["git_other_repository"] = {"commit": other, "tracked_files_modified": other_dirty}
         write(os.path.join(d, "env-manifest.json"), json.dumps(env))
         return d
 
@@ -7719,16 +7744,15 @@ class MatrixResults(unittest.TestCase):
         observed = self.md().split("## Observed", 1)[1].split("## ", 1)[0]
         cells = [c.strip() for c in next(line for line in observed.splitlines() if "`alpha` | push |" in line).strip("|").split(" | ")]
         self.assertEqual(cells, ["`alpha`", "push", "needs-action", "failure", "no", "yes", "-", "no", "1: dispatch x",
-                                 "[013x-one/evidence/real/alpha/push](../specs/013x-one/evidence/real/alpha/push)", "`aaaaaaa`", "`bbbbbbb`"])
-        self.assertEqual(self.row("`alpha` | pull-polling |", "013x-one")[-1], "-")
+                                 "[010-final-pass/evidence/real/alpha/push](../specs/010-final-pass/evidence/real/alpha/push)", "`aaaaaaa`", "`bbbbbbb`"])
 
     def test_a_success_reported_for_a_state_that_was_not_reached_is_flagged(self):
         self.result("alpha", "push", reached=False)
-        self.assertEqual(self.row("`alpha` | push |", "013x-one")[7], "yes")
+        self.assertEqual(self.row("`alpha` | push |", "010-final-pass")[7], "yes")
 
     def test_many_manual_actions_are_counted_and_not_listed(self):
         self.result("alpha", "push", manual_actions=[{"action": f"command {i}", "ts": "t"} for i in range(4)])
-        self.assertEqual(self.row("`alpha` | push |", "013x-one")[8], "4")
+        self.assertEqual(self.row("`alpha` | push |", "010-final-pass")[8], "4")
 
     def test_the_expectation_shown_is_the_one_written_before_the_runs(self):
         text = self.md()
@@ -7748,11 +7772,57 @@ class MatrixResults(unittest.TestCase):
         self.assertIn("beta-2 push: no result", self.refused())
 
     def test_a_cell_with_two_results_names_both(self):
-        self.result("alpha", "push", where="013z-two")
+        self.result("alpha", "push", folder="alpha-again")
         message = self.refused()
         self.assertIn("alpha push: 2 results", message)
-        self.assertIn("013x-one", message)
-        self.assertIn("013z-two", message)
+        self.assertIn("real/alpha/push", message)
+        self.assertIn("real/alpha-again/push", message)
+
+    def test_a_result_of_a_sub_spec_does_not_count(self):
+        self.result("alpha", "push", where="013z-two", **{"class": "degraded"})
+        self.assertNotIn("degraded", self.md())
+        shutil.rmtree(self.dirs[("alpha", "push")])
+        self.assertIn("alpha push: no result", self.refused())
+
+    def test_a_result_of_code_that_the_pass_does_not_name_is_refused(self):
+        self.code = [("a" * 40, "b" * 40), ("c" * 40, "d" * 40)]
+        self.files()
+        for kwargs in ({"commit": "e" * 40}, {"other": "e" * 40}, {"other": None}, {"other": "d" * 40}, {"commit": "c" * 40}):  # the last two mix the two codes
+            with self.subTest(str(kwargs)):
+                self.result("alpha", "push", **kwargs)
+                self.assertIn("alpha push: not run at commits that pass.json names", self.refused())
+                shutil.rmtree(self.dirs[("alpha", "push")])
+
+    def test_a_result_of_a_later_code_of_the_pass_counts_and_the_change_is_told(self):
+        self.assertNotIn("instrument", self.md())
+        self.code = [("a" * 40, "b" * 40), ("c" * 40, "d" * 40)]
+        self.files()
+        self.result("alpha", "push", commit="c" * 40, other="d" * 40)
+        told = self.md().split("## The pass", 1)[1].split("## ", 1)[0]
+        for words in ("`aaaaaaa`", "`bbbbbbb`", "`ccccccc`", "`ddddddd`", "2026-12-25T11:04:46Z", "instrument: change 1"):
+            self.assertIn(words, told)
+
+    def test_a_result_that_the_pass_does_not_record_as_done_is_refused(self):
+        for attempts in ([], [("alpha", "push", 1, "failed", "")], [("alpha", "push", 1, "done", ""), ("alpha", "push", 2, "running", "")]):
+            with self.subTest(str(attempts)):
+                self.attempts = attempts + [(s, t, 1, "done", "") for s, t in MATRIX_CELLS[1:]]
+                self.files()
+                self.assertIn("alpha push: pass.csv does not record this result", self.refused())
+
+    def test_a_kept_failed_check_and_a_repeated_cell_are_named_with_their_reason(self):
+        self.assertIn("Every cell was run once", self.md())
+        self.attempts = [("alpha", "push", 1, "failed", ""), ("alpha", "push", 2, "done", "network: the name never resolved"), ("alpha", "pull-polling", 1, "accepted", "result: not corrected")]
+        self.attempts += [(s, t, 1, "done", "") for s, t in MATRIX_CELLS[2:]]
+        self.files()
+        told = self.md().split("## The pass", 1)[1].split("## ", 1)[0]
+        self.assertIn("| `alpha` | push | 2 | network: the name never resolved |", told)
+        self.assertIn("| `alpha` | pull-polling | 1 | result: not corrected |", told)
+        self.assertNotIn("beta", told)
+        self.assertNotIn("Every cell was run once", told)
+
+    def test_results_without_the_record_of_the_pass_are_refused(self):
+        os.remove(os.path.join(self.tmp, PASS, "pass.json"))
+        self.assertIn("pass.json", self.refused())
 
     def test_a_result_of_a_cell_that_the_matrix_does_not_run_is_refused(self):
         self.result("alpha", "pull-webhook")
