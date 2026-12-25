@@ -6,9 +6,10 @@ named cause, and every attempt has its row in pass.csv.
   experiments/final_pass.py --evidence DIR --list                                             where each cell stands
   experiments/final_pass.py --evidence DIR --push-repo DIR --retry CELL --reason "network: ..."
   experiments/final_pass.py --evidence DIR --push-repo DIR --accept CELL --reason "result: ..."
+  experiments/final_pass.py --evidence DIR --push-repo DIR --new-code --reason "instrument: ..."
 
 CELL is scenario/treatment. A retry needs a cause: host, network, github or instrument. --accept keeps a failed check that is how the treatment behaved. The data of a failed attempt goes to
-DIR/../failed/. Exit codes: 0 done | 1 a cell failed or is unanswered | 2 usage, or a cell that could not start (nothing was run for it). Every real run has side effects on GitHub and needs the
+DIR/../failed/. --new-code records that both checkouts and both `main` moved on because a fault of the instrument was fixed: the cells that have a result keep it. Exit codes: 0 done | 1 a cell failed or is unanswered | 2 usage, or a cell that could not start (nothing was run for it). Every real run has side effects on GitHub and needs the
 owner's go-ahead.
 """
 import argparse
@@ -30,7 +31,7 @@ SLUGS = {"pull": "triplom/infrastructure-repo-argocd", "push": "triplom/infrastr
 CLUSTERS = ("dev-cluster", "qa-cluster", "prod-cluster")
 CAUSES = ("host", "network", "github", "instrument")
 FIELDS = ("cell", "attempt", "start_utc", "end_utc", "exit_code", "outcome", "reason")
-IDLE_WAIT_S, QUIET_WAIT_S, POLL_S = 1800, 1200, 30
+IDLE_WAIT_S, QUIET_WAIT_S, POLL_S = 3600, 1200, 30
 
 
 class Stop(Exception):
@@ -182,16 +183,45 @@ def check_code(world, repositories):
             raise Stop(f"main of {repo['slug']} does not hold the same files as the checkout at {repo['commit'][:7]}")
 
 
-def begin(evidence, world):
-    repositories = {name: {"slug": slug, "commit": world.commit(name), "tree": world.tree(name)} for name, slug in SLUGS.items()}
-    check_code(world, repositories)
-    record = {"started_utc": world.now(), "repositories": repositories}
-    os.makedirs(evidence, exist_ok=True)
+def snapshot(world):
+    return {name: {"slug": slug, "commit": world.commit(name), "tree": world.tree(name)} for name, slug in SLUGS.items()}
+
+
+def current(record):
+    """The code the pass runs now: what it began with, or what the last recorded change brought."""
+    return record["changes"][-1]["repositories"] if record.get("changes") else record["repositories"]
+
+
+def write_record(evidence, record):
     with open(os.path.join(evidence, "pass.json"), "w") as f:
         json.dump(record, f, indent=2)
         f.write("\n")
+
+
+def begin(evidence, world):
+    repositories = snapshot(world)
+    check_code(world, repositories)
+    record = {"started_utc": world.now(), "repositories": repositories}
+    os.makedirs(evidence, exist_ok=True)
+    write_record(evidence, record)
     write_rows(evidence, [])
     return record
+
+
+def new_code(args, evidence, world):
+    record = read_record(evidence)
+    if record is None or not reason_is(args.reason, ("instrument",)):
+        print('--new-code needs a pass that has begun and --reason "instrument: what was wrong"')
+        return 2
+    repositories = snapshot(world)
+    if all(repositories[name]["commit"] == current(record)[name]["commit"] for name in repositories):
+        print("nothing to record: the checkouts are at the commits the pass already runs")
+        return 2
+    check_code(world, repositories)  # the new code is what both main hold
+    record.setdefault("changes", []).append({"utc": world.now(), "reason": args.reason, "repositories": repositories})
+    write_record(evidence, record)
+    print("recorded: the next cells run " + ", ".join(f"{name} at {repo['commit'][:7]}" for name, repo in repositories.items()))
+    return 0
 
 
 def wait_for(world, limit, ok, what):
@@ -207,7 +237,7 @@ def quiet(numbers):
 
 
 def ready(world, record, treatment):
-    check_code(world, record["repositories"])
+    check_code(world, current(record))
     if world.clusters():
         raise Stop(f"a cluster of the experiment exists: {', '.join(world.clusters())}")
     if treatment == "push" and not world.runner_online():
@@ -216,14 +246,14 @@ def ready(world, record, treatment):
     wait_for(world, QUIET_WAIT_S, lambda: quiet(world.host()), "the host is not quiet")
 
 
-def complete(directory, record):
-    """A result and the manifest of this pass's code."""
+def complete(directory, repositories):
+    """A result and the manifest of the code the pass runs."""
     if not (os.path.isfile(os.path.join(directory, "result.json")) and os.path.isfile(os.path.join(directory, "env-manifest.json"))):
         return False
     with open(os.path.join(directory, "env-manifest.json")) as f:
         env = json.load(f)
     for name, tree in (("pull", env.get("git")), ("push", env.get("git_other_repository"))):
-        same = tree is not None and tree["commit"] == record["repositories"][name]["commit"]
+        same = tree is not None and tree["commit"] == repositories[name]["commit"]
         untouched = tree is not None and tree["tracked_files_modified"] is False
         if not (same and untouched):
             return False
@@ -237,7 +267,7 @@ def accept(args, evidence, rows, world):
         return 2
     source = set_aside_path(evidence, cell, sum(r["cell"] == cell for r in rows))
     record = read_record(evidence)
-    if not complete(source, record):
+    if not complete(source, current(record)):
         print(f"{cell}: there is no result.json of this pass's code in {os.path.basename(source)}: the run did not get far enough to record one")
         return 2
     target = directory_of(evidence, cell)
@@ -288,7 +318,7 @@ def run_pass(args, evidence, rows, order, world):
             shutil.rmtree(directory, ignore_errors=True)
             print(f"NOT STARTED: the runner refused {cell} (see above)")
             return 2
-        ok = rc == 0 and complete(directory, record)
+        ok = rc == 0 and complete(directory, current(record))
         row.update(end_utc=world.now(), exit_code=str(rc), outcome="done" if ok else "failed")
         write_rows(evidence, rows)
         if not ok:
@@ -310,6 +340,7 @@ def main(argv, world=None):
     p.add_argument("--list", action="store_true")
     p.add_argument("--retry", default="")
     p.add_argument("--accept", default="")
+    p.add_argument("--new-code", action="store_true")
     p.add_argument("--reason", default="")
     p.add_argument("--keep-last", action="store_true")
     args = p.parse_args(argv)
@@ -325,6 +356,8 @@ def main(argv, world=None):
             return 2
         world = World({"pull": REPO, "push": os.path.abspath(args.push_repo)})
     try:
+        if args.new_code:
+            return new_code(args, evidence, world)
         if args.accept:
             return accept(args, evidence, rows, world)
         return run_pass(args, evidence, rows, order, world)

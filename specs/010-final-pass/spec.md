@@ -17,12 +17,13 @@ change-detection samples of spec 006.
   cluster exists; the host is quiet (5500 MiB available, load below 4); for push, the self-hosted runner is online.
 - **FR-003** A cell that fails stops the pass. It is run again only with a written reason that names one of `host`, `network`, `github` or `instrument`. Every attempt has its row in `pass.csv`.
   A failed check that is how the treatment behaved is a result, not a fault: the attempt is kept as the cell's result, with a reason that starts with `result`.
+  A fault of the instrument may be fixed during the pass: the change is recorded in `pass.json` with its cause, and the cells that have a result keep it only if the change cannot alter what they measured.
 - **FR-004** A pass that is interrupted goes on where it stopped; a completed cell is never run again.
 - **FR-005** `validation/matrix.md` is generated from the results of this pass only; a result of another spec no longer counts.
 - **FR-006** Each cell's raw data, manifest, tables and terminal screenshots are committed as the runner writes them.
 
 ## Success criteria
-- **SC-001** 35 cells with a result, each with `tracked_files_modified: false` and the same two commits.
+- **SC-001** 35 cells with a result, each with `tracked_files_modified: false` and the commits that `pass.json` names for the time it ran.
 - **SC-002** `validation/matrix.md` generated, with a judgement and reason for every cell.
 - **SC-003** Both repositories hold the same files on `main` after the pass as before it, apart from the history of the changes and their reverts.
 - **SC-004** No KIND cluster, webhook, published kubeconfig or changed repository setting is left; `~/.kube/config` is unchanged.
