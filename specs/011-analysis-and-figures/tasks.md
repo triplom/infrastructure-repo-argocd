@@ -1,6 +1,6 @@
 # Tasks: analysis and figures (011)
 
-- [ ] T001 The author approves the design (plan.md, g1-g4)
+- [x] T001 The author approves the design (plan.md, g1-g4; approved 2026-12-25)
 - [ ] T002 Tests of the tables on fixtures (what each column takes; a missing cell or sample is refused), failing, with their deliberate defects
 - [ ] T003 `experiments/analysis.py`: the tables T1-T8, `--write` and `--check`
 - [ ] T004 Tests of the figures, failing; the figures F1-F5

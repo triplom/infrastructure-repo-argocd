@@ -27,7 +27,7 @@
 | E2 | `evidence/results/` (CSV, `tables.md`, figures), `env-manifest.json`, `SHA256SUMS`, `figure-map.md` | Ch. 6 | The tables and figures themselves |
 | E3 | Hosted CI of the pull request | Appendix B | The checks pass on a clean runner |
 
-## Design decisions (to be approved by the author)
+## Design decisions (approved by the author on 2026-12-25)
 These were written after the data was seen. Each follows the wording of the research design, or says why not.
 
 - **g1 Compare from the commit of the desired state.** Commit to Ready stays in the table. Reason: the build and tag stage, the same code everywhere, took about 140 to 175 s and varied by more than
