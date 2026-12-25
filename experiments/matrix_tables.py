@@ -259,12 +259,13 @@ def results_markdown(root=REPO):
              f" and the author's judgements (`{FINDINGS}`). Do not edit by hand.", "",
              "- One run per cell: neither the variance nor which treatment is faster follows from it.",
              "- Each cell ran at the commits in its row: a change made after a cell ran is not tested by it.",
-             "- The judgement and its reason are the author's; every other column is read from the files of the run.", ""]
+             "- The judgement and its reason are the author's; every other column is read from the files of the run.",
+             "- False success here goes by the last report of the mechanism. A first report of success that did not hold is counted in the analysis of spec 011.", ""]
     lines += pass_lines(g["record"], g["attempts"], wanted)
     lines += ["", "## Summary", ""]
     lines += markdown_table(["Scenario", *TREATMENTS], [[f"`{i}`", *[f"{found[(i, t)][0][1]['class']}, {judged[(i, t)][0]['judgement']}" if (i, t) in wanted else "not run" for t in TREATMENTS]] for i in ids])
     lines += ["", "## Observed", ""]
-    lines += markdown_table(["Scenario", "Treatment", "Class", "Reported", "Reached", "Objects unchanged", "Service kept", "False success", "Manual actions", "Evidence",
+    lines += markdown_table(["Scenario", "Treatment", "Class", "Reported", "Reached", "Objects unchanged", "Service kept", "False success (last report)", "Manual actions", "Evidence",
                              "Commit of this repository", "Commit of the push repository"], [observed_row(s, t, *found[(s, t)][0]) for s, t in wanted])
     lines += ["", "## Expected and observed", "",
               f"The expectations are the words of `{expected['source']['file']}` at `{expected['source']['commit'][:7]}`; later texts of that document say what was observed and are not used here."]
