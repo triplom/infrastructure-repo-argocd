@@ -13,4 +13,5 @@
 - [x] T008 Tests of the Markdown converter (what it takes, what it refuses), failing
 - [x] T009 Chapters from Markdown, tables and figures of spec 011, captions and cross-references
 - [x] T010 Citations by key, numbering by first appearance, carried Mendeley citations
-- [ ] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14
+- [x] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14
+- [x] T012 A tall table row may break across pages: LibreOffice dropped the rows after one from the PDF (found writing Chapter 6, #22)

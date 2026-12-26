@@ -35,6 +35,8 @@ LibreOffice lays pages out differently from Word: the PDF shows the content, not
 | `::table file.csv {#tab:id}`, optionally `Columns: A; B`, then `Table: caption` | a table from a generated file |
 | `<!-- note -->` | nothing |
 
+A table row stays on one page unless one of its cells has more than 120 characters: LibreOffice drops the rows after a tall row that may not break.
+
 Anything else is refused with its file and line, and so is a citation typed as `[12]`.
 
 `references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first

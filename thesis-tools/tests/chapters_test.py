@@ -228,6 +228,15 @@ class TablesAndFigures(Case):
         self.assertLessEqual(sum(widths), 9070)
         self.assertEqual(sizes, {"14"})
 
+    def test_a_tall_row_may_break_across_pages(self):
+        # LibreOffice drops the rows after a tall one from the PDF when it may not break and the header repeats
+        long = "a long reason " * 12
+        self.write("t.csv", "Name,Why\nshort,yes\nlong," + long + "\n", self.data)
+        table = self.chapter(self.build({"1": "# T\n\n::table t.csv {#tab:t}\nTable: T\n"}), "1")[0]
+        rows = table.findall(qn("w:tr"))
+        self.assertEqual([r.find(f"{qn('w:trPr')}/{qn('w:cantSplit')}") is not None for r in rows], [True, True, False])
+        self.assertIsNotNone(rows[0].find(f"{qn('w:trPr')}/{qn('w:tblHeader')}"))
+
     def test_figures_are_numbered_over_the_whole_document(self):
         self.write("figures/plot.png", M.png(40), self.data)
         self.write("own.png", M.png(50))
@@ -385,6 +394,8 @@ DEFECTS = (
     ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
     ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),
     ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
+    ("chapters", "a tall row may not break across pages", "kept = [] if max(len(x) for x in row) > TALL_CELL else", "kept = [] if False else"),
+    ("chapters", "every row may break across pages", "kept = [] if max(len(x) for x in row) > TALL_CELL else", "kept = [] if True else"),
     ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
     ("chapters", "a table is wider than the page", "return [TABLE_WIDTH * x // sum(least) for x in least]", "return least"),
     ("chapters", "columns are as in the file", "picked = [header.index(c) for c in columns]", "picked = list(range(len(columns)))"),
