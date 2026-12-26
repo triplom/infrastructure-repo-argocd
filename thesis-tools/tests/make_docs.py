@@ -1,0 +1,163 @@
+"""Made-up Word documents with the parts of the thesis the tools rely on: its chapter and caption styles, section breaks, images, links, bookmarks, fields and code."""
+import copy
+import io
+import struct
+import zlib
+
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches
+
+PARAGRAPH_STYLES = ("02CAPITULOSINICIAISEFINAIS", "05CAPTULO", "06TITULOCAPITULO", "07SECCAO", "FencedCodebash", "TOC1", "TableofFigures")
+
+
+def new():
+    doc = Document()
+    have = {s.style_id for s in doc.styles}
+    for name in PARAGRAPH_STYLES:
+        if name not in have:
+            doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
+    if "Hyperlink" not in have:
+        doc.styles.add_style("Hyperlink", WD_STYLE_TYPE.CHARACTER)
+    return doc
+
+
+def para(doc, text="", style=None, font=None):
+    p = doc.add_paragraph(style=style)
+    if text:
+        run = p.add_run(text)
+        if font:
+            run.font.name = font
+    return p
+
+
+def chapter(doc, number, title):
+    para(doc, f"CHAPTER {number}", "05CAPTULO")
+    para(doc, title, "06TITULOCAPITULO")
+
+
+def heading(doc, title):
+    para(doc, title, "06TITULOCAPITULO")
+
+
+def section_break(p, start=None):
+    sect = OxmlElement("w:sectPr")
+    if start is not None:
+        number = OxmlElement("w:pgNumType")
+        number.set(qn("w:start"), str(start))
+        sect.append(number)
+    p._p.get_or_add_pPr().append(sect)
+    return p
+
+
+def png(shade):
+    """A 1x1 PNG of one grey, so that two shades are two different images."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes([0, shade]))) + chunk(b"IEND", b"")
+
+
+def image(doc, shade):
+    p = doc.add_paragraph()
+    p.add_run().add_picture(io.BytesIO(png(shade)), width=Inches(1))
+    return p
+
+
+def _run(text):
+    r = OxmlElement("w:r")
+    t = OxmlElement("w:t")
+    t.text = text
+    t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    r.append(t)
+    return r
+
+
+def external_link(doc, p, url, text):
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), doc.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    h.append(_run(text))
+    p._p.append(h)
+
+
+def internal_link(p, anchor, text):
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("w:anchor"), anchor)
+    h.append(_run(text))
+    p._p.append(h)
+
+
+def bookmark(p, name, number):
+    start = OxmlElement("w:bookmarkStart")
+    start.set(qn("w:id"), str(number))
+    start.set(qn("w:name"), name)
+    end = OxmlElement("w:bookmarkEnd")
+    end.set(qn("w:id"), str(number))
+    p._p.insert(1 if p._p.pPr is not None else 0, start)
+    p._p.append(end)
+
+
+def field(p, instruction, cached):
+    def char(kind):
+        r = OxmlElement("w:r")
+        c = OxmlElement("w:fldChar")
+        c.set(qn("w:fldCharType"), kind)
+        r.append(c)
+        return r
+    instr = OxmlElement("w:r")
+    t = OxmlElement("w:instrText")
+    t.text = f" {instruction} "
+    instr.append(t)
+    for element in (char("begin"), instr, char("separate"), _run(cached), char("end")):
+        p._p.append(element)
+
+
+def caption(doc, kind, number, text, mark=None, mark_id=900):
+    p = para(doc, f"{kind} ", "Caption")
+    field(p, f"SEQ {kind} \\* ARABIC", str(number))
+    p.add_run(f" - {text}")
+    if mark:
+        bookmark(p, mark, mark_id)
+    return p
+
+
+def numbered(doc, text, num_id):
+    p = para(doc, text)
+    num = p._p.get_or_add_pPr().get_or_add_numPr()
+    num.get_or_add_ilvl().val = 0
+    num.get_or_add_numId().val = num_id
+    return p
+
+
+def contents(doc, entries):
+    """A table of contents as Word makes it: a content control whose entries link to bookmarks."""
+    sdt = OxmlElement("w:sdt")
+    properties = OxmlElement("w:sdtPr")
+    part = OxmlElement("w:docPartObj")
+    gallery = OxmlElement("w:docPartGallery")
+    gallery.set(qn("w:val"), "Table of Contents")
+    part.append(gallery)
+    properties.append(part)
+    sdt.append(properties)
+    content = OxmlElement("w:sdtContent")
+    for anchor, text in entries:
+        p = para(doc, "", "TOC1")
+        internal_link(p, anchor, text)
+        content.append(p._p)
+    sdt.append(content)
+    doc.element.body.insert(len(doc.element.body) - 1, sdt)
+
+
+def body_texts(doc):
+    return ["".join(t.text or "" for t in p.iter(qn("w:t"))) for p in doc.element.body.iter(qn("w:p"))]
+
+
+def save(doc, path):
+    doc.save(path)
+    return path
+
+
+def clone(element):
+    return copy.deepcopy(element)

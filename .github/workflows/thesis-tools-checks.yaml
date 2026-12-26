@@ -1,0 +1,50 @@
+name: Thesis tooling checks
+
+# Spec 012. Tests of the builder of thesis v14 and of the audit on made-up documents, and the proof that they fail when the code is defective (--self-test).
+# The thesis itself is not on the runner: a real build is made on the author's machine.
+on:
+  pull_request:
+    paths:
+      - 'thesis-tools/**'
+      - '.github/workflows/thesis-tools-checks.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'thesis-tools/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thesis-tools-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  thesis-tools-checks:
+    name: thesis-tools-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Libraries (pinned)
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/thesis"
+          "${RUNNER_TEMP}/thesis/bin/pip" install --quiet --disable-pip-version-check -r thesis-tools/requirements.txt
+          echo "${RUNNER_TEMP}/thesis/bin" >> "${GITHUB_PATH}"
+
+      - name: Tests of the builder and proof that they fail when the code is defective
+        run: |
+          python3 thesis-tools/tests/build_test.py
+          python3 thesis-tools/tests/build_test.py --self-test
+
+      - name: Tests of the audit and proof that they fail when the code is defective
+        run: |
+          python3 thesis-tools/tests/audit_test.py
+          python3 thesis-tools/tests/audit_test.py --self-test

@@ -15,6 +15,7 @@ The appendices from a release tag come with #24.
 ## How a build works
 1. Copy v13. Find each chapter by its heading paragraphs (`05CAPTULO`, `06TITULOCAPITULO`).
 2. Replace Chapters 2 and 3 and the reference list with the elements of the extract, moving its images and links with them. The section break after Chapter 3 stays.
+   Kept chapters are not edited: a citation in them that now means another source is an audit error (`C-STALE`, [extract-findings.md](extract-findings.md)).
 3. (012b) Replace every chapter that has a Markdown file, using the styles of v13.
 4. Save, render the PDF, write the text difference and a manifest (hashes and counts).
 
