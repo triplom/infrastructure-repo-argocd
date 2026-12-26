@@ -1,0 +1,430 @@
+FFEEEFEFEEEFEFFFFFFEEEEEEF
+======================================================================
+ERROR: test_a_render_that_gives_no_pdf_fails (__main__.Outputs.test_a_render_that_gives_no_pdf_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 330, in test_a_render_that_gives_no_pdf_fails
+    self.build(soffice=office)
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp7skvlxz2/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_an_edited_output_is_not_overwritten (__main__.Outputs.test_an_edited_output_is_not_overwritten)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 266, in test_an_edited_output_is_not_overwritten
+    self.build()
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp4mdtceoj/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_an_output_without_a_manifest_is_not_overwritten (__main__.Outputs.test_an_output_without_a_manifest_is_not_overwritten)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 280, in test_an_output_without_a_manifest_is_not_overwritten
+    self.build()
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpxk4x3_o9/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_manifest_has_hashes_and_counts_and_no_names (__main__.Outputs.test_the_manifest_has_hashes_and_counts_and_no_names)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 292, in test_the_manifest_has_hashes_and_counts_and_no_names
+    manifest, _ = self.build()
+                  ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp1uq4ylad/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_pdf_is_rendered (__main__.Outputs.test_the_pdf_is_rendered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 323, in test_the_pdf_is_rendered
+    manifest, _ = self.build(soffice=office)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpygjmc2t6/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_text_difference (__main__.Outputs.test_the_text_difference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 306, in test_the_text_difference
+    self.build()
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp0i3fvoz5/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_two_builds_give_the_same_file (__main__.Outputs.test_two_builds_give_the_same_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 254, in test_two_builds_give_the_same_file
+    self.build()
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpgujvkd9d/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_a_chapter_ending_in_a_table_keeps_its_break (__main__.Transplant.test_a_chapter_ending_in_a_table_keeps_its_break)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 181, in test_a_chapter_ending_in_a_table_keeps_its_break
+    _, out = self.build(source=source)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp_j156_7r/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_everything_else_is_the_base_unchanged (__main__.Transplant.test_everything_else_is_the_base_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 150, in test_everything_else_is_the_base_unchanged
+    _, out = self.build()
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmp_orj3gj2/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_images_come_with_their_bytes (__main__.Transplant.test_images_come_with_their_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 198, in test_images_come_with_their_bytes
+    _, out = self.build()
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpybvmbb59/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_links_come_with_their_address (__main__.Transplant.test_links_come_with_their_address)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 204, in test_links_come_with_their_address
+    _, out = self.build()
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpxih91i6q/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_base_is_not_written (__main__.Transplant.test_the_base_is_not_written)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 164, in test_the_base_is_not_written
+    self.assertNotEqual(sha(os.path.join(self.out, "thesis-v14.docx")), before[0])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 34, in sha
+    with open(path, "rb") as f:
+         ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp36mmdjyg/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_named_chapters_come_from_the_source (__main__.Transplant.test_the_named_chapters_come_from_the_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 140, in test_the_named_chapters_come_from_the_source
+    _, out = self.build()
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpgjmugk7r/out/thesis-v14.docx'
+
+======================================================================
+ERROR: test_the_section_break_stays_at_the_end_of_chapter_three (__main__.Transplant.test_the_section_break_stays_at_the_end_of_chapter_three)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 167, in test_the_section_break_stays_at_the_end_of_chapter_three
+    _, out = self.build()
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 102, in build
+    return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/api.py", line 27, in Document
+    document_part = cast("DocumentPart", Package.open(docx).main_document_part)
+                                         ^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/package.py", line 126, in open
+    pkg_reader = PackageReader.from_file(pkg_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/pkgreader.py", line 22, in from_file
+    phys_reader = PhysPkgReader(pkg_file)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/lib/python3.12/site-packages/docx/opc/phys_pkg.py", line 21, in __new__
+    raise PackageNotFoundError("Package not found at '%s'" % pkg_file)
+docx.opc.exceptions.PackageNotFoundError: Package not found at '/tmp/tmpg20waaev/out/thesis-v14.docx'
+
+======================================================================
+FAIL: test_a_chapter_twice_is_refused (__main__.Chapters.test_a_chapter_twice_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 134, in test_a_chapter_twice_is_refused
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_the_chapters_are_found (__main__.Chapters.test_the_chapters_are_found)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 125, in test_the_chapters_are_found
+    self.assertEqual(list(found), ["1", "2", "appendix-b", "references"])
+AssertionError: Lists differ: [] != ['1', '2', 'appendix-b', 'references']
+
+Second list contains 4 additional elements.
+First extra element 0:
+'1'
+
+- []
++ ['1', '2', 'appendix-b', 'references']
+
+======================================================================
+FAIL: test_the_command_line (__main__.Outputs.test_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 336, in test_the_command_line
+    self.assertEqual(B.main(args), 0)
+AssertionError: None != 0
+
+======================================================================
+FAIL: test_the_output_is_never_an_input (__main__.Outputs.test_the_output_is_never_an_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 288, in test_the_output_is_never_an_input
+    with self.assertRaises(B.Refused):
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_bookmark_that_exists_is_refused (__main__.Transplant.test_a_bookmark_that_exists_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 246, in test_a_bookmark_that_exists_is_refused
+    self.refused("_ref_1", base=base)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_chapter_that_is_missing_is_refused (__main__.Transplant.test_a_chapter_that_is_missing_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 249, in test_a_chapter_that_is_missing_is_refused
+    self.refused("chapter 5", take=("5",))
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_different_list_numbering_is_refused (__main__.Transplant.test_a_different_list_numbering_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 233, in test_a_different_list_numbering_is_refused
+    self.refused("numbering", source=source)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_missing_style_is_refused (__main__.Transplant.test_a_missing_style_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 223, in test_a_missing_style_is_refused
+    self.refused("OnlyHere", source=source)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_relationship_of_another_kind_is_refused (__main__.Transplant.test_a_relationship_of_another_kind_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 215, in test_a_relationship_of_another_kind_is_refused
+    self.refused("relationship", source=source)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_section_break_in_the_source_is_refused (__main__.Transplant.test_a_section_break_in_the_source_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 195, in test_a_section_break_in_the_source_is_refused
+    self.refused("section break", source=source)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_comments_and_notes_are_refused (__main__.Transplant.test_comments_and_notes_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 241, in test_comments_and_notes_are_refused
+    self.refused("comment or note", source=source)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_two_section_breaks_in_a_replaced_chapter_are_refused (__main__.Transplant.test_two_section_breaks_in_a_replaced_chapter_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 190, in test_two_section_breaks_in_a_replaced_chapter_are_refused
+    self.refused("section breaks", base=base)
+  File "<repo>/thesis-tools/tests/build_test.py", line 106, in refused
+    with self.assertRaises(B.Refused) as r:
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.995s
+
+FAILED (failures=12, errors=14)

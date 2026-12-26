@@ -1,0 +1,30 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'code is prose' is caught
+ok   self-test: 'a list of figures is text' is caught
+ok   self-test: 'a figure needs no reference' is caught
+ok   self-test: 'a reference field counts for nothing' is caught
+ok   self-test: 'a range names its ends only' is caught
+ok   self-test: 'a number nobody has passes' is caught
+ok   self-test: 'a link may point nowhere' is caught
+ok   self-test: 'any appendix exists' is caught
+ok   self-test: 'a citation needs no entry' is caught
+ok   self-test: 'an entry needs no citation' is caught
+ok   self-test: 'a range of citations is two' is caught
+ok   self-test: 'item zero is a citation' is caught
+ok   self-test: 'any order of numbers' is caught
+ok   self-test: 'a new sentence is stale too' is caught
+ok   self-test: 'every entry has changed' is caught
+ok   self-test: 'no placeholder is one' is caught
+ok   self-test: 'every chapter is checked for numbers' is caught
+ok   self-test: 'a thousands separator splits a number' is caught
+ok   self-test: 'any number is traced' is caught
+ok   self-test: 'size is American' is caught
+ok   self-test: 'a product name is American spelling' is caught
+ok   self-test: 'Portuguese is checked' is caught
+ok   self-test: 'a plural is another acronym' is caught
+ok   self-test: 'listed and never used passes' is caught
+ok   self-test: 'accepted findings still fail' is caught
+ok   self-test: 'an acceptance for nothing is silent' is caught
+ok   self-test: 'a reason may be empty' is caught
+ok   self-test: 'errors exit with success' is caught
+audit self-test: 28 defects, all caught

@@ -1,0 +1,38 @@
+{
+  "base": {
+    "sha256": "ff7714752b407627091f9c80867fbd88bbe4931bf7db402f337861af735bd35a"
+  },
+  "source": {
+    "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
+  },
+  "output": {
+    "sha256": "5b23def7f701fa90a16b709eee80959b8270ee9d8fe004c5a258e6b74386a1f9"
+  },
+  "chapters_taken": [
+    "2",
+    "3",
+    "references"
+  ],
+  "tool": {
+    "commit": "7597da770c33ca8d2de3b0c75f74f32f7b9c55a5",
+    "modified": false,
+    "python": "3.12.3",
+    "python-docx": "1.2.0",
+    "lxml": "6.0.2",
+    "office": "LibreOffice 24.2.7.2 420(Build:2)"
+  },
+  "counts": {
+    "base": {
+      "paragraphs": 5032,
+      "tables": 14,
+      "pictures": 61,
+      "mendeley_citations": 29
+    },
+    "output": {
+      "paragraphs": 6120,
+      "tables": 26,
+      "pictures": 63,
+      "mendeley_citations": 15
+    }
+  }
+}
