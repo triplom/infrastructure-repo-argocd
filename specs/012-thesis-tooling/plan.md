@@ -3,7 +3,7 @@
 **Branch**: `012-thesis-tooling` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
 ## Summary
-`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` (pinned); LibreOffice for the PDF. In two steps, each with its own pull request, as spec 013 was split:
+`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` 6.1.0 (pinned); LibreOffice for the PDF. In two steps, each with its own pull request, as spec 013 was split:
 
 | Step | Gives | Needed by |
 |---|---|---|

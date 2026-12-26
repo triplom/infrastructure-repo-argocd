@@ -4,6 +4,7 @@
 #   E2, E3 (with --base, on the author's machine): the manifest of a real build and the audit of its result, hashes and counts only. The built
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
+# Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
 #   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
 # With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011.
 set -euo pipefail
@@ -25,6 +26,9 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${OUT}" ] || { echo "${usage}" >&2; exit 2; }
 if [ -n "${BASE}" ] && { [ -z "${SOURCE}" ] || [ -z "${BUILD}" ]; }; then echo "${usage}" >&2; exit 2; fi
+if ! python3 -c 'import importlib.metadata as m, sys; sys.exit(any(m.version(n) != v for n, v in (l.strip().split("==") for l in open(sys.argv[1]) if l.strip())))' "${REPO}/thesis-tools/requirements.txt"; then
+  echo "REFUSING to write evidence: the installed libraries are not those of thesis-tools/requirements.txt (use a virtual environment)." >&2; exit 2
+fi
 if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
 mkdir -p "${OUT}/raw"
 OUT="$(cd "${OUT}" && pwd)"
