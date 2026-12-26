@@ -1,0 +1,36 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'the heading paragraphs are replaced too' is caught
+ok   self-test: 'the old title stays' is caught
+ok   self-test: 'lines are separate paragraphs' is caught
+ok   self-test: 'every heading is a section' is caught
+ok   self-test: 'bold is plain' is caught
+ok   self-test: 'inline code is prose' is caught
+ok   self-test: 'a numbered list goes on' is caught
+ok   self-test: 'second level is first' is caught
+ok   self-test: 'a comment is text' is caught
+ok   self-test: 'a table needs no caption' is caught
+ok   self-test: 'rows may be short' is caught
+ok   self-test: 'columns are as wide as their text' is caught
+ok   self-test: 'every table has the same letters' is caught
+ok   self-test: 'a table is wider than the page' is caught
+ok   self-test: 'columns are as in the file' is caught
+ok   self-test: 'a path may leave the directories' is caught
+ok   self-test: 'a typed citation passes' is caught
+ok   self-test: 'html passes' is caught
+ok   self-test: 'an open mark passes' is caught
+ok   self-test: 'a missing target passes' is caught
+ok   self-test: 'an identifier twice passes' is caught
+ok   self-test: 'a key twice passes' is caught
+ok   self-test: 'a carried control keeps its identifier' is caught
+ok   self-test: 'a control of a changed source is carried' is caught
+ok   self-test: 'kept figures keep their numbers' is caught
+ok   self-test: 'figures and tables share a count' is caught
+ok   self-test: 'sections count without their chapter' is caught
+ok   self-test: 'kept citations do not stop the numbering' is caught
+ok   self-test: 'what nobody cites is listed' is caught
+ok   self-test: 'links keep their old target' is caught
+ok   self-test: 'a range keeps its ends' is caught
+ok   self-test: 'the list is not sorted' is caught
+ok   self-test: 'a range with words is two numbers' is caught
+ok   self-test: 'the text is not recorded' is caught
+chapters self-test: 34 defects, all caught

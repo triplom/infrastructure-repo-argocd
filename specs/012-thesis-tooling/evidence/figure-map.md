@@ -1,15 +1,19 @@
-# Figure map of the thesis tooling (spec 012a)
+# Figure map of the thesis tooling (spec 012a and 012b)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
-| `raw/build-test.log`, `raw/build-selftest.log`, `raw/audit-test.log`, `raw/audit-selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, and each audit check finds its defect (on made-up documents) |
-| `raw/red-build-test.log`, `raw/red-audit-test.log` | none (record of the method) | The tests were written first and failed against empty stubs: all 26 builder tests, 17 of 25 audit tests; the 8 that passed expect "nothing to report" |
-| `build-manifest.json`, `raw/real-build.log` | Appendix E (which inputs made the document) | SHA-256 of v13, of the chapter extract and of the built v14, and what changed in counts |
+| `raw/build-test.log`, `raw/chapters-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, and each audit check finds its defect (made-up documents) |
+| `raw/red-*.log` | none (record of the method) | The tests failed before the code, or without it (see below) |
+| `build-manifest.json`, `raw/real-build.log` | Appendix E (which inputs made the document) | SHA-256 of v13, of the chapter extract, of the chapter files and tables read, and of the built v14; the commit of the private text repository |
 | `audit-counts-v14.tsv`, `audit-counts-v13.tsv`, `raw/audit-build.log`, `raw/audit-base.log` | none (state of the draft) | Findings by code in this v14 draft and in v13; the errors left are in chapters not yet rewritten |
 | `env-manifest.json`, `raw/libraries.log`, `raw/static-checks.log` | Appendix E | Host, versions and commit of the runs |
 
-Notes:
-- After the red runs, three test expectations were corrected while the code was written (a range of citations that left an entry uncited, a plural acronym, the
-  input-is-output case), and tests were added for drawing numbers, the PDF of an earlier build and product names. None of these was seen red on its own; the
-  self-test shows that each fails for its defect.
-- The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).
+How the tests were seen failing (tests written before the code in every case):
+- builder and audit (012a): run against empty stubs before the code; all 26 builder tests and 17 of 25 audit tests failed, the other 8 expect "nothing to report";
+- Markdown chapters (012b): `red-chapters-test.log` was taken **after** the code was written, against empty modules in its place: all 25 tests failed;
+- column widths: 2 tests failed before the code (`red-column-widths.log`).
+
+Not seen failing on their own (the self-test shows that each fails for its defect): the tests added or corrected while the code was written (in 012a: a range of
+citations, a plural acronym, input as output, drawing numbers, the PDF of an earlier build, product names; in 012b: citations written "[3] to [5]").
+
+The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).
