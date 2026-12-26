@@ -28,7 +28,6 @@ TABLE_WIDTH = 9070  # twips: A4 with the margins of v13
 PICTURE_WIDTH = Cm(16)
 CELL_SIZE, CODE_SIZE = 17, 18  # half points
 CELL_MARGINS = 216  # twips, left and right of a cell
-TALL_CELL = 120  # characters: a row with more in a cell may break across pages, or LibreOffice drops the rows after it from the PDF
 TYPED = r"\[\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\]"
 HTML = r"<[A-Za-z/!]"
 INLINE = re.compile(r"(?P<escape>\\[\\`*\[\]@_|#<>.\-])|(?P<code>`[^`]+`)|(?P<cite>\[@[^\]]*\])|(?P<link>\[[^\[\]]+\]\(https?://[^()\s]+\))"
@@ -313,8 +312,7 @@ class Converter:
                              element("tblLook", val="0420", firstRow=1, lastRow=0, firstColumn=0, lastColumn=0, noHBand=0, noVBand=1))
         table = element("tbl", properties, element("tblGrid", *[element("gridCol", w=x) for x in widths]))
         for n, row in enumerate(rows):
-            kept = [] if max(len(x) for x in row) > TALL_CELL else [element("cantSplit")]
-            line = element("tr", element("trPr", *kept, *([] if n else [element("tblHeader")])))
+            line = element("tr", element("trPr", element("cantSplit"), *([] if n else [element("tblHeader")])))
             for c, cell in enumerate(row):
                 runs = self.inline(cell, where, header=not n, size=size) if written else [run(cell, bold=not n, size=size)]
                 line.append(element("tc", element("tcPr", element("tcW", w=widths[c], type="dxa")),
