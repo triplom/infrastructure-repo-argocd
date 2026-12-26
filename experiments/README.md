@@ -77,3 +77,13 @@ experiments/final_pass.py --evidence DIR --push-repo DIR --new-code --reason "in
 
 Every run has side effects on GitHub and needs the owner's go-ahead. `--new-code` records in `pass.json` that both checkouts and both `main` moved on because a fault of the instrument was fixed; the cells that have a result keep it, so the pull request of the fix must say why it cannot change them. `pass.csv` has one row per attempt; the data of a failed attempt goes to `DIR/../failed/`.
 
+
+## The analysis (spec 011)
+
+The tables and figures of Chapter 6, from the committed data: the final pass, the repeated change detection of spec 006, the resource measurements of specs 004 and 008 and the author's judgements of the hypotheses (`validation/hypotheses.json`). No cluster and no run. The figures need Pillow.
+
+```bash
+python3 experiments/analysis.py --write   # specs/011-analysis-and-figures/evidence/results/: CSV, tables.md, figures/
+python3 experiments/analysis.py --check   # fails when a committed table differs from what the data gives
+python3 experiments/tests/analysis_test.py && python3 experiments/tests/analysis_test.py --self-test
+```

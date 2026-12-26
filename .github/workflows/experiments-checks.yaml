@@ -12,6 +12,9 @@ on:
       - 'argocd/tests/experiments_checks.py'
       - 'argocd/tests/static_checks.py'
       - 'docs/validation-matrix.md'
+      - 'validation/**'
+      - 'specs/010-final-pass/evidence/**'
+      - 'specs/011-analysis-and-figures/**'
       - 'scripts/events/**'
       - 'specs/013a-runner-core/**'
       - 'specs/013b-scenarios-drift-rollback-first-deploy/**'
@@ -62,6 +65,11 @@ jobs:
         run: |
           python3 experiments/tests/final_pass_test.py
           python3 experiments/tests/final_pass_test.py --self-test
+
+      - name: Tests of the analysis of spec 011 and proof that they fail when the code is defective
+        run: |
+          python3 experiments/tests/analysis_test.py
+          python3 experiments/tests/analysis_test.py --self-test
 
       - name: The matrix and its document agree
         run: python3 experiments/matrix_tables.py --check

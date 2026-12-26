@@ -1,0 +1,1653 @@
+2026-12-26T12:52:54.2275815Z Current runner version: '2.338.2'
+2026-12-26T12:52:54.2295563Z ##[group]Runner Image Provisioner
+2026-12-26T12:52:54.2296126Z Hosted Compute Agent
+2026-12-26T12:52:54.2296585Z Version: 20261207.648
+2026-12-26T12:52:54.2296987Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-26T12:52:54.2297538Z Build Date: 2026-12-07T12:11:09Z
+2026-12-26T12:52:54.2297978Z Worker ID: {044039a1-f3ff-4508-b1db-365336566b4a}
+2026-12-26T12:52:54.2298452Z Region: westus2
+2026-12-26T12:52:54.2298847Z Cloud: Azure
+2026-12-26T12:52:54.2299228Z ##[endgroup]
+2026-12-26T12:52:54.2300092Z ##[group]Operating System
+2026-12-26T12:52:54.2300621Z Ubuntu
+2026-12-26T12:52:54.2300955Z 26.04.1
+2026-12-26T12:52:54.2301318Z LTS
+2026-12-26T12:52:54.2301645Z ##[endgroup]
+2026-12-26T12:52:54.2302017Z ##[group]Runner Image
+2026-12-26T12:52:54.2302468Z Image: ubuntu-26.04
+2026-12-26T12:52:54.2302827Z Version: 20261214.36.1
+2026-12-26T12:52:54.2303656Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-26T12:52:54.2304608Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-26T12:52:54.2305208Z ##[endgroup]
+2026-12-26T12:52:54.2305873Z ##[group]GITHUB_TOKEN Permissions
+2026-12-26T12:52:54.2307172Z Contents: read
+2026-12-26T12:52:54.2307574Z Metadata: read
+2026-12-26T12:52:54.2307984Z ##[endgroup]
+2026-12-26T12:52:54.2309397Z Secret source: Actions
+2026-12-26T12:52:54.2310036Z Cache mode: write
+2026-12-26T12:52:54.2310715Z Prepare workflow directory
+2026-12-26T12:52:54.2576653Z Prepare all required actions
+2026-12-26T12:52:54.2627718Z Getting action download info
+2026-12-26T12:52:54.6523516Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-26T12:52:54.8328579Z Complete job name: experiments-checks
+2026-12-26T12:52:54.8981895Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-26T12:52:54.8982585Z with:
+2026-12-26T12:52:54.8982923Z   fetch-depth: 0
+2026-12-26T12:52:54.8983270Z   repository: triplom/infrastructure-repo-argocd
+2026-12-26T12:52:54.8986021Z   token: ***
+2026-12-26T12:52:54.8986314Z   ssh-strict: true
+2026-12-26T12:52:54.8986611Z   ssh-user: git
+2026-12-26T12:52:54.8986912Z   persist-credentials: true
+2026-12-26T12:52:54.8987249Z   clean: true
+2026-12-26T12:52:54.8987561Z   sparse-checkout-cone-mode: true
+2026-12-26T12:52:54.8987912Z   fetch-tags: false
+2026-12-26T12:52:54.8988227Z   show-progress: true
+2026-12-26T12:52:54.8988542Z   lfs: false
+2026-12-26T12:52:54.8988848Z   submodules: false
+2026-12-26T12:52:54.8989162Z   set-safe-directory: true
+2026-12-26T12:52:54.8989512Z   allow-unsafe-pr-checkout: false
+2026-12-26T12:52:54.8989951Z ##[endgroup]
+2026-12-26T12:52:54.9850728Z Syncing repository: triplom/infrastructure-repo-argocd
+2026-12-26T12:52:54.9853111Z ##[group]Getting Git version info
+2026-12-26T12:52:54.9854067Z Working directory is '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-26T12:52:54.9855531Z [command]/usr/bin/git version
+2026-12-26T12:52:54.9856077Z git version 2.56.1
+2026-12-26T12:52:54.9864662Z ##[endgroup]
+2026-12-26T12:52:54.9877575Z Temporarily overriding HOME='/home/runner/work/_temp/b9e117f8-9cba-40e5-bb7c-8cb12f22e946' before making global git config changes
+2026-12-26T12:52:54.9879593Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T12:52:54.9884696Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-26T12:52:54.9951962Z Deleting the contents of '/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd'
+2026-12-26T12:52:54.9954687Z ##[group]Determining repository object format
+2026-12-26T12:52:54.9956280Z ##[endgroup]
+2026-12-26T12:52:54.9956808Z ##[group]Initializing the repository
+2026-12-26T12:52:54.9961958Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-26T12:52:55.0095674Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T12:52:55.0097034Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T12:52:55.0098287Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T12:52:55.0099147Z hint: call:
+2026-12-26T12:52:55.0099683Z hint:
+2026-12-26T12:52:55.0100405Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T12:52:55.0100958Z hint:
+2026-12-26T12:52:55.0101333Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T12:52:55.0101913Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T12:52:55.0102524Z hint:
+2026-12-26T12:52:55.0102910Z hint: 	git branch -m <name>
+2026-12-26T12:52:55.0103215Z hint:
+2026-12-26T12:52:55.0103678Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T12:52:55.0123856Z Initialized empty Git repository in /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/
+2026-12-26T12:52:55.0137881Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo-argocd
+2026-12-26T12:52:55.0250837Z ##[endgroup]
+2026-12-26T12:52:55.0251684Z ##[group]Disabling automatic garbage collection
+2026-12-26T12:52:55.0254003Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T12:52:55.0293296Z ##[endgroup]
+2026-12-26T12:52:55.0294484Z ##[group]Setting up auth
+2026-12-26T12:52:55.0295069Z Removing SSH command configuration
+2026-12-26T12:52:55.0297687Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T12:52:55.0338376Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T12:52:55.0754907Z Removing HTTP extra header
+2026-12-26T12:52:55.0759873Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T12:52:55.0801721Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T12:52:55.1040471Z Removing includeIf entries pointing to credentials config files
+2026-12-26T12:52:55.1044458Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-26T12:52:55.1075987Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-26T12:52:55.1315116Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T12:52:55.1352009Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path /home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T12:52:55.1383711Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T12:52:55.1420001Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T12:52:55.1450653Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T12:52:55.1478688Z ##[endgroup]
+2026-12-26T12:52:55.1479436Z ##[group]Fetching the repository
+2026-12-26T12:52:55.1485503Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +d4d00cdb99086277c0be6be3ea0fe12345cbbbb2:refs/remotes/pull/109/merge
+2026-12-26T12:52:57.1342534Z From https://github.com/triplom/infrastructure-repo-argocd
+2026-12-26T12:52:57.1344904Z  * [new branch]      011-analysis-and-figures                 -> origin/011-analysis-and-figures
+2026-12-26T12:52:57.1347485Z  * [new branch]      dependabot/github_actions/github-actions-ec9f4ef640 -> origin/dependabot/github_actions/github-actions-ec9f4ef640
+2026-12-26T12:52:57.1349677Z  * [new branch]      main                                     -> origin/main
+2026-12-26T12:52:57.1351477Z  * [new tag]         thesis-v13-baseline                      -> thesis-v13-baseline
+2026-12-26T12:52:57.1353292Z  * [new tag]         thesis-v14-pre-remediation               -> thesis-v14-pre-remediation
+2026-12-26T12:52:57.1355185Z  * [new ref]         d4d00cdb99086277c0be6be3ea0fe12345cbbbb2 -> pull/109/merge
+2026-12-26T12:52:57.1358763Z ##[endgroup]
+2026-12-26T12:52:57.1360473Z ##[group]Determining the checkout info
+2026-12-26T12:52:57.1361808Z ##[endgroup]
+2026-12-26T12:52:57.1362514Z [command]/usr/bin/git sparse-checkout disable
+2026-12-26T12:52:57.1406953Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-26T12:52:57.1436435Z ##[group]Checking out the ref
+2026-12-26T12:52:57.1437944Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/109/merge
+2026-12-26T12:52:57.4148862Z Note: switching to 'refs/remotes/pull/109/merge'.
+2026-12-26T12:52:57.4149635Z 
+2026-12-26T12:52:57.4150162Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-26T12:52:57.4152309Z changes and commit them, and you can discard any commits you make in this
+2026-12-26T12:52:57.4154262Z state without impacting any branches by switching back to a branch.
+2026-12-26T12:52:57.4155387Z 
+2026-12-26T12:52:57.4156702Z If you want to create a new branch to retain commits you create, you may
+2026-12-26T12:52:57.4158755Z do so (now or later) by using -c with the switch command. Example:
+2026-12-26T12:52:57.4159926Z 
+2026-12-26T12:52:57.4160636Z   git switch -c <new-branch-name>
+2026-12-26T12:52:57.4161528Z 
+2026-12-26T12:52:57.4162053Z Or undo this operation with:
+2026-12-26T12:52:57.4162823Z 
+2026-12-26T12:52:57.4163282Z   git switch -
+2026-12-26T12:52:57.4163893Z 
+2026-12-26T12:52:57.4164885Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-26T12:52:57.4166262Z 
+2026-12-26T12:52:57.4167852Z HEAD is now at d4d00cd Merge 378a4ed26d6ef20f261243123eb6fb7fc444a36a into e4dcaba8bef27cab24a2146a84f6239eabfeb7ec
+2026-12-26T12:52:57.4179557Z ##[endgroup]
+2026-12-26T12:52:57.4230630Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T12:52:57.4259528Z d4d00cdb99086277c0be6be3ea0fe12345cbbbb2
+2026-12-26T12:52:57.4479238Z ##[group]Run scripts/ci/install-tools.sh gates
+2026-12-26T12:52:57.4480511Z [36;1mscripts/ci/install-tools.sh gates[0m
+2026-12-26T12:52:57.4521329Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T12:52:57.4522374Z ##[endgroup]
+2026-12-26T12:52:57.7597432Z installed shellcheck 0.12.0 (sha256 verified)
+2026-12-26T12:52:57.8875953Z installed actionlint 1.7.12 (sha256 verified)
+2026-12-26T12:52:58.1750418Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-26T12:52:58.3704762Z installed kubeconform 0.8.0 (sha256 verified)
+2026-12-26T12:52:58.5824798Z installed gitleaks 8.30.1 (sha256 verified)
+2026-12-26T12:52:58.9250050Z installed helm 3.22.2 (sha256 verified)
+2026-12-26T12:53:01.3603081Z installed yamllint 1.38.0 (pip, version pinned)
+2026-12-26T12:53:01.3908037Z tools directory: /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.tools/bin
+2026-12-26T12:53:01.4017733Z ##[group]Run python3 -m venv "${RUNNER_TEMP}/plots"
+2026-12-26T12:53:01.4018036Z [36;1mpython3 -m venv "${RUNNER_TEMP}/plots"[0m
+2026-12-26T12:53:01.4018353Z [36;1m"${RUNNER_TEMP}/plots/bin/pip" install --quiet --disable-pip-version-check "Pillow==12.1.1"[0m
+2026-12-26T12:53:01.4018680Z [36;1mecho "${RUNNER_TEMP}/plots/bin" >> "${GITHUB_PATH}"[0m
+2026-12-26T12:53:01.4051898Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T12:53:01.4052137Z ##[endgroup]
+2026-12-26T12:53:03.8165122Z ##[group]Run python3 experiments/tests/runner_test.py
+2026-12-26T12:53:03.8165401Z [36;1mpython3 experiments/tests/runner_test.py[0m
+2026-12-26T12:53:03.8165641Z [36;1mpython3 experiments/tests/runner_test.py --self-test[0m
+2026-12-26T12:53:03.8202542Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T12:53:03.8202769Z ##[endgroup]
+2026-12-26T12:53:04.1336150Z wrote 1 PNG page(s): real-01.png ...
+2026-12-26T12:53:04.2191327Z wrote 1 PNG page(s): real-01.png ...
+2026-12-26T12:53:04.3036866Z wrote 1 PNG page(s): real-01.png ...
+2026-12-26T12:53:52.7186212Z .....................................................s.........................................................................................................................................................................................................................................................................................................................REFUSING: the scenario 'drift-nothing' is not implemented (known: api-outage, bad-image, bootstrap, drift-delete, drift-edit, drift-scale, first-deploy, incremental-change, invalid-manifest, promotion, rollback, scale-10, scale-3, scale-5)
+2026-12-26T12:53:58.9884169Z .............................................................usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+2026-12-26T12:53:59.0166103Z ..........usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+2026-12-26T12:53:59.0166567Z usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+2026-12-26T12:54:15.6372818Z ................................................................................s........................................
+2026-12-26T12:54:15.6373394Z ----------------------------------------------------------------------
+2026-12-26T12:54:15.6373791Z Ran 559 tests in 71.585s
+2026-12-26T12:54:15.6373973Z 
+2026-12-26T12:54:15.6374061Z OK (skipped=2)
+2026-12-26T12:54:15.6384996Z written /tmp/tmp_eqy4hry/tables.md
+2026-12-26T12:54:15.6385378Z wrote /tmp/tmpz1y942v7/figures/scale.png
+2026-12-26T12:54:15.6385646Z wrote /tmp/tmp5_8pgctp/a.png
+2026-12-26T12:54:15.6385887Z wrote /tmp/tmp5_8pgctp/b.png
+2026-12-26T12:54:15.6386120Z written /tmp/tmpobt03g5f/tables.md
+2026-12-26T12:54:15.6386375Z written /tmp/tmpbv8ttp2y/tables.md
+2026-12-26T13:03:15.1633661Z ok   self-test: 'two values that agree within the sum of the uncertainties differ' is caught
+2026-12-26T13:03:15.1634964Z ok   self-test: 'a difference beyond the uncertainties is within' is caught
+2026-12-26T13:03:15.1635478Z ok   self-test: 'the known cause is given for a value that is within' is caught
+2026-12-26T13:03:15.1635921Z ok   self-test: 'the hosted pipeline is not named as the cause' is caught
+2026-12-26T13:03:15.1636429Z ok   self-test: 'the timers are named as the cause for every treatment' is caught
+2026-12-26T13:03:15.1636881Z ok   self-test: 'a service that was not observed is reported kept' is caught
+2026-12-26T13:03:15.1637315Z ok   self-test: 'the failed checks are counted as passed' is caught
+2026-12-26T13:03:15.1637751Z ok   self-test: 'an interval the earlier run did not measure is compared' is caught
+2026-12-26T13:03:15.1638178Z ok   self-test: 'the table of the document is not compared' is caught
+2026-12-26T13:03:15.1638611Z ok   self-test: 'the parameters of the document are not compared' is caught
+2026-12-26T13:03:15.1639066Z ok   self-test: 'the cells that are not run in the document are not compared' is caught
+2026-12-26T13:03:15.1639555Z ok   self-test: 'the parameters table shows the value of another parameter' is caught
+2026-12-26T13:03:15.1640017Z ok   self-test: 'a cell that is not run is listed once for every scenario' is caught
+2026-12-26T13:03:15.1640572Z ok   self-test: 'the check does not say which table differs' is caught
+2026-12-26T13:03:15.1641116Z ok   self-test: 'the check passes when only the parameters differ' is caught
+2026-12-26T13:03:15.1641926Z ok   self-test: 'the write leaves the parameters as they were' is caught
+2026-12-26T13:03:15.1642590Z ok   self-test: 'a scenario is left out of the generated table' is caught
+2026-12-26T13:03:15.1643018Z ok   self-test: 'a reached change with a manual action is converged' is caught
+2026-12-26T13:03:15.1643542Z ok   self-test: 'a reported success that was not reached is not a false success' is caught
+2026-12-26T13:03:15.1644029Z ok   self-test: 'a failure with a lost service is contained' is caught
+2026-12-26T13:03:15.1644439Z ok   self-test: 'a failure that changed the cluster is contained' is caught
+2026-12-26T13:03:15.1644839Z ok   self-test: 'a malformed result is classified' is caught
+2026-12-26T13:03:15.1645205Z ok   self-test: 'an unknown reported value is accepted' is caught
+2026-12-26T13:03:15.1645578Z ok   self-test: 'a remote API server is accepted' is caught
+2026-12-26T13:03:15.1645956Z ok   self-test: 'a kubeconfig without a server is accepted' is caught
+2026-12-26T13:03:15.1646357Z ok   self-test: 'the host is quiet with little memory' is caught
+2026-12-26T13:03:15.1646724Z ok   self-test: 'the host is quiet under any load' is caught
+2026-12-26T13:03:15.1647060Z ok   self-test: 'a modified tree is clean' is caught
+2026-12-26T13:03:15.1647385Z ok   self-test: 'a failed check is not counted' is caught
+2026-12-26T13:03:15.1647745Z ok   self-test: 'an exception in a check stops the run' is caught
+2026-12-26T13:03:15.1648098Z ok   self-test: 'a wait never gives up' is caught
+2026-12-26T13:03:15.1648397Z ok   self-test: 'the revert is forced' is caught
+2026-12-26T13:03:15.1648743Z ok   self-test: 'the revert is not rebased when main moved' is caught
+2026-12-26T13:03:15.1649138Z ok   self-test: 'the revert does not fetch before it reverts' is caught
+2026-12-26T13:03:15.1649534Z ok   self-test: 'the author of the commits is a person' is caught
+2026-12-26T13:03:15.1650040Z ok   self-test: 'a change to an application without sources is made (place 1 of 3, in commit_change)' is caught
+2026-12-26T13:03:15.1650960Z ok   self-test: 'a change to an application without sources is made (place 2 of 3, in commit_lag)' is caught
+2026-12-26T13:03:15.1651572Z ok   self-test: 'a change to an application without sources is made (place 3 of 3, in commit_invalid)' is caught
+2026-12-26T13:03:15.1652099Z ok   self-test: 'the overlay tag is read from the local checkout' is caught
+2026-12-26T13:03:15.1652498Z ok   self-test: 'the gh calls are not retried' is caught
+2026-12-26T13:03:15.1652840Z ok   self-test: 'the run of another event is taken' is caught
+2026-12-26T13:03:15.1653222Z ok   self-test: 'a Deployment that is not Synced is converged' is caught
+2026-12-26T13:03:15.1653614Z ok   self-test: 'an operation pending is converged' is caught
+2026-12-26T13:03:15.1653965Z ok   self-test: 'the wrong revision is converged' is caught
+2026-12-26T13:03:15.1654300Z ok   self-test: 'the pods are not sorted' is caught
+2026-12-26T13:03:15.1654706Z ok   self-test: 'the validation output names the absolute path of the evidence' is caught
+2026-12-26T13:03:15.1655169Z ok   self-test: 'the push collector is given a treatment' is caught
+2026-12-26T13:03:15.1655689Z ok   self-test: 'the pull collector is given a flag it does not know (place 1 of 3, in collect_fault)' is caught
+2026-12-26T13:03:15.1656545Z ok   self-test: 'the pull collector is given a flag it does not know (place 2 of 3, in collect_fault)' is caught
+2026-12-26T13:03:15.1656929Z ok   self-test: 'the pull collector is given a flag it does not know (place 3 of 3, in cluster)' is caught
+2026-12-26T13:03:15.1657297Z ok   self-test: 'the pull collector is not given a treatment (place 1 of 2, in collect_fault)' is caught
+2026-12-26T13:03:15.1657650Z ok   self-test: 'the pull collector is not given a treatment (place 2 of 2, in collect)' is caught
+2026-12-26T13:03:15.1657958Z ok   self-test: 'the pre-flight failure does not stop the run' is caught
+2026-12-26T13:03:15.1658233Z ok   self-test: 'the observation of the treatment is never started' is caught
+2026-12-26T13:03:15.1658633Z ok   self-test: 'the abort does not revert the change' is caught
+2026-12-26T13:03:15.1659004Z ok   self-test: 'the abort reverts a change that was reverted already' is caught
+2026-12-26T13:03:15.1659339Z ok   self-test: 'the abort does not remove what the run created (place 1 of 2, in abort_promotion)' is caught
+2026-12-26T13:03:15.1659707Z ok   self-test: 'the abort does not remove what the run created (place 2 of 2, in abort)' is caught
+2026-12-26T13:03:15.1660008Z ok   self-test: 'a restarted application is not noticed' is caught
+2026-12-26T13:03:15.1660488Z ok   self-test: 'the count of commits is not checked (place 1 of 3, in run)' is caught
+2026-12-26T13:03:15.1660836Z ok   self-test: 'the count of commits is not checked (place 2 of 3, in rollback)' is caught
+2026-12-26T13:03:15.1661155Z ok   self-test: 'the count of commits is not checked (place 3 of 3, in restore)' is caught
+2026-12-26T13:03:15.1661484Z ok   self-test: 'the baseline tag is not checked after the revert (place 1 of 3, in run)' is caught
+2026-12-26T13:03:15.1661845Z ok   self-test: 'the baseline tag is not checked after the revert (place 2 of 3, in rollback)' is caught
+2026-12-26T13:03:15.1662211Z ok   self-test: 'the baseline tag is not checked after the revert (place 3 of 3, in restore)' is caught
+2026-12-26T13:03:15.1662541Z ok   self-test: 'the revert may build an image (place 1 of 3, in run)' is caught
+2026-12-26T13:03:15.1662894Z ok   self-test: 'the revert may build an image (place 2 of 3, in rollback)' is caught
+2026-12-26T13:03:15.1663187Z ok   self-test: 'the revert may build an image (place 3 of 3, in restore)' is caught
+2026-12-26T13:03:15.1663494Z ok   self-test: 'a run that did not succeed is accepted (place 1 of 4, in run)' is caught
+2026-12-26T13:03:15.1663812Z ok   self-test: 'a run that did not succeed is accepted (place 2 of 4, in rollback)' is caught
+2026-12-26T13:03:15.1664153Z ok   self-test: 'a run that did not succeed is accepted (place 3 of 4, in first_deploy)' is caught
+2026-12-26T13:03:15.1664499Z ok   self-test: 'a run that did not succeed is accepted (place 4 of 4, in promotion)' is caught
+2026-12-26T13:03:15.1664809Z ok   self-test: 'the change is not reverted (place 1 of 4, in run)' is caught
+2026-12-26T13:03:15.1665093Z ok   self-test: 'the change is not reverted (place 2 of 4, in rollback)' is caught
+2026-12-26T13:03:15.1665388Z ok   self-test: 'the change is not reverted (place 3 of 4, in first_deploy)' is caught
+2026-12-26T13:03:15.1665685Z ok   self-test: 'the change is not reverted (place 4 of 4, in restore)' is caught
+2026-12-26T13:03:15.1665958Z ok   self-test: 'the kubeconfig of the user is not compared' is caught
+2026-12-26T13:03:15.1666215Z ok   self-test: 'a cluster that is left is not noticed' is caught
+2026-12-26T13:03:15.1666448Z ok   self-test: 'a kept cluster is looked for' is caught
+2026-12-26T13:03:15.1666678Z ok   self-test: 'the cluster is not removed at the end' is caught
+2026-12-26T13:03:15.1666945Z ok   self-test: 'the push apply does not verify the registry' is caught
+2026-12-26T13:03:15.1667198Z ok   self-test: 'the push apply runs outside the clone' is caught
+2026-12-26T13:03:15.1667457Z ok   self-test: 'the kubeconfig is published before the baseline' is caught
+2026-12-26T13:03:15.1667730Z ok   self-test: 'the push abort leaves the kubeconfig published' is caught
+2026-12-26T13:03:15.1668010Z ok   self-test: 'the webhook does not wait for the name of the tunnel' is caught
+2026-12-26T13:03:15.1668286Z ok   self-test: 'the polling variant is recorded as the webhook' is caught
+2026-12-26T13:03:15.1668549Z ok   self-test: 'the recorded variant is not compared' is caught
+2026-12-26T13:03:15.1668785Z ok   self-test: 'the pull abort leaves the webhook' is caught
+2026-12-26T13:03:15.1669006Z ok   self-test: 'the watch is not stopped' is caught
+2026-12-26T13:03:15.1669236Z ok   self-test: 'the watch ignores the explicit kubeconfig' is caught
+2026-12-26T13:03:15.1669496Z ok   self-test: 'an operation that is running is a success' is caught
+2026-12-26T13:03:15.1669869Z ok   self-test: 'the scripts run with the tools of the user' is caught
+2026-12-26T13:03:15.1670527Z ok   self-test: 'the cluster is kept without --keep' is caught
+2026-12-26T13:03:15.1670846Z ok   self-test: 'the runner name is not redacted' is caught
+2026-12-26T13:03:15.1671079Z ok   self-test: 'the runner runs without --github' is caught
+2026-12-26T13:03:15.1671313Z ok   self-test: 'a leak of the user name is not found' is caught
+2026-12-26T13:03:15.1671543Z ok   self-test: 'the checksums leave a file out' is caught
+2026-12-26T13:03:15.1671783Z ok   self-test: 'a rollout is complete without its counts' is caught
+2026-12-26T13:03:15.1672061Z ok   self-test: 'a generation that is not observed is a complete rollout' is caught
+2026-12-26T13:03:15.1672327Z ok   self-test: 'the baseline ignores the image' is caught
+2026-12-26T13:03:15.1672548Z ok   self-test: 'the baseline ignores the replicas' is caught
+2026-12-26T13:03:15.1672767Z ok   self-test: 'a drift held without a sign' is caught
+2026-12-26T13:03:15.1672985Z ok   self-test: 'a new generation is not a hold' is caught
+2026-12-26T13:03:15.1673202Z ok   self-test: 'another uid is not a hold' is caught
+2026-12-26T13:03:15.1673428Z ok   self-test: 'an absent Deployment is a kept service' is caught
+2026-12-26T13:03:15.1673670Z ok   self-test: 'an unreadable row is a lost service' is caught
+2026-12-26T13:03:15.1673935Z ok   self-test: 'an unreadable row does not make the service unobserved' is caught
+2026-12-26T13:03:15.1674281Z ok   self-test: 'the sampler sleeps a whole second after a slow call (place 1 of 2, in sample_until)' is caught
+2026-12-26T13:03:15.1674673Z ok   self-test: 'the sampler sleeps a whole second after a slow call (place 2 of 2, in sample_window)' is caught
+2026-12-26T13:03:15.1674979Z ok   self-test: 'the sampler never gives up' is caught
+2026-12-26T13:03:15.1675215Z ok   self-test: 'the first sample is not checked for a hold' is caught
+2026-12-26T13:03:15.1675462Z ok   self-test: 'an answer of NotFound is an error' is caught
+2026-12-26T13:03:15.1675699Z ok   self-test: 'any failure is an absent Deployment' is caught
+2026-12-26T13:03:15.1675925Z ok   self-test: 'a missing count is an error' is caught
+2026-12-26T13:03:15.1676155Z ok   self-test: 'a baseline that is not ready is accepted' is caught
+2026-12-26T13:03:15.1676386Z ok   self-test: 'every phase writes a header' is caught
+2026-12-26T13:03:15.1676623Z ok   self-test: 'the time of a sample is not since the injection' is caught
+2026-12-26T13:03:15.1676866Z ok   self-test: 'the dispatch is retried' is caught
+2026-12-26T13:03:15.1677078Z ok   self-test: 'a failed dispatch is not noticed' is caught
+2026-12-26T13:03:15.1677317Z ok   self-test: 'the dispatched run may be an earlier one' is caught
+2026-12-26T13:03:15.1677581Z ok   self-test: 'the dispatched run is one of the event push' is caught
+2026-12-26T13:03:15.1677832Z ok   self-test: 'the highest dispatched run is taken' is caught
+2026-12-26T13:03:15.1678074Z ok   self-test: 'the history of the tags repeats a tag' is caught
+2026-12-26T13:03:15.1678323Z ok   self-test: 'the history of the tags is the oldest first' is caught
+2026-12-26T13:03:15.1678587Z ok   self-test: 'the push bring-up publishes the kubeconfig' is caught
+2026-12-26T13:03:15.1678858Z ok   self-test: 'the dispatch is not compared with the run before' is caught
+2026-12-26T13:03:15.1679115Z ok   self-test: 'the dispatch is made on another ref' is caught
+2026-12-26T13:03:15.1679366Z ok   self-test: 'a dispatch without a run is not a failed check' is caught
+2026-12-26T13:03:15.1679689Z ok   self-test: 'a dispatch without a run is not an error (place 1 of 2, in dispatch_promotion)' is caught
+2026-12-26T13:03:15.1680056Z ok   self-test: 'a dispatch without a run is not an error (place 2 of 2, in end_correction)' is caught
+2026-12-26T13:03:15.1680536Z ok   self-test: 'the push collector of a first deploy reads one application' is caught
+2026-12-26T13:03:15.1680843Z ok   self-test: 'the push collector of a first deploy reads a push run' is caught
+2026-12-26T13:03:15.1681275Z ok   self-test: 'the push collector of a first deploy does not expect the baseline image' is caught
+2026-12-26T13:03:15.1681685Z ok   self-test: 'the push collector of a drift reads every application' is caught
+2026-12-26T13:03:15.1681953Z ok   self-test: 'a push drift without a run reads one' is caught
+2026-12-26T13:03:15.1682269Z ok   self-test: 'the push report ignores the conclusion (place 1 of 2, in collect_drift)' is caught
+2026-12-26T13:03:15.1682613Z ok   self-test: 'the push report ignores the conclusion (place 2 of 2, in reported)' is caught
+2026-12-26T13:03:15.1682908Z ok   self-test: 'a run that does not exist is a failure' is caught
+2026-12-26T13:03:15.1683164Z ok   self-test: 'the pull bring-up starts the root application' is caught
+2026-12-26T13:03:15.1683451Z ok   self-test: 'the pull first deploy does not start the root application' is caught
+2026-12-26T13:03:15.1683789Z ok   self-test: 'a root application that did not converge is not an error in a first deploy' is caught
+2026-12-26T13:03:15.1684125Z ok   self-test: 'a treatment can correct a drift by hand without saying how' is caught
+2026-12-26T13:03:15.1684451Z ok   self-test: 'the watch of a first deploy waits for Applications that do not exist' is caught
+2026-12-26T13:03:15.1684776Z ok   self-test: 'the pull first deploy reads Applications that existed before' is caught
+2026-12-26T13:03:15.1685074Z ok   self-test: 'the pull first deploy reads one application' is caught
+2026-12-26T13:03:15.1685351Z ok   self-test: 'the pull first deploy does not expect the baseline image' is caught
+2026-12-26T13:03:15.1685634Z ok   self-test: 'the pull first deploy accepts any revision' is caught
+2026-12-26T13:03:15.1685896Z ok   self-test: 'the pull drift is read for another application' is caught
+2026-12-26T13:03:15.1686174Z ok   self-test: 'a drift that ArgoCD did not notice is a failed check' is caught
+2026-12-26T13:03:15.1686457Z ok   self-test: 'a drift reported but not corrected is a success' is caught
+2026-12-26T13:03:15.1686780Z ok   self-test: 'the watch is not stopped when the drift is collected (place 1 of 2, in cluster)' is caught
+2026-12-26T13:03:15.1687164Z ok   self-test: 'the watch is not stopped when the drift is collected (place 2 of 2, in collect_drift)' is caught
+2026-12-26T13:03:15.1687481Z ok   self-test: 'the pull delivery is not awaited' is caught
+2026-12-26T13:03:15.1687753Z ok   self-test: 'the first deploy observes Applications that do not exist yet' is caught
+2026-12-26T13:03:15.1688045Z ok   self-test: 'the first deploy starts from the baseline' is caught
+2026-12-26T13:03:15.1688338Z ok   self-test: 'the manual action of a first deploy is recorded after the request' is caught
+2026-12-26T13:03:15.1688609Z ok   self-test: 'a first deploy may commit' is caught
+2026-12-26T13:03:15.1688812Z ok   self-test: 'a first deploy may build' is caught
+2026-12-26T13:03:15.1689052Z ok   self-test: 'a first deploy has no manual action in its result' is caught
+2026-12-26T13:03:15.1689301Z ok   self-test: 'a first deploy keeps a service' is caught
+2026-12-26T13:03:15.1689521Z ok   self-test: 'the injection is not made' is caught
+2026-12-26T13:03:15.1689727Z ok   self-test: 'the drift window is shorter' is caught
+2026-12-26T13:03:15.1689971Z ok   self-test: 'the manual action is made before the window is over' is caught
+2026-12-26T13:03:15.1690434Z ok   self-test: 'the correction after the manual action is not sampled' is caught
+2026-12-26T13:03:15.1690818Z ok   self-test: 'a treatment with no action to correct a drift fails the cell (place 1 of 2, in drift)' is caught
+2026-12-26T13:03:15.1691219Z ok   self-test: 'a treatment with no action to correct a drift fails the cell (place 2 of 2, in api_outage)' is caught
+2026-12-26T13:03:15.1691538Z ok   self-test: 'the finding is not in the notes' is caught
+2026-12-26T13:03:15.1691777Z ok   self-test: 'an uncorrected drift is called unchanged' is caught
+2026-12-26T13:03:15.1692016Z ok   self-test: 'the service is always kept' is caught
+2026-12-26T13:03:15.1692260Z ok   self-test: 'a drift that was not corrected needs a complete chain' is caught
+2026-12-26T13:03:15.1692611Z ok   self-test: 'the drift commits to Git' is caught
+2026-12-26T13:03:15.1692919Z ok   self-test: 'a drift that did not take hold goes on' is caught
+2026-12-26T13:03:15.1693172Z ok   self-test: 'the run of the manual action need not succeed' is caught
+2026-12-26T13:03:15.1693409Z ok   self-test: 'the manual action may build' is caught
+2026-12-26T13:03:15.1693660Z ok   self-test: 'the rollback does not wait for the change to be delivered' is caught
+2026-12-26T13:03:15.1693958Z ok   self-test: 'the rollback measures the change and not the revert' is caught
+2026-12-26T13:03:15.1694233Z ok   self-test: 'the rollback collects against the changed tag' is caught
+2026-12-26T13:03:15.1694493Z ok   self-test: 'the rollback does not name its steps' is caught
+2026-12-26T13:03:15.1694755Z ok   self-test: 'a change that is not delivered goes on to the revert' is caught
+2026-12-26T13:03:15.1695023Z ok   self-test: 'the samples of an earlier run are kept' is caught
+2026-12-26T13:03:15.1695287Z ok   self-test: 'the baseline image of a drift is the first one seen' is caught
+2026-12-26T13:03:15.1695560Z ok   self-test: 'the bands ignore a Deployment that is gone' is caught
+2026-12-26T13:03:15.1695843Z ok   self-test: 'the marks are in absolute seconds (place 1 of 2, in layout)' is caught
+2026-12-26T13:03:15.1696150Z ok   self-test: 'the marks are in absolute seconds (place 2 of 2, in layout)' is caught
+2026-12-26T13:03:15.1696419Z ok   self-test: 'a figure without samples is drawn' is caught
+2026-12-26T13:03:15.1696640Z ok   self-test: 'the y axis is too short' is caught
+2026-12-26T13:03:15.1696868Z ok   self-test: 'the seconds of the samples are not numbers' is caught
+2026-12-26T13:03:15.1697141Z ok   self-test: 'the baseline of the samples is the first image seen' is caught
+2026-12-26T13:03:15.1697426Z ok   self-test: 'the cells are ordered by treatment and not by scenario' is caught
+2026-12-26T13:03:15.1697703Z ok   self-test: 'an interval a treatment lacks is shown as zero' is caught
+2026-12-26T13:03:15.1697975Z ok   self-test: 'the unreadable rows are counted as absent ones' is caught
+2026-12-26T13:03:15.1698242Z ok   self-test: 'the peak of the replicas is the last number' is caught
+2026-12-26T13:03:15.1698508Z ok   self-test: 'the checks of a cell are those of the push cell' is caught
+2026-12-26T13:03:15.1698812Z ok   self-test: 'the intervals of a scenario are those of its first treatment' is caught
+2026-12-26T13:03:15.1699166Z ok   self-test: 'the run of the manual action is waited for before the Deployment is sampled again' is caught
+2026-12-26T13:03:15.1699518Z ok   self-test: 'the gap of the samples is not checked (place 1 of 4, in drift)' is caught
+2026-12-26T13:03:15.1699831Z ok   self-test: 'the gap of the samples is not checked (place 2 of 4, in stop)' is caught
+2026-12-26T13:03:15.1700157Z ok   self-test: 'the gap of the samples is not checked (place 3 of 4, in invalid_manifest)' is caught
+2026-12-26T13:03:15.1700684Z ok   self-test: 'the gap of the samples is not checked (place 4 of 4, in api_outage)' is caught
+2026-12-26T13:03:15.1700998Z ok   self-test: 'a gap of any size is accepted (place 1 of 4, in drift)' is caught
+2026-12-26T13:03:15.1701278Z ok   self-test: 'a gap of any size is accepted (place 2 of 4, in stop)' is caught
+2026-12-26T13:03:15.1701579Z ok   self-test: 'a gap of any size is accepted (place 3 of 4, in invalid_manifest)' is caught
+2026-12-26T13:03:15.1701910Z ok   self-test: 'a gap of any size is accepted (place 4 of 4, in api_outage)' is caught
+2026-12-26T13:03:15.1702183Z ok   self-test: 'the largest gap is the first one' is caught
+2026-12-26T13:03:15.1702424Z ok   self-test: 'the gap is the whole span of the rows' is caught
+2026-12-26T13:03:15.1702695Z ok   self-test: 'the push correction looks for its run when it starts it' is caught
+2026-12-26T13:03:15.1702970Z ok   self-test: 'the push correction is dispatched twice' is caught
+2026-12-26T13:03:15.1703245Z ok   self-test: 'the run of the push correction may be an earlier one' is caught
+2026-12-26T13:03:15.1703678Z ok   self-test: 'the push correction loses the id before the dispatch' is caught
+2026-12-26T13:03:15.1704042Z ok   self-test: 'the run of the manual action is the handle itself' is caught
+2026-12-26T13:03:15.1704304Z ok   self-test: 'the ticks of a short run are whole seconds' is caught
+2026-12-26T13:03:15.1704557Z ok   self-test: 'the ticks do not reach the end of the run' is caught
+2026-12-26T13:03:15.1704828Z ok   self-test: 'a service that was not observed is labelled kept' is caught
+2026-12-26T13:03:15.1705123Z ok   self-test: 'the defect ends the process when the log level is not debug' is caught
+2026-12-26T13:03:15.1705427Z ok   self-test: 'the defect is keyed on the cluster and not on the log level' is caught
+2026-12-26T13:03:15.1705714Z ok   self-test: 'the defect is inserted below the first constant' is caught
+2026-12-26T13:03:15.1705998Z ok   self-test: 'a module without a place for the defect is not refused' is caught
+2026-12-26T13:03:15.1706275Z ok   self-test: 'the bad release of every run is the same tree' is caught
+2026-12-26T13:03:15.1706542Z ok   self-test: 'the invalid line is inserted above the image' is caught
+2026-12-26T13:03:15.1706800Z ok   self-test: 'the policy of the invalid line is a valid one' is caught
+2026-12-26T13:03:15.1707061Z ok   self-test: 'the status of a run is read by watching it' is caught
+2026-12-26T13:03:15.1707308Z ok   self-test: 'the status of a run has no conclusion' is caught
+2026-12-26T13:03:15.1707544Z ok   self-test: 'a rollout that completed is stuck' is caught
+2026-12-26T13:03:15.1707804Z ok   self-test: 'a Deployment that never named the new image is stuck' is caught
+2026-12-26T13:03:15.1708062Z ok   self-test: 'the baseline held ignores the uid' is caught
+2026-12-26T13:03:15.1708301Z ok   self-test: 'the baseline held ignores the generation' is caught
+2026-12-26T13:03:15.1708546Z ok   self-test: 'the baseline held ignores the image' is caught
+2026-12-26T13:03:15.1708787Z ok   self-test: 'the baseline held ignores the replicas' is caught
+2026-12-26T13:03:15.1709038Z ok   self-test: 'no sample at all holds the baseline' is caught
+2026-12-26T13:03:15.1709275Z ok   self-test: 'the window ends at the first sample' is caught
+2026-12-26T13:03:15.1709508Z ok   self-test: 'the stop of the window is ignored' is caught
+2026-12-26T13:03:15.1709774Z ok   self-test: 'the window sleeps a whole second whatever the stop took' is caught
+2026-12-26T13:03:15.1710053Z ok   self-test: 'a status write is a change of the object' is caught
+2026-12-26T13:03:15.1710409Z ok   self-test: 'the snapshot has no uid' is caught
+2026-12-26T13:03:15.1710640Z ok   self-test: 'a kind the cluster does not have is an error' is caught
+2026-12-26T13:03:15.1710925Z ok   self-test: 'every failure of kubectl is a kind the cluster does not have' is caught
+2026-12-26T13:03:15.1711204Z ok   self-test: 'an object that is gone is no change' is caught
+2026-12-26T13:03:15.1711459Z ok   self-test: 'the node is derived without the loopback rule' is caught
+2026-12-26T13:03:15.1711706Z ok   self-test: 'any cluster name gives a node' is caught
+2026-12-26T13:03:15.1711965Z ok   self-test: 'the published port is not compared with the kubeconfig's' is caught
+2026-12-26T13:03:15.1712226Z ok   self-test: 'a public port is accepted' is caught
+2026-12-26T13:03:15.1712465Z ok   self-test: 'a container that publishes no port is paused' is caught
+2026-12-26T13:03:15.1712712Z ok   self-test: 'a pause that failed is no error' is caught
+2026-12-26T13:03:15.1713038Z ok   self-test: 'the resume accepts any container that is the node of the kubeconfig or not an experiment node' is caught
+2026-12-26T13:03:15.1713387Z ok   self-test: 'the resume accepts the node of another cluster' is caught
+2026-12-26T13:03:15.1713668Z ok   self-test: 'a container that is not paused is an error to resume' is caught
+2026-12-26T13:03:15.1713943Z ok   self-test: 'every failure of the unpause is ignored' is caught
+2026-12-26T13:03:15.1714171Z ok   self-test: 'the API is always ready' is caught
+2026-12-26T13:03:15.1714515Z ok   self-test: 'the abort of the push driver does not unpause the node' is caught
+2026-12-26T13:03:15.1714904Z ok   self-test: 'the abort of the pull driver does not unpause the node' is caught
+2026-12-26T13:03:15.1715200Z ok   self-test: 'the abort of a driver unpauses after the cluster is gone' is caught
+2026-12-26T13:03:15.1715477Z ok   self-test: 'a refusal of the unpause stops the abort' is caught
+2026-12-26T13:03:15.1715738Z ok   self-test: 'the push delivery waits for the end of the job' is caught
+2026-12-26T13:03:15.1716077Z ok   self-test: 'the push delivery is polled every twenty seconds (place 1 of 4, in delivery_moment)' is caught
+2026-12-26T13:03:15.1716472Z ok   self-test: 'the push delivery is polled every twenty seconds (place 2 of 4, in delivery_moment)' is caught
+2026-12-26T13:03:15.1716862Z ok   self-test: 'the push delivery is polled every twenty seconds (place 3 of 4, in promote_handoff)' is caught
+2026-12-26T13:03:15.1717250Z ok   self-test: 'the push delivery is polled every twenty seconds (place 4 of 4, in promote_handoff)' is caught
+2026-12-26T13:03:15.1717568Z ok   self-test: 'a job that was skipped is a delivery' is caught
+2026-12-26T13:03:15.1717803Z ok   self-test: 'the push delivery has no limit' is caught
+2026-12-26T13:03:15.1718055Z ok   self-test: 'the pull delivery is the first record of the watch' is caught
+2026-12-26T13:03:15.1718356Z ok   self-test: 'the pull delivery follows the commit and not the tag commit' is caught
+2026-12-26T13:03:15.1718665Z ok   self-test: 'the pull delivery takes any head of main for the tag commit' is caught
+2026-12-26T13:03:15.1718977Z ok   self-test: 'the events of a fault are collected without --allow-failed' is caught
+2026-12-26T13:03:15.1719285Z ok   self-test: 'the fault is read for the commit and not for the tag commit' is caught
+2026-12-26T13:03:15.1719578Z ok   self-test: 'a fault that was found is reported as a success' is caught
+2026-12-26T13:03:15.1719883Z ok   self-test: 'a watch without a signal reports success whatever the operation' is caught
+2026-12-26T13:03:15.1720315Z ok   self-test: 'the gaps of the watch are not checked in a fault' is caught
+2026-12-26T13:03:15.1720669Z ok   self-test: 'the tag commit of a fault need not be the head of main' is caught
+2026-12-26T13:03:15.1720948Z ok   self-test: 'a failed run is read as one that succeeded' is caught
+2026-12-26T13:03:15.1721219Z ok   self-test: 'the event of the run is not passed to the collector' is caught
+2026-12-26T13:03:15.1721486Z ok   self-test: 'a failed run needs no fault to read' is caught
+2026-12-26T13:03:15.1721758Z ok   self-test: 'a run that did not fail may have any exit of the fault reader' is caught
+2026-12-26T13:03:15.1722051Z ok   self-test: 'the push reports a failure whatever the run said' is caught
+2026-12-26T13:03:15.1722332Z ok   self-test: 'the retry reads another event of the dispatched run' is caught
+2026-12-26T13:03:15.1722599Z ok   self-test: 'the retry does not name the new image' is caught
+2026-12-26T13:03:15.1722845Z ok   self-test: 'a gap right after the pause is outside it' is caught
+2026-12-26T13:03:15.1723102Z ok   self-test: 'a gap before the pause is inside it' is caught
+2026-12-26T13:03:15.1723340Z ok   self-test: 'without a window no gap is outside' is caught
+2026-12-26T13:03:15.1723592Z ok   self-test: 'the bad release is committed without the defect' is caught
+2026-12-26T13:03:15.1723858Z ok   self-test: 'the window of the bad release is half as long' is caught
+2026-12-26T13:03:15.1724139Z ok   self-test: 'the run of the bad release is never looked at in the window' is caught
+2026-12-26T13:03:15.1724435Z ok   self-test: 'the run of the bad release is looked at at every row' is caught
+2026-12-26T13:03:15.1724750Z ok   self-test: 'the window of the bad release ends at the first row with the new image' is caught
+2026-12-26T13:03:15.1725042Z ok   self-test: 'a release that took no hold goes on' is caught
+2026-12-26T13:03:15.1725279Z ok   self-test: 'the stuck rollout is not checked' is caught
+2026-12-26T13:03:15.1725564Z ok   self-test: 'the events of a bad release are validated as complete without a signal' is caught
+2026-12-26T13:03:15.1726107Z ok   self-test: 'a bad release that is not complete is reached' is caught
+2026-12-26T13:03:15.1726373Z ok   self-test: 'the bad release leaves the objects unchanged' is caught
+2026-12-26T13:03:15.1726627Z ok   self-test: 'the notes of the bad release are empty' is caught
+2026-12-26T13:03:15.1726865Z ok   self-test: 'the notes count from the push' is caught
+2026-12-26T13:03:15.1727084Z ok   self-test: 'the bad release is not reverted' is caught
+2026-12-26T13:03:15.1727364Z ok   self-test: 'the restore does not count the commits of a change that starts runs' is caught
+2026-12-26T13:03:15.1727720Z ok   self-test: 'the restore of a manifest expects four commits (place 1 of 3, in rollback)' is caught
+2026-12-26T13:03:15.1728087Z ok   self-test: 'the restore of a manifest expects four commits (place 2 of 3, in first_deploy)' is caught
+2026-12-26T13:03:15.1728454Z ok   self-test: 'the restore of a manifest expects four commits (place 3 of 3, in restore)' is caught
+2026-12-26T13:03:15.1728801Z ok   self-test: 'the restore does not wait for the treatment to follow main back' is caught
+2026-12-26T13:03:15.1729099Z ok   self-test: 'the restore does not look at the Deployment' is caught
+2026-12-26T13:03:15.1729353Z ok   self-test: 'the invalid commit is a source change' is caught
+2026-12-26T13:03:15.1748917Z ok   self-test: 'the invalid commit does not say that it starts no run' is caught
+2026-12-26T13:03:15.1749249Z ok   self-test: 'a treatment that does not start by itself is not left alone' is caught
+2026-12-26T13:03:15.1749548Z ok   self-test: 'a run that started by itself is accepted' is caught
+2026-12-26T13:03:15.1749837Z ok   self-test: 'the window of the invalid commit is counted from the push' is caught
+2026-12-26T13:03:15.1750143Z ok   self-test: 'the dispatch is not counted as an action of a person' is caught
+2026-12-26T13:03:15.1750657Z ok   self-test: 'the window of a treatment that starts by itself is counted from the push' is caught
+2026-12-26T13:03:15.1750992Z ok   self-test: 'the unchanged cluster is judged by the samples alone' is caught
+2026-12-26T13:03:15.1751288Z ok   self-test: 'the unchanged cluster is judged by the snapshot alone' is caught
+2026-12-26T13:03:15.1751590Z ok   self-test: 'a commit that starts no run is reverted as one that does' is caught
+2026-12-26T13:03:15.1751871Z ok   self-test: 'the pause of the node is not recorded' is caught
+2026-12-26T13:03:15.1752104Z ok   self-test: 'the pause is half as long' is caught
+2026-12-26T13:03:15.1752356Z ok   self-test: 'the node is resumed only when nothing goes wrong' is caught
+2026-12-26T13:03:15.1752623Z ok   self-test: 'the API is not awaited after the resume' is caught
+2026-12-26T13:03:15.1752877Z ok   self-test: 'an API that does not come back is accepted' is caught
+2026-12-26T13:03:15.1753147Z ok   self-test: 'the run of the change is assumed to have succeeded' is caught
+2026-12-26T13:03:15.1753417Z ok   self-test: 'a run that is still going is not waited for' is caught
+2026-12-26T13:03:15.1753669Z ok   self-test: 'a red run is not dispatched again' is caught
+2026-12-26T13:03:15.1753931Z ok   self-test: 'a treatment with no action to deliver again raises' is caught
+2026-12-26T13:03:15.1754223Z ok   self-test: 'the new dispatch is not counted as an action of a person' is caught
+2026-12-26T13:03:15.1754525Z ok   self-test: 'the samples after the outage last ten times as long' is caught
+2026-12-26T13:03:15.1754845Z ok   self-test: 'the samples after the outage stop at the first row with the new image' is caught
+2026-12-26T13:03:15.1755180Z ok   self-test: 'a delivered change after an outage is collected as a retry' is caught
+2026-12-26T13:03:15.1755487Z ok   self-test: 'the gaps of the watch are not told to the collector' is caught
+2026-12-26T13:03:15.1755761Z ok   self-test: 'an outage leaves the objects unchanged' is caught
+2026-12-26T13:03:15.1756046Z ok   self-test: 'a change that was not delivered after the outage is reached' is caught
+2026-12-26T13:03:15.1756562Z ok   self-test: 'the abort does not unpause a paused node' is caught
+2026-12-26T13:03:15.1756953Z ok   self-test: 'the abort of a commit that starts no run looks for its run' is caught
+2026-12-26T13:03:15.1757239Z ok   self-test: 'the baseline of a fault is the last sample' is caught
+2026-12-26T13:03:15.1757574Z ok   self-test: 'the marks of a fault count from the first sample's time and not from the start of the run' is caught
+2026-12-26T13:03:15.1757917Z ok   self-test: 'the pause of the node is not drawn' is caught
+2026-12-26T13:03:15.1758173Z ok   self-test: 'the axis of a fault counts from the injection' is caught
+2026-12-26T13:03:15.1758459Z ok   self-test: 'the figure is laid out without the scenario of the run' is caught
+2026-12-26T13:03:15.1758761Z ok   self-test: 'the samples of a fault are summarised against the last sample' is caught
+2026-12-26T13:03:15.1759041Z ok   self-test: 'the faults come before the drifts' is caught
+2026-12-26T13:03:15.1759382Z ok   self-test: 'the defect ends the process with an exit code that gunicorn answers by starting the worker again' is caught
+2026-12-26T13:03:15.1759719Z ok   self-test: 'the defect gives no reason' is caught
+2026-12-26T13:03:15.1759944Z ok   self-test: 'a drift draws the pods that exist too' is caught
+2026-12-26T13:03:15.1760365Z ok   self-test: 'a fault does not draw the pods that exist' is caught
+2026-12-26T13:03:15.1760732Z ok   self-test: 'the axis of a fault starts at the first sample whatever the marks' is caught
+2026-12-26T13:03:15.1761049Z ok   self-test: 'the position on the axis ignores the start of the axis' is caught
+2026-12-26T13:03:15.1761337Z ok   self-test: 'the panel is drawn without the start of the axis' is caught
+2026-12-26T13:03:15.1761595Z ok   self-test: 'the pods that exist are not drawn' is caught
+2026-12-26T13:03:15.1761855Z ok   self-test: 'the marks of a fault inside the run only are kept' is caught
+2026-12-26T13:03:15.1762194Z ok   self-test: 'the delivery of a pull is the first record of any application that names the revision' is caught
+2026-12-26T13:03:15.1762566Z ok   self-test: 'the watch is read once a second for the delivery moment of a pull' is caught
+2026-12-26T13:03:15.1762863Z ok   self-test: 'the ticks start at zero whatever the axis' is caught
+2026-12-26T13:03:15.1763161Z ok   self-test: 'the decimals of the ticks follow the end of the axis, not its length' is caught
+2026-12-26T13:03:15.1763459Z ok   self-test: 'the panel draws the ticks of a drift axis' is caught
+2026-12-26T13:03:15.1763714Z ok   self-test: 'the texts are not kept inside the panel' is caught
+2026-12-26T13:03:15.1763989Z ok   self-test: 'the end of a delivery with every pod ready is not a mark' is caught
+2026-12-26T13:03:15.1764273Z ok   self-test: 'a mark that a band names is written twice' is caught
+2026-12-26T13:03:15.1764523Z ok   self-test: 'the texts of the marks are all on one row' is caught
+2026-12-26T13:03:15.1764817Z ok   self-test: 'a revert that needed no operation still waits for a Succeeded one' is caught
+2026-12-26T13:03:15.1765126Z ok   self-test: 'a revert that needed no operation is not told so' is caught
+2026-12-26T13:03:15.1765426Z ok   self-test: 'the pull driver does not pass on that no operation is needed' is caught
+2026-12-26T13:03:15.1765743Z ok   self-test: 'the last state of the Application is kept under another name' is caught
+2026-12-26T13:03:15.1766053Z ok   self-test: 'the last state of the Application keeps the managed fields' is caught
+2026-12-26T13:03:15.1766320Z ok   self-test: 'a copy renames the image too' is caught
+2026-12-26T13:03:15.1766573Z ok   self-test: 'a hundred synthetic applications are accepted' is caught
+2026-12-26T13:03:15.1766839Z ok   self-test: 'a name of one digit is a synthetic name' is caught
+2026-12-26T13:03:15.1767086Z ok   self-test: 'the copy takes every overlay of app1' is caught
+2026-12-26T13:03:15.1767329Z ok   self-test: 'the entries are put before the list' is caught
+2026-12-26T13:03:15.1767583Z ok   self-test: 'a name that is listed already is added again' is caught
+2026-12-26T13:03:15.1767958Z ok   self-test: 'the whole root-app directory may be touched' is caught
+2026-12-26T13:03:15.1768302Z ok   self-test: 'a path with .. is a synthetic path' is caught
+2026-12-26T13:03:15.1768547Z ok   self-test: 'the paths of the stimulus are not checked' is caught
+2026-12-26T13:03:15.1768877Z ok   self-test: 'the clone stays on the branch of the stimulus (place 1 of 3, in commit_synthetic)' is caught
+2026-12-26T13:03:15.1769252Z ok   self-test: 'the clone stays on the branch of the stimulus (place 2 of 3, in commit_lag)' is caught
+2026-12-26T13:03:15.1769611Z ok   self-test: 'the clone stays on the branch of the stimulus (place 3 of 3, in publish_lag)' is caught
+2026-12-26T13:03:15.1769903Z ok   self-test: 'any branch can be deleted' is caught
+2026-12-26T13:03:15.1770129Z ok   self-test: 'main is pushed instead of the branch' is caught
+2026-12-26T13:03:15.1770540Z ok   self-test: 'the commits of a branch are counted on main' is caught
+2026-12-26T13:03:15.1770798Z ok   self-test: 'the stimulus is not recorded for the abort' is caught
+2026-12-26T13:03:15.1771048Z ok   self-test: 'the branch is not deleted at the end' is caught
+2026-12-26T13:03:15.1771302Z ok   self-test: 'the collectors look for the base commit' is caught
+2026-12-26T13:03:15.1771551Z ok   self-test: 'the limit for all Ready is not enforced' is caught
+2026-12-26T13:03:15.1771793Z ok   self-test: 'the result names the first deploy' is caught
+2026-12-26T13:03:15.1772028Z ok   self-test: 'pull follows main for the stimulus' is caught
+2026-12-26T13:03:15.1772292Z ok   self-test: 'a scale does not add the applications to the driver' is caught
+2026-12-26T13:03:15.1772551Z ok   self-test: 'the spread is last minus first' is caught
+2026-12-26T13:03:15.1772813Z ok   self-test: 'the offset is not applied to an event on GitHub's clock' is caught
+2026-12-26T13:03:15.1773106Z ok   self-test: 'the earliest event of an application stands for it' is caught
+2026-12-26T13:03:15.1773406Z ok   self-test: 'the trend is the time from the last apply to all ready' is caught
+2026-12-26T13:03:15.1773695Z ok   self-test: 'the rows of a panel are in the order of the names' is caught
+2026-12-26T13:03:15.1773984Z ok   self-test: 'a cell with another number of applications is accepted' is caught
+2026-12-26T13:03:15.1774301Z ok   self-test: 'the table of the totals shows the last apply to all ready twice' is caught
+2026-12-26T13:03:15.1774596Z ok   self-test: 'a parameter that is a table is shown as it is' is caught
+2026-12-26T13:03:15.1774890Z ok   self-test: 'the context names the cluster of dev whatever the environment' is caught
+2026-12-26T13:03:15.1775186Z ok   self-test: 'an environment that is not one is accepted' is caught
+2026-12-26T13:03:15.1775456Z ok   self-test: 'the Application of a run is always the one of dev' is caught
+2026-12-26T13:03:15.1775725Z ok   self-test: 'the observers read the namespace of dev' is caught
+2026-12-26T13:03:15.1775981Z ok   self-test: 'the sampler reads the namespace of dev' is caught
+2026-12-26T13:03:15.1776286Z ok   self-test: 'the push bring-up creates the cluster of dev (place 1 of 2, in bring_up)' is caught
+2026-12-26T13:03:15.1776648Z ok   self-test: 'the push bring-up creates the cluster of dev (place 2 of 2, in bring_up)' is caught
+2026-12-26T13:03:15.1776951Z ok   self-test: 'the push apply of the baseline names dev' is caught
+2026-12-26T13:03:15.1777195Z ok   self-test: 'the push publication names dev' is caught
+2026-12-26T13:03:15.1777440Z ok   self-test: 'the push unpublish removes the file of dev' is caught
+2026-12-26T13:03:15.1777694Z ok   self-test: 'the teardown removes the cluster of dev' is caught
+2026-12-26T13:03:15.1777951Z ok   self-test: 'the pull bootstrap installs ArgoCD in dev' is caught
+2026-12-26T13:03:15.1778200Z ok   self-test: 'the root application is started in dev' is caught
+2026-12-26T13:03:15.1778445Z ok   self-test: 'the detection variant is set in dev' is caught
+2026-12-26T13:03:15.1778691Z ok   self-test: 'the status of the detection is read in dev' is caught
+2026-12-26T13:03:15.1778920Z ok   self-test: 'the watch is of dev' is caught
+2026-12-26T13:03:15.1779423Z ok   self-test: 'the baseline of pull is read from the Applications of dev (place 1 of 4, in deploy_baseline)' is caught
+2026-12-26T13:03:15.1779848Z ok   self-test: 'the baseline of pull is read from the Applications of dev (place 2 of 4, in deploy_baseline)' is caught
+2026-12-26T13:03:15.1780415Z ok   self-test: 'the baseline of pull is read from the Applications of dev (place 3 of 4, in watched)' is caught
+2026-12-26T13:03:15.1780838Z ok   self-test: 'the baseline of pull is read from the Applications of dev (place 4 of 4, in collect_first_deploy)' is caught
+2026-12-26T13:03:15.1781200Z ok   self-test: 'a node container of another cluster is accepted' is caught
+2026-12-26T13:03:15.1781474Z ok   self-test: 'the pre-flight asks for the Environment dev' is caught
+2026-12-26T13:03:15.1781755Z ok   self-test: 'the first step of an empty environment is not filled in' is caught
+2026-12-26T13:03:15.1782076Z ok   self-test: 'the baseline tag of the push driver is the one of the overlay of dev' is caught
+2026-12-26T13:03:15.1782417Z ok   self-test: 'the baseline tag of the pull driver is the one of the overlay of dev' is caught
+2026-12-26T13:03:15.1782745Z ok   self-test: 'the push first deploy expects the image of the overlay of dev' is caught
+2026-12-26T13:03:15.1783066Z ok   self-test: 'the pull first deploy expects the image of the overlay of dev' is caught
+2026-12-26T13:03:15.1783396Z ok   self-test: 'the empty environment has the baseline tag of the overlay of dev' is caught
+2026-12-26T13:03:15.1783728Z ok   self-test: 'the push collector of a first deploy is not told the environment' is caught
+2026-12-26T13:03:15.1784046Z ok   self-test: 'the push collector of a fault is not told the environment' is caught
+2026-12-26T13:03:15.1784360Z ok   self-test: 'the pull collector of a first deploy is not told the environment' is caught
+2026-12-26T13:03:15.1784676Z ok   self-test: 'the pull collector of a drift is not told the environment' is caught
+2026-12-26T13:03:15.1784983Z ok   self-test: 'the pull collector of the run reads the Applications of dev' is caught
+2026-12-26T13:03:15.1785281Z ok   self-test: 'the lagging tag is not checked for immutability' is caught
+2026-12-26T13:03:15.1785576Z ok   self-test: 'a message that skips CI is accepted for the preparation' is caught
+2026-12-26T13:03:15.1785854Z ok   self-test: 'the lag is set in the overlay of dev' is caught
+2026-12-26T13:03:15.1786137Z ok   self-test: 'a branch that is not a promotion branch is accepted by commit_lag' is caught
+2026-12-26T13:03:15.1786465Z ok   self-test: 'a branch that is not a promotion branch is accepted by publish_lag' is caught
+2026-12-26T13:03:15.1786766Z ok   self-test: 'a branch that exists on origin is overwritten' is caught
+2026-12-26T13:03:15.1787025Z ok   self-test: 'a lag that changes nothing is accepted' is caught
+2026-12-26T13:03:15.1787271Z ok   self-test: 'an overlay with two images is accepted' is caught
+2026-12-26T13:03:15.1787536Z ok   self-test: 'a refused lag leaves the clone on the promotion branch' is caught
+2026-12-26T13:03:15.1787830Z ok   self-test: 'the clone stays on the promotion branch after the push' is caught
+2026-12-26T13:03:15.1788117Z ok   self-test: 'any branch can be deleted as a promotion branch' is caught
+2026-12-26T13:03:15.1788367Z ok   self-test: 'the tree is read from the clone' is caught
+2026-12-26T13:03:15.1788609Z ok   self-test: 'the commits above the base come newest first' is caught
+2026-12-26T13:03:15.1788854Z ok   self-test: 'the dispatch drops the inputs' is caught
+2026-12-26T13:03:15.1789108Z ok   self-test: 'the merge is not bound to the commit that was looked at' is caught
+2026-12-26T13:03:15.1789354Z ok   self-test: 'the merge is retried' is caught
+2026-12-26T13:03:15.1789560Z ok   self-test: 'a failed merge is not noticed' is caught
+2026-12-26T13:03:15.1789792Z ok   self-test: 'the pull requests of every base are listed' is caught
+2026-12-26T13:03:15.1790068Z ok   self-test: 'the push pre-flight does not wait for an idle workflow' is caught
+2026-12-26T13:03:15.1790653Z ok   self-test: 'the push job is not checked to run on the runner' is caught
+2026-12-26T13:03:15.1791011Z ok   self-test: 'the push promotion accepts any number of commits' is caught
+2026-12-26T13:03:15.1791310Z ok   self-test: 'the push collector of a promotion is not told the environment' is caught
+2026-12-26T13:03:15.1791617Z ok   self-test: 'the push collector of a promotion reads another run' is caught
+2026-12-26T13:03:15.1791946Z ok   self-test: 'the push cluster collector of a promotion does not expect the promoted image' is caught
+2026-12-26T13:03:15.1792255Z ok   self-test: 'the setting is not read before the run' is caught
+2026-12-26T13:03:15.1792489Z ok   self-test: 'the setting is not switched on' is caught
+2026-12-26T13:03:15.1792732Z ok   self-test: 'a setting that is on already is switched anyway' is caught
+2026-12-26T13:03:15.1792991Z ok   self-test: 'the setting is never put back' is caught
+2026-12-26T13:03:15.1793254Z ok   self-test: 'the collector is asked for the run of the commit the job made' is caught
+2026-12-26T13:03:15.1793572Z ok   self-test: 'the pushed line is not compared with the commit of the job' is caught
+2026-12-26T13:03:15.1793877Z ok   self-test: 'the pushed line is compared when the collector failed' is caught
+2026-12-26T13:03:15.1794295Z ok   self-test: 'a promotion without the preparation is looked up all the same' is caught
+2026-12-26T13:03:15.1794595Z ok   self-test: 'the seconds the setting was on are not recorded' is caught
+2026-12-26T13:03:15.1794873Z ok   self-test: 'the setting that is still on is checked as put back' is caught
+2026-12-26T13:03:15.1795148Z ok   self-test: 'the time the setting was on starts at zero' is caught
+2026-12-26T13:03:15.1795383Z ok   self-test: 'the setting is put back on' is caught
+2026-12-26T13:03:15.1795612Z ok   self-test: 'a pull request of another base is merged' is caught
+2026-12-26T13:03:15.1795849Z ok   self-test: 'a draft pull request is merged' is caught
+2026-12-26T13:03:15.1796080Z ok   self-test: 'a pull request of another head is merged' is caught
+2026-12-26T13:03:15.1796339Z ok   self-test: 'two pull requests of the run are not noticed' is caught
+2026-12-26T13:03:15.1796601Z ok   self-test: 'the wait for the pull request is unbounded' is caught
+2026-12-26T13:03:15.1796875Z ok   self-test: 'a run that ended without a pull request is not noticed' is caught
+2026-12-26T13:03:15.1797129Z ok   self-test: 'the merge is not awaited' is caught
+2026-12-26T13:03:15.1797394Z ok   self-test: 'the time of the merge is the time of the request' is caught
+2026-12-26T13:03:15.1797667Z ok   self-test: 'the commit of the promotion is the merge commit' is caught
+2026-12-26T13:03:15.1797913Z ok   self-test: 'the cleanup deletes any branch' is caught
+2026-12-26T13:03:15.1798152Z ok   self-test: 'the setting after the run is not compared' is caught
+2026-12-26T13:03:15.1798406Z ok   self-test: 'the abort does not put the setting back' is caught
+2026-12-26T13:03:15.1798665Z ok   self-test: 'the abort does not delete the promotion branch' is caught
+2026-12-26T13:03:15.1798961Z ok   self-test: 'the base branch is not the revision of the root application' is caught
+2026-12-26T13:03:15.1799270Z ok   self-test: 'the manifest_committed event is the time of the request' is caught
+2026-12-26T13:03:15.1799606Z ok   self-test: 'the pull collector waits for the head of the pull request, not the merge' is caught
+2026-12-26T13:03:15.1799936Z ok   self-test: 'the pull collector reads the records of the wrong revision' is caught
+2026-12-26T13:03:15.1800362Z ok   self-test: 'the environment of the promotion is dev' is caught
+2026-12-26T13:03:15.1800622Z ok   self-test: 'the environment of a scenario is always dev' is caught
+2026-12-26T13:03:15.1800871Z ok   self-test: 'the tags of dev are read from the target' is caught
+2026-12-26T13:03:15.1801137Z ok   self-test: 'a target that is not on the tags of dev is accepted' is caught
+2026-12-26T13:03:15.1801411Z ok   self-test: 'a lagging tag that is the tag of dev is accepted' is caught
+2026-12-26T13:03:15.1801809Z ok   self-test: 'the registry is not asked about the tags' is caught
+2026-12-26T13:03:15.1802146Z ok   self-test: 'the plan of the promotion is not checked' is caught
+2026-12-26T13:03:15.1802423Z ok   self-test: 'the preparation is not checked for one file and two lines' is caught
+2026-12-26T13:03:15.1802718Z ok   self-test: 'the state of the run is saved after it is published' is caught
+2026-12-26T13:03:15.1803007Z ok   self-test: 'the baseline is not checked to be the prepared state' is caught
+2026-12-26T13:03:15.1803278Z ok   self-test: 'the commits above the base are not counted' is caught
+2026-12-26T13:03:15.1803539Z ok   self-test: 'main is not checked to be untouched by a pull run' is caught
+2026-12-26T13:03:15.1803804Z ok   self-test: 'the tree after the promotion is not compared' is caught
+2026-12-26T13:03:15.1804110Z ok   self-test: 'the commit of the promotion is not checked for one file and two lines' is caught
+2026-12-26T13:03:15.1804417Z ok   self-test: 'the author of the promotion is not checked' is caught
+2026-12-26T13:03:15.1804673Z ok   self-test: 'the checks of the promotion job are not made' is caught
+2026-12-26T13:03:15.1804926Z ok   self-test: 'the CI log is the one of another job' is caught
+2026-12-26T13:03:15.1805165Z ok   self-test: 'the time to Ready is not limited' is caught
+2026-12-26T13:03:15.1805417Z ok   self-test: 'the pods that were not promoted are not compared' is caught
+2026-12-26T13:03:15.1805679Z ok   self-test: 'the goal of the promotion is not checked' is caught
+2026-12-26T13:03:15.1805947Z ok   self-test: 'the promotion names the action of the first deploy' is caught
+2026-12-26T13:03:15.1806255Z ok   self-test: 'the result of the promotion names the action of the first deploy' is caught
+2026-12-26T13:03:15.1806543Z ok   self-test: 'the merge is not a manual action' is caught
+2026-12-26T13:03:15.1806761Z ok   self-test: 'the base branch is not deleted' is caught
+2026-12-26T13:03:15.1807009Z ok   self-test: 'the repository cleanup of the driver is skipped' is caught
+2026-12-26T13:03:15.1807296Z ok   self-test: 'the abort reverts although the tree is the one before' is caught
+2026-12-26T13:03:15.1807569Z ok   self-test: 'the abort never reverts the preparation' is caught
+2026-12-26T13:03:15.1807822Z ok   self-test: 'the abort does not delete the base branch' is caught
+2026-12-26T13:03:15.1808117Z ok   self-test: 'a revert that failed is reported as done' is caught
+2026-12-26T13:03:15.1808383Z ok   self-test: 'a stage that a treatment does not have is a zero' is caught
+2026-12-26T13:03:15.1808669Z ok   self-test: 'a cell of another scenario is tabulated as a promotion' is caught
+2026-12-26T13:03:15.1808952Z ok   self-test: 'a promotion that was not reached is tabulated' is caught
+2026-12-26T13:03:15.1809251Z ok   self-test: 'a promotion with the wrong number of manual actions is tabulated' is caught
+2026-12-26T13:03:15.1809545Z ok   self-test: 'a promotion without its total is tabulated' is caught
+2026-12-26T13:03:15.1809818Z ok   self-test: 'a directory without a cell is tabulated' is caught
+2026-12-26T13:03:15.1810075Z ok   self-test: 'the commands of a document keep its comments' is caught
+2026-12-26T13:03:15.1810484Z ok   self-test: 'the commands of a document keep the cd line' is caught
+2026-12-26T13:03:15.1810775Z ok   self-test: 'a command of the bootstrap keeps the environment of the runner' is caught
+2026-12-26T13:03:15.1811088Z ok   self-test: 'a command of the bootstrap sees the tools of the host' is caught
+2026-12-26T13:03:15.1811394Z ok   self-test: 'every command of the bootstrap gets the GitHub token' is caught
+2026-12-26T13:03:15.1811692Z ok   self-test: 'a failing command of the bootstrap does not stop the rest' is caught
+2026-12-26T13:03:15.1811976Z ok   self-test: 'the steps are not timed from the first command' is caught
+2026-12-26T13:03:15.1812247Z ok   self-test: 'a dispatch succeeds whatever its run concluded' is caught
+2026-12-26T13:03:15.1812527Z ok   self-test: 'a node that is not Ready meets the baseline' is caught
+2026-12-26T13:03:15.1812898Z ok   self-test: 'a workload that is not ready meets the baseline' is caught
+2026-12-26T13:03:15.1813342Z ok   self-test: 'a Deployment that is not updated meets the baseline' is caught
+2026-12-26T13:03:15.1813629Z ok   self-test: 'a DaemonSet that wants no pod meets the baseline' is caught
+2026-12-26T13:03:15.1813935Z ok   self-test: 'a workload the controller has not seen meets the baseline' is caught
+2026-12-26T13:03:15.1814237Z ok   self-test: 'an application without a Deployment meets the baseline' is caught
+2026-12-26T13:03:15.1814530Z ok   self-test: 'a Gateway that is not Programmed meets the baseline' is caught
+2026-12-26T13:03:15.1814813Z ok   self-test: 'a cluster without a certificate meets the baseline' is caught
+2026-12-26T13:03:15.1815083Z ok   self-test: 'a cluster without an issuer meets the baseline' is caught
+2026-12-26T13:03:15.1815391Z ok   self-test: 'a route whose references are not resolved meets the baseline' is caught
+2026-12-26T13:03:15.1815681Z ok   self-test: 'the route of the monitoring is not needed' is caught
+2026-12-26T13:03:15.1815923Z ok   self-test: 'any HTTP status is healthy' is caught
+2026-12-26T13:03:15.1816126Z ok   self-test: 'any body is healthy' is caught
+2026-12-26T13:03:15.1816364Z ok   self-test: 'fewer scraped targets than replicas meet the baseline' is caught
+2026-12-26T13:03:15.1816619Z ok   self-test: 'kubectl top is not asked' is caught
+2026-12-26T13:03:15.1816845Z ok   self-test: 'a cluster that is not loopback is asked' is caught
+2026-12-26T13:03:15.1817128Z ok   self-test: 'the time to the baseline is the last sample that held' is caught
+2026-12-26T13:03:15.1817398Z ok   self-test: 'one condition is enough for the baseline' is caught
+2026-12-26T13:03:15.1817627Z ok   self-test: 'the sampler looks once' is caught
+2026-12-26T13:03:15.1817870Z ok   self-test: 'the workloads are listed in the order of the server' is caught
+2026-12-26T13:03:15.1818160Z ok   self-test: 'without the Secret the password counts as absent' is caught
+2026-12-26T13:03:15.1818462Z ok   self-test: 'the password is searched in the top directory only' is caught
+2026-12-26T13:03:15.1818712Z ok   self-test: 'a busy port is free' is caught
+2026-12-26T13:03:15.1818933Z ok   self-test: 'the clone keeps the tools of the host' is caught
+2026-12-26T13:03:15.1819196Z ok   self-test: 'the cluster of the bootstrap is re-created by force' is caught
+2026-12-26T13:03:15.1819520Z ok   self-test: 'the root application of the bootstrap follows another revision' is caught
+2026-12-26T13:03:15.1819808Z ok   self-test: 'the webhook command asks for no login' is caught
+2026-12-26T13:03:15.1820041Z ok   self-test: 'push installs no monitoring' is caught
+2026-12-26T13:03:15.1820450Z ok   self-test: 'a platform workflow that is running is ignored' is caught
+2026-12-26T13:03:15.1820698Z ok   self-test: 'the learning cluster may run' is caught
+2026-12-26T13:03:15.1820902Z ok   self-test: 'a busy port is accepted' is caught
+2026-12-26T13:03:15.1821125Z ok   self-test: 'any document of the clone is accepted' is caught
+2026-12-26T13:03:15.1821360Z ok   self-test: 'a clone with tools is accepted' is caught
+2026-12-26T13:03:15.1821602Z ok   self-test: 'the baseline is not waited for' is caught
+2026-12-26T13:03:15.1821846Z ok   self-test: 'a run whose command failed reaches the baseline' is caught
+2026-12-26T13:03:15.1822098Z ok   self-test: 'a commit on main is not noticed' is caught
+2026-12-26T13:03:15.1822338Z ok   self-test: 'a run whose command failed reports success' is caught
+2026-12-26T13:03:15.1822611Z ok   self-test: 'the commands of a bootstrap are not manual actions' is caught
+2026-12-26T13:03:15.1822902Z ok   self-test: 'images built by the apps run are accepted' is caught
+2026-12-26T13:03:15.1823156Z ok   self-test: 'the Grafana password is not searched for' is caught
+2026-12-26T13:03:15.1823437Z ok   self-test: 'a command that writes the default kubeconfig is not noticed' is caught
+2026-12-26T13:03:15.1823750Z ok   self-test: 'the cluster of the clone is not the one observed' is caught
+2026-12-26T13:03:15.1824114Z ok   self-test: 'the event tables are asked of a bootstrap' is caught
+2026-12-26T13:03:15.1824448Z ok   self-test: 'the steps of an earlier bootstrap are kept' is caught
+2026-12-26T13:03:15.1824719Z ok   self-test: 'a clean command keeps the environment of the runner' is caught
+2026-12-26T13:03:15.1825008Z ok   self-test: 'the workloads of argocd are compared' is caught
+2026-12-26T13:03:15.1825282Z ok   self-test: 'a workload that a treatment lacks is not listed as absent' is caught
+2026-12-26T13:03:15.1825562Z ok   self-test: 'two different images are not a difference' is caught
+2026-12-26T13:03:15.1825824Z ok   self-test: 'every command needs a GitHub login' is caught
+2026-12-26T13:03:15.1826073Z ok   self-test: 'the table shows the last time a condition held' is caught
+2026-12-26T13:03:15.1826336Z ok   self-test: 'a baseline that was never reached shows a time' is caught
+2026-12-26T13:03:15.1826601Z ok   self-test: 'the steps of the table are in another order' is caught
+2026-12-26T13:03:15.1826868Z ok   self-test: 'a cell that is not run is expected all the same' is caught
+2026-12-26T13:03:15.1827163Z ok   self-test: 'the expectations of today are read as those of before' is caught
+2026-12-26T13:03:15.1827487Z ok   self-test: 'only the first scenario of a row of the design gets its expectation' is caught
+2026-12-26T13:03:15.1827769Z ok   self-test: 'two results of a cell are one' is caught
+2026-12-26T13:03:15.1828004Z ok   self-test: 'a result of a cell that is not run is ignored' is caught
+2026-12-26T13:03:15.1828271Z ok   self-test: 'a judgement of a cell that is not run is ignored' is caught
+2026-12-26T13:03:15.1828535Z ok   self-test: 'the results of the sub-specs count again' is caught
+2026-12-26T13:03:15.1828777Z ok   self-test: 'a result of any code is accepted' is caught
+2026-12-26T13:03:15.1829051Z ok   self-test: 'the code of the push repository is not compared with the pass' is caught
+2026-12-26T13:03:15.1829343Z ok   self-test: 'a change of code of the pass is not known' is caught
+2026-12-26T13:03:15.1829600Z ok   self-test: 'the matrix does not tell the changes of code' is caught
+2026-12-26T13:03:15.1829873Z ok   self-test: 'a result that the pass does not record is accepted' is caught
+2026-12-26T13:03:15.1830137Z ok   self-test: 'any attempt that was done is enough' is caught
+2026-12-26T13:03:15.1830554Z ok   self-test: 'a repeated cell is not named' is caught
+2026-12-26T13:03:15.1830771Z ok   self-test: 'a kept failed check is not named' is caught
+2026-12-26T13:03:15.1831002Z ok   self-test: 'a pass without its record is judged' is caught
+2026-12-26T13:03:15.1831245Z ok   self-test: 'a result of a modified tree is accepted' is caught
+2026-12-26T13:03:15.1831509Z ok   self-test: 'the tree of the other repository is not looked at' is caught
+2026-12-26T13:03:15.1831781Z ok   self-test: 'a cell without a judgement is accepted' is caught
+2026-12-26T13:03:15.1832019Z ok   self-test: 'two judgements of a cell are one' is caught
+2026-12-26T13:03:15.1832232Z ok   self-test: 'any word is a judgement' is caught
+2026-12-26T13:03:15.1832441Z ok   self-test: 'a judgement needs no reason' is caught
+2026-12-26T13:03:15.1832662Z ok   self-test: 'a scenario needs no expectation' is caught
+2026-12-26T13:03:15.1832911Z ok   self-test: 'a cell without a result is left out without a word' is caught
+2026-12-26T13:03:15.1833162Z ok   self-test: 'only the first problem is told' is caught
+2026-12-26T13:03:15.1833372Z ok   self-test: 'a bar breaks the table' is caught
+2026-12-26T13:03:15.1833606Z ok   self-test: 'every number of manual actions is written out' is caught
+2026-12-26T13:03:15.1833875Z ok   self-test: 'a success that did not reach is not flagged' is caught
+2026-12-26T13:03:15.1834127Z ok   self-test: 'a value that was not measured reads as no' is caught
+2026-12-26T13:03:15.1834382Z ok   self-test: 'a cell that is not run is not said to be so' is caught
+2026-12-26T13:03:15.1834630Z ok   self-test: 'the gate does not ask for the document' is caught
+2026-12-26T13:03:15.1834885Z ok   self-test: 'the gate keeps a document that outlived a result' is caught
+2026-12-26T13:03:15.1835284Z ok   self-test: 'the gate judges nothing while a cell is missing' is caught
+2026-12-26T13:03:15.1835619Z ok   self-test: 'a stale document passes the gate' is caught
+2026-12-26T13:03:15.1835850Z ok   self-test: 'a stale document passes the check' is caught
+2026-12-26T13:03:15.1836092Z ok   self-test: 'a refused write writes all the same' is caught
+2026-12-26T13:03:15.1836363Z ok   self-test: 'the column of false successes does not say by which report' is caught
+2026-12-26T13:03:15.1836631Z ok   self-test: 'a missing finding is not named' is caught
+2026-12-26T13:03:15.1836849Z ok   self-test: 'a finding with two rows passes' is caught
+2026-12-26T13:03:15.1837073Z ok   self-test: 'a row of an unknown finding passes' is caught
+2026-12-26T13:03:15.1837304Z ok   self-test: 'the push baseline is not compared' is caught
+2026-12-26T13:03:15.1837517Z ok   self-test: 'any status passes' is caught
+2026-12-26T13:03:15.1837718Z ok   self-test: 'a finding needs no reason' is caught
+2026-12-26T13:03:15.1837931Z ok   self-test: 'closed needs no evidence' is caught
+2026-12-26T13:03:15.1838160Z ok   self-test: 'only the first evidence path is looked at' is caught
+2026-12-26T13:03:15.1838403Z ok   self-test: 'evidence that is not there passes' is caught
+2026-12-26T13:03:15.1838669Z ok   self-test: 'the evidence of the push repository is looked for here' is caught
+2026-12-26T13:03:15.1838926Z ok   self-test: 'accepted needs no threat' is caught
+2026-12-26T13:03:15.1839126Z ok   self-test: 'carried needs no target' is caught
+2026-12-26T13:03:15.1839353Z ok   self-test: 'the command reports success with problems' is caught
+2026-12-26T13:03:15.1903364Z ##[group]Run python3 experiments/tests/final_pass_test.py
+2026-12-26T13:03:15.1903642Z [36;1mpython3 experiments/tests/final_pass_test.py[0m
+2026-12-26T13:03:15.1903895Z [36;1mpython3 experiments/tests/final_pass_test.py --self-test[0m
+2026-12-26T13:03:15.1935664Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T13:03:15.1935889Z ##[endgroup]
+2026-12-26T13:03:15.8225051Z .................................
+2026-12-26T13:03:15.8225509Z ----------------------------------------------------------------------
+2026-12-26T13:03:15.8225871Z Ran 33 tests in 0.586s
+2026-12-26T13:03:15.8226012Z 
+2026-12-26T13:03:15.8226099Z OK
+2026-12-26T13:03:25.7157442Z ok   self-test: the unmodified driver passes
+2026-12-26T13:03:25.7158195Z ok   self-test: 'the cells are not run in the order of the matrix' is caught
+2026-12-26T13:03:25.7158878Z ok   self-test: 'a completed cell is run again' is caught
+2026-12-26T13:03:25.7159418Z ok   self-test: 'a failed cell is run again without being asked' is caught
+2026-12-26T13:03:25.7159887Z ok   self-test: 'an attempt that never ended is run again without being asked' is caught
+2026-12-26T13:03:25.7160492Z ok   self-test: 'a failure does not stop the pass' is caught
+2026-12-26T13:03:25.7160888Z ok   self-test: 'the data of a failed cell stays among the results' is caught
+2026-12-26T13:03:25.7161265Z ok   self-test: 'any reason is a cause' is caught
+2026-12-26T13:03:25.7161593Z ok   self-test: 'a reason without text is a cause' is caught
+2026-12-26T13:03:25.7161934Z ok   self-test: 'a run without result is done' is caught
+2026-12-26T13:03:25.7162260Z ok   self-test: 'a run of other code is done' is caught
+2026-12-26T13:03:25.7162599Z ok   self-test: 'a run of a modified tree is done' is caught
+2026-12-26T13:03:25.7162943Z ok   self-test: 'a refusal counts as an attempt' is caught
+2026-12-26T13:03:25.7163282Z ok   self-test: 'the pass begins on another main' is caught
+2026-12-26T13:03:25.7163654Z ok   self-test: 'the pass goes on after the code moved' is caught
+2026-12-26T13:03:25.7164021Z ok   self-test: 'a modified checkout is not seen' is caught
+2026-12-26T13:03:25.7164369Z ok   self-test: 'a cluster left behind is not seen' is caught
+2026-12-26T13:03:25.7164725Z ok   self-test: 'push starts without its runner' is caught
+2026-12-26T13:03:25.7165081Z ok   self-test: 'running workflows are not waited for' is caught
+2026-12-26T13:03:25.7165811Z ok   self-test: 'a busy host is not waited for' is caught
+2026-12-26T13:03:25.7166123Z ok   self-test: 'every cluster is kept' is caught
+2026-12-26T13:03:25.7166468Z ok   self-test: 'an attempt without result is accepted' is caught
+2026-12-26T13:03:25.7166846Z ok   self-test: 'queued runs are not busy' is caught
+2026-12-26T13:03:25.7167153Z ok   self-test: 'an offline runner counts' is caught
+2026-12-26T13:03:25.7167483Z ok   self-test: 'every cluster of the host counts' is caught
+2026-12-26T13:03:25.7167874Z ok   self-test: 'a command that fails is taken for an empty answer' is caught
+2026-12-26T13:03:25.7168271Z ok   self-test: 'a change of code needs no cause' is caught
+2026-12-26T13:03:25.7168650Z ok   self-test: 'a change of code is recorded when nothing changed' is caught
+2026-12-26T13:03:25.7169099Z ok   self-test: 'a change of code is recorded from what main does not hold' is caught
+2026-12-26T13:03:25.7169536Z ok   self-test: 'the pass goes on with the code it began with' is caught
+2026-12-26T13:03:25.7169977Z ok   self-test: 'a later change of code replaces the earlier in the record' is caught
+2026-12-26T13:03:25.7170541Z ok   self-test: 'a workflow of half an hour stops the pass' is caught
+2026-12-26T13:03:25.7170952Z ok   self-test: 'the runner is called without the push checkout' is caught
+2026-12-26T13:03:25.7171309Z final-pass self-test: all defects caught
+2026-12-26T13:03:25.7274454Z ##[group]Run python3 experiments/tests/analysis_test.py
+2026-12-26T13:03:25.7274721Z [36;1mpython3 experiments/tests/analysis_test.py[0m
+2026-12-26T13:03:25.7274965Z [36;1mpython3 experiments/tests/analysis_test.py --self-test[0m
+2026-12-26T13:03:25.7307229Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T13:03:25.7307459Z ##[endgroup]
+2026-12-26T13:03:26.7598071Z ............................................
+2026-12-26T13:03:26.7598629Z ----------------------------------------------------------------------
+2026-12-26T13:03:26.7599049Z Ran 44 tests in 0.959s
+2026-12-26T13:03:26.7599193Z 
+2026-12-26T13:03:26.7599275Z OK
+2026-12-26T13:03:45.6088078Z ok   self-test: an unmodified copy passes
+2026-12-26T13:03:45.6088383Z ok   self-test: 'a cell without a result is accepted' is caught
+2026-12-26T13:03:45.6088741Z ok   self-test: 'the class and the judgement are swapped' is caught
+2026-12-26T13:03:45.6089091Z ok   self-test: 'every scenario is timed' is caught
+2026-12-26T13:03:45.6089862Z ok   self-test: 'commit to Ready is the desired state' is caught
+2026-12-26T13:03:45.6090427Z ok   self-test: 'the build stage is the whole time' is caught
+2026-12-26T13:03:45.6090950Z ok   self-test: 'detected to Ready includes the pick-up' is caught
+2026-12-26T13:03:45.6091410Z ok   self-test: 'a missing interval reads as zero' is caught
+2026-12-26T13:03:45.6091936Z ok   self-test: 'a sample that was not detected counts' is caught
+2026-12-26T13:03:45.6092362Z ok   self-test: 'the quartiles are the exclusive ones' is caught
+2026-12-26T13:03:45.6092860Z ok   self-test: 'a drift that nothing noticed reads as noticed at once' is caught
+2026-12-26T13:03:45.6093371Z ok   self-test: 'a drift without a person has a time after the person' is caught
+2026-12-26T13:03:45.6093908Z ok   self-test: 'the end of any apply is a success report' is caught
+2026-12-26T13:03:45.6094344Z ok   self-test: 'the later report is the first' is caught
+2026-12-26T13:03:45.6094742Z ok   self-test: 'a success is timed like a failure' is caught
+2026-12-26T13:03:45.6095244Z ok   self-test: 'a success that was reached is false' is caught
+2026-12-26T13:03:45.6095719Z ok   self-test: 'a false success goes by the last report' is caught
+2026-12-26T13:03:45.6096092Z ok   self-test: 'a failure time is shown when nothing failed' is caught
+2026-12-26T13:03:45.6106887Z ok   self-test: 'a fault without a report is accepted' is caught
+2026-12-26T13:03:45.6107242Z ok   self-test: 'every event is a commit of the person' is caught
+2026-12-26T13:03:45.6107606Z ok   self-test: 'a cell without events made no commit' is caught
+2026-12-26T13:03:45.6108396Z ok   self-test: 'files and lines are swapped' is caught
+2026-12-26T13:03:45.6108621Z ok   self-test: 'ten applications come before three' is caught
+2026-12-26T13:03:45.6108868Z ok   self-test: 'the apply itself is left out of the apply' is caught
+2026-12-26T13:03:45.6109135Z ok   self-test: 'the spread of Ready is the spread of the applies' is caught
+2026-12-26T13:03:45.6109379Z ok   self-test: 'every pod is ArgoCD' is caught
+2026-12-26T13:03:45.6109614Z ok   self-test: 'the difference of the install is the memory after' is caught
+2026-12-26T13:03:45.6109892Z ok   self-test: 'false successes are counted by the last report' is caught
+2026-12-26T13:03:45.6110146Z ok   self-test: 'a fault with a person needed none' is caught
+2026-12-26T13:03:45.6110520Z ok   self-test: 'push is said to correct by itself' is caught
+2026-12-26T13:03:45.6110742Z ok   self-test: 'as many actions are fewer' is caught
+2026-12-26T13:03:45.6110973Z ok   self-test: 'the webhook is compared instead of polling' is caught
+2026-12-26T13:03:45.6111210Z ok   self-test: 'a range is ordered as text' is caught
+2026-12-26T13:03:45.6111418Z ok   self-test: 'a hypothesis needs no judgement' is caught
+2026-12-26T13:03:45.6111653Z ok   self-test: 'a judgement of no hypothesis is ignored' is caught
+2026-12-26T13:03:45.6111868Z ok   self-test: 'any word is an outcome' is caught
+2026-12-26T13:03:45.6112261Z ok   self-test: 'a blank reason is a reason' is caught
+2026-12-26T13:03:45.6112513Z ok   self-test: 'a table that should not be there passes' is caught
+2026-12-26T13:03:45.6112741Z ok   self-test: 'a changed table passes' is caught
+2026-12-26T13:03:45.6112939Z ok   self-test: 'a missing figure passes' is caught
+2026-12-26T13:03:45.6113130Z ok   self-test: 'the check writes' is caught
+2026-12-26T13:03:45.6113330Z ok   self-test: 'the check succeeds with problems' is caught
+2026-12-26T13:03:45.6113552Z ok   self-test: 'an unknown command is a check' is caught
+2026-12-26T13:03:45.6113784Z ok   self-test: 'segments are drawn on top of each other' is caught
+2026-12-26T13:03:45.6114032Z ok   self-test: 'a segment is not as long as its seconds' is caught
+2026-12-26T13:03:45.6114258Z ok   self-test: 'every segment has one colour' is caught
+2026-12-26T13:03:45.6114475Z ok   self-test: 'the pick-up bar is another stage' is caught
+2026-12-26T13:03:45.6114708Z ok   self-test: 'the wait for a person is the whole time' is caught
+2026-12-26T13:03:45.6114934Z ok   self-test: 'a sample is not drawn' is caught
+2026-12-26T13:03:45.6115147Z ok   self-test: 'the median is drawn at the maximum' is caught
+2026-12-26T13:03:45.6115373Z ok   self-test: 'a panel does not start at zero' is caught
+2026-12-26T13:03:45.6115598Z ok   self-test: 'both panels show the same measure' is caught
+2026-12-26T13:03:45.6115812Z ok   self-test: 'every class has one colour' is caught
+2026-12-26T13:03:45.6116026Z ok   self-test: 'a cell that was not run is blank' is caught
+2026-12-26T13:03:45.6116257Z ok   self-test: 'a figure does not say what it rests on' is caught
+2026-12-26T13:03:45.6116482Z ok   self-test: 'a rectangle is not filled' is caught
+2026-12-26T13:03:45.6116679Z ok   self-test: 'a dot is not filled' is caught
+2026-12-26T13:03:45.6116867Z analysis self-test: 56 defects, all caught
+2026-12-26T13:03:45.6242145Z ##[group]Run python3 experiments/matrix_tables.py --check
+2026-12-26T13:03:45.6242579Z [36;1mpython3 experiments/matrix_tables.py --check[0m
+2026-12-26T13:03:45.6281787Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T13:03:45.6282113Z ##[endgroup]
+2026-12-26T13:03:45.6599754Z ##[group]Run argocd/tests/static-checks.sh
+2026-12-26T13:03:45.6600112Z [36;1margocd/tests/static-checks.sh[0m
+2026-12-26T13:03:45.6600687Z [36;1margocd/tests/static-checks.sh --self-test[0m
+2026-12-26T13:03:45.6638657Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T13:03:45.6638884Z ##[endgroup]
+2026-12-26T13:03:49.1261049Z ok   argocd/versions.env exists
+2026-12-26T13:03:49.1261505Z ok   versions.env defines ARGOCD_VERSION
+2026-12-26T13:03:49.1262258Z ok   versions.env defines ARGOCD_COMMIT
+2026-12-26T13:03:49.1262552Z ok   versions.env defines ARGOCD_INSTALL_SHA256
+2026-12-26T13:03:49.1262854Z ok   versions.env defines ARGOCD_IMAGE
+2026-12-26T13:03:49.1263134Z ok   versions.env defines ARGOCD_IMAGE_DIGEST
+2026-12-26T13:03:49.1263413Z ok   versions.env defines DEX_IMAGE
+2026-12-26T13:03:49.1263688Z ok   versions.env defines DEX_IMAGE_DIGEST
+2026-12-26T13:03:49.1263958Z ok   versions.env defines REDIS_IMAGE
+2026-12-26T13:03:49.1264285Z ok   versions.env defines REDIS_IMAGE_DIGEST
+2026-12-26T13:03:49.1264610Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION
+2026-12-26T13:03:49.1264971Z ok   versions.env defines ARGOCD_DEFAULT_RECONCILIATION_JITTER
+2026-12-26T13:03:49.1265349Z ok   versions.env defines ARGOCD_DEFAULT_REVISION_CACHE
+2026-12-26T13:03:49.1265783Z ok   ARGOCD_VERSION 3.4.16 is a 3.4 patch release (the minor tested with Kubernetes 1.32)
+2026-12-26T13:03:49.1266188Z ok   ARGOCD_COMMIT is a full commit SHA
+2026-12-26T13:03:49.1266464Z ok   ARGOCD_INSTALL_SHA256 is a SHA-256
+2026-12-26T13:03:49.1266729Z ok   ARGOCD_IMAGE_DIGEST is a sha256 digest
+2026-12-26T13:03:49.1266996Z ok   DEX_IMAGE_DIGEST is a sha256 digest
+2026-12-26T13:03:49.1267259Z ok   REDIS_IMAGE_DIGEST is a sha256 digest
+2026-12-26T13:03:49.1267716Z ok   the upstream defaults are recorded as read from the pinned release: 120s, 60s jitter, 180s revision cache
+2026-12-26T13:03:49.1268192Z ok   install kustomization: namespace argocd
+2026-12-26T13:03:49.1268596Z ok   install kustomization references manifests/install.yaml by the recorded commit
+2026-12-26T13:03:49.1269029Z ok   no branch, tag or 'stable' reference to the manifest
+2026-12-26T13:03:49.1269397Z ok   image argocd: digest in the kustomization equals versions.env
+2026-12-26T13:03:49.1269787Z ok   image dex: digest in the kustomization equals versions.env
+2026-12-26T13:03:49.1270317Z ok   image redis: digest in the kustomization equals versions.env
+2026-12-26T13:03:49.1270902Z ok   argocd-cm patch leaves the polling at ArgoCD's defaults (no timeout.reconciliation, no jitter: variant A is ArgoCD as installed)
+2026-12-26T13:03:49.1271535Z ok   cmd-params patch sets server.insecure (UI behind loopback port-forward)
+2026-12-26T13:03:49.1271932Z ok   install kustomization runs Dex at zero replicas
+2026-12-26T13:03:49.1272303Z ok   resources patch sets requests and limits for at least five workloads
+2026-12-26T13:03:49.1272771Z ok   three ServiceMonitors (controller, server, repo-server) are shipped for spec 008
+2026-12-26T13:03:49.1273173Z ok   forbidden-patterns.txt is present
+2026-12-26T13:03:49.1273442Z ok   forbidden patterns use Python syntax
+2026-12-26T13:03:49.1273788Z ok   argocd/bootstrap.sh: visible to git (not hidden by .gitignore)
+2026-12-26T13:03:49.1274140Z ok   argocd/bootstrap.sh: no forbidden pattern
+2026-12-26T13:03:49.1274439Z ok   argocd/bootstrap.sh: set -euo pipefail
+2026-12-26T13:03:49.1274794Z ok   argocd/bootstrap.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1275207Z ok   argocd/teardown.sh: visible to git (not hidden by .gitignore)
+2026-12-26T13:03:49.1275553Z ok   argocd/teardown.sh: no forbidden pattern
+2026-12-26T13:03:49.1275849Z ok   argocd/teardown.sh: set -euo pipefail
+2026-12-26T13:03:49.1276190Z ok   argocd/teardown.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1276622Z ok   argocd/repo-credentials.sh: visible to git (not hidden by .gitignore)
+2026-12-26T13:03:49.1277018Z ok   argocd/repo-credentials.sh: no forbidden pattern
+2026-12-26T13:03:49.1277643Z ok   argocd/repo-credentials.sh: set -euo pipefail
+2026-12-26T13:03:49.1278039Z ok   argocd/repo-credentials.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1278487Z ok   argocd/lib/common.sh: visible to git (not hidden by .gitignore)
+2026-12-26T13:03:49.1278843Z ok   argocd/lib/common.sh: no forbidden pattern
+2026-12-26T13:03:49.1279138Z ok   argocd/lib/common.sh: set -euo pipefail
+2026-12-26T13:03:49.1279484Z ok   argocd/lib/common.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1280014Z ok   argocd/root.sh: visible to git (not hidden by .gitignore)
+2026-12-26T13:03:49.1280473Z ok   argocd/root.sh: no forbidden pattern
+2026-12-26T13:03:49.1280732Z ok   argocd/root.sh: set -euo pipefail
+2026-12-26T13:03:49.1281041Z ok   argocd/root.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1281404Z ok   legacy infrastructure/argocd/base is removed
+2026-12-26T13:03:49.1281748Z ok   legacy .github/workflows/deploy-argocd.yaml is removed
+2026-12-26T13:03:49.1282176Z ok   legacy infrastructure/argocd/repositories/setup-repo-access.sh is removed
+2026-12-26T13:03:49.1282627Z ok   docs/argocd.md names the pinned version and timeout.reconciliation
+2026-12-26T13:03:49.1283062Z ok   argocd-bootstrap.yaml: GitHub-hosted runner, no kubeconfig secret
+2026-12-26T13:03:49.1283451Z ok   argocd-bootstrap.yaml: permissions contents: read
+2026-12-26T13:03:49.1283796Z ok   argocd-bootstrap.yaml: runs argocd/tests/bootstrap.sh
+2026-12-26T13:03:49.1284151Z ok   argocd-bootstrap.yaml: actions pinned by commit SHA
+2026-12-26T13:03:49.1284532Z ok   root-app/ holds the chart, its schema, the CI values and the fixtures
+2026-12-26T13:03:49.1284867Z ok   helm is available
+2026-12-26T13:03:49.1285084Z ok   kustomize is available
+2026-12-26T13:03:49.1285522Z ok   values.yaml gives no default to environment and targetRevision (a missing value must fail, not deploy dev or HEAD)
+2026-12-26T13:03:49.1286072Z ok   waves: projects -20, platform -10, monitoring 0, apps 10
+2026-12-26T13:03:49.1286443Z ok   the schema requires environment, targetRevision and repoURL
+2026-12-26T13:03:49.1286794Z ok   the chart refuses environment outside dev, qa, prod
+2026-12-26T13:03:49.1287096Z ok   the chart refuses environment missing
+2026-12-26T13:03:49.1287363Z ok   the chart refuses targetRevision HEAD
+2026-12-26T13:03:49.1287665Z ok   the chart refuses targetRevision with a wildcard
+2026-12-26T13:03:49.1287977Z ok   the chart refuses targetRevision missing
+2026-12-26T13:03:49.1288903Z ok   dev: the children are exactly ['app1-dev', 'app2-dev', 'argocd-metrics-dev', 'cert-manager-dev', 'gateway-api-crds-dev', 'gateway-dev', 'issuers-dev', 'kube-prometheus-stack-dev', 'metrics-server-dev', 'monitoring-manifests-dev', 'php-web-app-dev', 'traefik-dev']
+2026-12-26T13:03:49.1289883Z ok   dev: every child name ends with -dev (no other environment)
+2026-12-26T13:03:49.1290362Z ok   dev: AppProjects platform, monitoring, apps are rendered
+2026-12-26T13:03:49.1291025Z ok   dev: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-26T13:03:49.1291672Z ok   dev: the projects are created first (wave -20)
+2026-12-26T13:03:49.1292312Z ok   dev: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-26T13:03:49.1293105Z ok   dev: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-26T13:03:49.1294114Z ok   qa: the children are exactly ['app1-qa', 'app2-qa', 'argocd-metrics-qa', 'cert-manager-qa', 'gateway-api-crds-qa', 'gateway-qa', 'issuers-qa', 'kube-prometheus-stack-qa', 'metrics-server-qa', 'monitoring-manifests-qa', 'php-web-app-qa', 'traefik-qa']
+2026-12-26T13:03:49.1295008Z ok   qa: every child name ends with -qa (no other environment)
+2026-12-26T13:03:49.1295390Z ok   qa: AppProjects platform, monitoring, apps are rendered
+2026-12-26T13:03:49.1296248Z ok   qa: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-26T13:03:49.1296903Z ok   qa: the projects are created first (wave -20)
+2026-12-26T13:03:49.1297551Z ok   qa: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-26T13:03:49.1298596Z ok   qa: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-26T13:03:49.1299775Z ok   prod: the children are exactly ['app1-prod', 'app2-prod', 'argocd-metrics-prod', 'cert-manager-prod', 'gateway-api-crds-prod', 'gateway-prod', 'issuers-prod', 'kube-prometheus-stack-prod', 'metrics-server-prod', 'monitoring-manifests-prod', 'php-web-app-prod', 'traefik-prod']
+2026-12-26T13:03:49.1300931Z ok   prod: every child name ends with -prod (no other environment)
+2026-12-26T13:03:49.1301327Z ok   prod: AppProjects platform, monitoring, apps are rendered
+2026-12-26T13:03:49.1302046Z ok   prod: every child has its layer's project and wave (plus the offset of its entry), the pinned revision, an existing path or a pinned chart, automated sync with prune and selfHeal
+2026-12-26T13:03:49.1302746Z ok   prod: the projects are created first (wave -20)
+2026-12-26T13:03:49.1303426Z ok   prod: projects have this repository and the chart repositories of their entries as sources, destinations derived from their children, explicit kinds and no wildcard
+2026-12-26T13:03:49.1304269Z ok   prod: every kind the app overlays render is in the apps project whitelist and stays in the child's namespace
+2026-12-26T13:03:49.1304827Z ok   the three environments render identically apart from the environment name
+2026-12-26T13:03:49.1305204Z ok   ci/default-values.yaml renders
+2026-12-26T13:03:49.1305466Z ok   ci/order-values.yaml renders
+2026-12-26T13:03:49.1305828Z ok   the order fixture adds a platform and a monitoring child with existing paths
+2026-12-26T13:03:49.1306275Z ok   fixture images are the immutable app1 image of the dev overlay
+2026-12-26T13:03:49.1306616Z ok   argocd/root.sh exists
+2026-12-26T13:03:49.1306866Z ok   argocd/root/project.yaml exists
+2026-12-26T13:03:49.1307144Z ok   argocd/root/application.yaml exists
+2026-12-26T13:03:49.1307445Z ok   argocd/root/default-project.yaml exists
+2026-12-26T13:03:49.1307978Z ok   the root project: this repository only, namespace argocd only, Application and AppProject only, nothing cluster-wide, no wildcard
+2026-12-26T13:03:49.1308619Z ok   the default project is locked down (no sources, no destinations, no wildcard)
+2026-12-26T13:03:49.1309213Z ok   the root Application: project root, path root-app, revision and environment passed as string parameters, no HEAD
+2026-12-26T13:03:49.1309812Z ok   argocd/root.sh refuses --revision HEAD with exit 2 before any cluster call
+2026-12-26T13:03:49.1310422Z ok   argocd/root.sh refuses --revision with a wildcard with exit 2 before any cluster call
+2026-12-26T13:03:49.1310916Z ok   argocd/root.sh refuses an unknown environment with exit 2 before any cluster call
+2026-12-26T13:03:49.1311452Z ok   argocd/root.sh refuses --values outside the chart with exit 2 before any cluster call
+2026-12-26T13:03:49.1312153Z ok   argocd-cm has no override of the HTTPRoute health (the check of the pinned ArgoCD reads the status of the Gateway; spec 008, decision D7)
+2026-12-26T13:03:49.1313176Z ok   argocd/tests/fixtures/no-platform.sh installs the pinned Gateway API CRDs and the test-only HTTPRoute health (the clusters of specs 005 and 007 have no Gateway controller)
+2026-12-26T13:03:49.1313991Z ok   argocd/tests/root.sh prepares every cluster with the no-platform fixture
+2026-12-26T13:03:49.1314480Z ok   argocd/tests/promotion.sh prepares every cluster with the no-platform fixture
+2026-12-26T13:03:49.1315044Z ok   argocd-cm assesses the health of child Applications (needed for sync waves between layers)
+2026-12-26T13:03:49.1315693Z ok   argocd-root.yaml: GitHub-hosted runner, no kubeconfig secret
+2026-12-26T13:03:49.1316077Z ok   argocd-root.yaml: permissions contents: read
+2026-12-26T13:03:49.1316459Z ok   argocd-root.yaml: runs the static checks and argocd/tests/root.sh
+2026-12-26T13:03:49.1317021Z ok   argocd-root.yaml: the branch name reaches the script through an environment variable, not through the script text
+2026-12-26T13:03:49.1317557Z ok   argocd-root.yaml: actions pinned by commit SHA
+2026-12-26T13:03:49.1318034Z ok   php-web-app dev: the page shows ENVIRONMENT=dev
+2026-12-26T13:03:49.1318385Z ok   php-web-app dev: no deprecated patchesStrategicMerge
+2026-12-26T13:03:49.1318738Z ok   php-web-app qa: the page shows ENVIRONMENT=qa
+2026-12-26T13:03:49.1319084Z ok   php-web-app qa: no deprecated patchesStrategicMerge
+2026-12-26T13:03:49.1319443Z ok   php-web-app prod: the page shows ENVIRONMENT=prod
+2026-12-26T13:03:49.1319808Z ok   php-web-app prod: no deprecated patchesStrategicMerge
+2026-12-26T13:03:49.1320142Z ok   legacy app-of-apps is removed
+2026-12-26T13:03:49.1320558Z ok   legacy root-app/templates/app-of-apps.yaml is removed
+2026-12-26T13:03:49.1320925Z ok   legacy root-app/templates/app-of-apps-infra.yaml is removed
+2026-12-26T13:03:49.1321333Z ok   legacy root-app/templates/app-of-apps-monitoring.yaml is removed
+2026-12-26T13:03:49.1321765Z ok   legacy infrastructure/argocd/applications/root.yaml is removed
+2026-12-26T13:03:49.1322246Z ok   legacy infrastructure/argocd/projects/applications.yaml is removed
+2026-12-26T13:03:49.1322692Z ok   legacy infrastructure/argocd/projects/default.yaml is removed
+2026-12-26T13:03:49.1323048Z ok   versions.env defines WEBHOOK_FALLBACK
+2026-12-26T13:03:49.1323354Z ok   versions.env defines RELAY_TUNNEL_IMAGE
+2026-12-26T13:03:49.1323672Z ok   versions.env defines RELAY_TUNNEL_IMAGE_DIGEST
+2026-12-26T13:03:49.1323980Z ok   versions.env defines RELAY_GATE_IMAGE
+2026-12-26T13:03:49.1324284Z ok   versions.env defines RELAY_GATE_IMAGE_DIGEST
+2026-12-26T13:03:49.1324673Z ok   WEBHOOK_FALLBACK 3600s is a long fallback (at least 600s, not 0)
+2026-12-26T13:03:49.1325070Z ok   RELAY_TUNNEL_IMAGE_DIGEST is a sha256 digest
+2026-12-26T13:03:49.1325375Z ok   RELAY_GATE_IMAGE_DIGEST is a sha256 digest
+2026-12-26T13:03:49.1325695Z ok   RELAY_TUNNEL_IMAGE has a version tag, not latest
+2026-12-26T13:03:49.1326019Z ok   RELAY_GATE_IMAGE has a version tag, not latest
+2026-12-26T13:03:49.1326429Z ok   the relay, the script, the probe, the tests, the documents and the workflow exist
+2026-12-26T13:03:49.1326962Z ok   relay image cloudflare/cloudflared: digest in the kustomization equals versions.env
+2026-12-26T13:03:49.1327547Z ok   relay image nginxinc/nginx-unprivileged: digest in the kustomization equals versions.env
+2026-12-26T13:03:49.1328045Z ok   relay kustomization: namespace argocd, deployment.yaml
+2026-12-26T13:03:49.1328447Z ok   relay kustomization generates the gate ConfigMap from gate.conf
+2026-12-26T13:03:49.1328824Z ok   relay pod: containers gate and tunnel only
+2026-12-26T13:03:49.1329140Z ok   relay: one replica (one tunnel, one URL)
+2026-12-26T13:03:49.1329451Z ok   relay pod: no service account token mounted
+2026-12-26T13:03:49.1330006Z ok   relay containers: non-root, read-only root file system, no privilege escalation, capabilities dropped, requests and limits
+2026-12-26T13:03:49.1330947Z ok   tunnel: points at the gate on 127.0.0.1:8080 (never at argocd-server), no autoupdate, HTTP/2 to the edge (QUIC needs UDP, which not every host allows)
+2026-12-26T13:03:49.1331532Z ok   gate: listens on 8080 only
+2026-12-26T13:03:49.1331855Z ok   gate: exactly one proxied location, the exact path /api/webhook
+2026-12-26T13:03:49.1332227Z ok   gate: only POST is allowed on the webhook path
+2026-12-26T13:03:49.1332536Z ok   gate: every other path answers 404
+2026-12-26T13:03:49.1332863Z ok   gate: forwards to argocd-server in the argocd namespace
+2026-12-26T13:03:49.1333200Z ok   gate: no version banner, bounded body size
+2026-12-26T13:03:49.1333505Z ok   set-detection.sh: set -euo pipefail
+2026-12-26T13:03:49.1333992Z ok   set-detection.sh: no xtrace (it would print the secret)
+2026-12-26T13:03:49.1334334Z ok   set-detection.sh: TLS is always verified
+2026-12-26T13:03:49.1334744Z ok   set-detection.sh: the GitHub login is checked with a real API call (gh api user)
+2026-12-26T13:03:49.1335354Z ok   set-detection.sh: the secret only feeds standard input (here-string or pipe), never an argument or a message
+2026-12-26T13:03:49.1335922Z ok   set-detection.sh: the secret is never part of an argument list
+2026-12-26T13:03:49.1336655Z ok   set-detection.sh: the public URL is probed only after the tunnel registered a connection, and a failure says what curl said
+2026-12-26T13:03:49.1337257Z ok   set-detection.sh: every kubectl call names its kubeconfig file
+2026-12-26T13:03:49.1337727Z ok   set-detection.sh refuses an unknown variant with exit 2 before any cluster call
+2026-12-26T13:03:49.1338237Z ok   set-detection.sh refuses no variant with exit 2 before any cluster call
+2026-12-26T13:03:49.1338740Z ok   set-detection.sh refuses an invalid fallback with exit 2 before any cluster call
+2026-12-26T13:03:49.1339291Z ok   set-detection.sh refuses --fallback with poll with exit 2 before any cluster call
+2026-12-26T13:03:49.1339878Z ok   set-detection.sh refuses an unknown environment with exit 2 before any cluster call
+2026-12-26T13:03:49.1340731Z ok   detection.sh: a failed run prints the log of the script under test and the pods, events and logs of the relay before the clusters are removed
+2026-12-26T13:03:49.1341481Z ok   detection.sh: a failed switch is diagnosed at once (a later switch overwrites the log and the relay)
+2026-12-26T13:03:49.1342201Z ok   argocd-detection.yaml: the hosted test waits at least 10 minutes for the name of a quick tunnel (cloudflare/cloudflared#1835)
+2026-12-26T13:03:49.1342996Z ok   detection_stub_test.sh: each call of the stub has its own capture file (no shared counter), and calls that run at once are tested
+2026-12-26T13:03:49.1343705Z ok   docs/detection.md covers the variants, the relay, the secret, the signature and the alternatives
+2026-12-26T13:03:49.1344277Z ok   docs/detection.md says that variant A is ArgoCD as installed (the keys unset)
+2026-12-26T13:03:49.1344813Z ok   the promotion scripts, the workflow, CODEOWNERS, the documents and the tests exist
+2026-12-26T13:03:49.1345506Z ok   legacy .github/workflows/promote-apps.yaml is removed (direct commit, latest argocd CLI, kubeconfig secret, use-context, masked failures)
+2026-12-26T13:03:49.1346274Z ok   .github/workflows/promote.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+2026-12-26T13:03:49.1346940Z ok   .github/workflows/promote.yaml: inputs source (dev, qa), target (qa, prod), applications, base_branch
+2026-12-26T13:03:49.1347478Z ok   .github/workflows/promote.yaml: a GitHub-hosted runner
+2026-12-26T13:03:49.1348069Z ok   .github/workflows/promote.yaml: permissions contents: read, and for the job contents: write and pull-requests: write only
+2026-12-26T13:03:49.1348848Z ok   .github/workflows/promote.yaml: no expression inside a run script (inputs reach the script through the environment)
+2026-12-26T13:03:49.1349461Z ok   .github/workflows/promote.yaml: it only calls scripts/promote/open-pr.sh
+2026-12-26T13:03:49.1349965Z ok   .github/workflows/promote.yaml: the only credential is the workflow's own token
+2026-12-26T13:03:49.1350536Z ok   .github/workflows/promote.yaml: no kubeconfig
+2026-12-26T13:03:49.1350856Z ok   .github/workflows/promote.yaml: no kubectl
+2026-12-26T13:03:49.1351195Z ok   .github/workflows/promote.yaml: no ArgoCD CLI
+2026-12-26T13:03:49.1351544Z ok   .github/workflows/promote.yaml: no context switch
+2026-12-26T13:03:49.1351910Z ok   .github/workflows/promote.yaml: no masked failure
+2026-12-26T13:03:49.1352256Z ok   .github/workflows/promote.yaml: no [skip ci]
+2026-12-26T13:03:49.1352666Z ok   .github/workflows/promote.yaml: no secret other than the workflow token
+2026-12-26T13:03:49.1353431Z ok   .github/workflows/promote.yaml: no git push of its own (the script pushes the promotion branch, never the base)
+2026-12-26T13:03:49.1353973Z ok   .github/workflows/promote.yaml: actions pinned by commit SHA
+2026-12-26T13:03:49.1354334Z ok   scripts/promote/open-pr.sh: set -euo pipefail
+2026-12-26T13:03:49.1354664Z ok   scripts/promote/open-pr.sh: no kubeconfig
+2026-12-26T13:03:49.1354995Z ok   scripts/promote/open-pr.sh: no kubectl
+2026-12-26T13:03:49.1355323Z ok   scripts/promote/open-pr.sh: no ArgoCD CLI
+2026-12-26T13:03:49.1355637Z ok   scripts/promote/open-pr.sh: no context switch
+2026-12-26T13:03:49.1356110Z ok   scripts/promote/open-pr.sh: no masked failure
+2026-12-26T13:03:49.1356430Z ok   scripts/promote/open-pr.sh: no [skip ci]
+2026-12-26T13:03:49.1356747Z ok   scripts/promote/protect.sh: set -euo pipefail
+2026-12-26T13:03:49.1357068Z ok   scripts/promote/protect.sh: no kubeconfig
+2026-12-26T13:03:49.1357372Z ok   scripts/promote/protect.sh: no kubectl
+2026-12-26T13:03:49.1357671Z ok   scripts/promote/protect.sh: no ArgoCD CLI
+2026-12-26T13:03:49.1358009Z ok   scripts/promote/protect.sh: no context switch
+2026-12-26T13:03:49.1358336Z ok   scripts/promote/protect.sh: no masked failure
+2026-12-26T13:03:49.1358647Z ok   scripts/promote/protect.sh: no [skip ci]
+2026-12-26T13:03:49.1359151Z ok   scripts/promote/open-pr.sh: pushes the promotion branch only (one explicit refspec, no force, never the base)
+2026-12-26T13:03:49.1359741Z ok   scripts/promote/open-pr.sh: opens a pull request against the base
+2026-12-26T13:03:49.1360432Z ok   scripts/promote/open-pr.sh: creates the missing labels before it creates a branch, and labels the pull request
+2026-12-26T13:03:49.1361278Z ok   scripts/promote/open-pr.sh: stages explicit paths, never git add -A
+2026-12-26T13:03:49.1361824Z ok   scripts/promote/open-pr.sh refuses promoting dev straight to prod with exit 2 before any change
+2026-12-26T13:03:49.1362454Z ok   scripts/promote/open-pr.sh refuses a base branch with a space with exit 2 before any change
+2026-12-26T13:03:49.1363080Z ok   scripts/promote/open-pr.sh refuses a base branch with shell metacharacters with exit 2 before any change
+2026-12-26T13:03:49.1363719Z ok   scripts/promote/open-pr.sh refuses an invalid application list with exit 2 before any change
+2026-12-26T13:03:49.1364278Z ok   scripts/promote/open-pr.sh refuses no target with exit 2 before any change
+2026-12-26T13:03:49.1364834Z ok   scripts/promote/protect.sh: sets code-owner review and the workflow pull-request permission
+2026-12-26T13:03:49.1365370Z ok   scripts/promote/protect.sh refuses to apply without --yes (exit 2)
+2026-12-26T13:03:49.1365787Z ok   argocd/tests/promotion_gate.sh: set -euo pipefail
+2026-12-26T13:03:49.1366408Z ok   argocd/tests/promotion_gate.sh: never merges with administrator privileges (--admin): the gate is shown by what a normal merge is refused
+2026-12-26T13:03:49.1367141Z ok   argocd/tests/promotion_gate.sh: never approves anything (the owner approves in the UI)
+2026-12-26T13:03:49.1367610Z ok   argocd/tests/promotion_gate.sh: no kubeconfig
+2026-12-26T13:03:49.1367944Z ok   argocd/tests/promotion_gate.sh: no kubectl
+2026-12-26T13:03:49.1368284Z ok   argocd/tests/promotion_gate.sh: no context switch
+2026-12-26T13:03:49.1368649Z ok   argocd/tests/promotion_gate.sh: no masked failure
+2026-12-26T13:03:49.1368995Z ok   argocd/tests/promotion_gate.sh: no [skip ci]
+2026-12-26T13:03:49.1369516Z ok   argocd/tests/promotion_gate.sh refuses to run without --github, before it creates anything (exit 2)
+2026-12-26T13:03:49.1370079Z ok   argocd/tests/promotion_gate.sh refuses to run without --evidence (exit 2)
+2026-12-26T13:03:49.1370955Z ok   promotion-checks.yaml runs the static checks, the unit tests, the stub tests of open-pr.sh and workflow-prs.sh and their self-tests (no cluster, no GitHub side effect)
+2026-12-26T13:03:49.1371699Z ok   CODEOWNERS names an owner for the production overlays
+2026-12-26T13:03:49.1372098Z ok   every newTag of every overlay is an immutable sha-<7 hex> tag
+2026-12-26T13:03:49.1372602Z ok   promote.py and its tests are listed as shared files (the push scenario promotes the same way)
+2026-12-26T13:03:49.1373389Z ok   docs/promotion.md covers the scripts, the review gate and the trade-off of the workflow token
+2026-12-26T13:03:49.1374331Z ok   the duplicate and the retired parts are gone (app-of-apps-infra and -monitoring, the hand-written Prometheus, Grafana and Alertmanager, ingress-nginx, the legacy layouts and workflows)
+2026-12-26T13:03:49.1375506Z ok   no manifest, script or workflow installs or names ingress-nginx (retired upstream; the platform is the Gateway API with Traefik; a line may say that it is retired)
+2026-12-26T13:03:49.1376522Z ok   the files of spec 008 exist (bundle, verification of the charts and its test, live test, checks, workflow, documents)
+2026-12-26T13:03:49.1377452Z ok   .github/workflows/argocd-platform.yaml: runs the static checks, the verification of the chart digests and its test with self-test; hosted runner, read-only, no kubeconfig
+2026-12-26T13:03:49.1378234Z ok   .github/workflows/argocd-platform.yaml: actions pinned by commit SHA
+2026-12-26T13:03:49.1378973Z ok   root.sh creates the Grafana admin Secret with the shared script (explicit kubeconfig) before the root application is applied, unless --no-grafana-secret
+2026-12-26T13:03:49.1379611Z ok   root.sh holds no password
+2026-12-26T13:03:49.1380389Z ok   root.sh compares the sources of a child with the sources it was last compared to, for `source` and for the `sources` of a chart child (whose comparedTo.source is the empty object)
+2026-12-26T13:03:49.1381400Z ok   argocd-cm: HTTPRoute health is the upstream check or reads the Accepted condition of the Gateway (no longer 'Healthy once it exists')
+2026-12-26T13:03:49.1382546Z ok   argocd-cm: a child Application is Healthy for the root only when it is Synced and no operation of it is running (the next wave waits for the whole chart, not for its CRDs)
+2026-12-26T13:03:49.1383664Z ok   argocd/tests/ui_window.py: the window to ArgoCD and to Grafana through the Gateway refuses a non-loopback API server and a privileged port, and prints no password or token
+2026-12-26T13:03:49.1384560Z ok   argocd/tests/ui_window.py: the timer that limits the window is a daemon thread (the process ends when the server stops)
+2026-12-26T13:03:49.1385418Z ok   argocd/tests/ui_window.py: the passwords are read from the Secrets inside the process, and Grafana is reached through the Gateway with the CA of the cluster verified
+2026-12-26T13:03:49.1386556Z ok   platform.sh collects the offline evidence (static checks and self-test, chart digests, quality gates, parity, what was removed and the ratchet) before any cluster exists, and the tables are generated from it
+2026-12-26T13:03:49.1387594Z ok   platform.sh waits for a quiet host after the offline checks and before the first cluster (the self-test loads every CPU for minutes)
+2026-12-26T13:03:49.1388365Z ok   platform.sh removes the repository and home paths from the offline logs and writes the header of httproutes.csv once
+2026-12-26T13:03:49.1389212Z ok   infrastructure/gateway-api-crds/standard-install.yaml has the SHA-256 of GATEWAY_CRDS_SHA256 (the bundle the push scenario verifies at deploy time)
+2026-12-26T13:03:49.1389933Z ok   infrastructure/gateway-api-crds/standard-install.yaml is the version v1.6.3
+2026-12-26T13:03:49.1390588Z ok   infrastructure/gateway-api-crds/kustomization.yaml lists the bundle and nothing else
+2026-12-26T13:03:49.1391323Z ok   root-app/values.yaml: the platform layer lists gateway-api-crds, cert-manager, issuers, traefik, gateway with the pins of versions.env
+2026-12-26T13:03:49.1392287Z ok   root-app/values.yaml: the monitoring layer lists kube-prometheus-stack, metrics-server, monitoring-manifests, argocd-metrics with the pins of versions.env
+2026-12-26T13:03:49.1393078Z ok   the values files of the charts are shared files of the parity check (the same bytes in both scenarios)
+2026-12-26T13:03:49.1393641Z ok   the pinned charts are in the cache with the SHA-256 of their pins (argocd/verify-charts.sh)
+2026-12-26T13:03:49.1394518Z ok   dev: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-26T13:03:49.1395291Z ok   dev: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-26T13:03:49.1396063Z ok   qa: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-26T13:03:49.1396822Z ok   qa: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-26T13:03:49.1397703Z ok   prod: the platform and monitoring children are the pinned charts with the shared values and the paths of the shared manifests, in their waves and namespaces
+2026-12-26T13:03:49.1398477Z ok   prod: the order is CRDs, cert-manager, issuers, Traefik, Gateway, then the monitoring, then the applications
+2026-12-26T13:03:49.1399215Z ok   dev: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-26T13:03:49.1400048Z ok   qa: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-26T13:03:49.1401188Z ok   prod: the platform and monitoring projects list exactly the kinds that their pinned charts and paths render, from the pinned repositories only
+2026-12-26T13:03:49.1401694Z ok   the collector, its tests, its checks, the shared document, the decision record and the files it reads exist
+2026-12-26T13:03:49.1402072Z ok   the collector reads the run of .github/workflows/ci-pipeline.yaml
+2026-12-26T13:03:49.1402456Z ok   the build job the collector reads is 'Build images / build-images' (the caller's name and the reusable workflow's job)
+2026-12-26T13:03:49.1402827Z ok   the build step the collector reads exists in build-images.yaml
+2026-12-26T13:03:49.1403099Z ok   the tag job and step the collector reads exist in ci-pipeline.yaml
+2026-12-26T13:03:49.1403447Z ok   the message of the tag commit that update-dev-overlay.sh writes is the one the collector searches for
+2026-12-26T13:03:49.1403796Z ok   docs/events.md names every Application field the collector reads
+2026-12-26T13:03:49.1404029Z ok   the collector reads startedAt
+2026-12-26T13:03:49.1404209Z ok   the collector reads finishedAt
+2026-12-26T13:03:49.1404382Z ok   the collector reads retryCount
+2026-12-26T13:03:49.1404548Z ok   the collector reads syncResult
+2026-12-26T13:03:49.1404738Z ok   the collector reads argocd.argoproj.io/refresh
+2026-12-26T13:03:49.1404942Z ok   the collector reads operationState
+2026-12-26T13:03:49.1405278Z ok   the collector never writes to the cluster (observation from outside)
+2026-12-26T13:03:49.1405569Z ok   every kubectl call of the collector names its kubeconfig file
+2026-12-26T13:03:49.1405809Z ok   the collector uses no shell string, no `|| true`
+2026-12-26T13:03:49.1406082Z ok   the collector refuses a cluster that is not loopback (events.py check_kubeconfig)
+2026-12-26T13:03:49.1406397Z ok   the vocabulary table of docs/events.md is the one events.py generates
+2026-12-26T13:03:49.1406671Z ok   the chain table of docs/events.md is the one events.py generates
+2026-12-26T13:03:49.1407058Z ok   docs/events.md documents the promotion: its events, the merge as manifest_committed in pull and the pair that is not ordered in push
+2026-12-26T13:03:49.1407480Z ok   docs/events.md documents `events --created`, `drift`, the creation time and exit 3
+2026-12-26T13:03:49.1407748Z ok   the collector has add_parser("drift")
+2026-12-26T13:03:49.1407945Z ok   the collector has "--created"
+2026-12-26T13:03:49.1408118Z ok   the collector has NotDetected
+2026-12-26T13:03:49.1408295Z ok   the collector has creationTimestamp
+2026-12-26T13:03:49.1408607Z ok   docs/events.md documents `events --allow-failed`, `fault`, the three signals, the progress deadline and the pause
+2026-12-26T13:03:49.1408923Z ok   the collector has add_parser("fault")
+2026-12-26T13:03:49.1409105Z ok   the collector has "--allow-failed"
+2026-12-26T13:03:49.1409509Z ok   the collector has operation-failed
+2026-12-26T13:03:49.1409686Z ok   the collector has sync-retried
+2026-12-26T13:03:49.1409859Z ok   the collector has health-degraded
+2026-12-26T13:03:49.1410060Z ok   real-events-run.sh refuses to run without --github
+2026-12-26T13:03:49.1410506Z ok   real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence
+2026-12-26T13:03:49.1410898Z ok   real-events-run.sh starts the watch of the Applications before it pushes the change
+2026-12-26T13:03:49.1411425Z ok   real-events-run.sh stops the watch before it reads it
+2026-12-26T13:03:49.1411719Z ok   real-events-run.sh checks the host's clock against GitHub's before it creates anything
+2026-12-26T13:03:49.1412052Z ok   real-events-run.sh pushes nothing when the watch or the clock cannot be used
+2026-12-26T13:03:49.1412422Z ok   real-events-run.sh runs either variant (--variant poll|webhook) and records it with set-detection.sh --status
+2026-12-26T13:03:49.1412917Z ok   real-events-run.sh checks that no webhook of a quick tunnel exists before it starts and after it ended, and removes its own also when it aborts
+2026-12-26T13:03:49.1413375Z ok   real-events-run.sh has no shell=True, masked failure, context switch, approval or force push
+2026-12-26T13:03:49.1413758Z ok   argocd-events.yaml runs the tests of the collector and the static checks, each with its self-test
+2026-12-26T13:03:49.1414215Z ok   no legacy metric of the thesis v13 (thesis-chapter6 rules, offset 1d, the six names nothing produces) outside the table that replaces them
+2026-12-26T13:03:49.1414636Z ok   every ArgoCD metric a document or a rule names is one that ArgoCD exports
+2026-12-26T13:03:49.1414949Z ok   docs/events.md names ArgoCD's real sync metric and why no metric is the instrument
+2026-12-26T13:03:49.1415268Z ok   the runner, its tests, the matrix, its document, its workflow and the spec exist
+2026-12-26T13:03:49.1415754Z ok   no module of the runner names `dev` in a string except where a `# dev: <reason>` comment says why the place is bound to dev (the environment is the context's: spec 013e, e1)
+2026-12-26T13:03:49.1416347Z ok   the runner never changes a context, masks a failure, forces a push, skips CI, uses a shell string, reads KUBECONFIG or approves a deployment
+2026-12-26T13:03:49.1416970Z ok   kubectl is called only through Ctx.kubectl with the explicit kubeconfig; only core.py names the user's ~/.kube (to read its checksum) and bootstrap.py the .kube of its clone and empty HOME
+2026-12-26T13:03:49.1417562Z ok   the bootstrap module never builds a path from the user's HOME: its .kube paths are below the clone and the empty HOME of the run
+2026-12-26T13:03:49.1417936Z ok   the user's kubeconfig is only read (its checksum), never written
+2026-12-26T13:03:49.1418196Z ok   the runner refuses without --github before it does anything
+2026-12-26T13:03:49.1418437Z ok   the loopback rule of principle IX is in the runner
+2026-12-26T13:03:49.1418727Z ok   the scenario module and the sampler name no treatment (the differences are in the drivers)
+2026-12-26T13:03:49.1419252Z ok   the stages are the only place a scenario gets its environment from: no scenario calls the driver's up, bring_up, deploy_baseline, connect, down, post_checks, preflight or begin itself
+2026-12-26T13:03:49.1419772Z ok   the drifts commit nothing: the drift scenario never commits, reverts or pushes (FR-005)
+2026-12-26T13:03:49.1420423Z ok   the messages of the changes (the change, the bad release, the invalid commit, the synthetic applications) neither skip CI nor imitate the tag commit of the pipeline's bot
+2026-12-26T13:03:49.1421029Z ok   a scale scenario commits its one stimulus through commit_synthetic only (no commit or push by hand) and reverts it once, after the events are collected
+2026-12-26T13:03:49.1421483Z ok   commit_synthetic refuses a path that is not a synthetic one before it writes anything
+2026-12-26T13:03:49.1422050Z ok   the stimulus of pull goes to a branch of the run (<run id>-scale) that the run deletes (only such a branch can be deleted, never main), the stimulus of push to main
+2026-12-26T13:03:49.1422633Z ok   a fault scenario commits its one stimulus and nothing else: no commit, push or revert by hand, and the stimulus is undone through restore()
+2026-12-26T13:03:49.1423095Z ok   restore() reverts the stimulus and proves that main holds what it held (commits counted, sources equal)
+2026-12-26T13:03:49.1423888Z ok   the only docker commands of the runner are port, pause and unpause (each once) and the read-only ps and image inspect; the pause comes after the check of the published port
+2026-12-26T13:03:49.1424722Z ok   no runner code names the node container: it is derived from the kubeconfig of the run
+2026-12-26T13:03:49.1425331Z ok   the node is paused in one place and resumed in a finally, and the abort resumes a paused node before it removes anything
+2026-12-26T13:03:49.1425920Z ok   the pull driver reads the runs of .github/workflows/ci-pipeline.yaml
+2026-12-26T13:03:49.1426474Z ok   the job whose log the pull driver keeps is the build job the collector reads
+2026-12-26T13:03:49.1427213Z ok   every script and fixture the pull driver calls exists, and the driver names it
+2026-12-26T13:03:49.1427563Z ok   the push driver reads the runs of deploy-apps.yaml and keeps the log of 'Apply to dev'
+2026-12-26T13:03:49.1427905Z ok   the driver of the push treatment names every script of the push repository it calls
+2026-12-26T13:03:49.1428195Z ok   the drivers are the three treatments of the shared schema
+2026-12-26T13:03:49.1428507Z ok   the table of docs/validation-matrix.md is the table generated from experiments/matrix.json
+2026-12-26T13:03:49.1429127Z ok   validation/: every result of the final pass is a cell of the matrix, once, from a clean tree at commits that pass.json names, recorded in pass.csv and judged; matrix.md is what is generated, and is there once every cell has a result
+2026-12-26T13:03:49.1429821Z ok   specs/011-analysis-and-figures: every table is what the committed data and judgements give, and every figure is there
+2026-12-26T13:03:49.1430561Z ok   the defects register has every finding of both baselines once, with evidence that is there, a threat for what is accepted and a target for what is carried
+2026-12-26T13:03:49.1431118Z ok   the scenarios the runner implements are exactly the rows of the matrix of the implemented sub-specs (013a to 013f), each in the registry
+2026-12-26T13:03:49.1431592Z ok   the window and the limit of the drifts are the values of matrix.json (one value, in the runner and in the matrix)
+2026-12-26T13:03:49.1432043Z ok   every window, quiet time and outage time of the runner is the value of matrix.json (one value, in the runner and in the matrix)
+2026-12-26T13:03:49.1432502Z ok   the synthetic applications of each scale are the values of matrix.json (one value, in the runner and in the matrix)
+2026-12-26T13:03:49.1432937Z ok   the parameters table of docs/validation-matrix.md is the table generated from experiments/matrix.json
+2026-12-26T13:03:49.1433314Z ok   a cell that is not run names a treatment and says why, as a hypothesis that no run tests
+2026-12-26T13:03:49.1433723Z ok   the cell of the scales that is not run is pull-webhook, and the reason is that the first deploy of N applications detects nothing
+2026-12-26T13:03:49.1434309Z ok   a driver gets the applications of a scale from the scenario: the base class sets them, push needs no more (it discovers a directory), pull adds them to the list `apps:` of root-app/values.yaml
+2026-12-26T13:03:49.1434829Z ok   experiments/README.md names every module of the runner and the figure generator
+2026-12-26T13:03:49.1435434Z ok   every expectation of the matrix cites a document, a script or an evidence directory that exists, is marked a hypothesis, or says 'same as' another scenario (the push repository is not next to this checkout: its sources are not checked)
+2026-12-26T13:03:49.1436302Z ok   the source, the lagging application and tag, the limit and the target environment of the promotion are the values of matrix.json (one value, in the runner and in the matrix)
+2026-12-26T13:03:49.1436918Z ok   the promotion scenario commits one thing, through commit_lag, on the overlay of the lagging application, and publishes it once (no commit or push by hand)
+2026-12-26T13:03:49.1437449Z ok   the stimulus of the promotion is the workflow of the treatment: promote.py is run once by the runner, with --dry-run, to plan
+2026-12-26T13:03:49.1437950Z ok   commit_lag refuses a tag that is not immutable, a message that skips CI and a branch that is not a promotion branch of a run before it commits
+2026-12-26T13:03:49.1438484Z ok   only a promotion branch of a run (promo-<run id>) can be deleted from the repository, never main
+2026-12-26T13:03:49.1439095Z ok   the one merge of the runner is `Gh.merge_pr`, called by the pull driver for the one pull request whose head is the branch of the run's own dispatch and whose base is the base branch of the run, not a draft, at the commit that was looked at
+2026-12-26T13:03:49.1439753Z ok   the pull driver deletes only the promotion branch of the run (a branch named promote/...), through the one DELETE of the API
+2026-12-26T13:03:49.1440332Z ok   the message of the preparation neither skips CI nor imitates the tag commit of the pipeline's bot
+2026-12-26T13:03:49.1440769Z ok   the context of a run takes the environment from the registry of the scenario (promotion runs on qa, every other scenario on dev)
+2026-12-26T13:03:49.1441157Z ok   every field of result.json is described in docs/validation-matrix.md
+2026-12-26T13:03:49.1441434Z ok   every outcome class is defined in docs/validation-matrix.md
+2026-12-26T13:03:49.1441858Z ok   the workflow experiments-checks.yaml installs a pinned Pillow (the tests that draw the figures are skipped without it, and their defects are not caught)
+2026-12-26T13:03:49.1442350Z ok   the workflow experiments-checks.yaml runs the runner's tests, their self-test and the static checks
+2026-12-26T13:03:49.1442733Z ok   the workflow experiments-checks.yaml runs the tests of the final pass and their self-test
+2026-12-26T13:03:49.1443093Z ok   the workflow experiments-checks.yaml runs the tests of the analysis and their self-test
+2026-12-26T13:03:49.1443445Z ok   bootstrap.sh: every install of ArgoCD that should succeed is diagnosed when it fails (2)
+2026-12-26T13:03:49.1443790Z ok   detection.sh: every install of ArgoCD that should succeed is diagnosed when it fails (1)
+2026-12-26T13:03:49.1444123Z ok   root.sh: every install of ArgoCD that should succeed is diagnosed when it fails (2)
+2026-12-26T13:03:49.1444463Z ok   platform.sh: every install of ArgoCD that should succeed is diagnosed when it fails (1)
+2026-12-26T13:03:49.1444805Z ok   promotion.sh: every install of ArgoCD that should succeed is diagnosed when it fails (1)
+2026-12-26T13:03:49.1445163Z ok   real-events-run.sh: every install of ArgoCD that should succeed is diagnosed when it fails (1)
+2026-12-26T13:03:49.1445502Z ok   argocd-bootstrap.yaml: runs the test of the diagnosis and its self-test
+2026-12-26T13:03:49.1445748Z argocd static checks: all passed
+2026-12-26T13:10:29.2140923Z ok   self-test: the unmodified copy passes
+2026-12-26T13:10:29.2142634Z ok   self-test: 'bootstrap.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2143154Z ok   self-test: 'detection.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2143574Z ok   self-test: 'root.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2144000Z ok   self-test: 'platform.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2144490Z ok   self-test: 'promotion.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2144962Z ok   self-test: 'real-events-run.sh: a failed install is not diagnosed' is detected
+2026-12-26T13:10:29.2145438Z ok   self-test: 'the diagnosis reads another log than that of the run' is detected
+2026-12-26T13:10:29.2145871Z ok   self-test: 'the workflow does not test the diagnosis' is detected
+2026-12-26T13:10:29.2146660Z ok   self-test: 'commit not in the manifest URL' is detected
+2026-12-26T13:10:29.2147012Z ok   self-test: 'manifest by tag' is detected
+2026-12-26T13:10:29.2147336Z ok   self-test: 'kustomization digest differs' is detected
+2026-12-26T13:10:29.2147689Z ok   self-test: 'versions.env digest malformed' is detected
+2026-12-26T13:10:29.2148024Z ok   self-test: 'ArgoCD 3.6 pinned' is detected
+2026-12-26T13:10:29.2148396Z ok   self-test: 'polling set in the patch' is detected
+2026-12-26T13:10:29.2148759Z ok   self-test: 'default revision cache recorded wrong' is detected
+2026-12-26T13:10:29.2149273Z ok   self-test: 'insecure removed' is detected
+2026-12-26T13:10:29.2149597Z ok   self-test: 'validate=false in bootstrap' is detected
+2026-12-26T13:10:29.2149942Z ok   self-test: 'masked failure in bootstrap' is detected
+2026-12-26T13:10:29.2150463Z ok   self-test: 'kubectl without kubeconfig' is detected
+2026-12-26T13:10:29.2150800Z ok   self-test: 'use-context in common.sh' is detected
+2026-12-26T13:10:29.2151116Z ok   self-test: 'legacy base back' is detected
+2026-12-26T13:10:29.2151433Z ok   self-test: 'script hidden by .gitignore' is detected
+2026-12-26T13:10:29.2151765Z ok   self-test: 'docs without the version' is detected
+2026-12-26T13:10:29.2152113Z ok   self-test: 'workflow with a kubeconfig secret' is detected
+2026-12-26T13:10:29.2152469Z ok   self-test: 'workflow action unpinned' is detected
+2026-12-26T13:10:29.2152751Z ok   self-test: 'environment gets a default' is detected
+2026-12-26T13:10:29.2152991Z ok   self-test: 'targetRevision gets the default HEAD' is detected
+2026-12-26T13:10:29.2153237Z ok   self-test: 'schema accepts staging' is detected
+2026-12-26T13:10:29.2153449Z ok   self-test: 'schema accepts HEAD' is detected
+2026-12-26T13:10:29.2153661Z ok   self-test: 'a child path does not exist' is detected
+2026-12-26T13:10:29.2153890Z ok   self-test: 'wave of the platform layer wrong' is detected
+2026-12-26T13:10:29.2154124Z ok   self-test: 'child in the default project' is detected
+2026-12-26T13:10:29.2154335Z ok   self-test: 'selfHeal off' is detected
+2026-12-26T13:10:29.2154512Z ok   self-test: 'retry removed' is detected
+2026-12-26T13:10:29.2154713Z ok   self-test: 'resources finalizer removed' is detected
+2026-12-26T13:10:29.2154921Z ok   self-test: 'directory recursion' is detected
+2026-12-26T13:10:29.2155152Z ok   self-test: 'wildcard kind in the apps project' is detected
+2026-12-26T13:10:29.2155391Z ok   self-test: 'wildcard source in the projects' is detected
+2026-12-26T13:10:29.2155646Z ok   self-test: 'environment-specific content in a template' is detected
+2026-12-26T13:10:29.2155913Z ok   self-test: 'an overlay renders a ClusterRole' is detected
+2026-12-26T13:10:29.2156185Z ok   self-test: 'an overlay sets the namespace of another environment' is detected
+2026-12-26T13:10:29.2156445Z ok   self-test: 'order fixture path missing' is detected
+2026-12-26T13:10:29.2156667Z ok   self-test: 'root project with a wildcard' is detected
+2026-12-26T13:10:29.2156893Z ok   self-test: 'default project not locked down' is detected
+2026-12-26T13:10:29.2157122Z ok   self-test: 'root application on HEAD' is detected
+2026-12-26T13:10:29.2157359Z ok   self-test: 'root application in the default project' is detected
+2026-12-26T13:10:29.2157591Z ok   self-test: 'root.sh accepts HEAD' is detected
+2026-12-26T13:10:29.2157812Z ok   self-test: 'root.sh accepts a wildcard revision' is detected
+2026-12-26T13:10:29.2158058Z ok   self-test: 'legacy app-of-apps chart back' is detected
+2026-12-26T13:10:29.2158285Z ok   self-test: 'legacy root application back' is detected
+2026-12-26T13:10:29.2158532Z ok   self-test: 'Application health removed from argocd-cm' is detected
+2026-12-26T13:10:29.2158831Z ok   self-test: 'the no-platform fixture does not install the Gateway API CRDs' is detected
+2026-12-26T13:10:29.2159162Z ok   self-test: 'the root test does not prepare the cluster with the fixture' is detected
+2026-12-26T13:10:29.2159499Z ok   self-test: 'the promotion test does not prepare the cluster with the fixture' is detected
+2026-12-26T13:10:29.2159957Z ok   self-test: 'the HTTPRoute health override is back in the shipped argocd-cm' is detected
+2026-12-26T13:10:29.2160403Z ok   self-test: 'fixture image is mutable' is detected
+2026-12-26T13:10:29.2160663Z ok   self-test: 'root workflow action unpinned' is detected
+2026-12-26T13:10:29.2160908Z ok   self-test: 'root workflow with a kubeconfig secret' is detected
+2026-12-26T13:10:29.2161177Z ok   self-test: 'root workflow puts the branch name in a script' is detected
+2026-12-26T13:10:29.2161535Z ok   self-test: 'php page shows another environment' is detected
+2026-12-26T13:10:29.2161790Z ok   self-test: 'deprecated patchesStrategicMerge back' is detected
+2026-12-26T13:10:29.2162015Z ok   self-test: 'fallback 0' is detected
+2026-12-26T13:10:29.2162253Z ok   self-test: 'relay tunnel digest differs in the kustomization' is detected
+2026-12-26T13:10:29.2162501Z ok   self-test: 'relay image latest' is detected
+2026-12-26T13:10:29.2162711Z ok   self-test: 'relay container runs as root' is detected
+2026-12-26T13:10:29.2162942Z ok   self-test: 'relay root file system writable' is detected
+2026-12-26T13:10:29.2163172Z ok   self-test: 'relay container without limits' is detected
+2026-12-26T13:10:29.2163410Z ok   self-test: 'tunnel points at argocd-server' is detected
+2026-12-26T13:10:29.2163634Z ok   self-test: 'tunnel uses QUIC again' is detected
+2026-12-26T13:10:29.2163846Z ok   self-test: 'tunnel autoupdate allowed' is detected
+2026-12-26T13:10:29.2164062Z ok   self-test: 'gate proxies every path' is detected
+2026-12-26T13:10:29.2164285Z ok   self-test: 'gate allows every method' is detected
+2026-12-26T13:10:29.2164508Z ok   self-test: 'gate has a second proxied location' is detected
+2026-12-26T13:10:29.2164747Z ok   self-test: 'gate answers 200 for other paths' is detected
+2026-12-26T13:10:29.2165016Z ok   self-test: 'a failed detection run says nothing about the relay' is detected
+2026-12-26T13:10:29.2165326Z ok   self-test: 'the hosted test waits 300 s for the name of a quick tunnel' is detected
+2026-12-26T13:10:29.2165638Z ok   self-test: 'a failed switch is not diagnosed where it happens' is detected
+2026-12-26T13:10:29.2165933Z ok   self-test: 'the script probes the tunnel before it registered' is detected
+2026-12-26T13:10:29.2166217Z ok   self-test: 'script prints the secret' is detected
+2026-12-26T13:10:29.2166449Z ok   self-test: 'script puts the secret in an argument' is detected
+2026-12-26T13:10:29.2166700Z ok   self-test: 'script disables TLS verification' is detected
+2026-12-26T13:10:29.2166962Z ok   self-test: 'script checks the login with gh auth status' is detected
+2026-12-26T13:10:29.2167209Z ok   self-test: 'script turns xtrace on' is detected
+2026-12-26T13:10:29.2167428Z ok   self-test: 'script accepts any variant' is detected
+2026-12-26T13:10:29.2167652Z ok   self-test: 'docs forget the revision cache' is detected
+2026-12-26T13:10:29.2167915Z ok   self-test: 'the stub numbers its captures with a shared counter' is detected
+2026-12-26T13:10:29.2168200Z ok   self-test: 'the stub names its captures without mktemp' is detected
+2026-12-26T13:10:29.2168468Z ok   self-test: 'the calls that run at once are not tested' is detected
+2026-12-26T13:10:29.2168718Z ok   self-test: 'legacy promote-apps.yaml back' is detected
+2026-12-26T13:10:29.2168950Z ok   self-test: 'workflow triggered by a push' is detected
+2026-12-26T13:10:29.2169171Z ok   self-test: 'workflow with a kubeconfig' is detected
+2026-12-26T13:10:29.2169381Z ok   self-test: 'workflow masks a failure' is detected
+2026-12-26T13:10:29.2169603Z ok   self-test: 'workflow with [skip ci]' is detected
+2026-12-26T13:10:29.2169826Z ok   self-test: 'workflow with a personal token' is detected
+2026-12-26T13:10:29.2170061Z ok   self-test: 'workflow with a wider permission' is detected
+2026-12-26T13:10:29.2170452Z ok   self-test: 'workflow puts an input in a script' is detected
+2026-12-26T13:10:29.2170681Z ok   self-test: 'workflow action unpinned' is detected
+2026-12-26T13:10:29.2170892Z ok   self-test: 'workflow pushes by itself' is detected
+2026-12-26T13:10:29.2171217Z ok   self-test: 'CI does not run the unit tests' is detected
+2026-12-26T13:10:29.2171455Z ok   self-test: 'open-pr.sh pushes the base branch' is detected
+2026-12-26T13:10:29.2171691Z ok   self-test: 'CI does not run the stub test' is detected
+2026-12-26T13:10:29.2171958Z ok   self-test: 'CI does not run the stub test of the repository setting' is detected
+2026-12-26T13:10:29.2172231Z ok   self-test: 'gate test uses --admin' is detected
+2026-12-26T13:10:29.2172455Z ok   self-test: 'gate test approves a pull request' is detected
+2026-12-26T13:10:29.2172779Z ok   self-test: 'gate test runs without --github' is detected
+2026-12-26T13:10:29.2173020Z ok   self-test: 'open-pr.sh does not create the labels' is detected
+2026-12-26T13:10:29.2173263Z ok   self-test: 'open-pr.sh stages everything' is detected
+2026-12-26T13:10:29.2173485Z ok   self-test: 'open-pr.sh calls kubectl' is detected
+2026-12-26T13:10:29.2173711Z ok   self-test: 'protect.sh applies without --yes' is detected
+2026-12-26T13:10:29.2173977Z ok   self-test: 'CODEOWNERS without the production overlays' is detected
+2026-12-26T13:10:29.2174235Z ok   self-test: 'an overlay with a mutable tag' is detected
+2026-12-26T13:10:29.2174452Z ok   self-test: 'promote.py not shared' is detected
+2026-12-26T13:10:29.2174668Z ok   self-test: 'docs without the trade-off' is detected
+2026-12-26T13:10:29.2174930Z ok   self-test: 'cert-manager's chart version differs from versions.env' is detected
+2026-12-26T13:10:29.2175245Z ok   self-test: 'Traefik's chart repository differs from versions.env' is detected
+2026-12-26T13:10:29.2175535Z ok   self-test: 'a chart child loses its shared values file' is detected
+2026-12-26T13:10:29.2175798Z ok   self-test: 'a chart child takes another values file' is detected
+2026-12-26T13:10:29.2176050Z ok   self-test: 'Traefik starts before cert-manager' is detected
+2026-12-26T13:10:29.2176305Z ok   self-test: 'the Gateway starts before the issuers' is detected
+2026-12-26T13:10:29.2176562Z ok   self-test: 'cert-manager loses server-side apply' is detected
+2026-12-26T13:10:29.2176837Z ok   self-test: 'the monitoring manifests start with the chart' is detected
+2026-12-26T13:10:29.2177116Z ok   self-test: 'the stack is deployed into another namespace' is detected
+2026-12-26T13:10:29.2177388Z ok   self-test: 'a wildcard kind in the platform project' is detected
+2026-12-26T13:10:29.2177666Z ok   self-test: 'the platform project cannot create a ClusterIssuer' is detected
+2026-12-26T13:10:29.2178031Z ok   self-test: 'the platform project cannot deploy into kube-system (cert-manager's leader election)' is detected
+2026-12-26T13:10:29.2178393Z ok   self-test: 'the platform project may create a StatefulSet' is detected
+2026-12-26T13:10:29.2178700Z ok   self-test: 'the root chart loses the chart repositories of the projects' is detected
+2026-12-26T13:10:29.2178996Z ok   self-test: 'the vendored Gateway API bundle is altered' is detected
+2026-12-26T13:10:29.2179250Z ok   self-test: 'the vendored bundle is not listed' is detected
+2026-12-26T13:10:29.2179503Z ok   self-test: 'ingress-nginx comes back as a directory' is detected
+2026-12-26T13:10:29.2179764Z ok   self-test: 'the legacy app-of-apps-infra comes back' is detected
+2026-12-26T13:10:29.2180025Z ok   self-test: 'the hand-written Prometheus comes back' is detected
+2026-12-26T13:10:29.2180475Z ok   self-test: 'a workflow installs ingress-nginx' is detected
+2026-12-26T13:10:29.2180734Z ok   self-test: 'root.sh forgets the Grafana Secret' is detected
+2026-12-26T13:10:29.2180998Z ok   self-test: 'root.sh ignores the sources of a chart child' is detected
+2026-12-26T13:10:29.2181316Z ok   self-test: 'root.sh does not drop the empty comparedTo.source of a chart child' is detected
+2026-12-26T13:10:29.2181685Z ok   self-test: 'a child Application is Healthy for the root while its sync is not finished' is detected
+2026-12-26T13:10:29.2182074Z ok   self-test: 'a child Application is Healthy for the root while an operation of it is running' is detected
+2026-12-26T13:10:29.2182502Z ok   self-test: 'the window prints the injected header' is detected
+2026-12-26T13:10:29.2182787Z ok   self-test: 'the window timer keeps the process alive after the stop' is detected
+2026-12-26T13:10:29.2183096Z ok   self-test: 'the window does not verify the Gateway certificate' is detected
+2026-12-26T13:10:29.2183397Z ok   self-test: 'the live test forgets the self-test of the static checks' is detected
+2026-12-26T13:10:29.2183734Z ok   self-test: 'the live test does not wait for a quiet host after the offline checks' is detected
+2026-12-26T13:10:29.2184142Z ok   self-test: 'the live test keeps the home path in the offline logs' is detected
+2026-12-26T13:10:29.2184402Z ok   self-test: 'root.sh holds a password' is detected
+2026-12-26T13:10:29.2184669Z ok   self-test: 'the HTTPRoute health is 'Healthy once it exists' again' is detected
+2026-12-26T13:10:29.2184951Z ok   self-test: 'the workflow forgets the chart digests' is detected
+2026-12-26T13:10:29.2185196Z ok   self-test: 'the workflow holds a kubeconfig' is detected
+2026-12-26T13:10:29.2185435Z ok   self-test: 'the decision record is missing' is detected
+2026-12-26T13:10:29.2185681Z ok   self-test: 'the verification of the charts is missing' is detected
+2026-12-26T13:10:29.2185948Z ok   self-test: 'versions.env digest of a chart differs' is detected
+2026-12-26T13:10:29.2186201Z ok   self-test: 'a child source has inline Helm values' is detected
+2026-12-26T13:10:29.2186471Z ok   self-test: 'the collector searches another tag-commit message' is detected
+2026-12-26T13:10:29.2186766Z ok   self-test: 'update-dev-overlay.sh writes another message' is detected
+2026-12-26T13:10:29.2187035Z ok   self-test: 'the caller job of the build is renamed' is detected
+2026-12-26T13:10:29.2187270Z ok   self-test: 'the tag step is renamed' is detected
+2026-12-26T13:10:29.2187476Z ok   self-test: 'the tag job is renamed' is detected
+2026-12-26T13:10:29.2187687Z ok   self-test: 'the build step is renamed' is detected
+2026-12-26T13:10:29.2187941Z ok   self-test: 'the collector reads the run of another workflow' is detected
+2026-12-26T13:10:29.2188229Z ok   self-test: 'the document forgets the end of the operation' is detected
+2026-12-26T13:10:29.2188506Z ok   self-test: 'the document forgets the refresh annotation' is detected
+2026-12-26T13:10:29.2188763Z ok   self-test: 'a legacy recording rule returns' is detected
+2026-12-26T13:10:29.2189032Z ok   self-test: 'a document names a metric that ArgoCD does not export' is detected
+2026-12-26T13:10:29.2189314Z ok   self-test: 'the collector patches an Application' is detected
+2026-12-26T13:10:29.2189587Z ok   self-test: 'the collector calls kubectl without a kubeconfig' is detected
+2026-12-26T13:10:29.2189842Z ok   self-test: 'the collector uses a shell' is detected
+2026-12-26T13:10:29.2190104Z ok   self-test: 'the collector does not refuse a non-loopback cluster' is detected
+2026-12-26T13:10:29.2190559Z ok   self-test: 'the real run approves a deployment' is detected
+2026-12-26T13:10:29.2190806Z ok   self-test: 'the real run runs without --github' is detected
+2026-12-26T13:10:29.2191045Z ok   self-test: 'the real run forgets to revert' is detected
+2026-12-26T13:10:29.2191273Z ok   self-test: 'the real run does not validate' is detected
+2026-12-26T13:10:29.2191499Z ok   self-test: 'the real run masks a failure' is detected
+2026-12-26T13:10:29.2191722Z ok   self-test: 'the real run force-pushes' is detected
+2026-12-26T13:10:29.2191953Z ok   self-test: 'the real run does not start the watch' is detected
+2026-12-26T13:10:29.2192219Z ok   self-test: 'the real run reads the watch before it stops it' is detected
+2026-12-26T13:10:29.2192519Z ok   self-test: 'the real run does not check the clock in the pre-flight' is detected
+2026-12-26T13:10:29.2192845Z ok   self-test: 'the real run pushes although the watch or the clock cannot be used' is detected
+2026-12-26T13:10:29.2193151Z ok   self-test: 'the real run does not record the variant' is detected
+2026-12-26T13:10:29.2193435Z ok   self-test: 'the real run does not check for webhooks of a quick tunnel' is detected
+2026-12-26T13:10:29.2193846Z ok   self-test: 'the real run leaves its webhook when it aborts' is detected
+2026-12-26T13:10:29.2194128Z ok   self-test: 'the real run does not name the webhook treatment' is detected
+2026-12-26T13:10:29.2194442Z ok   self-test: 'the workflow does not run the self-test of the collector's tests' is detected
+2026-12-26T13:10:29.2194745Z ok   self-test: 'the workflow does not run the static checks' is detected
+2026-12-26T13:10:29.2195015Z ok   self-test: 'the vocabulary table is edited by hand' is detected
+2026-12-26T13:10:29.2195450Z ok   self-test: 'the chain table is edited by hand' is detected
+2026-12-26T13:10:29.2195758Z ok   self-test: 'the chain table drops the note that the pair of a promotion is for push only' is detected
+2026-12-26T13:10:29.2196074Z ok   self-test: 'the document forgets the promotion' is detected
+2026-12-26T13:10:29.2196337Z ok   self-test: 'the document forgets exit 3 of the drift command' is detected
+2026-12-26T13:10:29.2196633Z ok   self-test: 'the document forgets the creation time of the watch' is detected
+2026-12-26T13:10:29.2196906Z ok   self-test: 'the collector loses the drift command' is detected
+2026-12-26T13:10:29.2197155Z ok   self-test: 'the collector loses the fault command' is detected
+2026-12-26T13:10:29.2197443Z ok   self-test: 'the collector loses the flag that allows a failed operation' is detected
+2026-12-26T13:10:29.2197787Z ok   self-test: 'the collector stops telling the three signals' is detected
+2026-12-26T13:10:29.2198058Z ok   self-test: 'the document forgets the progress deadline' is detected
+2026-12-26T13:10:29.2198318Z ok   self-test: 'the document forgets the signals' is detected
+2026-12-26T13:10:29.2198574Z ok   self-test: 'the document forgets the pause of the node' is detected
+2026-12-26T13:10:29.2198953Z ok   self-test: 'the document forgets the push command that reads a failed run' is detected
+2026-12-26T13:10:29.2199270Z ok   self-test: 'the document forgets the message of the operation' is detected
+2026-12-26T13:10:29.2199546Z ok   self-test: 'the document forgets the health field' is detected
+2026-12-26T13:10:29.2199809Z ok   self-test: 'the document drops the scrape interval argument' is detected
+2026-12-26T13:10:29.2200084Z ok   self-test: 'the workflow does not test the analysis' is detected
+2026-12-26T13:10:29.2200536Z ok   self-test: 'the workflow does not prove the tests of the analysis' is detected
+2026-12-26T13:10:29.2200902Z ok   self-test: 'a number of a table of the thesis is typed by hand' is detected
+2026-12-26T13:10:29.2201243Z ok   self-test: 'a judgement of a hypothesis changes and its table does not' is detected
+2026-12-26T13:10:29.2201556Z ok   self-test: 'the workflow does not test the driver of the final pass' is detected
+2026-12-26T13:10:29.2201858Z ok   self-test: 'the workflow does not prove the tests of the driver' is detected
+2026-12-26T13:10:29.2202132Z ok   self-test: 'a finding is lost from the register' is detected
+2026-12-26T13:10:29.2202403Z ok   self-test: 'a closed finding cites evidence that is not there' is detected
+2026-12-26T13:10:29.2202676Z ok   self-test: 'an accepted finding names no threat' is detected
+2026-12-26T13:10:29.2202939Z ok   self-test: 'a judgement is not one of the three words' is detected
+2026-12-26T13:10:29.2203195Z ok   self-test: 'a cell with a result has no judgement' is detected
+2026-12-26T13:10:29.2203445Z ok   self-test: 'a result of a modified tree counts' is detected
+2026-12-26T13:10:29.2203709Z ok   self-test: 'a result of code that the pass does not name counts' is detected
+2026-12-26T13:10:29.2203997Z ok   self-test: 'a result that the pass does not record counts' is detected
+2026-12-26T13:10:29.2204262Z ok   self-test: 'the matrix document is written by hand' is detected
+2026-12-26T13:10:29.2204508Z ok   self-test: 'a driver names dev in a command' is detected
+2026-12-26T13:10:29.2204750Z ok   self-test: 'a place bound to dev gives no reason' is detected
+2026-12-26T13:10:29.2205001Z ok   self-test: 'a scenario names the namespace of dev' is detected
+2026-12-26T13:10:29.2205356Z ok   self-test: 'the context names the kubeconfig of dev' is detected
+2026-12-26T13:10:29.2205612Z ok   self-test: 'a check names the cluster of dev' is detected
+2026-12-26T13:10:29.2205840Z ok   self-test: 'the runner forces a push' is detected
+2026-12-26T13:10:29.2206072Z ok   self-test: 'the runner changes the kubectl context' is detected
+2026-12-26T13:10:29.2206309Z ok   self-test: 'the runner masks a failure' is detected
+2026-12-26T13:10:29.2206532Z ok   self-test: 'the runner skips CI in a message' is detected
+2026-12-26T13:10:29.2206865Z ok   self-test: 'the runner runs a string through a shell' is detected
+2026-12-26T13:10:29.2207109Z ok   self-test: 'the runner reads KUBECONFIG' is detected
+2026-12-26T13:10:29.2207355Z ok   self-test: 'the runner calls kubectl without a kubeconfig' is detected
+2026-12-26T13:10:29.2207626Z ok   self-test: 'the runner names the user's kube directory' is detected
+2026-12-26T13:10:29.2207898Z ok   self-test: 'the user's kubeconfig is opened for writing' is detected
+2026-12-26T13:10:29.2208160Z ok   self-test: 'the runner approves a deployment' is detected
+2026-12-26T13:10:29.2208396Z ok   self-test: 'the runner runs without --github' is detected
+2026-12-26T13:10:29.2208629Z ok   self-test: 'the scenario names a treatment' is detected
+2026-12-26T13:10:29.2208856Z ok   self-test: 'the scenario names a driver' is detected
+2026-12-26T13:10:29.2209086Z ok   self-test: 'the message of the change skips CI' is detected
+2026-12-26T13:10:29.2209331Z ok   self-test: 'the message of the bad release skips CI' is detected
+2026-12-26T13:10:29.2209612Z ok   self-test: 'the message of the invalid commit imitates the bot's' is detected
+2026-12-26T13:10:29.2209904Z ok   self-test: 'the message of the change imitates the bot's' is detected
+2026-12-26T13:10:29.2210165Z ok   self-test: 'the pull driver reads another workflow' is detected
+2026-12-26T13:10:29.2210580Z ok   self-test: 'the pull driver keeps the log of another job' is detected
+2026-12-26T13:10:29.2210845Z ok   self-test: 'the push driver reads another workflow' is detected
+2026-12-26T13:10:29.2211103Z ok   self-test: 'the push driver keeps the log of another job' is detected
+2026-12-26T13:10:29.2211397Z ok   self-test: 'the pull driver calls a script that does not exist' is detected
+2026-12-26T13:10:29.2211690Z ok   self-test: 'the push driver calls a script that does not exist' is detected
+2026-12-26T13:10:29.2211961Z ok   self-test: 'a treatment is not in the shared schema' is detected
+2026-12-26T13:10:29.2212231Z ok   self-test: 'the document's table differs from the matrix' is detected
+2026-12-26T13:10:29.2212507Z ok   self-test: 'a scenario of the runner is not in the matrix' is detected
+2026-12-26T13:10:29.2212793Z ok   self-test: 'an expectation cites a document that does not exist' is detected
+2026-12-26T13:10:29.2213056Z ok   self-test: 'an expectation has no source' is detected
+2026-12-26T13:10:29.2213297Z ok   self-test: 'a field of the result is not described' is detected
+2026-12-26T13:10:29.2213543Z ok   self-test: 'an outcome class is not defined' is detected
+2026-12-26T13:10:29.2213786Z ok   self-test: 'the workflow does not run the self-test' is detected
+2026-12-26T13:10:29.2214040Z ok   self-test: 'the workflow does not install Pillow' is detected
+2026-12-26T13:10:29.2214296Z ok   self-test: 'the workflow installs an unpinned Pillow' is detected
+2026-12-26T13:10:29.2214564Z ok   self-test: 'the workflow does not run the static checks' is detected
+2026-12-26T13:10:29.2214816Z ok   self-test: 'the sampler names a treatment' is detected
+2026-12-26T13:10:29.2215077Z ok   self-test: 'the sampler calls kubectl without a kubeconfig' is detected
+2026-12-26T13:10:29.2215361Z ok   self-test: 'a scenario brings the environment up itself' is detected
+2026-12-26T13:10:29.2215607Z ok   self-test: 'the drift scenario commits' is detected
+2026-12-26T13:10:29.2215856Z ok   self-test: 'the window of the runner differs from the matrix' is detected
+2026-12-26T13:10:29.2216135Z ok   self-test: 'the limit of the runner differs from the matrix' is detected
+2026-12-26T13:10:29.2216522Z ok   self-test: 'the window of the matrix differs from the runner' is detected
+2026-12-26T13:10:29.2216808Z ok   self-test: 'the parameters table of the document differs' is detected
+2026-12-26T13:10:29.2217070Z ok   self-test: 'a cell that is not run has no reason' is detected
+2026-12-26T13:10:29.2217324Z ok   self-test: 'a cell that is not run names no treatment' is detected
+2026-12-26T13:10:29.2217578Z ok   self-test: 'the readme does not name the sampler' is detected
+2026-12-26T13:10:29.2217894Z ok   self-test: 'the registry lacks a drift' is detected
+2026-12-26T13:10:29.2218124Z ok   self-test: 'the rollback is not in the registry' is detected
+2026-12-26T13:10:29.2218364Z ok   self-test: 'the outage is not in the registry' is detected
+2026-12-26T13:10:29.2218613Z ok   self-test: 'a fault of the runner is not in the matrix' is detected
+2026-12-26T13:10:29.2218894Z ok   self-test: 'the window of the bad image differs from the matrix' is detected
+2026-12-26T13:10:29.2219201Z ok   self-test: 'the window of the invalid manifest differs from the matrix' is detected
+2026-12-26T13:10:29.2219488Z ok   self-test: 'the quiet time differs from the matrix' is detected
+2026-12-26T13:10:29.2219758Z ok   self-test: 'the outage of the runner differs from the matrix' is detected
+2026-12-26T13:10:29.2220054Z ok   self-test: 'the recovery limit of the matrix differs from the runner' is detected
+2026-12-26T13:10:29.2220460Z ok   self-test: 'the parameters table of the document lacks the outage' is detected
+2026-12-26T13:10:29.2220740Z ok   self-test: 'a fault scenario commits a second time' is detected
+2026-12-26T13:10:29.2220987Z ok   self-test: 'a fault scenario pushes by itself' is detected
+2026-12-26T13:10:29.2221259Z ok   self-test: 'a fault scenario brings the environment up itself' is detected
+2026-12-26T13:10:29.2221555Z ok   self-test: 'a fault scenario does not restore through the helper' is detected
+2026-12-26T13:10:29.2221883Z ok   self-test: 'the restore does not count the commits of a change that starts runs' is detected
+2026-12-26T13:10:29.2222229Z ok   self-test: 'the restore does not count the commits of a manifest-only change' is detected
+2026-12-26T13:10:29.2222552Z ok   self-test: 'the scale limit of the runner differs from the matrix' is detected
+2026-12-26T13:10:29.2222851Z ok   self-test: 'the scale limit of the matrix differs from the runner' is detected
+2026-12-26T13:10:29.2223168Z ok   self-test: 'the synthetic applications of a scale differ from the matrix' is detected
+2026-12-26T13:10:29.2223460Z ok   self-test: 'the scales are not in the registry' is detected
+2026-12-26T13:10:29.2223716Z ok   self-test: 'a scale scenario commits a source change' is detected
+2026-12-26T13:10:29.2223973Z ok   self-test: 'the stimulus of a scale pushes by itself' is detected
+2026-12-26T13:10:29.2224239Z ok   self-test: 'a scale scenario does not revert its stimulus' is detected
+2026-12-26T13:10:29.2224492Z ok   self-test: 'a scale scenario reverts twice' is detected
+2026-12-26T13:10:29.2224756Z ok   self-test: 'the message of the synthetic applications skips CI' is detected
+2026-12-26T13:10:29.2225067Z ok   self-test: 'the message of the synthetic applications imitates the bot's' is detected
+2026-12-26T13:10:29.2225372Z ok   self-test: 'the stimulus writes before it checks the paths' is detected
+2026-12-26T13:10:29.2225649Z ok   self-test: 'the cell of the scales that is not run is lost' is detected
+2026-12-26T13:10:29.2225963Z ok   self-test: 'the pull driver does not add the synthetic applications to the list' is detected
+2026-12-26T13:10:29.2226270Z ok   self-test: 'the stimulus of push goes to a branch' is detected
+2026-12-26T13:10:29.2226516Z ok   self-test: 'the stimulus of pull goes to main' is detected
+2026-12-26T13:10:29.2226772Z ok   self-test: 'a scale scenario does not delete its branch' is detected
+2026-12-26T13:10:29.2227013Z ok   self-test: 'any branch can be deleted' is detected
+2026-12-26T13:10:29.2227243Z ok   self-test: 'the readme does not name the generator' is detected
+2026-12-26T13:10:29.2227610Z ok   self-test: 'the readme does not name the figure of the scales' is detected
+2026-12-26T13:10:29.2227871Z ok   self-test: 'the runner stops a container' is detected
+2026-12-26T13:10:29.2228122Z ok   self-test: 'the runner pauses a container a second time' is detected
+2026-12-26T13:10:29.2228382Z ok   self-test: 'the runner names the node container' is detected
+2026-12-26T13:10:29.2228648Z ok   self-test: 'the node is paused without the port being checked' is detected
+2026-12-26T13:10:29.2229027Z ok   self-test: 'the port of the node is not asked from docker' is detected
+2026-12-26T13:10:29.2229291Z ok   self-test: 'the outage is resumed outside a finally' is detected
+2026-12-26T13:10:29.2229543Z ok   self-test: 'the abort does not resume a paused node' is detected
+2026-12-26T13:10:29.2229782Z ok   self-test: 'the outage is paused twice' is detected
+2026-12-26T13:10:29.2230036Z ok   self-test: 'the lagging tag of the runner differs from the matrix' is detected
+2026-12-26T13:10:29.2230422Z ok   self-test: 'the lagging tag of the matrix differs from the runner' is detected
+2026-12-26T13:10:29.2230744Z ok   self-test: 'the target of the promotion in the registry differs from the matrix' is detected
+2026-12-26T13:10:29.2231047Z ok   self-test: 'the promotion is not in the registry' is detected
+2026-12-26T13:10:29.2231331Z ok   self-test: 'the bootstrap is a row of a sub-spec that is not implemented' is detected
+2026-12-26T13:10:29.2231617Z ok   self-test: 'the bootstrap is not in the registry' is detected
+2026-12-26T13:10:29.2231872Z ok   self-test: 'the bootstrap reads the user's HOME' is detected
+2026-12-26T13:10:29.2232101Z ok   self-test: 'the runner removes an image' is detected
+2026-12-26T13:10:29.2232340Z ok   self-test: 'the promotion scenario commits by hand' is detected
+2026-12-26T13:10:29.2232595Z ok   self-test: 'the promotion scenario prepares twice' is detected
+2026-12-26T13:10:29.2232854Z ok   self-test: 'the promotion scenario publishes twice' is detected
+2026-12-26T13:10:29.2233132Z ok   self-test: 'the promotion script is run for real by the runner' is detected
+2026-12-26T13:10:29.2233422Z ok   self-test: 'the promotion script is named in a second place' is detected
+2026-12-26T13:10:29.2233703Z ok   self-test: 'commit_lag accepts a tag that is not immutable' is detected
+2026-12-26T13:10:29.2233983Z ok   self-test: 'any branch can be deleted as a promotion branch' is detected
+2026-12-26T13:10:29.2234273Z ok   self-test: 'the merge is not bound to the commit that was looked at' is detected
+2026-12-26T13:10:29.2234541Z ok   self-test: 'a second merge is added' is detected
+2026-12-26T13:10:29.2234762Z ok   self-test: 'the pull driver merges a draft' is detected
+2026-12-26T13:10:29.2235026Z ok   self-test: 'the promotion branch is deleted without a guard' is detected
+2026-12-26T13:10:29.2235280Z ok   self-test: 'a second DELETE is added' is detected
+2026-12-26T13:10:29.2235511Z ok   self-test: 'the message of the preparation skips CI' is detected
+2026-12-26T13:10:29.2235790Z ok   self-test: 'the message of the preparation imitates the bot's' is detected
+2026-12-26T13:10:29.2236107Z ok   self-test: 'run.py builds the context without the environment of the scenario' is detected
+2026-12-26T13:10:29.2236403Z ok   self-test: 'a module of the runner does not parse' is detected
+2026-12-26T13:10:29.2437391Z Post job cleanup.
+2026-12-26T13:10:29.3117952Z [command]/usr/bin/git version
+2026-12-26T13:10:29.3156963Z git version 2.56.1
+2026-12-26T13:10:29.3184237Z Temporarily overriding HOME='/home/runner/work/_temp/abf224a6-87d5-4bcf-85d8-3552e03f6138' before making global git config changes
+2026-12-26T13:10:29.3184977Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T13:10:29.3186636Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd
+2026-12-26T13:10:29.3223635Z Removing SSH command configuration
+2026-12-26T13:10:29.3228101Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T13:10:29.3262140Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T13:10:29.3562925Z Removing HTTP extra header
+2026-12-26T13:10:29.3567997Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T13:10:29.3609261Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T13:10:29.3879030Z Removing includeIf entries pointing to credentials config files
+2026-12-26T13:10:29.3885118Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-26T13:10:29.3913153Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-26T13:10:29.3913878Z includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-26T13:10:29.3914212Z includeif.gitdir:/github/workspace/.git.path
+2026-12-26T13:10:29.3914434Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-26T13:10:29.3920924Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path
+2026-12-26T13:10:29.3945486Z /home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T13:10:29.3954686Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d66aa105\-b636\-42d0\-bce2\-b5a1b46578d0\.config
+2026-12-26T13:10:29.3994857Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path
+2026-12-26T13:10:29.4018845Z /home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T13:10:29.4024728Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo-argocd/infrastructure-repo-argocd/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d66aa105\-b636\-42d0\-bce2\-b5a1b46578d0\.config
+2026-12-26T13:10:29.4056396Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-26T13:10:29.4077804Z /github/runner_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T13:10:29.4084013Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-d66aa105\-b636\-42d0\-bce2\-b5a1b46578d0\.config
+2026-12-26T13:10:29.4114629Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-26T13:10:29.4135295Z /github/runner_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config
+2026-12-26T13:10:29.4141968Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d66aa105\-b636\-42d0\-bce2\-b5a1b46578d0\.config
+2026-12-26T13:10:29.4173482Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-26T13:10:29.4420079Z Removing credentials config '/home/runner/work/_temp/git-credentials-d66aa105-b636-42d0-bce2-b5a1b46578d0.config'
+2026-12-26T13:10:29.4564295Z Cleaning up orphan processes

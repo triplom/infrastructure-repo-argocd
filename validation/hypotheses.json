@@ -1,0 +1,12 @@
+{
+  "judgements": [
+    {"hypothesis": "RQ1_H1", "outcome": "consistent",
+     "reason": "The webhook was quicker than push and polling slower, in both scenarios and with either starting point. The gap between webhook and push is small and rests on one run each. In one scenario polling was behind push by more than one polling interval; the cache of the repository server adds to the interval."},
+    {"hypothesis": "RQ1_H2", "outcome": "partly",
+     "reason": "The pull treatments did not have fewer false successes: the sync of a bad release reported success before the application was degraded, and push reported none. They needed no person for any fault. One of the actions in push only started the delivery of a manifest change, which its workflow does not start by itself; pull still needed fewer. The retry after an API outage was not exercised."},
+    {"hypothesis": "RQ2_H1", "outcome": "partly",
+     "reason": "Pull noticed and corrected every drift without a person; push corrected none until a person acted. Manual actions were fewer in some scenarios, the same in others and more for a promotion."},
+    {"hypothesis": "RQ2_H2", "outcome": "not consistent",
+     "reason": "By the measure of the design, from the request to all Ready, neither treatment grew with the number of applications. After the apply started push grew and pull did not, with one run each, which is too little to carry it. The overhead of ArgoCD is measurable; the push runner was not measured."}
+  ]
+}

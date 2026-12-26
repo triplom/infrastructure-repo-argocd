@@ -1,0 +1,7 @@
+Scenario,Treatment,Commit to Ready (s),Commit to Ready ± (s),Build and tag (s),Pick-up (s),Detected to Ready (s),Desired state to Ready (s),Desired state to Ready ± (s)
+incremental-change,push,206.4,0.5,174.0,5.0,27.4,32.4,1.4
+incremental-change,pull-polling,384.2,0.5,154.6,218.9,10.7,229.6,1.4
+incremental-change,pull-webhook,177.1,0.5,157.6,4.7,14.8,19.5,1.3
+rollback,push,189.8,0.5,162.2,4.0,23.6,27.6,1.3
+rollback,pull-polling,309.1,0.5,139.5,162.8,6.8,169.6,1.3
+rollback,pull-webhook,155.9,0.5,145.2,4.2,6.4,10.7,1.3
