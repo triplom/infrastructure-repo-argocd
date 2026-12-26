@@ -1,0 +1,18 @@
+..wrote 1 PNG page(s): real-01.png ...
+wrote 1 PNG page(s): real-01.png ...
+wrote 1 PNG page(s): real-01.png ...
+.............................................................................................................................................................................................................................................................................................................................................................................REFUSING: the scenario 'drift-nothing' is not implemented (known: api-outage, bad-image, bootstrap, drift-delete, drift-edit, drift-scale, first-deploy, incremental-change, invalid-manifest, promotion, rollback, scale-10, scale-3, scale-5)
+.............................................................usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+..........usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+usage: cell_tables.py run|compare|scenarios|scale|promotion|bootstrap DIR
+.........................................................................................................................
+----------------------------------------------------------------------
+Ran 559 tests in 75.089s
+
+OK
+written /tmp/tmpi1rctujk/tables.md
+wrote /tmp/tmppqsk3zcz/figures/scale.png
+wrote /tmp/tmp5hg4jgwj/a.png
+wrote /tmp/tmp5hg4jgwj/b.png
+written /tmp/tmpl386rqeo/tables.md
+written /tmp/tmpis_teqkw/tables.md
