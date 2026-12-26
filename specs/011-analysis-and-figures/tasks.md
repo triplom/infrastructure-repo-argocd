@@ -6,5 +6,5 @@
 - [x] T004 Tests of the figures, failing; the figures F1-F5
 - [x] T005 `validation/hypotheses.json` (judgements for the author to check) and T9; a static check that every hypothesis has one
 - [x] T006 Outputs committed; `figure-map.md`; evidence E1, E2
-- [ ] T007 Pull request; hosted CI green (E3)
+- [x] T007 Pull request; hosted CI green (E3)
 - [ ] T008 The author's go-ahead to merge; close #13; notes on #22

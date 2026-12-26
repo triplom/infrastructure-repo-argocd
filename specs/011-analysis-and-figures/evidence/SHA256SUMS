@@ -1,5 +1,5 @@
 a75bfce85525fc47365390a0759f3eb6a88947cc11c56d201ec739027bcf6b17  ./env-manifest.json
-272db717115be6c5b0159659ba104f2a449fdbc8e96db9bc9b96b3394e83fcca  ./figure-map.md
+b8c1697c6e2f078b3b8093ecec81f2b825c9692033b2131139b5e26930f2cf34  ./figure-map.md
 7cf2f5337e19ce5e758f1ec7e60b8ee5dc7a9fef738e879e976e574b7c35474a  ./results/T1-outcomes.csv
 8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8  ./results/T2-deployment-time.csv
 6d67a7d875ca3f31765e541198894d39d82d4cde336780f7198bb5ab4a3be218  ./results/T3-change-detection.csv

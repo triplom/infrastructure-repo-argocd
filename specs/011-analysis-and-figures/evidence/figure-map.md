@@ -15,7 +15,7 @@ Paths are relative to this directory. The tables are also in `results/tables.md`
 | `results/T9-hypotheses.csv` | Ch. 6 summary, Ch. 7 | What was observed for each hypothesis and the author's outcome |
 | `env-manifest.json` | Appendix E | The commit the tables and figures were generated at |
 | `tests/` | Appendix B | A number cannot differ from the data unnoticed |
-| `ci/` | Appendix B | The checks pass on a hosted runner |
+| `ci/` | Appendix B | The checks pass on a hosted runner (commit `378a4ed`) |
 
 ## What becomes of the figures and tables of Chapter 6 of thesis v13
 
