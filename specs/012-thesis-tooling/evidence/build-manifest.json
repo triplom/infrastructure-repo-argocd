@@ -6,7 +6,7 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "f50ea8b21f417551a3d064ba88fe8b02b0af56f760308172ce1d2da18581e7b7"
+    "sha256": "1bd718c76f722f77c303613a95d926a5f7e59d6d89ba52e93580f2214f449904"
   },
   "chapters_taken": [
     "2",
@@ -14,23 +14,22 @@
     "references"
   ],
   "text": {
-    "commit": "ae8b855b20a1d8024b76de5124f1a7f47336c38c",
+    "commit": "a1d526e65f68346b80d08e610531ce5c6afad77b",
     "modified": false,
     "files": {
-      "chapter-6.md": "f8ca5a977fd1b932b23c7a4629a75c715ef21b14ce6f5a359bf8984f3081ed2b",
-      "references.tsv": "b6ec01a4723eb4a9f7c8b17ffaf651d353d32c431eeeb96b9ad577612a8615ac"
+      "chapter-6.md": "43ef0d78c2c338eebd256c1d0f783bf9eded7f21c36dc6384daf3c64849a59bc",
+      "references.tsv": "f2e22ba3711d64f83d8b00357227971de618de47beb3a43064eea90d11c24a8d"
     }
   },
   "data": {
-    "T1-outcomes.csv": "7cf2f5337e19ce5e758f1ec7e60b8ee5dc7a9fef738e879e976e574b7c35474a",
     "figures/F5-outcomes.png": "93c600dcd2cab2b3797cc39fe0a7f176e35e936670af1f3b0353ab634e46ffc1",
     "T2-deployment-time.csv": "8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8",
     "figures/F1-deployment-time.png": "772c27508a3fa34d16275667afd7080830ccd32659892d030bd0dda4dde7dd69",
     "T3-change-detection.csv": "6d67a7d875ca3f31765e541198894d39d82d4cde336780f7198bb5ab4a3be218",
     "figures/F2-change-detection.png": "69b8379707432d8148e760defe814716f0c1c51f43dd74a09a19b2fd7e28e3b7",
+    "T5-faults.csv": "cc2cd797cd306252a681252384dc120eaa268d1fa8a378687ebf5aa5ab6644d5",
     "T4-drift.csv": "aff91db006afa574ff18fb93491c040275aeaa31826df4de51a6ce2352dafe9f",
     "figures/F3-drift.png": "68ee57b0a900a27d05da528c8dade4f8a48c5d7e6cfcd8d6b811c978380a095d",
-    "T5-faults.csv": "cc2cd797cd306252a681252384dc120eaa268d1fa8a378687ebf5aa5ab6644d5",
     "T6-effort.csv": "93915d07f1fbaf2ba0ea48e0aefd7832dc8fd2af23d83ffb5ddd6c59a1de978d",
     "T7-scale.csv": "52a60cd94b8bebbd251e6c904154103504868b17fce3b67e6c06b733a54d76da",
     "figures/F4-scale.png": "0a540377ad4ddf5527912bbf32befd81912061d3ded3823b1fe98e1f35087bf3",
@@ -40,7 +39,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "e6e7b9bf27dd4f772aba417970e2363d4ae36c49",
+    "commit": "9111f7985f9810956996f8fc313889187b09bc7c",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -55,8 +54,8 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6209,
-      "tables": 34,
+      "paragraphs": 6143,
+      "tables": 35,
       "pictures": 34,
       "mendeley_citations": 15
     }

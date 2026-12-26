@@ -1,0 +1,24 @@
+......................F.....
+======================================================================
+FAIL: test_a_tall_row_may_break_across_pages (__main__.TablesAndFigures.test_a_tall_row_may_break_across_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 237, in test_a_tall_row_may_break_across_pages
+    self.assertEqual([r.find(f"{qn('w:trPr')}/{qn('w:cantSplit')}") is not None for r in rows], [True, True, False])
+AssertionError: Lists differ: [True, True, True] != [True, True, False]
+
+First differing element 2:
+True
+False
+
+- [True, True, True]
+?              ^^^
+
++ [True, True, False]
+?              ^^^^
+
+
+----------------------------------------------------------------------
+Ran 28 tests in 7.825s
+
+FAILED (failures=1)
