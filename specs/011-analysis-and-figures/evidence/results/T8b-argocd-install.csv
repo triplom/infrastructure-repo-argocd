@@ -1,0 +1,4 @@
+Cluster,Memory before (MiB),Memory after (MiB),Difference (MiB),CPU before (%),CPU after (%)
+dev,880,1803,923,10.8,14.2
+qa,738,1649,911,13.8,13.0
+prod,1049,1850,801,10.7,10.4
