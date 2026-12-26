@@ -1,0 +1,7 @@
+Scenario,Treatment,Noticed after (s),Corrected after the injection (s),Corrected after the person acted (s),Manual actions,Service kept
+drift-scale,push,not noticed,414.8,174.5,1,yes
+drift-scale,pull-polling,0.7,1.9,-,0,yes
+drift-edit,push,not noticed,407.8,167.5,1,yes
+drift-edit,pull-polling,0.6,1.8,-,0,yes
+drift-delete,push,not noticed,402.6,162.3,1,no
+drift-delete,pull-polling,0.6,15.8,-,0,no

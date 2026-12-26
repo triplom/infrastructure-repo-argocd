@@ -1,0 +1,58 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'a cell without a result is accepted' is caught
+ok   self-test: 'the class and the judgement are swapped' is caught
+ok   self-test: 'every scenario is timed' is caught
+ok   self-test: 'commit to Ready is the desired state' is caught
+ok   self-test: 'the build stage is the whole time' is caught
+ok   self-test: 'detected to Ready includes the pick-up' is caught
+ok   self-test: 'a missing interval reads as zero' is caught
+ok   self-test: 'a sample that was not detected counts' is caught
+ok   self-test: 'the quartiles are the exclusive ones' is caught
+ok   self-test: 'a drift that nothing noticed reads as noticed at once' is caught
+ok   self-test: 'a drift without a person has a time after the person' is caught
+ok   self-test: 'the end of any apply is a success report' is caught
+ok   self-test: 'the later report is the first' is caught
+ok   self-test: 'a success is timed like a failure' is caught
+ok   self-test: 'a success that was reached is false' is caught
+ok   self-test: 'a false success goes by the last report' is caught
+ok   self-test: 'a failure time is shown when nothing failed' is caught
+ok   self-test: 'a fault without a report is accepted' is caught
+ok   self-test: 'every event is a commit of the person' is caught
+ok   self-test: 'a cell without events made no commit' is caught
+ok   self-test: 'files and lines are swapped' is caught
+ok   self-test: 'ten applications come before three' is caught
+ok   self-test: 'the apply itself is left out of the apply' is caught
+ok   self-test: 'the spread of Ready is the spread of the applies' is caught
+ok   self-test: 'every pod is ArgoCD' is caught
+ok   self-test: 'the difference of the install is the memory after' is caught
+ok   self-test: 'false successes are counted by the last report' is caught
+ok   self-test: 'a fault with a person needed none' is caught
+ok   self-test: 'push is said to correct by itself' is caught
+ok   self-test: 'as many actions are fewer' is caught
+ok   self-test: 'the webhook is compared instead of polling' is caught
+ok   self-test: 'a range is ordered as text' is caught
+ok   self-test: 'a hypothesis needs no judgement' is caught
+ok   self-test: 'a judgement of no hypothesis is ignored' is caught
+ok   self-test: 'any word is an outcome' is caught
+ok   self-test: 'a blank reason is a reason' is caught
+ok   self-test: 'a table that should not be there passes' is caught
+ok   self-test: 'a changed table passes' is caught
+ok   self-test: 'a missing figure passes' is caught
+ok   self-test: 'the check writes' is caught
+ok   self-test: 'the check succeeds with problems' is caught
+ok   self-test: 'an unknown command is a check' is caught
+ok   self-test: 'segments are drawn on top of each other' is caught
+ok   self-test: 'a segment is not as long as its seconds' is caught
+ok   self-test: 'every segment has one colour' is caught
+ok   self-test: 'the pick-up bar is another stage' is caught
+ok   self-test: 'the wait for a person is the whole time' is caught
+ok   self-test: 'a sample is not drawn' is caught
+ok   self-test: 'the median is drawn at the maximum' is caught
+ok   self-test: 'a panel does not start at zero' is caught
+ok   self-test: 'both panels show the same measure' is caught
+ok   self-test: 'every class has one colour' is caught
+ok   self-test: 'a cell that was not run is blank' is caught
+ok   self-test: 'a figure does not say what it rests on' is caught
+ok   self-test: 'a rectangle is not filled' is caught
+ok   self-test: 'a dot is not filled' is caught
+analysis self-test: 56 defects, all caught

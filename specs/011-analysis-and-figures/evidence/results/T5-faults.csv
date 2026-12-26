@@ -1,0 +1,10 @@
+Scenario,Treatment,First report,First report after (s),Failure reported after (s),Last report,Desired state reached,Objects unchanged,Service kept,Manual actions,False success
+bad-image,push,failure,316.0,316.0,failure,no,no,yes,0,no
+bad-image,pull-polling,success,0.3,601.4,failure,no,no,yes,0,yes
+bad-image,pull-webhook,success,0.3,601.4,failure,no,no,yes,0,yes
+invalid-manifest,push,failure,15.0,15.0,failure,no,yes,yes,1,no
+invalid-manifest,pull-polling,failure,0.7,0.7,failure,no,yes,yes,0,no
+invalid-manifest,pull-webhook,failure,0.6,0.6,failure,no,yes,yes,0,no
+api-outage,push,failure,24.0,24.0,failure,yes,no,yes,1,no
+api-outage,pull-polling,success,0.3,-,success,yes,no,yes,0,no
+api-outage,pull-webhook,success,0.1,-,success,yes,no,no,0,no

@@ -1,0 +1,4 @@
+Cluster,ArgoCD pods,CPU (millicores),Memory (MiB)
+dev,6,14,428
+qa,6,48,425
+prod,6,22,420

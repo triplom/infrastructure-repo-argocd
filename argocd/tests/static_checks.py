@@ -225,7 +225,7 @@ def self_test(only=None):
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "specs/013d-scale/evidence/real/tables.md", "validation", "specs/013-validation-matrix-and-parity", "specs/000-sdd-bootstrap", "Makefile", "README.md"):
+        for p in ("argocd", "infrastructure", "docs", ".github", "root-app", "apps", "kind", "scripts/promote", "scripts/platform", "scripts/events", "scripts/images", "scripts/evidence", "experiments", "specs/013a-runner-core", "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "specs/009-pull-instrumentation/evidence/real-polling", "specs/013c-faults/evidence/real/tables.md", "specs/013d-scale/evidence/real/tables.md", "validation", "specs/013-validation-matrix-and-parity", "specs/000-sdd-bootstrap", "specs/011-analysis-and-figures", "specs/006-change-detection-variants/evidence/detect-poll.csv", "specs/006-change-detection-variants/evidence/detect-webhook.csv", "specs/008-platform-and-monitoring/evidence/footprint.csv", "specs/004-argocd-bootstrap/evidence/resources.csv", "Makefile", "README.md"):
             s = os.path.join(REPO, p)
             if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__"))
@@ -236,6 +236,11 @@ def self_test(only=None):
             shutil.copy2(os.path.join(REPO, f), os.path.join(base, f))
         for name in ("result.json", "env-manifest.json", "pass.json", "pass.csv"):  # what validation/ is made from; the rest of the evidence is large and no check reads it
             for f in glob.glob(os.path.join(REPO, "specs/013*/evidence/real/**", name), recursive=True) + glob.glob(os.path.join(REPO, "specs/010-final-pass/evidence/real/**", name), recursive=True):
+                dst = os.path.join(base, os.path.relpath(f, REPO))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(f, dst)
+        for name in ("events.jsonl", "intervals.csv"):  # the times of the tables of spec 011
+            for f in glob.glob(os.path.join(REPO, "specs/010-final-pass/evidence/real/*/*", name)):
                 dst = os.path.join(base, os.path.relpath(f, REPO))
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(f, dst)

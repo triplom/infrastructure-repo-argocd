@@ -45,7 +45,7 @@ TABLES = "experiments/matrix_tables.py"
 DOC = "docs/validation-matrix.md"
 TEST = "experiments/tests/runner_test.py"
 WORKFLOW_FILE = ".github/workflows/experiments-checks.yaml"
-FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
+FILES = (RUN, *XP, PLOT, PLOT_SCALE, MATRIX, TABLES, TEST, DOC, WORKFLOW_FILE, "experiments/README.md", "experiments/analysis.py", "experiments/analysis_figures.py", "experiments/tests/analysis_test.py", "specs/013a-runner-core/spec.md", "specs/013a-runner-core/plan.md",
          "specs/013b-scenarios-drift-rollback-first-deploy/spec.md", "specs/013b-scenarios-drift-rollback-first-deploy/plan.md", "validation/expected.json", "validation/findings.json", "experiments/defects_check.py", "specs/013-validation-matrix-and-parity/defects.md")
 PULL_SCRIPTS = ("kind/setup-kind.sh", "kind/teardown-kind.sh", "argocd/bootstrap.sh", "argocd/tests/fixtures/no-platform.sh", "argocd/root.sh", "argocd/set-detection.sh", "root-app/ci/order-values.yaml",
                 "scripts/events/argocd_events.py", "scripts/events/events.py", "scripts/evidence/collect-ci-run.sh", "scripts/evidence/term_shot.py", "scripts/evidence/env_manifest.py",
@@ -373,6 +373,12 @@ def check_experiments(root, res):
     except (ValueError, KeyError, OSError) as e:
         gate = [f"it cannot be read: {e!r}"]
     res.check(not gate, "validation/: every result of the final pass is a cell of the matrix, once, from a clean tree at commits that pass.json names, recorded in pass.csv and judged; matrix.md is what is generated, and is there once every cell has a result", "; ".join(gate[:5]))
+    import analysis as A
+    try:
+        stale = A.problems(root)
+    except (ValueError, KeyError, OSError) as e:
+        stale = [f"it cannot be read: {e!r}"]
+    res.check(not stale, "specs/011-analysis-and-figures: every table is what the committed data and judgements give, and every figure is there", "; ".join(stale[:5]) + " (run experiments/analysis.py --write)")
     import defects_check as D
     try:
         lost = D.problems(root, push_repo(root))
@@ -423,10 +429,17 @@ def check_experiments(root, res):
 
     res.check(re.search(r"^\s*python3 experiments/tests/final_pass_test\.py$", wf, re.M) is not None and re.search(r"^\s*python3 experiments/tests/final_pass_test\.py --self-test$", wf, re.M) is not None,
               "the workflow experiments-checks.yaml runs the tests of the final pass and their self-test", f"{WORKFLOW_FILE} must run experiments/tests/final_pass_test.py and experiments/tests/final_pass_test.py --self-test")
+    res.check(re.search(r"^\s*python3 experiments/tests/analysis_test\.py$", wf, re.M) is not None and re.search(r"^\s*python3 experiments/tests/analysis_test\.py --self-test$", wf, re.M) is not None,
+              "the workflow experiments-checks.yaml runs the tests of the analysis and their self-test", f"{WORKFLOW_FILE} must run experiments/tests/analysis_test.py and experiments/tests/analysis_test.py --self-test")
+
 
 def mutations(sub, append, create):
     """Deliberate drifts of the self-test: (name, function(root))."""
     return [
+        ("the workflow does not test the analysis", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/analysis_test\.py\n", "")),
+        ("the workflow does not prove the tests of the analysis", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/analysis_test\.py --self-test\n", "")),
+        ("a number of a table of the thesis is typed by hand", sub("specs/011-analysis-and-figures/evidence/results/T7-scale.csv", r"^3,push,", "3,push,1")),
+        ("a judgement of a hypothesis changes and its table does not", sub("validation/hypotheses.json", r'"outcome": "consistent"', '"outcome": "partly"')),
         ("the workflow does not test the driver of the final pass", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/final_pass_test\.py\n", "")),
         ("the workflow does not prove the tests of the driver", sub(".github/workflows/experiments-checks.yaml", r"^\s*python3 experiments/tests/final_pass_test\.py --self-test\n", "")),
         ("a finding is lost from the register", sub("specs/013-validation-matrix-and-parity/defects.md", r"^\| L-07 \|.*\n", "")),

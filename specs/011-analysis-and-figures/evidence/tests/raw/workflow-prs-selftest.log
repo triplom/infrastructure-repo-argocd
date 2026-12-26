@@ -1,0 +1,12 @@
+ok   self-test: 'the script changes without --yes' is caught
+ok   self-test: 'the script sets a field it must not' is caught
+ok   self-test: 'the script sets the setting again when it is as wanted' is caught
+ok   self-test: 'the script does not read the state after the change' is caught
+ok   self-test: 'the script leaves the setting on when it cannot confirm it' is caught
+ok   self-test: 'the script accepts a repository that is not OWNER/NAME' is caught
+ok   self-test: 'the script ignores a failed read' is caught
+ok   self-test: 'the script does not name the repository' is caught
+ok   self-test: 'the script accepts two modes' is caught
+ok   self-test: 'the file of --out holds something else' is caught
+ok   self-test: 'a status changes the setting' is caught
+workflow-prs self-test: all defects caught

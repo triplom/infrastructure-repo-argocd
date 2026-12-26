@@ -6146,6 +6146,7 @@ DEFECTS = [
     ('a stale document passes the gate', 'matrix_tables.py', 'return [] if same else', 'return [] if same or True else'),
     ('a stale document passes the check', 'matrix_tables.py', '            if f.read() != text:\n', '            if not f.read():\n'),
     ('a refused write writes all the same', 'matrix_tables.py', '        print(e, file=sys.stderr)\n        return 1\n', '        print(e, file=sys.stderr)\n        text = ""\n'),
+    ('the column of false successes does not say by which report', 'matrix_tables.py', '"False success (last report)"', '"False success"'),
     # spec 013f: the defects register
     ('a missing finding is not named', 'defects_check.py', 'for i in wanted if i not in ids]', 'for i in wanted if False]'),
     ('a finding with two rows passes', 'defects_check.py', 'if ids.count(i) > 1]', 'if ids.count(i) > 2]'),
@@ -7749,6 +7750,9 @@ class MatrixResults(unittest.TestCase):
     def test_a_success_reported_for_a_state_that_was_not_reached_is_flagged(self):
         self.result("alpha", "push", reached=False)
         self.assertEqual(self.row("`alpha` | push |", "010-final-pass")[7], "yes")
+
+    def test_the_column_of_false_successes_says_that_it_goes_by_the_last_report(self):
+        self.assertIn("| Service kept | False success (last report) | Manual actions |", self.md())
 
     def test_many_manual_actions_are_counted_and_not_listed(self):
         self.result("alpha", "push", manual_actions=[{"action": f"command {i}", "ts": "t"} for i in range(4)])

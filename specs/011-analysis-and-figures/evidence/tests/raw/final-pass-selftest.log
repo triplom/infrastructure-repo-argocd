@@ -1,0 +1,34 @@
+ok   self-test: the unmodified driver passes
+ok   self-test: 'the cells are not run in the order of the matrix' is caught
+ok   self-test: 'a completed cell is run again' is caught
+ok   self-test: 'a failed cell is run again without being asked' is caught
+ok   self-test: 'an attempt that never ended is run again without being asked' is caught
+ok   self-test: 'a failure does not stop the pass' is caught
+ok   self-test: 'the data of a failed cell stays among the results' is caught
+ok   self-test: 'any reason is a cause' is caught
+ok   self-test: 'a reason without text is a cause' is caught
+ok   self-test: 'a run without result is done' is caught
+ok   self-test: 'a run of other code is done' is caught
+ok   self-test: 'a run of a modified tree is done' is caught
+ok   self-test: 'a refusal counts as an attempt' is caught
+ok   self-test: 'the pass begins on another main' is caught
+ok   self-test: 'the pass goes on after the code moved' is caught
+ok   self-test: 'a modified checkout is not seen' is caught
+ok   self-test: 'a cluster left behind is not seen' is caught
+ok   self-test: 'push starts without its runner' is caught
+ok   self-test: 'running workflows are not waited for' is caught
+ok   self-test: 'a busy host is not waited for' is caught
+ok   self-test: 'every cluster is kept' is caught
+ok   self-test: 'an attempt without result is accepted' is caught
+ok   self-test: 'queued runs are not busy' is caught
+ok   self-test: 'an offline runner counts' is caught
+ok   self-test: 'every cluster of the host counts' is caught
+ok   self-test: 'a command that fails is taken for an empty answer' is caught
+ok   self-test: 'a change of code needs no cause' is caught
+ok   self-test: 'a change of code is recorded when nothing changed' is caught
+ok   self-test: 'a change of code is recorded from what main does not hold' is caught
+ok   self-test: 'the pass goes on with the code it began with' is caught
+ok   self-test: 'a later change of code replaces the earlier in the record' is caught
+ok   self-test: 'a workflow of half an hour stops the pass' is caught
+ok   self-test: 'the runner is called without the push checkout' is caught
+final-pass self-test: all defects caught

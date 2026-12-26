@@ -1,0 +1,7 @@
+Applications,Treatment,Request to all Ready (s),Request to all Ready ± (s),Apply start to all Ready (s),Spread of apply finished (s),Spread of Ready (s)
+3,push,192.3,0.5,29.9,0.5,5.0
+3,pull-polling,69.8,0.5,25.0,1.0,17.0
+5,push,182.0,0.5,32.9,1.0,8.0
+5,pull-polling,65.8,0.5,18.0,2.0,8.0
+10,push,195.0,0.5,41.0,2.2,10.0
+10,pull-polling,72.4,0.5,26.0,6.0,19.0
