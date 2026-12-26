@@ -76,6 +76,12 @@ fi
 
 find "${REPO}/thesis-tools" -name __pycache__ -type d -prune -exec rm -rf {} +
 # nothing of the host or of the user may be in the evidence (docs/evidence.md)
-if grep -rIlF -e "${HOME}" -e "$(id -un)" -e "$(hostname)" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
+forbidden=(-e "${HOME}" -e "$(id -un)" -e "$(hostname)")
+if command -v powershell.exe >/dev/null; then # the render runs on Windows, where the user has another name
+  # shellcheck disable=SC2016 # a variable of PowerShell
+  windows_user="$(powershell.exe -NoProfile -NonInteractive -Command '$env:USERNAME' | tr -d '\r\n')"
+  [ -z "${windows_user}" ] || forbidden+=(-e "${windows_user}")
+fi
+if grep -rIlF "${forbidden[@]}" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
 (cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -name figure-map.md | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
 echo "evidence written to ${OUT}"

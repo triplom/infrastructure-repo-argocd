@@ -1,6 +1,6 @@
 # thesis-tools (spec 012, #14)
 
-Builds thesis v14 from a copy of v13 and audits it. v13 is only read. The rewritten chapters are Markdown files in the private repository `triplom/thesis-v14`. Needs `python-docx` and `lxml` (`requirements.txt`) and, for the PDF, LibreOffice.
+Builds thesis v14 from a copy of v13 and audits it. v13 is only read. The rewritten chapters are Markdown files in the private repository `triplom/thesis-v14`. Needs `python-docx` and `lxml` (`requirements.txt`) and, for the PDF, WSL with Microsoft Word on the Windows host.
 
 ```bash
 python3 thesis-tools/build.py --base V13.docx --source slr/122279-Marcel-Martins-MSc-2025-v14-SLR-chapters-2-3.docx --out BUILD_DIR --pdf
@@ -13,10 +13,12 @@ Add `--text DIR --data specs/011-analysis-and-figures/evidence/results` to write
 The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
 
+With `--pdf`, Word opens a copy of the built document, makes the contents and the lists of figures and tables again, saves it and exports the PDF. The `.docx` you get is
+the one Word saved. It works in a Word of its own, so one you have open is left alone. If Word changes anything outside those lists, the build is refused.
+
 The audit exits 1 while an error is open. Findings you keep on purpose go to a file of `code<TAB>key<TAB>reason` lines (`--accept`).
 
-In Word, afterwards: select all and press F9 (table of contents, lists, figure numbers, cross-references), then Review > Compare against v13.
-LibreOffice lays pages out differently from Word: the PDF shows the content, not the final pagination.
+In Word, afterwards: Review > Compare against v13. Without `--pdf`, select all and press F9 first: the lists are still those of v13.
 
 ## Writing chapters
 

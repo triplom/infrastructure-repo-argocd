@@ -21,7 +21,8 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-007** The audit reports: a figure or table that the text never refers to; a figure, table or appendix number that does not exist; a link or reference field without a target; a citation without an entry,
   an entry nobody cites, numbering out of the order of citation, and a kept sentence whose number now means another source; placeholders; a number with a unit in Chapters 6 to 8 that is in no generated table;
   American spelling; acronyms against the list of acronyms (the criteria of #14). Accepted findings are listed with a reason.
-- **FR-008** A build gives the Word file, a PDF rendered by LibreOffice, and the difference in text against v13.
+- **FR-008** A build gives the Word file, a PDF and the difference in text against v13. The PDF comes from Microsoft Word on the author's Windows host, never from LibreOffice,
+  which lays the pages out differently (the author, 2026-12-26). Word also makes the contents and the lists of figures and tables again, in the delivered Word file; if it changes anything else, the build is refused.
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria
@@ -30,4 +31,4 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **SC-003** Every audit check is shown to fail on a document that has its defect.
 
 ## Out of scope
-Writing the chapters (#17 to #23), the appendices from a release tag (#24, a later sub-spec), the references in Mendeley (#25), field update and Compare Documents in Word (the author).
+Writing the chapters (#17 to #23), the appendices from a release tag (#24, a later sub-spec), the references in Mendeley (#25), Compare Documents in Word (the author).

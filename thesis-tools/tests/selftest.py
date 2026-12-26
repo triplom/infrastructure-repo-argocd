@@ -1,5 +1,6 @@
 """The proof that a test file fails when the code is defective: each defect is one replacement in a copy of the code, and the tests have to fail for it."""
 import concurrent.futures
+import glob
 import os
 import shutil
 import subprocess
@@ -18,6 +19,8 @@ def _copy(code, modules):
     d = tempfile.mkdtemp()
     for m in modules:
         shutil.copy(os.path.join(code, m + ".py"), d)
+    for script in glob.glob(os.path.join(code, "*.ps1")):
+        shutil.copy(script, d)
     return d
 
 

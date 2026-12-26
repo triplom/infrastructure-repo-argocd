@@ -31,6 +31,7 @@ TAKE = ("2", "3", "references")
 FAKE_POWERSHELL = """#!{python}
 import os, shutil, sys
 from docx import Document
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 TEMP = {temp!r}
 args = sys.argv[1:]
@@ -367,7 +368,9 @@ class Outputs(Case):
     def test_a_word_that_changes_more_than_the_lists_is_refused(self):
         changes = {"text": '[t for t in d.element.body.iter(qn("w:t")) if t.text == "kept four"][0].text = "Error! Reference source not found."',
                    "pictures": 'b = next(d.element.body.iter(qn("a:blip")))\nb.getparent().remove(b)',
-                   "section breaks": 's = d.element.body.find(qn("w:p") + "/" + qn("w:pPr") + "/" + qn("w:sectPr"))\ns.getparent().remove(s)'}
+                   "section breaks": 's = d.element.body.find(qn("w:p") + "/" + qn("w:pPr") + "/" + qn("w:sectPr"))\ns.getparent().remove(s)',
+                   "tables": "d.add_table(1, 1)",
+                   "Mendeley citations": 't = OxmlElement("w:tag")\nt.set(qn("w:val"), "MENDELEY_CITATION_v3_x")\nd.element.body[0].append(t)'}
         for what, change in changes.items():
             with self.subTest(what):
                 body = SAVES + PDF + 'd = Document(a["-Updated"])\n' + change + '\nd.save(a["-Updated"])\n'
@@ -441,7 +444,17 @@ DEFECTS = (
     ("build", "the difference shows nothing", "lineterm=\"\", n=1)", "lineterm=\"\", n=1) if False else []"),
     ("docxlib", "drawing numbers can collide", 'drawing.set("id", str(next_number))', "pass"),
     ("build", "the PDF of an earlier build stays", "os.remove(stale)", "pass"),
-    ("build", "a render without a PDF passes", "if not os.path.isfile(pdf):", "if False:"),
+    ("build", "a render without its files passes", "if not os.path.isfile(made):", "if False:"),
+    ("build", "Word may change the text", "if changed:", "if False:"),
+    ("build", "a picture Word loses passes", '"pictures": len(list(body.iter(qn("a:blip")))),\n                "Mendeley', '"pictures": 0,\n                "Mendeley'),
+    ("build", "a table Word adds passes", '"tables": len(list(body.iter(w("tbl")))),\n                "pictures"', '"tables": 0,\n                "pictures"'),
+    ("build", "a citation Word changes passes", '"Mendeley citations": [t.get(w("val")) for t in body.iter(w("tag")) if (t.get(w("val")) or "").startswith("MENDELEY")],', '"Mendeley citations": [],'),
+    ("build", "a section break Word loses passes", '"section breaks": len(list(body.iter(w("sectPr"))))}', '"section breaks": 0}'),
+    ("build", "the document of Word is not delivered", "os.replace(updated, built)", "os.remove(updated)"),
+    ("build", "the manifest forgets the document before Word", '"sha256_before_word": output["sha256"]}', '"sha256_before_word": digest(built)}'),
+    ("build", "the Windows directory is in the message", 'error = error.replace(hide, "<temp>") if hide else error', "pass"),
+    ("build", "the copy of the thesis stays in Windows", 'prefix="thesis-render-", ignore_cleanup_errors=True) as work:', 'prefix="thesis-render-", delete=False) as work:'),
+    ("build", "a failed render passes", "if result.returncode != 0:", "if False:"),
     ("build", "a refusal is a success", 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 1', 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 0'),
 )
 

@@ -3,7 +3,7 @@
 **Branch**: `012-thesis-tooling` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
 ## Summary
-`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` 6.1.0 (pinned); LibreOffice for the PDF. In two steps, each with its own pull request, as spec 013 was split:
+`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` 6.1.0 (pinned); Microsoft Word, reached from WSL through PowerShell, for the PDF. In two steps, each with its own pull request, as spec 013 was split:
 
 | Step | Gives | Needed by |
 |---|---|---|
@@ -18,7 +18,8 @@ The appendices from a release tag come with #24.
    Kept chapters are not edited: a citation in them that now means another source is an audit error (`C-STALE`, [extract-findings.md](extract-findings.md)).
 3. (012b) Replace every chapter that has a Markdown file, using the styles of v13 (`chapters.py`), then give figures, tables, sections and references their
    numbers (`numbering.py`): the cached values F9 would give.
-4. Save, render the PDF, write the text difference and a manifest (hashes and counts).
+4. Save. With `--pdf`, `word.ps1` opens a copy in a new Word, updates the contents and the lists only, saves it and exports the PDF; the build compares the two documents
+   outside those lists. Then write the text difference and a manifest (hashes and counts).
 
 Checked on v13 on 2026-12-26: the chapters are marked as above, the section breaks lie between chapters, and every paragraph style of the extract exists in v13.
 
@@ -35,10 +36,12 @@ The hosted runner has no v13: E2 and E3 are produced on the author's machine.
 - **d1 Where the chapter text lives.** This repository is public, so text committed here is readable before the thesis is submitted, and a similarity check could match it. **Decided**: the Markdown files live in the private repository `triplom/thesis-v14`; the tools stay here. (The text of Chapters 2 and 3 is already public, from spec 018.)
 - **d2 Word comes last.** Every build starts from v13 again, so an edit made in Word is lost at the next build. Mendeley citations, F9 and Compare Documents are done once the text is final.
 - **d3 Numbers.** The audit reports a number with a unit in Chapters 6 to 8 that is in no generated table. A number from elsewhere is listed by hand with its source.
-- **d4 Word is not automated.** LibreOffice renders and checks; you run F9 and Compare Documents in Word.
+- **d4 Word renders** (the author, 2026-12-26; this replaces "Word is not automated, LibreOffice renders"). Word updates the contents and the lists, not the other fields: the builder
+  already writes the numbers of captions and references, checked equal to Word's for Chapters 2, 3 and 6, and updating every field would change chapters kept from v13
+  (stale cross-references, and a web address in a code block that Word turns into an error text). Compare Documents stays with the author.
 
 ## Technical risks
-- LibreOffice and Word lay out pages differently: the PDF shows content, not the final pagination.
-- The table of contents and the lists of figures and tables are Word fields: they are current only after F9.
+- The render needs WSL with Word on the Windows host; the hosted runner tests it with a stand-in. A render stopped by the 15-minute limit can leave a hidden Word running.
+- Word shows "Error! Reference source not found." for the broken references of v13 Chapters 1 and 5 until those chapters are rewritten (audit `L-BROKEN`, `P-HOLDER`).
 - The reference list becomes plain text with links until Mendeley replaces it (#25).
 - The extract was made on another machine from a v13 whose SHA-256 differs from the current one; 012a reports every paragraph of Chapter 3 outside the SLR section that differs from today's v13.
