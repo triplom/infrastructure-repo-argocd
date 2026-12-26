@@ -11,4 +11,4 @@ Tests are written first and seen failing.
 - [x] T006 Tests of the generator (results of the pass only, each cell at the commits `pass.json` names for it); the change of `experiments/matrix_tables.py`, committed with the results
 - [x] T007 Judgements, `validation/matrix.md`, screenshots, `figure-map.md`
 - [x] T008 Tests' evidence (E1) and hosted CI (E5); second pull request
-- [ ] T009 The owner's go-ahead to merge; `parity-check` on both `main`; close #12; notes for Chapter 6 on #22
+- [x] T009 The owner's go-ahead to merge; `parity-check` on both `main`; close #12; notes for Chapter 6 on #22
