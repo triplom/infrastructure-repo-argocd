@@ -16,7 +16,8 @@ The appendices from a release tag come with #24.
 1. Copy v13. Find each chapter by its heading paragraphs (`05CAPTULO`, `06TITULOCAPITULO`).
 2. Replace Chapters 2 and 3 and the reference list with the elements of the extract, moving its images and links with them. The section break after Chapter 3 stays.
    Kept chapters are not edited: a citation in them that now means another source is an audit error (`C-STALE`, [extract-findings.md](extract-findings.md)).
-3. (012b) Replace every chapter that has a Markdown file, using the styles of v13.
+3. (012b) Replace every chapter that has a Markdown file, using the styles of v13 (`chapters.py`), then give figures, tables, sections and references their
+   numbers (`numbering.py`): the cached values F9 would give.
 4. Save, render the PDF, write the text difference and a manifest (hashes and counts).
 
 Checked on v13 on 2026-12-26: the chapters are marked as above, the section breaks lie between chapters, and every paragraph style of the extract exists in v13.

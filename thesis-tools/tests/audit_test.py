@@ -133,6 +133,9 @@ class Citations(Case):
         def range_in_one(doc):
             M.para(doc, "as shown [3-5].")
         self.assertEqual(self.found(document(six=range_in_one, entries=entries)), [])
+        def range_in_words(doc):
+            M.para(doc, "as shown [3] to [5].")
+        self.assertEqual(self.found(document(six=range_in_words, entries=entries)), [])
 
     def test_code_and_indices_cite_nothing(self):
         def six(doc):
@@ -262,11 +265,11 @@ DEFECTS = (
     ("audit", "any appendix exists", "if letter not in appendices:", "if False:"),
     ("audit", "a citation needs no entry", "if number not in entries:", "if False:"),
     ("audit", "an entry needs no citation", "if number not in cited:", "if False:"),
-    ("audit", "a range of citations is two", 'r"\\]\\s*[-–]\\s*\\["', 'r"\\]\\s*[~]\\s*\\["'),
-    ("audit", "item zero is a citation", "if number)", "if number >= 0)"),
+    ("docxlib", "a range of citations is two", 'r"\\]\\s*(?:[-–]|\\bto\\b)\\s*\\["', 'r"\\]\\s*[~]\\s*\\["'),
+    ("docxlib", "item zero is a citation", "if number)", "if number >= 0)"),
     ("audit", "any order of numbers", "if number < highest:", "if False:"),
     ("audit", "a new sentence is stale too", "if p.text in before:", "if True:"),
-    ("audit", "every entry has changed", "ratio() < 0.6", "ratio() < 1.01"),
+    ("docxlib", "every entry has changed", "ratio() < 0.6", "ratio() < 1.01"),
     ("audit", "no placeholder is one", "for match in PLACEHOLDERS.finditer(p.text):", "for match in []:"),
     ("audit", "every chapter is checked for numbers", 'EVALUATION = ("6", "7", "8")', 'EVALUATION = ("1", "6", "7", "8")'),
     ("audit", "a thousands separator splits a number", 'value.replace(",", "")', "value"),

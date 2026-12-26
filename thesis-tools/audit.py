@@ -10,22 +10,19 @@ exit: 1 when an error is not accepted
 """
 import argparse
 import dataclasses
-import difflib
 import re
 import sys
 
 from docx import Document
 
 import docxlib as L
-from docxlib import w
+from docxlib import cited_numbers, references, w
 
 WARNINGS = ("F-UNREF", "T-UNREF", "C-ORDER", "S-SPELLING", "A-ACRONYM", "A-UNUSED", "X-ACCEPT")
 CODES = {"Figure": "F", "Table": "T"}
 LABEL = r"\d{1,3}[a-z]?(?![\d]|\.\d)"
 CAPTION = re.compile(r"(?:^\s*(Figure|Table)\s+(" + LABEL + r"))|(?:(Figure|Table)\s+(" + LABEL + r")\s*[-–—])")
 MENTION = re.compile(r"\b(Figure|Table)s?\s+(" + LABEL + r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+|\s*[–—-]\s*)(?:\1s?\s+)?" + LABEL + r")*)")
-CITATION = re.compile(r"\[(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)\]")
-ENTRY = re.compile(r"^\s*\[(\d{1,3})\]\s*(.*)")
 PLACEHOLDERS = re.compile(r"Click or tap here|Error!|\bTODO\b|\bTBD\b|\bFIXME\b|\bXXX\b|\[\?\]|Lorem ipsum")
 EVALUATION = ("6", "7", "8")
 QUANTITY = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(%|ms\b|s\b|seconds?\b|minutes?\b|min\b|hours?\b|[KMG]i?B\b)")
@@ -84,25 +81,6 @@ def expand(tokens):
             out.append(token)
         ranged = False
     return out
-
-
-def cited_numbers(text):
-    text = re.sub(r"\]\s*[-–]\s*\[", "-", text)
-    out = []
-    for group in CITATION.findall(text):
-        for part in group.split(","):
-            ends = [int(x) for x in re.split(r"[-–]", part)]
-            out.extend(number for number in range(ends[0], ends[-1] + 1) if number)
-    return out
-
-
-def references(body):
-    entries = {}
-    for p in body:
-        entry = ENTRY.match(p.text) if p.chapter == "references" else None
-        if entry:
-            entries[int(entry.group(1))] = entry.group(2).strip()
-    return entries
 
 
 def prose(body):
@@ -172,7 +150,7 @@ def check_citations(body, base, found):
         return
     old = list(L.paragraphs(base.element.body))
     old_entries = references(old)
-    changed = {n for n in entries if n in old_entries and difflib.SequenceMatcher(None, old_entries[n], entries[n]).ratio() < 0.6}
+    changed = L.changed_entries(old_entries, entries)
     before = {p.text for p in prose(old)}
     for p in prose(body):
         if p.text in before:
