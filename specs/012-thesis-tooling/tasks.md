@@ -7,10 +7,10 @@
 - [x] T004 `thesis-tools/build.py`: copy, transplant, PDF, text difference, manifest
 - [x] T005 Tests of each audit check, failing; `thesis-tools/audit.py`
 - [x] T006 A real build; evidence E1 to E3; CI step
-- [ ] T007 Pull request; hosted CI green; the author's go-ahead to merge
+- [x] T007 Pull request; hosted CI green; the author's go-ahead to merge
 
 ## 012b
-- [ ] T008 Tests of the Markdown converter (what it takes, what it refuses), failing
-- [ ] T009 Chapters from Markdown, tables and figures of spec 011, captions and cross-references
-- [ ] T010 Citations by key, numbering by first appearance, carried Mendeley citations
+- [x] T008 Tests of the Markdown converter (what it takes, what it refuses), failing
+- [x] T009 Chapters from Markdown, tables and figures of spec 011, captions and cross-references
+- [x] T010 Citations by key, numbering by first appearance, carried Mendeley citations
 - [ ] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14

@@ -6,19 +6,45 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "5b23def7f701fa90a16b709eee80959b8270ee9d8fe004c5a258e6b74386a1f9"
+    "sha256": "f50ea8b21f417551a3d064ba88fe8b02b0af56f760308172ce1d2da18581e7b7"
   },
   "chapters_taken": [
     "2",
     "3",
     "references"
   ],
+  "text": {
+    "commit": "ae8b855b20a1d8024b76de5124f1a7f47336c38c",
+    "modified": false,
+    "files": {
+      "chapter-6.md": "f8ca5a977fd1b932b23c7a4629a75c715ef21b14ce6f5a359bf8984f3081ed2b",
+      "references.tsv": "b6ec01a4723eb4a9f7c8b17ffaf651d353d32c431eeeb96b9ad577612a8615ac"
+    }
+  },
+  "data": {
+    "T1-outcomes.csv": "7cf2f5337e19ce5e758f1ec7e60b8ee5dc7a9fef738e879e976e574b7c35474a",
+    "figures/F5-outcomes.png": "93c600dcd2cab2b3797cc39fe0a7f176e35e936670af1f3b0353ab634e46ffc1",
+    "T2-deployment-time.csv": "8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8",
+    "figures/F1-deployment-time.png": "772c27508a3fa34d16275667afd7080830ccd32659892d030bd0dda4dde7dd69",
+    "T3-change-detection.csv": "6d67a7d875ca3f31765e541198894d39d82d4cde336780f7198bb5ab4a3be218",
+    "figures/F2-change-detection.png": "69b8379707432d8148e760defe814716f0c1c51f43dd74a09a19b2fd7e28e3b7",
+    "T4-drift.csv": "aff91db006afa574ff18fb93491c040275aeaa31826df4de51a6ce2352dafe9f",
+    "figures/F3-drift.png": "68ee57b0a900a27d05da528c8dade4f8a48c5d7e6cfcd8d6b811c978380a095d",
+    "T5-faults.csv": "cc2cd797cd306252a681252384dc120eaa268d1fa8a378687ebf5aa5ab6644d5",
+    "T6-effort.csv": "93915d07f1fbaf2ba0ea48e0aefd7832dc8fd2af23d83ffb5ddd6c59a1de978d",
+    "T7-scale.csv": "52a60cd94b8bebbd251e6c904154103504868b17fce3b67e6c06b733a54d76da",
+    "figures/F4-scale.png": "0a540377ad4ddf5527912bbf32befd81912061d3ded3823b1fe98e1f35087bf3",
+    "T8a-argocd-loaded.csv": "5e9fbc5ad7f11b98c6c87ff5cd56b2b73d4a193031a6f180323503b9d7164abf",
+    "T8b-argocd-install.csv": "47601b8ab62c1ec174c8b3b43fd779e77a7a9b5e1e4487cfe7d63123b09c3a55",
+    "T9-hypotheses.csv": "205ca8a551daf9d253d30c4122d3787781b471f661b9405de9fcc540cda7588b"
+  },
+  "numbering": "as-extract",
   "tool": {
-    "commit": "7597da770c33ca8d2de3b0c75f74f32f7b9c55a5",
+    "commit": "e6e7b9bf27dd4f772aba417970e2363d4ae36c49",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
-    "lxml": "6.0.2",
+    "lxml": "6.1.0",
     "office": "LibreOffice 24.2.7.2 420(Build:2)"
   },
   "counts": {
@@ -29,9 +55,9 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6120,
-      "tables": 26,
-      "pictures": 63,
+      "paragraphs": 6209,
+      "tables": 34,
+      "pictures": 34,
       "mendeley_citations": 15
     }
   }

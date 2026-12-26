@@ -1,0 +1,24 @@
+.....................FF....
+======================================================================
+FAIL: test_a_narrow_column_keeps_room_for_its_longest_word (__main__.TablesAndFigures.test_a_narrow_column_keeps_room_for_its_longest_word)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 221, in test_a_narrow_column_keeps_room_for_its_longest_word
+    self.assertGreaterEqual(widths[0], 9 * 85 + 216)
+AssertionError: 632 not greater than or equal to 981
+
+======================================================================
+FAIL: test_a_wide_table_has_smaller_letters_and_fits (__main__.TablesAndFigures.test_a_wide_table_has_smaller_letters_and_fits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 229, in test_a_wide_table_has_smaller_letters_and_fits
+    self.assertEqual(sizes, {"14"})
+AssertionError: Items in the first set but not the second:
+'17'
+Items in the second set but not the first:
+'14'
+
+----------------------------------------------------------------------
+Ran 27 tests in 7.872s
+
+FAILED (failures=2)

@@ -26,7 +26,7 @@ import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib")
+MODULES = ("build", "docxlib", "chapters", "numbering")
 TAKE = ("2", "3", "references")
 
 
@@ -365,12 +365,12 @@ DEFECTS = (
     ("docxlib", "the last chapter takes the section of the body", "end = len(body) - 1 if body and body[-1].tag == w(\"sectPr\") else len(body)", "end = len(body)"),
     ("docxlib", "a chapter twice passes", "if key in found:", "if False:"),
     ("build", "the source takes nothing out of the base", "old.getparent().remove(old)", "pass"),
-    ("build", "the section break is lost", "        move_break(sections, new)", "        pass"),
+    ("build", "the section break is lost", "        L.move_break(sections, new)", "        pass"),
     ("build", "two section breaks pass", "if len(sections) > 1:", "if len(sections) > 2:"),
     ("build", "a section break of the source is taken", "if any(list(e.iter(w(\"sectPr\"))) for e in moved):", "if False:"),
-    ("build", "a table takes the break", "if last.tag != w(\"p\"):", "if False:"),
+    ("docxlib", "a table takes the break", "if last.tag != w(\"p\"):", "if False:"),
     ("build", "a picture keeps the number of the source", "element.set(name, new_id)", "pass"),
-    ("build", "unused pictures and links stay", "del document.part.rels[rid]", "pass"),
+    ("docxlib", "unused pictures and links stay", "del document.part.rels[rid]", "pass"),
     ("build", "any relationship is copied", 'else:\n                    raise Refused(f"a relationship', 'elif False:\n                    raise Refused(f"a relationship'),
     ("build", "a missing style passes", "if missing:", "if False:"),
     ("build", "another numbering passes", "if differs:", "if False:"),
@@ -381,7 +381,7 @@ DEFECTS = (
     ("build", "an input can be the output", "if os.path.realpath(target) in (os.path.realpath(base), os.path.realpath(source)):", "if False:"),
     ("build", "the manifest names the file", '"base": {"sha256": digest(base)}', '"base": {"sha256": digest(base), "file": base}'),
     ("build", "the difference shows nothing", "lineterm=\"\", n=1)", "lineterm=\"\", n=1) if False else []"),
-    ("build", "drawing numbers can collide", 'drawing.set("id", str(next_number))', "pass"),
+    ("docxlib", "drawing numbers can collide", 'drawing.set("id", str(next_number))', "pass"),
     ("build", "the PDF of an earlier build stays", "os.remove(stale)", "pass"),
     ("build", "a render without a PDF passes", "if not os.path.isfile(pdf):", "if False:"),
     ("build", "a refusal is a success", 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 1', 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 0'),

@@ -17,6 +17,7 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-004** The text is written in Markdown (the author, 2026-12-26). What the converter does not understand is refused, never dropped.
 - **FR-005** Tables and figures are named in the text and read from the committed files; captions are numbered by Word fields and referred to by cross-reference fields.
 - **FR-006** A citation is written as a key; the builder numbers the references by first appearance (IEEE) and links each citation to its entry. A Mendeley citation of v13 can be carried into the new text as it is.
+  While a chapter kept from v13 still cites, the numbers stay those of the extract (kept text is not edited) and new entries are added at the end.
 - **FR-007** The audit reports: a figure or table that the text never refers to; a figure, table or appendix number that does not exist; a link or reference field without a target; a citation without an entry,
   an entry nobody cites, numbering out of the order of citation, and a kept sentence whose number now means another source; placeholders; a number with a unit in Chapters 6 to 8 that is in no generated table;
   American spelling; acronyms against the list of acronyms (the criteria of #14). Accepted findings are listed with a reason.

@@ -4,7 +4,9 @@
 What cannot be carried over is refused, never dropped. The output directory gets the .docx, the difference in text against the base, manifest.json (hashes and
 counts, no names and no text) and, with --pdf, the PDF rendered by LibreOffice. An output edited since it was built is not overwritten without --force.
 
-usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--pdf] [--office soffice] [--force]
+With --text, each chapter-N.md of that directory replaces the content of chapter N (see thesis-tools/README.md for what the Markdown takes).
+
+usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--pdf] [--office soffice] [--force]
 """
 import argparse
 import copy
@@ -24,19 +26,16 @@ import lxml.etree
 from docx import Document
 from docx.image.exceptions import UnrecognizedImageError
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
+import chapters
 import docxlib as L
-from docxlib import w
+import numbering
+from docxlib import Refused, w
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RELATIONSHIP = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 NOTES = ("commentReference", "commentRangeStart", "footnoteReference", "endnoteReference")
-
-
-class Refused(Exception):
-    pass
 
 
 def digest(path):
@@ -86,15 +85,6 @@ def check(base, source, kept, moved):
         raise Refused("the source and the base both have " + ", ".join(f"{kind} {name}" for kind, name in twice[:5]))
 
 
-def renumber_drawings(kept, moved):
-    taken = [int(d.get("id")) for e in kept for d in e.iter(qn("wp:docPr"))]
-    next_number = max(taken, default=0)
-    for e in moved:
-        for drawing in e.iter(qn("wp:docPr")):
-            next_number += 1
-            drawing.set("id", str(next_number))
-
-
 def move_relationships(source, moved, target):
     """Pictures and links of the copied elements become those of the target document."""
     for e in moved:
@@ -113,26 +103,6 @@ def move_relationships(source, moved, target):
                 else:
                     raise Refused(f"a relationship of type {relation.reltype.rsplit('/', 1)[1]} is not copied")
                 element.set(name, new_id)
-
-
-def move_break(sections, new):
-    """The section break of a replaced chapter goes to the end of what replaces it."""
-    if not sections:
-        return
-    last = new[-1]
-    if last.tag != w("p"):
-        paragraph = OxmlElement("w:p")
-        last.addnext(paragraph)
-        last = paragraph
-    last.get_or_add_pPr().append(sections[0])
-
-
-def drop_unused(document):
-    """Pictures and links of removed chapters do not stay in the file."""
-    used = {value for element in document.element.iter() for value in element.attrib.values()}
-    for rid, relation in list(document.part.rels.items()):
-        if relation.reltype in (RT.IMAGE, RT.HYPERLINK) and rid not in used:
-            del document.part.rels[rid]
 
 
 def compose(base, source, take):
@@ -155,7 +125,7 @@ def compose(base, source, take):
     for key, sections in breaks.items():
         if len(sections) > 1:
             raise Refused(f"chapter {key} of the base has {len(sections)} section breaks")
-    renumber_drawings(kept, everything)
+    L.renumber_drawings(kept, everything)
     move_relationships(source, everything, base)
     for key in take:
         replaced, new, sections = before[slice(*ours[key])], moved[key], breaks[key]
@@ -163,8 +133,8 @@ def compose(base, source, take):
             replaced[0].addprevious(e)
         for old in replaced:
             old.getparent().remove(old)
-        move_break(sections, new)
-    drop_unused(base)
+        L.move_break(sections, new)
+    L.drop_unused(base, (RT.IMAGE, RT.HYPERLINK))
 
 
 def save(document, path):
@@ -200,16 +170,25 @@ def tool(office):
         except OSError:
             return None
         return result.stdout.strip() if result.returncode == 0 else None
-    changes = said("git", "-C", HERE, "status", "--porcelain", "--untracked-files=no")
-    return {"commit": said("git", "-C", HERE, "rev-parse", "HEAD"), "modified": None if changes is None else bool(changes), "python": platform.python_version(),
+    commit, modified = revision(HERE)
+    return {"commit": commit, "modified": modified, "python": platform.python_version(),
             "python-docx": docx.__version__, "lxml": lxml.etree.__version__, "office": said(office, "--version") if office else None}
+
+
+def revision(directory):
+    """(commit, are tracked files modified) of the repository a directory is in, or (None, None)."""
+    def said(*command):
+        result = subprocess.run(["git", "-C", directory, *command], capture_output=True, text=True, timeout=120)
+        return result.stdout.strip() if result.returncode == 0 else None
+    changes = said("status", "--porcelain", "--untracked-files=no", ".")
+    return said("rev-parse", "HEAD"), None if changes is None else bool(changes)
 
 
 def texts(document):
     return [L.text_of(p) for p in document.element.body.iter(w("p"))]
 
 
-def build(base, source, out_dir, take, soffice=None, force=False):
+def build(base, source, out_dir, take, soffice=None, force=False, text=None, data=()):
     """Returns the manifest. Nothing in `out_dir` changes unless the whole build succeeds."""
     name = os.path.basename(base)
     name = name.replace("v13", "v14") if "v13" in name else os.path.splitext(name)[0] + "-v14.docx"
@@ -226,7 +205,19 @@ def build(base, source, out_dir, take, soffice=None, force=False):
             raise Refused(f"{name} was edited since it was built, or not built by this tool; move it away or use --force")
     document, other = Document(base), Document(source)
     before_counts, before_texts = counts(document), texts(document)
+    of_base = set(document.element.body.iter(w("p")))
+    controls = [copy.deepcopy(s) for s in document.element.body.iter(w("sdt")) if any((t.get(w("val")) or "").startswith("MENDELEY_CITATION") for t in s.iter(w("tag")))]
+    listed = L.references(L.paragraphs(document.element.body))
     compose(document, other, take)
+    written, used, numbered = None, {}, None
+    if text:
+        changed = L.changed_entries(listed, L.references(L.paragraphs(document.element.body)))
+        files, used = chapters.apply(document, text, data, controls, changed)
+        L.drop_unused(document, (RT.IMAGE, RT.HYPERLINK))
+        numbering.number_fields(document)
+        numbered = numbering.number_citations(document, of_base)
+        commit, modified = revision(text)
+        written = {"commit": commit, "modified": modified, "files": files}
     os.makedirs(out_dir, exist_ok=True)
     stale = os.path.splitext(target)[0] + ".pdf"
     with tempfile.TemporaryDirectory(dir=out_dir) as stage:
@@ -238,7 +229,7 @@ def build(base, source, out_dir, take, soffice=None, force=False):
             difference = difflib.unified_diff(before_texts, texts(document), "base", "output", lineterm="", n=1)
             f.write("\n".join(difference) + "\n")
         manifest = {"base": {"sha256": digest(base)}, "source": {"sha256": digest(source)}, "output": {"sha256": digest(built)},
-                    "chapters_taken": list(take), "tool": tool(soffice), "counts": {"base": before_counts, "output": counts(document)}}
+                    "chapters_taken": list(take), "text": written, "data": used, "numbering": numbered, "tool": tool(soffice), "counts": {"base": before_counts, "output": counts(document)}}
         with open(os.path.join(stage, "manifest.json"), "w") as f:
             json.dump(manifest, f, indent=2)
             f.write("\n")
@@ -255,12 +246,14 @@ def main(argv):
     parser.add_argument("--source", required=True, help="the document the chapters come from")
     parser.add_argument("--out", required=True, help="directory for the built files")
     parser.add_argument("--take", default="2,3,references", help="chapters to take from the source")
+    parser.add_argument("--text", help="directory with chapter-N.md and references.tsv; those chapters are written from it")
+    parser.add_argument("--data", action="append", default=[], help="where tables and figures are read from, after --text; may be repeated")
     parser.add_argument("--pdf", action="store_true", help="also render a PDF with LibreOffice")
     parser.add_argument("--office", default="soffice")
     parser.add_argument("--force", action="store_true", help="overwrite an output that was edited")
     args = parser.parse_args(argv)
     try:
-        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.office if args.pdf else None, args.force)
+        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.office if args.pdf else None, args.force, args.text, args.data)
     except Refused as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return 1

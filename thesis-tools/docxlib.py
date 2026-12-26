@@ -1,11 +1,19 @@
 """The structure of the thesis .docx the tools of spec 012 rely on: chapters by their heading styles, and each paragraph with its chapter and kind."""
 import dataclasses
+import difflib
 import re
 
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from lxml import etree
 
 MONOSPACE = ("Consolas", "Courier New")
+CITATION = re.compile(r"\[(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)\]")
+ENTRY = re.compile(r"^\s*\[(\d{1,3})\]\s*(.*)")
+
+
+class Refused(Exception):
+    pass
 
 
 def w(tag):
@@ -92,3 +100,59 @@ def paragraphs(body):
             style = style_of(p)
             listed = style.startswith("TOC") or style == "TableofFigures"
             yield Paragraph(p, chapter, style, text_of(p), is_code(p, style), toc or listed)
+
+
+def cited_numbers(text):
+    """The numbers a text cites, ranges ("[3]–[5]", "[3] to [5]", "[3-5]") included."""
+    text = re.sub(r"\]\s*(?:[-–]|\bto\b)\s*\[", "-", text)
+    out = []
+    for group in CITATION.findall(text):
+        for part in group.split(","):
+            ends = [int(x) for x in re.split(r"[-–]", part)]
+            out.extend(number for number in range(ends[0], ends[-1] + 1) if number)
+    return out
+
+
+def references(found):
+    """{number: entry} of the reference list among these paragraphs."""
+    entries = {}
+    for p in found:
+        entry = ENTRY.match(p.text) if p.chapter == "references" else None
+        if entry:
+            entries[int(entry.group(1))] = entry.group(2).strip()
+    return entries
+
+
+def changed_entries(old, new):
+    """The numbers that mean another source in the list `new` than in the list `old`."""
+    return {n for n in new if n in old and difflib.SequenceMatcher(None, old[n], new[n]).ratio() < 0.6}
+
+
+def renumber_drawings(kept, moved):
+    """The drawings of the elements `moved` into a document get numbers that those of `kept` do not have."""
+    taken = [int(d.get("id")) for e in kept for d in e.iter(qn("wp:docPr"))]
+    next_number = max(taken, default=0)
+    for e in moved:
+        for drawing in e.iter(qn("wp:docPr")):
+            next_number += 1
+            drawing.set("id", str(next_number))
+
+
+def move_break(sections, new):
+    """The section break of a replaced chapter goes to the end of what replaces it."""
+    if not sections:
+        return
+    last = new[-1]
+    if last.tag != w("p"):
+        paragraph = OxmlElement("w:p")
+        last.addnext(paragraph)
+        last = paragraph
+    last.get_or_add_pPr().append(sections[0])
+
+
+def drop_unused(document, kinds):
+    """Pictures and links of removed chapters do not stay in the file."""
+    used = {value for element in document.element.iter() for value in element.attrib.values()}
+    for rid, relation in list(document.part.rels.items()):
+        if relation.reltype in kinds and rid not in used:
+            del document.part.rels[rid]

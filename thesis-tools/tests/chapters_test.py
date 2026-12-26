@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Tests of the chapters written in Markdown (spec 012b) on made-up documents: what each mark becomes, how figures, tables, sections and citations are
+numbered and referred to, and that what is not understood is refused.
+
+usage: chapters_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
+"""
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = os.environ.get("THESIS_TOOLS_DIR", os.path.dirname(HERE))
+sys.path[:0] = [CODE, HERE]
+
+from docx import Document  # noqa: E402
+from docx.oxml.ns import qn  # noqa: E402
+
+import audit as A  # noqa: E402
+import build as B  # noqa: E402
+import docxlib as L  # noqa: E402
+import make_docs as M  # noqa: E402
+
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit")
+TAKE = ("2", "3", "references")
+REFERENCES = "# keys of the made-up list\nalpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
+
+
+def base_document(cites=False):
+    """A v13: chapters 1 to 4 with one old figure in chapter 1 and in chapter 4; chapter 4 cites only when asked."""
+    doc = M.new()
+    M.para(doc, "Acknowledgements", "02CAPITULOSINICIAISEFINAIS")
+    M.chapter(doc, 1, "Introduction")
+    M.para(doc, "old one")
+    M.chapter(doc, 2, "Literature Review")
+    M.para(doc, "old two")
+    M.chapter(doc, 3, "Methodology")
+    M.section_break(M.para(doc, "old three"), start=1)
+    M.chapter(doc, 4, "Proposed Solution")
+    M.para(doc, "kept four [2]" if cites else "kept four")
+    M.caption(doc, "Figure", 9, "A kept figure", "_Ref_kept", 77)
+    M.heading(doc, "References:")
+    M.para(doc, "[1] First source")
+    M.para(doc, "[2] Second source")
+    M.para(doc, "[3] Third source")
+    return doc
+
+
+def source_document():
+    doc = M.new()
+    M.chapter(doc, 2, "Literature Review")
+    p = M.para(doc, "The studies ")
+    M.internal_link(p, "_ref_3", "[3]")
+    p.add_run(" and ")
+    M.internal_link(p, "_ref_1", "[1]")
+    p.add_run(" agree.")
+    M.chapter(doc, 3, "Methodology")
+    M.para(doc, "new three")
+    M.heading(doc, "References:")
+    for n, text in enumerate(("First source", "Second source", "Third source"), 1):
+        M.bookmark(M.para(doc, f"[{n}] {text}"), f"_ref_{n}", 500 + n)
+    return doc
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.text = os.path.join(self.dir, "text")
+        self.data = os.path.join(self.dir, "data")
+        self.out = os.path.join(self.dir, "out")
+        os.makedirs(self.text)
+        os.makedirs(os.path.join(self.data, "figures"))
+        self.write("references.tsv", REFERENCES)
+
+    def write(self, name, content, root=None):
+        path = os.path.join(root or self.text, name)
+        with open(path, "wb" if isinstance(content, bytes) else "w") as f:
+            f.write(content)
+        return path
+
+    def build(self, chapters, base=None, source=None):
+        for name, content in chapters.items():
+            self.write(f"chapter-{name}.md", content)
+        v13, extract = os.path.join(self.dir, "thesis-v13.docx"), os.path.join(self.dir, "extract.docx")
+        M.save(base or base_document(), v13)
+        M.save(source or source_document(), extract)
+        self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,))
+        return Document(os.path.join(self.out, "thesis-v14.docx"))
+
+    def chapter(self, doc, key):
+        """The paragraphs of a chapter after its two heading paragraphs."""
+        body = list(doc.element.body)
+        start, end = L.chapter_map(body)[key]
+        return body[start + 2:end]
+
+    def refused(self, words, markdown, key="1"):
+        with self.assertRaises(L.Refused) as r:
+            self.build({key: markdown})
+        self.assertIn(words, str(r.exception))
+
+
+def styles(elements):
+    return [L.style_of(e) if e.tag == qn("w:p") else "table" for e in elements]
+
+
+def runs(paragraph):
+    """(text, bold, italic, monospaced) of every run."""
+    out = []
+    for r in paragraph.iter(qn("w:r")):
+        rpr = r.find(qn("w:rPr"))
+        fonts = None if rpr is None else rpr.find(qn("w:rFonts"))
+        out.append((L.text_of(r), rpr is not None and rpr.find(qn("w:b")) is not None, rpr is not None and rpr.find(qn("w:i")) is not None,
+                    fonts is not None and fonts.get(qn("w:ascii")) == "Consolas"))
+    return [x for x in out if x[0]]
+
+
+class Blocks(Case):
+    def test_the_text_replaces_the_chapter_and_keeps_its_heading(self):
+        doc = self.build({"1": "# A new title\n\nFirst line\nof one paragraph.\n\nSecond paragraph.\n"})
+        texts = M.body_texts(doc)
+        self.assertNotIn("old one", texts)
+        self.assertIn("CHAPTER 1", texts)
+        self.assertIn("A new title", texts)
+        self.assertNotIn("Introduction", texts)
+        self.assertEqual([L.text_of(p) for p in self.chapter(doc, "1")], ["First line of one paragraph.", "Second paragraph."])
+        self.assertEqual(styles(self.chapter(doc, "1")), ["03NORMAL", "03NORMAL"])
+        self.assertIn("kept four", texts)
+
+    def test_the_section_break_of_a_written_chapter_stays(self):
+        doc = self.build({"3": "# Methodology\n\nWritten three.\n"})
+        last = self.chapter(doc, "3")[-1]
+        self.assertEqual(L.text_of(last), "Written three.")
+        self.assertIsNotNone(last.find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+
+    def test_headings_and_inline_marks(self):
+        doc = self.build({"1": "# T\n\n## Two\n\n### Three\n\n#### Four\n\nA **bold** word, an *italic* one, `kubectl get [1]` and a\\* star.\n"})
+        parts = self.chapter(doc, "1")
+        self.assertEqual(styles(parts), ["07SECCAO", "08SUBSECO", "Heading4", "03NORMAL"])
+        self.assertEqual(L.text_of(parts[3]), "A bold word, an italic one, kubectl get [1] and a* star.")
+        marked = {text: (bold, italic, mono) for text, bold, italic, mono in runs(parts[3])}
+        self.assertEqual(marked["bold"], (True, False, False))
+        self.assertEqual(marked["italic"], (False, True, False))
+        self.assertEqual(marked["kubectl get [1]"], (False, False, True))
+        self.assertEqual([x[1:] for x in runs(parts[3]) if "star" in x[0]], [(False, False, False)])
+
+    def test_a_web_link(self):
+        doc = self.build({"1": "# T\n\nSee [the site](https://example.org/a_b) now.\n"})
+        link = self.chapter(doc, "1")[0].find(qn("w:hyperlink"))
+        self.assertEqual(doc.part.rels[link.get(qn("r:id"))].target_ref, "https://example.org/a_b")
+        self.assertEqual(L.text_of(link), "the site")
+
+    def lists(self, doc):
+        out = []
+        for p in self.chapter(doc, "1"):
+            num = p.find(f"{qn('w:pPr')}/{qn('w:numPr')}")
+            out.append((L.text_of(p), None if num is None else (num.find(qn("w:ilvl")).get(qn("w:val")), num.find(qn("w:numId")).get(qn("w:val")))))
+        return out
+
+    def test_lists(self):
+        doc = self.build({"1": "# T\n\n- one\n  and more\n  - below\n- two\n\nText.\n\n1. first\n2. second\n\nText.\n\n1. again\n"})
+        found = self.lists(doc)
+        self.assertEqual([t for t, _ in found], ["one and more", "below", "two", "Text.", "first", "second", "Text.", "again"])
+        bullet, below, first, second, again = found[0][1], found[1][1], found[4][1], found[5][1], found[7][1]
+        self.assertEqual((bullet[0], below[0], below[1]), ("0", "1", bullet[1]))
+        self.assertEqual(first, second)
+        self.assertNotEqual(first[1], bullet[1])
+        self.assertNotEqual(again[1], first[1], "a new numbered list starts at 1 again")
+        numbering = doc.part.numbering_part.element
+        formats = {}
+        for num in numbering.findall(qn("w:num")):
+            of = num.find(qn("w:abstractNumId")).get(qn("w:val"))
+            abstract = [a for a in numbering.findall(qn("w:abstractNum")) if a.get(qn("w:abstractNumId")) == of][0]
+            formats[num.get(qn("w:numId"))] = (abstract.find(f"{qn('w:lvl')}/{qn('w:numFmt')}").get(qn("w:val")), num.find(qn("w:lvlOverride")) is not None)
+        self.assertEqual(formats[bullet[1]][0], "bullet")
+        self.assertEqual(formats[again[1]], ("decimal", True))
+
+    def test_a_code_block(self):
+        doc = self.build({"1": "# T\n\n```\nkind: Deployment\n  replicas: 3   # [1] *x*\n```\n"})
+        parts = self.chapter(doc, "1")
+        self.assertEqual([L.text_of(p) for p in parts], ["kind: Deployment", "  replicas: 3   # [1] *x*"])
+        self.assertTrue(all(mono for p in parts for _, _, _, mono in runs(p)))
+        self.assertTrue(all(p.find(f"{qn('w:pPr')}/{qn('w:shd')}") is not None for p in parts))
+
+    def test_comments_are_left_out(self):
+        doc = self.build({"1": "# T\n\n<!-- a note\nover two lines -->\n\nText.\n"})
+        self.assertEqual([L.text_of(p) for p in self.chapter(doc, "1")], ["Text."])
+
+
+def cells(table):
+    return [[L.text_of(c) for c in row.findall(qn("w:tc"))] for row in table.findall(qn("w:tr"))]
+
+
+class TablesAndFigures(Case):
+    def test_a_written_table(self):
+        doc = self.build({"1": "# T\n\n| Name | Value |\n|------|-------|\n| **a** | 1 |\n| b \\| c | 2 [@alpha] |\nTable: Two rows {#tab:two}\n\nSee Table @tab:two.\n"})
+        table, caption, text = self.chapter(doc, "1")
+        self.assertEqual(cells(table), [["Name", "Value"], ["a", "1"], ["b | c", "2 [1]"]])
+        self.assertEqual(table.find(f"{qn('w:tblPr')}/{qn('w:tblStyle')}").get(qn("w:val")), "GridTable5Dark-Accent1")
+        self.assertIsNotNone(table.findall(qn("w:tr"))[0].find(f"{qn('w:trPr')}/{qn('w:tblHeader')}"))
+        self.assertEqual((L.style_of(caption), L.text_of(caption), L.text_of(text)), ("Caption", "Table 1 - Two rows", "See Table 1."))
+
+    def test_a_generated_table_with_chosen_columns(self):
+        self.write("cells.csv", 'Scenario,"Commit to Ready (s)",Other\nincremental,206.4,x\n"drift, live",12.0,y\n', self.data)
+        doc = self.build({"1": "# T\n\nTable @tab:cells.\n\n::table cells.csv {#tab:cells}\nColumns: Commit to Ready (s); Scenario\nTable: The cells\n"})
+        self.assertEqual(cells(self.chapter(doc, "1")[1]), [["Commit to Ready (s)", "Scenario"], ["206.4", "incremental"], ["12.0", "drift, live"]])
+        self.assertEqual(list(self.manifest["data"]), ["cells.csv"])
+
+    def widths(self, header, row):
+        self.write("w.csv", ",".join(header) + "\n" + ",".join(row) + "\n", self.data)
+        table = self.chapter(self.build({"1": "# T\n\n::table w.csv {#tab:w}\nTable: W\n"}), "1")[0]
+        sizes = {s.get(qn("w:val")) for s in table.iter(qn("w:sz"))}
+        return [int(c.get(qn("w:w"))) for c in table.find(qn("w:tblGrid"))], sizes
+
+    def test_a_narrow_column_keeps_room_for_its_longest_word(self):
+        long = "many words that wrap " * 5
+        widths, sizes = self.widths(("Treatment", "A", "B", "C"), ("push", long, long, long))
+        self.assertGreaterEqual(widths[0], 9 * 85 + 216)
+        self.assertLessEqual(sum(widths), 9070)
+        self.assertGreater(widths[1], widths[0])
+        self.assertEqual(sizes, {"17"})
+
+    def test_a_wide_table_has_smaller_letters_and_fits(self):
+        widths, sizes = self.widths(["incremental-change"] * 11, ["1"] * 11)
+        self.assertLessEqual(sum(widths), 9070)
+        self.assertEqual(sizes, {"14"})
+
+    def test_figures_are_numbered_over_the_whole_document(self):
+        self.write("figures/plot.png", M.png(40), self.data)
+        self.write("own.png", M.png(50))
+        doc = self.build({"1": "# T\n\nFigures @fig:plot and @fig:own.\n\n![A plot](figures/plot.png){#fig:plot}\n\n![Mine](own.png){#fig:own width=8cm}\n"})
+        text, picture, caption, second, second_caption = self.chapter(doc, "1")
+        self.assertEqual((L.text_of(text), L.text_of(caption), L.text_of(second_caption)), ("Figures 1 and 2.", "Figure 1 - A plot", "Figure 2 - Mine"))
+        blob = lambda p: doc.part.rels[next(p.iter(qn("a:blip"))).get(qn("r:embed"))].target_part.blob
+        self.assertEqual((blob(picture), blob(second)), (M.png(40), M.png(50)))
+        width = lambda p: int(next(p.iter(qn("wp:extent"))).get("cx"))
+        self.assertEqual((width(second), width(picture) <= 16 * 360000), (8 * 360000, True))
+        kept = [L.text_of(p) for p in self.chapter(doc, "4")]
+        self.assertIn("Figure 3 - A kept figure", kept, "a figure of a kept chapter is renumbered as Word would")
+        instructions = [i.text for p in (text,) for i in p.iter(qn("w:instrText"))]
+        self.assertEqual(len(instructions), 2)
+        self.assertTrue(all(i.strip().startswith("REF _Ref_fig_") for i in instructions))
+
+    def test_sections_are_referred_to_by_number(self):
+        doc = self.build({"1": "# T\n\nSee Section @sec:deep.\n\n## One\n\n## Two\n\n### Deep {#sec:deep}\n"})
+        self.assertEqual(L.text_of(self.chapter(doc, "1")[0]), "See Section 1.2.1.")
+
+    def test_the_built_references_satisfy_the_audit(self):
+        self.write("figures/plot.png", M.png(40), self.data)
+        doc = self.build({"1": "# T\n\nFigure @fig:plot shows Table @tab:t.\n\n![A plot](figures/plot.png){#fig:plot}\n\n| a |\n|---|\n| 1 |\nTable: T {#tab:t}\n"})
+        codes = {(f.code, f.key) for f in A.audit(doc) if f.code.startswith(("F-", "T-", "L-"))}
+        self.assertEqual(codes, {("F-UNREF", "2")}, "only the kept figure of chapter 4 is never referred to")
+
+
+def references(doc):
+    return [L.text_of(p) for p in Chapters.paragraphs(doc, "references")]
+
+
+class Chapters:
+    @staticmethod
+    def paragraphs(doc, key):
+        body = list(doc.element.body)
+        start, end = L.chapter_map(body)[key]
+        return [e for e in body[start + 1:end] if e.tag == qn("w:p") and L.text_of(e)]
+
+
+def anchors(paragraph):
+    return [(h.get(qn("w:anchor")), L.text_of(h)) for h in paragraph.findall(qn("w:hyperlink"))]
+
+
+class Citations(Case):
+    def test_by_key_with_the_numbers_of_the_list_while_a_kept_chapter_cites(self):
+        doc = self.build({"1": "# T\n\nAs [@new2026; @beta] say.\n"}, base=base_document(cites=True))
+        paragraph = self.chapter(doc, "1")[0]
+        self.assertEqual(L.text_of(paragraph), "As [4], [2] say.")
+        self.assertEqual(anchors(paragraph), [("_ref_4", "[4]"), ("_ref_2", "[2]")])
+        self.assertEqual(references(doc), ["[1] First source", "[2] Second source", "[3] Third source", "[4]C. New, A new source, 2026."])
+        marks = [m.get(qn("w:name")) for p in Chapters.paragraphs(doc, "references") for m in p.iter(qn("w:bookmarkStart"))]
+        self.assertEqual(marks, ["_ref_1", "_ref_2", "_ref_3", "_ref_4"])
+        self.assertEqual(self.manifest["numbering"], "as-extract")
+
+    def test_numbered_by_first_appearance_when_no_kept_chapter_cites(self):
+        doc = self.build({"1": "# T\n\nFirst [@new2026], then [@gamma].\n"})
+        self.assertEqual(L.text_of(self.chapter(doc, "1")[0]), "First [1], then [2].")
+        two = self.chapter(doc, "2")[0]
+        self.assertEqual(L.text_of(two), "The studies [2] and [3] agree.")
+        self.assertEqual(anchors(two), [("_ref_2", "[2]"), ("_ref_3", "[3]")])
+        self.assertEqual(references(doc), ["[1]C. New, A new source, 2026.", "[2] Third source", "[3] First source"], "what nobody cites is not listed")
+        marks = [m.get(qn("w:name")) for p in Chapters.paragraphs(doc, "references") for m in p.iter(qn("w:bookmarkStart"))]
+        self.assertEqual(marks, ["_ref_1", "_ref_2", "_ref_3"])
+        self.assertEqual(self.manifest["numbering"], "first-appearance")
+        self.assertEqual([f.code for f in A.audit(doc) if f.code.startswith("C-")], [])
+
+    def ranges(self, first):
+        source = source_document()
+        [p for p in source.paragraphs if p.text == "new three"][0].add_run(" See [1] to [3] and [1–2].")
+        doc = self.build({"1": f"# T\n\n{first}\n"}, source=source)
+        return L.text_of(self.chapter(doc, "3")[0])
+
+    def test_a_range_that_no_longer_runs_is_listed(self):
+        self.assertEqual(self.ranges("[@beta] first, [@new2026] second."), "new three See [1], [3], [4] and [1], [4].")
+
+    def test_a_range_that_still_runs_stays_a_range(self):
+        self.assertEqual(self.ranges("[@gamma] first."), "new three See [1]–[3] and [2], [3].")
+
+    def test_a_citation_control_of_the_base_is_carried(self):
+        base = base_document()
+        [p for p in base.paragraphs if p.text == "old one"][0]._p.append(M.control("MENDELEY_CITATION_v3_x", "[2]", 4242))
+        doc = self.build({"1": "# T\n\nAs [@mendeley:1] says, twice [@mendeley:1].\n"}, base=base)
+        paragraph = self.chapter(doc, "1")[0]
+        controls = paragraph.findall(qn("w:sdt"))
+        self.assertEqual([c.find(f"{qn('w:sdtPr')}/{qn('w:tag')}").get(qn("w:val")) for c in controls], ["MENDELEY_CITATION_v3_x"] * 2)
+        self.assertEqual(len({c.find(f"{qn('w:sdtPr')}/{qn('w:id')}").get(qn("w:val")) for c in controls}), 2)
+        self.assertEqual(L.text_of(paragraph), "As [1] says, twice [1].")
+
+    def test_a_control_of_a_source_that_changed_is_refused(self):
+        base = base_document()
+        [p for p in base.paragraphs if p.text == "old one"][0]._p.append(M.control("MENDELEY_CITATION_v3_x", "[2]", 4242))
+        [p for p in base.paragraphs if p.text == "[2] Second source"][0].runs[0].text = "[2] A wholly different work of 2019"
+        with self.assertRaises(L.Refused) as r:
+            self.build({"1": "# T\n\n[@mendeley:1]\n"}, base=base)
+        self.assertIn("mendeley:1", str(r.exception))
+
+
+class Refusals(Case):
+    def test_what_is_not_understood(self):
+        for markdown, words in (
+                ("Text first.\n", "chapter-1.md:1"), ("# T\n\n# Another\n", "one title"), ("# T\n\n##### Five\n", ":3"), ("# T\n\n> quoted\n", ":3"),
+                ("# T\n\n* star list\n", ":3"), ("# T\n\n---\n", ":3"), ("# T\n\n```\nnever closed\n", "not closed"), ("# T\n\n<!-- open\n", "not closed"),
+                ("# T\n\n| a |\n| b |\n", "separator"), ("# T\n\n| a |\n|---|\n| 1 |\n\nText.\n", "caption"), ("# T\n\n| a | b |\n|---|---|\n| 1 |\nTable: x\n", "cells"),
+                ("# T\n\nTable: stray\n", ":3"), ("# T\n\n![x](missing.png){#fig:x}\n", "missing.png"), ("# T\n\n![x](a.png)\n", ":3"),
+                ("# T\n\nA [3] typed.\n", "by key"), ("# T\n\nSome <br> html.\n", "HTML"), ("# T\n\nA note[^1].\n", "footnote"),
+                ("# T\n\n**open\n", "not closed"), ("# T\n\n`open\n", "`"), ("# T\n\nSee @fig:nowhere.\n", "fig:nowhere"), ("# T\n\n[@unknown]\n", "unknown"),
+                ("# T\n\n[@alpha, p. 3]\n", "citation"), ("# T\n\n[@mendeley:9]\n", "mendeley:9"),
+                ("# T\n\n![x](../a.png){#fig:x}\n", "outside"), ("# T\n\n::table missing.csv {#tab:m}\nTable: x\n", "missing.csv")):
+            with self.subTest(markdown=markdown):
+                self.refused(words, markdown)
+
+    def test_a_column_that_the_table_does_not_have(self):
+        self.write("c.csv", "a,b\n1,2\n", self.data)
+        self.refused("Column", "# T\n\n::table c.csv {#tab:c}\nColumns: z\nTable: x\n")
+
+    def test_an_identifier_twice(self):
+        self.write("figures/p.png", M.png(1), self.data)
+        self.refused("twice", "# T\n\n![a](figures/p.png){#fig:a}\n\n![b](figures/p.png){#fig:a}\n")
+
+    def test_references_that_cannot_be_read(self):
+        for content, words in (("alpha\n", "references.tsv:1"), ("a\t=1\na\t=2\n", "twice"), ("a\t=9\n", "=9"), ("mendeley:1\tx\n", "key")):
+            with self.subTest(content=content):
+                self.write("references.tsv", content)
+                self.refused(words, "# T\n\nText.\n")
+
+    def test_a_chapter_the_thesis_does_not_have(self):
+        self.refused("chapter 7", "# T\n\nText.\n", key="7")
+
+    def test_a_text_directory_without_chapters(self):
+        with self.assertRaises(L.Refused) as r:
+            self.build({})
+        self.assertIn("no chapter", str(r.exception))
+
+
+class Manifest(Case):
+    def test_the_manifest_records_the_text_without_its_words(self):
+        self.build({"1": "# T\n\nA secret sentence.\n"})
+        with open(os.path.join(self.out, "manifest.json")) as f:
+            text = f.read()
+        self.assertEqual(sorted(json.loads(text)["text"]["files"]), ["chapter-1.md", "references.tsv"])
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", h) for h in json.loads(text)["text"]["files"].values()))
+        self.assertNotIn("secret", text)
+
+
+DEFECTS = (
+    ("chapters", "the heading paragraphs are replaced too", "replaced = body[title + 1:end]", "replaced = body[start:end]"),
+    ("chapters", "the old title stays", "retitle(body[title], heading)", "pass"),
+    ("chapters", "lines are separate paragraphs", '" ".join(buffer)', "buffer[0]"),
+    ("chapters", "every heading is a section", 'HEADINGS = {2: "07SECCAO", 3: "08SUBSECO", 4: "Heading4"}', 'HEADINGS = {2: "07SECCAO", 3: "07SECCAO", 4: "07SECCAO"}'),
+    ("chapters", "bold is plain", "bold = not bold", "pass"),
+    ("chapters", "inline code is prose", 'run(token[1:-1], mono=True)', 'run(token[1:-1])'),
+    ("chapters", "a numbered list goes on", "self.numbered = None  # the next list starts again", "pass"),
+    ("chapters", "second level is first", 'level = 1 if item.group(1) else 0', 'level = 0'),
+    ("chapters", "a comment is text", 'if line.startswith("<!--"):', 'if line.startswith("<!--x"):'),
+    ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
+    ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),
+    ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
+    ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
+    ("chapters", "a table is wider than the page", "return [TABLE_WIDTH * x // sum(least) for x in least]", "return least"),
+    ("chapters", "columns are as in the file", "picked = [header.index(c) for c in columns]", "picked = list(range(len(columns)))"),
+    ("chapters", "a path may leave the directories", 'if os.path.isabs(name) or ".." in name.split("/"):', "if False:"),
+    ("chapters", "a typed citation passes", "if re.search(TYPED, literal):", "if False:"),
+    ("chapters", "html passes", "if re.search(HTML, literal):", "if False:"),
+    ("chapters", "an open mark passes", "if bold or italic:", "if False:"),
+    ("chapters", "a missing target passes", "if target not in self.defined:", "if False:"),
+    ("chapters", "an identifier twice passes", "if mark in self.defined:", "if False:"),
+    ("chapters", "a key twice passes", "if key in keys or key in new:", "if False:"),
+    ("chapters", "a carried control keeps its identifier", 'identity.set(w("val"), str(self.control_id()))', "pass"),
+    ("chapters", "a control of a changed source is carried", "if set(L.cited_numbers(L.text_of(control))) & self.changed:", "if False:"),
+    ("numbering", "kept figures keep their numbers", "if match and not p.contents:", "if match and not p.contents and p.chapter != \"4\":"),
+    ("numbering", "figures and tables share a count", "counters[kind] += 1", 'kind = "Figure"; counters[kind] += 1'),
+    ("numbering", "sections count without their chapter", 'value = ".".join([chapter] + [str(n) for n in depth[: level + 1]])', 'value = ".".join([str(n) for n in depth[: level + 1]])'),
+    ("numbering", "kept citations do not stop the numbering", "if kept_cites:", "if False:"),
+    ("numbering", "what nobody cites is listed", "for entry in unused:\n        entry.getparent().remove(entry)", "for entry in unused:\n        pass"),
+    ("numbering", "links keep their old target", 'h.set(w("anchor"), f"_ref_{mapping[int(match.group(1))]}")', "pass"),
+    ("numbering", "a range keeps its ends", "if ranged:", "if False:"),
+    ("numbering", "the list is not sorted", "for entry in sorted(used, key=lambda e: mapping[number_of[e]]):", "for entry in used:"),
+    ("docxlib", "a range with words is two numbers", r'r"\]\s*(?:[-–]|\bto\b)\s*\["', r'r"\]\s*[-–]\s*\["'),
+    ("build", "the text is not recorded", '"text": written,', '"text": None,'),
+)
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        import selftest
+        sys.exit(selftest.self_test("chapters", __file__, CODE, MODULES, DEFECTS))
+    unittest.main()

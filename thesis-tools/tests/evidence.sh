@@ -1,28 +1,34 @@
 #!/usr/bin/env bash
 # Evidence of the thesis tooling (spec 012), from a clean committed tree (docs/evidence.md). No network.
-#   E1: the tests and the deliberate defects of the builder and of the audit, on made-up documents.
+#   E1: the tests and the deliberate defects of the builder, of the Markdown chapters and of the audit, on made-up documents.
 #   E2, E3 (with --base, on the author's machine): the manifest of a real build and the audit of its result, hashes and counts only. The built
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
-#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR]
+# Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
+#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
+# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
-OUT="" BASE="" SOURCE="" BUILD=""
-usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR]"
+OUT="" BASE="" SOURCE="" BUILD="" TEXT=""
+usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR [--text DIR]]"
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:-}"; shift 2 ;;
     --base) BASE="${2:-}"; shift 2 ;;
     --source) SOURCE="${2:-}"; shift 2 ;;
     --build) BUILD="${2:-}"; shift 2 ;;
+    --text) TEXT="${2:-}"; shift 2 ;;
     *) echo "${usage}" >&2; exit 2 ;;
   esac
 done
 [ -n "${OUT}" ] || { echo "${usage}" >&2; exit 2; }
 if [ -n "${BASE}" ] && { [ -z "${SOURCE}" ] || [ -z "${BUILD}" ]; }; then echo "${usage}" >&2; exit 2; fi
+if ! python3 -c 'import importlib.metadata as m, sys; sys.exit(any(m.version(n) != v for n, v in (l.strip().split("==") for l in open(sys.argv[1]) if l.strip())))' "${REPO}/thesis-tools/requirements.txt"; then
+  echo "REFUSING to write evidence: the installed libraries are not those of thesis-tools/requirements.txt (use a virtual environment)." >&2; exit 2
+fi
 if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
 mkdir -p "${OUT}/raw"
 OUT="$(cd "${OUT}" && pwd)"
@@ -43,15 +49,19 @@ run() { # NAME LOGFILE EXPECTED COMMAND...: the exit code is recorded, the log k
 }
 run "builder tests" build-test.log 0 python3 "${HERE}/build_test.py"
 run "builder self-test" build-selftest.log 0 python3 "${HERE}/build_test.py" --self-test
+run "chapter tests" chapters-test.log 0 python3 "${HERE}/chapters_test.py"
+run "chapter self-test" chapters-selftest.log 0 python3 "${HERE}/chapters_test.py" --self-test
 run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
 run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
 run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
 
 if [ -n "${BASE}" ]; then
-  run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" --pdf
+  results="${REPO}/specs/011-analysis-and-figures/evidence/results"
+  chapters=()
+  [ -z "${TEXT}" ] || chapters=(--text "${TEXT}" --data "${results}")
+  run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
-  results="${REPO}/specs/011-analysis-and-figures/evidence/results"
   # exit 1 is a finding, not a failure of the tool: the state of the document is the evidence
   run "audit of the build" audit-build.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${built}" --base "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
     --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"

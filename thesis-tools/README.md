@@ -1,6 +1,6 @@
 # thesis-tools (spec 012, #14)
 
-Builds thesis v14 from a copy of v13 and audits it. v13 is only read. Needs `python-docx` and `lxml` (`requirements.txt`) and, for the PDF, LibreOffice.
+Builds thesis v14 from a copy of v13 and audits it. v13 is only read. The rewritten chapters are Markdown files in the private repository `triplom/thesis-v14`. Needs `python-docx` and `lxml` (`requirements.txt`) and, for the PDF, LibreOffice.
 
 ```bash
 python3 thesis-tools/build.py --base V13.docx --source slr/122279-Marcel-Martins-MSc-2025-v14-SLR-chapters-2-3.docx --out BUILD_DIR --pdf
@@ -8,13 +8,39 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
     --numbers specs/011-analysis-and-figures/evidence/results/*.csv specs/011-analysis-and-figures/evidence/results/tables.md --report BUILD_DIR/audit.md
 ```
 
-The build replaces Chapters 2 and 3 and the reference list and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
+Add `--text DIR --data specs/011-analysis-and-figures/evidence/results` to write the chapters that have a `chapter-N.md` in DIR.
+
+The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
 
 The audit exits 1 while an error is open. Findings you keep on purpose go to a file of `code<TAB>key<TAB>reason` lines (`--accept`).
 
 In Word, afterwards: select all and press F9 (table of contents, lists, figure numbers, cross-references), then Review > Compare against v13.
 LibreOffice lays pages out differently from Word: the PDF shows the content, not the final pagination.
+
+## Writing chapters
+
+| Write | Gives |
+|---|---|
+| `# Title` (first line) | the title of the chapter |
+| `##`, `###`, `####` | numbered headings; `## Title {#sec:id}` to refer to it |
+| a blank line between paragraphs | body paragraphs |
+| `- item`, `1. item` (two spaces more for a second level) | lists |
+| `**bold**`, `*italic*`, `` `code` ``, `[words](https://…)`, `\*` | the same in Word; a `\` keeps a mark as it is |
+| lines between three backquotes | a code block |
+| `[@key]`, `[@key; @key]` | citations, keys from `references.tsv`; `[@mendeley:3]` carries the third citation control of v13 |
+| `@fig:id`, `@tab:id`, `@sec:id` | the number of a figure, table or section: write `Figure @fig:id` |
+| `![Caption](file.png){#fig:id width=12cm}` | a figure; the file is looked up in DIR, then in `--data` |
+| a pipe table, then `Table: caption {#tab:id}` | a table |
+| `::table file.csv {#tab:id}`, optionally `Columns: A; B`, then `Table: caption` | a table from a generated file |
+| `<!-- note -->` | nothing |
+
+Anything else is refused with its file and line, and so is a citation typed as `[12]`.
+
+`references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first
+appearance once no chapter kept from v13 cites; until then they keep the numbers of the extract and new ones are added at the end.
+
+## Audit codes
 
 | Code | Finds |
 |---|---|

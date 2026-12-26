@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches
 
-PARAGRAPH_STYLES = ("02CAPITULOSINICIAISEFINAIS", "05CAPTULO", "06TITULOCAPITULO", "07SECCAO", "FencedCodebash", "TOC1", "TableofFigures")
+PARAGRAPH_STYLES = ("02CAPITULOSINICIAISEFINAIS", "03NORMAL", "05CAPTULO", "06TITULOCAPITULO", "07SECCAO", "08SUBSECO", "Heading4", "FencedCodebash", "TOC1", "TableofFigures")
 
 
 def new():
@@ -20,8 +20,9 @@ def new():
     for name in PARAGRAPH_STYLES:
         if name not in have:
             doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
-    if "Hyperlink" not in have:
-        doc.styles.add_style("Hyperlink", WD_STYLE_TYPE.CHARACTER)
+    for name, kind in (("Hyperlink", WD_STYLE_TYPE.CHARACTER), ("GridTable5Dark-Accent1", WD_STYLE_TYPE.TABLE)):
+        if name not in have:
+            doc.styles.add_style(name, kind)
     return doc
 
 
@@ -148,6 +149,21 @@ def contents(doc, entries):
         content.append(p._p)
     sdt.append(content)
     doc.element.body.insert(len(doc.element.body) - 1, sdt)
+
+
+def control(tag, text, number):
+    """A citation control as Mendeley makes it."""
+    sdt = OxmlElement("w:sdt")
+    properties = OxmlElement("w:sdtPr")
+    for name, value in (("w:tag", tag), ("w:id", str(number))):
+        element = OxmlElement(name)
+        element.set(qn("w:val"), value)
+        properties.append(element)
+    content = OxmlElement("w:sdtContent")
+    content.append(_run(text))
+    sdt.append(properties)
+    sdt.append(content)
+    return sdt
 
 
 def body_texts(doc):

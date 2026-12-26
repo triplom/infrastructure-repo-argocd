@@ -1,0 +1,568 @@
+FEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEEEFF
+======================================================================
+ERROR: test_a_web_link (__main__.Blocks.test_a_web_link)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 153, in test_a_web_link
+    self.assertEqual(doc.part.rels[link.get(qn("r:id"))].target_ref, "https://example.org/a_b")
+                                   ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+======================================================================
+ERROR: test_a_generated_table_with_chosen_columns (__main__.TablesAndFigures.test_a_generated_table_with_chosen_columns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 209, in test_a_generated_table_with_chosen_columns
+    self.assertEqual(cells(self.chapter(doc, "1")[1]), [["Commit to Ready (s)", "Scenario"], ["206.4", "incremental"], ["12.0", "drift, live"]])
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_a_written_table (__main__.TablesAndFigures.test_a_written_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 200, in test_a_written_table
+    table, caption, text = self.chapter(doc, "1")
+    ^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 1)
+
+======================================================================
+ERROR: test_figures_are_numbered_over_the_whole_document (__main__.TablesAndFigures.test_figures_are_numbered_over_the_whole_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 216, in test_figures_are_numbered_over_the_whole_document
+    text, picture, caption, second, second_caption = self.chapter(doc, "1")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 5, got 1)
+
+======================================================================
+FAIL: test_a_code_block (__main__.Blocks.test_a_code_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 184, in test_a_code_block
+    self.assertEqual([L.text_of(p) for p in parts], ["kind: Deployment", "  replicas: 3   # [1] *x*"])
+AssertionError: Lists differ: ['old one'] != ['kind: Deployment', '  replicas: 3   # [1] *x*']
+
+First differing element 0:
+'old one'
+'kind: Deployment'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'  replicas: 3   # [1] *x*'
+
+- ['old one']
++ ['kind: Deployment', '  replicas: 3   # [1] *x*']
+
+======================================================================
+FAIL: test_comments_are_left_out (__main__.Blocks.test_comments_are_left_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 190, in test_comments_are_left_out
+    self.assertEqual([L.text_of(p) for p in self.chapter(doc, "1")], ["Text."])
+AssertionError: Lists differ: ['old one'] != ['Text.']
+
+First differing element 0:
+'old one'
+'Text.'
+
+- ['old one']
++ ['Text.']
+
+======================================================================
+FAIL: test_headings_and_inline_marks (__main__.Blocks.test_headings_and_inline_marks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 142, in test_headings_and_inline_marks
+    self.assertEqual(styles(parts), ["07SECCAO", "08SUBSECO", "Heading4", "03NORMAL"])
+AssertionError: Lists differ: [''] != ['07SECCAO', '08SUBSECO', 'Heading4', '03NORMAL']
+
+First differing element 0:
+''
+'07SECCAO'
+
+Second list contains 3 additional elements.
+First extra element 1:
+'08SUBSECO'
+
+- ['']
++ ['07SECCAO', '08SUBSECO', 'Heading4', '03NORMAL']
+
+======================================================================
+FAIL: test_lists (__main__.Blocks.test_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 166, in test_lists
+    self.assertEqual([t for t, _ in found], ["one and more", "below", "two", "Text.", "first", "second", "Text.", "again"])
+AssertionError: Lists differ: ['old one'] != ['one and more', 'below', 'two', 'Text.', 'first', 'second', 'Text.', 'again']
+
+First differing element 0:
+'old one'
+'one and more'
+
+Second list contains 7 additional elements.
+First extra element 1:
+'below'
+
+- ['old one']
++ ['one and more', 'below', 'two', 'Text.', 'first', 'second', 'Text.', 'again']
+
+======================================================================
+FAIL: test_the_section_break_of_a_written_chapter_stays (__main__.Blocks.test_the_section_break_of_a_written_chapter_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 136, in test_the_section_break_of_a_written_chapter_stays
+    self.assertEqual(L.text_of(last), "Written three.")
+AssertionError: 'new three' != 'Written three.'
+- new three
++ Written three.
+
+
+======================================================================
+FAIL: test_the_text_replaces_the_chapter_and_keeps_its_heading (__main__.Blocks.test_the_text_replaces_the_chapter_and_keeps_its_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 125, in test_the_text_replaces_the_chapter_and_keeps_its_heading
+    self.assertNotIn("old one", texts)
+AssertionError: 'old one' unexpectedly found in ['Acknowledgements', 'CHAPTER 1', 'Introduction', 'old one', 'CHAPTER 2', 'Literature Review', 'The studies [3] and [1] agree.', 'CHAPTER 3', 'Methodology', 'new three', 'CHAPTER 4', 'Proposed Solution', 'kept four', 'Figure 9 - A kept figure', 'References:', '[1] First source', '[2] Second source', '[3] Third source']
+
+======================================================================
+FAIL: test_a_citation_control_of_the_base_is_carried (__main__.Citations.test_a_citation_control_of_the_base_is_carried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 296, in test_a_citation_control_of_the_base_is_carried
+    self.assertEqual([c.find(f"{qn('w:sdtPr')}/{qn('w:tag')}").get(qn("w:val")) for c in controls], ["MENDELEY_CITATION_v3_x"] * 2)
+AssertionError: Lists differ: ['MENDELEY_CITATION_v3_x'] != ['MENDELEY_CITATION_v3_x', 'MENDELEY_CITATION_v3_x']
+
+Second list contains 1 additional elements.
+First extra element 1:
+'MENDELEY_CITATION_v3_x'
+
+- ['MENDELEY_CITATION_v3_x']
++ ['MENDELEY_CITATION_v3_x', 'MENDELEY_CITATION_v3_x']
+
+======================================================================
+FAIL: test_a_control_of_a_source_that_changed_is_refused (__main__.Citations.test_a_control_of_a_source_that_changed_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 304, in test_a_control_of_a_source_that_changed_is_refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_range_that_no_longer_runs_is_listed (__main__.Citations.test_a_range_that_no_longer_runs_is_listed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 285, in test_a_range_that_no_longer_runs_is_listed
+    self.assertEqual(self.ranges("[@beta] first, [@new2026] second."), "new three See [1], [3], [4] and [1], [4].")
+AssertionError: 'new three See [1] to [3] and [1–2].' != 'new three See [1], [3], [4] and [1], [4].'
+- new three See [1] to [3] and [1–2].
+?                  ^^^           ^^
++ new three See [1], [3], [4] and [1], [4].
+?                  ^    +++++       ^^^^^
+
+
+======================================================================
+FAIL: test_a_range_that_still_runs_stays_a_range (__main__.Citations.test_a_range_that_still_runs_stays_a_range)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 288, in test_a_range_that_still_runs_stays_a_range
+    self.assertEqual(self.ranges("[@gamma] first."), "new three See [1]–[3] and [2], [3].")
+AssertionError: 'new three See [1] to [3] and [1–2].' != 'new three See [1]–[3] and [2], [3].'
+- new three See [1] to [3] and [1–2].
+?                  ^^^^         --
++ new three See [1]–[3] and [2], [3].
+?                  ^          +++++
+
+
+======================================================================
+FAIL: test_by_key_with_the_numbers_of_the_list_while_a_kept_chapter_cites (__main__.Citations.test_by_key_with_the_numbers_of_the_list_while_a_kept_chapter_cites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 259, in test_by_key_with_the_numbers_of_the_list_while_a_kept_chapter_cites
+    self.assertEqual(L.text_of(paragraph), "As [4], [2] say.")
+AssertionError: 'old one' != 'As [4], [2] say.'
+- old one
++ As [4], [2] say.
+
+
+======================================================================
+FAIL: test_numbered_by_first_appearance_when_no_kept_chapter_cites (__main__.Citations.test_numbered_by_first_appearance_when_no_kept_chapter_cites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 268, in test_numbered_by_first_appearance_when_no_kept_chapter_cites
+    self.assertEqual(L.text_of(self.chapter(doc, "1")[0]), "First [1], then [2].")
+AssertionError: 'old one' != 'First [1], then [2].'
+- old one
++ First [1], then [2].
+
+
+======================================================================
+FAIL: test_the_manifest_records_the_text_without_its_words (__main__.Manifest.test_the_manifest_records_the_text_without_its_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 351, in test_the_manifest_records_the_text_without_its_words
+    self.assertEqual(sorted(json.loads(text)["text"]["files"]), ["chapter-1.md", "references.tsv"])
+AssertionError: Lists differ: [] != ['chapter-1.md', 'references.tsv']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'chapter-1.md'
+
+- []
++ ['chapter-1.md', 'references.tsv']
+
+======================================================================
+FAIL: test_a_chapter_the_thesis_does_not_have (__main__.Refusals.test_a_chapter_the_thesis_does_not_have)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 338, in test_a_chapter_the_thesis_does_not_have
+    self.refused("chapter 7", "# T\n\nText.\n", key="7")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_column_that_the_table_does_not_have (__main__.Refusals.test_a_column_that_the_table_does_not_have)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 325, in test_a_column_that_the_table_does_not_have
+    self.refused("Column", "# T\n\n::table c.csv {#tab:c}\nColumns: z\nTable: x\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_text_directory_without_chapters (__main__.Refusals.test_a_text_directory_without_chapters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 341, in test_a_text_directory_without_chapters
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_an_identifier_twice (__main__.Refusals.test_an_identifier_twice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 329, in test_an_identifier_twice
+    self.refused("twice", "# T\n\n![a](figures/p.png){#fig:a}\n\n![b](figures/p.png){#fig:a}\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_references_that_cannot_be_read (__main__.Refusals.test_references_that_cannot_be_read) (content='alpha\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 335, in test_references_that_cannot_be_read
+    self.refused(words, "# T\n\nText.\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_references_that_cannot_be_read (__main__.Refusals.test_references_that_cannot_be_read) (content='a\t=1\na\t=2\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 335, in test_references_that_cannot_be_read
+    self.refused(words, "# T\n\nText.\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_references_that_cannot_be_read (__main__.Refusals.test_references_that_cannot_be_read) (content='a\t=9\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 335, in test_references_that_cannot_be_read
+    self.refused(words, "# T\n\nText.\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_references_that_cannot_be_read (__main__.Refusals.test_references_that_cannot_be_read) (content='mendeley:1\tx\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 335, in test_references_that_cannot_be_read
+    self.refused(words, "# T\n\nText.\n")
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='Text first.\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n# Another\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n##### Five\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n> quoted\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n* star list\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n---\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n```\nnever closed\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n<!-- open\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n| a |\n| b |\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n| a |\n|---|\n| 1 |\n\nText.\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n| a | b |\n|---|---|\n| 1 |\nTable: x\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\nTable: stray\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n![x](missing.png){#fig:x}\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n![x](a.png)\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\nA [3] typed.\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\nSome <br> html.\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\nA note[^1].\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n**open\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n`open\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\nSee @fig:nowhere.\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n[@unknown]\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n[@alpha, p. 3]\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n[@mendeley:9]\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n![x](../a.png){#fig:x}\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n::table missing.csv {#tab:m}\nTable: x\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 321, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_sections_are_referred_to_by_number (__main__.TablesAndFigures.test_sections_are_referred_to_by_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 230, in test_sections_are_referred_to_by_number
+    self.assertEqual(L.text_of(self.chapter(doc, "1")[0]), "See Section 1.2.1.")
+AssertionError: 'old one' != 'See Section 1.2.1.'
+- old one
++ See Section 1.2.1.
+
+
+======================================================================
+FAIL: test_the_built_references_satisfy_the_audit (__main__.TablesAndFigures.test_the_built_references_satisfy_the_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 236, in test_the_built_references_satisfy_the_audit
+    self.assertEqual(codes, {("F-UNREF", "2")}, "only the kept figure of chapter 4 is never referred to")
+AssertionError: Items in the first set but not the second:
+('F-UNREF', '9')
+Items in the second set but not the first:
+('F-UNREF', '2') : only the kept figure of chapter 4 is never referred to
+
+----------------------------------------------------------------------
+Ran 25 tests in 8.290s
+
+FAILED (failures=48, errors=4)
