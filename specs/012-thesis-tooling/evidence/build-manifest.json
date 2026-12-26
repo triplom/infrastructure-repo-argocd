@@ -39,7 +39,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "9111f7985f9810956996f8fc313889187b09bc7c",
+    "commit": "193021581e5acb81c428af3d1f622fdf0a8f3330",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
