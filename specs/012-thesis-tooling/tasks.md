@@ -1,7 +1,7 @@
 # Tasks: thesis tooling (012)
 
 ## 012a
-- [ ] T001 The author approves the design (plan.md, d1-d4)
+- [x] T001 The author approves the design (plan.md, d1-d4; approved 2026-12-26)
 - [ ] T002 Compare Chapters 2 and 3 of the extract with today's v13; list what the transplant would change outside the parts spec 018 rewrote
 - [ ] T003 Tests of the transplant on made-up documents (chapter bounds, section breaks, images, links), failing, with their deliberate defects
 - [ ] T004 `thesis-tools/build.py`: copy, transplant, PDF, text difference, manifest

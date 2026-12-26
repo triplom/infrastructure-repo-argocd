@@ -29,8 +29,8 @@ Checked on v13 on 2026-12-26: the chapters are marked as above, the section brea
 
 The hosted runner has no v13: E2 and E3 are produced on the author's machine.
 
-## Design decisions (to be approved by the author)
-- **d1 Where the chapter text lives.** This repository is public, so text committed here is readable before the thesis is submitted, and a similarity check could match it. **Proposed**: a private repository for the Markdown files; the tools stay here. (The text of Chapters 2 and 3 is already public, from spec 018.)
+## Design decisions (approved by the author on 2026-12-26)
+- **d1 Where the chapter text lives.** This repository is public, so text committed here is readable before the thesis is submitted, and a similarity check could match it. **Decided**: the Markdown files live in the private repository `triplom/thesis-v14`; the tools stay here. (The text of Chapters 2 and 3 is already public, from spec 018.)
 - **d2 Word comes last.** Every build starts from v13 again, so an edit made in Word is lost at the next build. Mendeley citations, F9 and Compare Documents are done once the text is final.
 - **d3 Numbers.** The audit reports a number with a unit in Chapters 6 to 8 that is in no generated table. A number from elsewhere is listed by hand with its source.
 - **d4 Word is not automated.** LibreOffice renders and checks; you run F9 and Compare Documents in Word.
