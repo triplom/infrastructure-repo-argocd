@@ -40,11 +40,11 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "fc0acfdc134e3c57c6eed3809e8d304e579b4c3b",
+    "commit": "e6e7b9bf27dd4f772aba417970e2363d4ae36c49",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
-    "lxml": "6.0.2",
+    "lxml": "6.1.0",
     "office": "LibreOffice 24.2.7.2 420(Build:2)"
   },
   "counts": {
