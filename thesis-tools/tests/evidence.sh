@@ -6,7 +6,8 @@
 #
 # Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
 #   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
-# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011.
+# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011,
+# and the audit of the build reads allow.tsv and accepted.tsv there.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,9 +63,13 @@ if [ -n "${BASE}" ]; then
   run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
+  # the numbers from elsewhere and the findings kept on purpose are lists beside the text
+  lists=()
+  [ ! -f "${TEXT}/allow.tsv" ] || lists+=(--allow "${TEXT}/allow.tsv")
+  [ ! -f "${TEXT}/accepted.tsv" ] || lists+=(--accept "${TEXT}/accepted.tsv")
   # exit 1 is a finding, not a failure of the tool: the state of the document is the evidence
   run "audit of the build" audit-build.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${built}" --base "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
-    --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"
+    "${lists[@]}" --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"
   run "audit of the base" audit-base.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
     --report "${BUILD}/audit-base.md" --counts "${OUT}/audit-counts-v13.tsv"
 fi
