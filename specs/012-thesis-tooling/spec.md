@@ -1,0 +1,32 @@
+# Feature Specification: thesis tooling (012)
+
+**Issue**: #14 | **Date**: 2026-12-26
+
+## What it is
+One command builds thesis v14 from a copy of v13, the rewritten chapters and the generated tables and figures; a second one audits the result. v13 is never changed.
+
+## User stories
+- As the author I want v14 built from sources I can review line by line, so that a change to the text or to a number is visible and repeatable.
+- As the author I want the tables and figures of Chapter 6 taken from the generated files, so that no number is typed twice.
+- As an examiner's proxy I want the document checked for broken references and unsupported numbers before anyone reads it.
+
+## Requirements
+- **FR-001** The base is `122279-Marcel-Martins-MSc-2025-v13.docx` (the author, 2026-12-26). It is read, never written. Its SHA-256 is recorded in each build.
+- **FR-002** Chapters 2 and 3 and the reference list come from the extract spec 018 committed (`slr/…-chapters-2-3.docx`), with their tables, figures, links and the Mendeley citations of Chapter 3.
+- **FR-003** A chapter with a text file is replaced between its title and the next chapter; a chapter without one stays as in v13. Page layout (the section breaks), headers and footers stay.
+- **FR-004** The text is written in Markdown (the author, 2026-12-26). What the converter does not understand is refused, never dropped.
+- **FR-005** Tables and figures are named in the text and read from the committed files; captions are numbered by Word fields and referred to by cross-reference fields.
+- **FR-006** A citation is written as a key; the builder numbers the references by first appearance (IEEE) and links each citation to its entry. A Mendeley citation of v13 can be carried into the new text as it is.
+- **FR-007** The audit reports: a figure or table that the text never refers to; a figure, table or appendix number that does not exist; a link or reference field without a target; a citation without an entry,
+  an entry nobody cites, numbering out of the order of citation, and a kept sentence whose number now means another source; placeholders; a number with a unit in Chapters 6 to 8 that is in no generated table;
+  American spelling; acronyms against the list of acronyms (the criteria of #14). Accepted findings are listed with a reason.
+- **FR-008** A build gives the Word file, a PDF rendered by LibreOffice, and the difference in text against v13.
+- **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
+
+## Success criteria
+- **SC-001** Built twice from the same inputs, the document has the same content.
+- **SC-002** With no text file, v14 differs from v13 in Chapters 2 and 3 and the reference list only.
+- **SC-003** Every audit check is shown to fail on a document that has its defect.
+
+## Out of scope
+Writing the chapters (#17 to #23), the appendices from a release tag (#24, a later sub-spec), the references in Mendeley (#25), field update and Compare Documents in Word (the author).

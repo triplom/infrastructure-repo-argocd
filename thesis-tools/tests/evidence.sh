@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Evidence of the thesis tooling (spec 012), from a clean committed tree (docs/evidence.md). No network.
+#   E1: the tests and the deliberate defects of the builder and of the audit, on made-up documents.
+#   E2, E3 (with --base, on the author's machine): the manifest of a real build and the audit of its result, hashes and counts only. The built
+#   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
+#
+#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR]
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "${HERE}/../.." && pwd)"
+export PYTHONDONTWRITEBYTECODE=1
+OUT="" BASE="" SOURCE="" BUILD=""
+usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR]"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) OUT="${2:-}"; shift 2 ;;
+    --base) BASE="${2:-}"; shift 2 ;;
+    --source) SOURCE="${2:-}"; shift 2 ;;
+    --build) BUILD="${2:-}"; shift 2 ;;
+    *) echo "${usage}" >&2; exit 2 ;;
+  esac
+done
+[ -n "${OUT}" ] || { echo "${usage}" >&2; exit 2; }
+if [ -n "${BASE}" ] && { [ -z "${SOURCE}" ] || [ -z "${BUILD}" ]; }; then echo "${usage}" >&2; exit 2; fi
+if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
+mkdir -p "${OUT}/raw"
+OUT="$(cd "${OUT}" && pwd)"
+python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${OUT}/env-manifest.json"
+python3 -c 'import docx, lxml.etree; print("python-docx", docx.__version__); print("lxml", lxml.etree.__version__)' >"${OUT}/raw/libraries.log"
+
+printf 'step\texit\n' >"${OUT}/exit-codes.tsv"
+run() { # NAME LOGFILE EXPECTED COMMAND...: the exit code is recorded, the log kept
+  local name="$1" log="$2" expected="$3" rc=0
+  shift 3
+  "$@" >"${OUT}/raw/${log}" 2>&1 || rc=$?
+  printf '%s\t%s\n' "${name}" "${rc}" >>"${OUT}/exit-codes.tsv"
+  echo "${name}: exit ${rc}"
+  case " ${expected} " in
+    *" ${rc} "*) ;;
+    *) echo "FAILED: ${name} (raw/${log})" >&2; exit 1 ;;
+  esac
+}
+run "builder tests" build-test.log 0 python3 "${HERE}/build_test.py"
+run "builder self-test" build-selftest.log 0 python3 "${HERE}/build_test.py" --self-test
+run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
+run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
+run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
+
+if [ -n "${BASE}" ]; then
+  run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" --pdf
+  cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
+  built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
+  results="${REPO}/specs/011-analysis-and-figures/evidence/results"
+  # exit 1 is a finding, not a failure of the tool: the state of the document is the evidence
+  run "audit of the build" audit-build.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${built}" --base "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
+    --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"
+  run "audit of the base" audit-base.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
+    --report "${BUILD}/audit-base.md" --counts "${OUT}/audit-counts-v13.tsv"
+fi
+
+find "${REPO}/thesis-tools" -name __pycache__ -type d -prune -exec rm -rf {} +
+# nothing of the host or of the user may be in the evidence (docs/evidence.md)
+if grep -rIlF -e "${HOME}" -e "$(id -un)" -e "$(hostname)" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
+(cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -name figure-map.md | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
+echo "evidence written to ${OUT}"

@@ -1,0 +1,26 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'appendices are not chapters' is caught
+ok   self-test: 'the last chapter takes the section of the body' is caught
+ok   self-test: 'a chapter twice passes' is caught
+ok   self-test: 'the source takes nothing out of the base' is caught
+ok   self-test: 'the section break is lost' is caught
+ok   self-test: 'two section breaks pass' is caught
+ok   self-test: 'a section break of the source is taken' is caught
+ok   self-test: 'a table takes the break' is caught
+ok   self-test: 'a picture keeps the number of the source' is caught
+ok   self-test: 'unused pictures and links stay' is caught
+ok   self-test: 'any relationship is copied' is caught
+ok   self-test: 'a missing style passes' is caught
+ok   self-test: 'another numbering passes' is caught
+ok   self-test: 'comments are taken' is caught
+ok   self-test: 'a bookmark can be there twice' is caught
+ok   self-test: 'the time is in the file' is caught
+ok   self-test: 'an edited output is overwritten' is caught
+ok   self-test: 'an input can be the output' is caught
+ok   self-test: 'the manifest names the file' is caught
+ok   self-test: 'the difference shows nothing' is caught
+ok   self-test: 'drawing numbers can collide' is caught
+ok   self-test: 'the PDF of an earlier build stays' is caught
+ok   self-test: 'a render without a PDF passes' is caught
+ok   self-test: 'a refusal is a success' is caught
+build self-test: 24 defects, all caught

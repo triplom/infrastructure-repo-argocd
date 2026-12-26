@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Tests of thesis-tools/build.py (spec 012) on made-up documents: what is taken from the source, what stays as in the base, and what is refused.
+
+usage: build_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
+"""
+import contextlib
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = os.environ.get("THESIS_TOOLS_DIR", os.path.dirname(HERE))
+sys.path[:0] = [CODE, HERE]
+
+from docx import Document  # noqa: E402
+from docx.opc.constants import RELATIONSHIP_TYPE as RT  # noqa: E402
+from docx.oxml import OxmlElement  # noqa: E402
+from docx.oxml.ns import qn  # noqa: E402
+
+import build as B  # noqa: E402
+import docxlib as L  # noqa: E402
+import make_docs as M  # noqa: E402
+
+MODULES = ("build", "docxlib")
+TAKE = ("2", "3", "references")
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def base_document():
+    doc = M.new()
+    M.para(doc, "Acknowledgements", "02CAPITULOSINICIAISEFINAIS")
+    M.contents(doc, [("_Toc1", "Literature Review 3")])
+    M.chapter(doc, 1, "Introduction")
+    M.para(doc, "kept one [1]")
+    M.chapter(doc, 2, "Literature Review")
+    M.para(doc, "old two")
+    M.image(doc, 10)
+    M.external_link(doc, M.para(doc, "old link "), "https://old.example/", "old")
+    M.chapter(doc, 3, "Methodology")
+    M.para(doc, "old three")
+    M.section_break(M.para(doc, "old end of three"), start=1)
+    M.chapter(doc, 4, "Proposed Solution")
+    M.para(doc, "kept four")
+    M.image(doc, 20)
+    M.external_link(doc, M.para(doc, "kept link "), "https://kept.example/", "kept")
+    M.heading(doc, "Appendix A — Scripts")
+    M.para(doc, "kept appendix")
+    M.heading(doc, "References:")
+    M.para(doc, "[1] old entry")
+    return doc
+
+
+def source_document():
+    doc = M.new()
+    M.chapter(doc, 1, "Introduction")
+    M.para(doc, "a note of the extract, never taken")
+    M.chapter(doc, 2, "Literature Review")
+    M.para(doc, "new two [2]")
+    M.image(doc, 30)
+    M.external_link(doc, M.para(doc, "new link "), "https://new.example/", "new")
+    M.chapter(doc, 3, "Methodology")
+    M.para(doc, "new three")
+    M.heading(doc, "References:")
+    M.bookmark(M.para(doc, "[1] new entry"), "_ref_1", 501)
+    M.bookmark(M.para(doc, "[2] another entry"), "_ref_2", 502)
+    return doc
+
+
+def images(doc):
+    """The bytes of every picture of the body, in order."""
+    return [doc.part.rels[b.get(qn("r:embed"))].target_part.blob for b in doc.element.body.iter(qn("a:blip"))]
+
+
+def links(doc):
+    return [doc.part.rels[h.get(qn("r:id"))].target_ref for h in doc.element.body.iter(qn("w:hyperlink")) if h.get(qn("r:id"))]
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.base = os.path.join(self.dir, "thesis-v13.docx")
+        self.source = os.path.join(self.dir, "extract.docx")
+        self.out = os.path.join(self.dir, "out")
+
+    def make(self, base=None, source=None):
+        M.save(base or base_document(), self.base)
+        M.save(source or source_document(), self.source)
+
+    def build(self, base=None, source=None, **options):
+        self.make(base, source)
+        manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+        return manifest, Document(os.path.join(self.out, "thesis-v14.docx"))
+
+    def refused(self, words, base=None, source=None, take=TAKE):
+        self.make(base, source)
+        with self.assertRaises(B.Refused) as r:
+            B.build(self.base, self.source, self.out, take)
+        self.assertIn(words, str(r.exception))
+        self.assertFalse(os.path.exists(os.path.join(self.out, "thesis-v14.docx")), "a refused build writes no document")
+
+
+class Chapters(unittest.TestCase):
+    def test_the_chapters_are_found(self):
+        doc = M.new()
+        M.para(doc, "front")
+        M.chapter(doc, 1, "Introduction")
+        M.para(doc, "", "05CAPTULO")
+        M.para(doc, "", "06TITULOCAPITULO")
+        M.para(doc, "Chapter 2", "05CAPTULO")
+        M.para(doc, "Literature Review", "06TITULOCAPITULO")
+        M.heading(doc, "Appendix B — Workflows")
+        M.heading(doc, "References:")
+        M.para(doc, "[1] x")
+        found = L.chapter_map(list(doc.element.body))
+        self.assertEqual(list(found), ["1", "2", "appendix-b", "references"])
+        self.assertEqual(found["1"], (1, 5))
+        self.assertEqual(found["2"], (5, 7))
+        self.assertEqual(found["references"], (8, 10), "the last chapter ends before the section of the body")
+
+    def test_a_chapter_twice_is_refused(self):
+        doc = M.new()
+        M.chapter(doc, 2, "a")
+        M.chapter(doc, 2, "b")
+        with self.assertRaises(ValueError):
+            L.chapter_map(list(doc.element.body))
+
+
+class Transplant(Case):
+    def test_the_named_chapters_come_from_the_source(self):
+        _, out = self.build()
+        texts = M.body_texts(out)
+        for new in ("new two [2]", "new three", "[1] new entry", "[2] another entry"):
+            self.assertIn(new, texts)
+        for old in ("old two", "old three", "old end of three", "[1] old entry"):
+            self.assertNotIn(old, texts)
+        self.assertNotIn("a note of the extract, never taken", texts)
+        self.assertEqual(list(L.chapter_map(list(out.element.body))), ["1", "2", "3", "4", "appendix-a", "references"])
+
+    def test_everything_else_is_the_base_unchanged(self):
+        _, out = self.build()
+        before = Document(self.base)
+
+        def outside(doc):
+            body = list(doc.element.body)
+            taken = [i for key, (a, b) in L.chapter_map(body).items() if key in TAKE for i in range(a, b)]
+            return [L.canonical(e) for i, e in enumerate(body) if i not in taken]
+        self.assertEqual(outside(out), outside(before))
+
+    def test_the_base_is_not_written(self):
+        self.make()
+        before = sha(self.base), sha(self.source)
+        B.build(self.base, self.source, self.out, TAKE)
+        self.assertEqual((sha(self.base), sha(self.source)), before)
+        self.assertNotEqual(sha(os.path.join(self.out, "thesis-v14.docx")), before[0])
+
+    def test_the_section_break_stays_at_the_end_of_chapter_three(self):
+        _, out = self.build()
+        body = list(out.element.body)
+        start, end = L.chapter_map(body)["3"]
+        breaks = [i for i, e in enumerate(body) if e.tag == qn("w:p") and e.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is not None]
+        self.assertEqual(breaks, [end - 1])
+        self.assertEqual(L.text_of(body[end - 1]), "new three")
+        self.assertEqual(body[end - 1].find(f"{qn('w:pPr')}/{qn('w:sectPr')}/{qn('w:pgNumType')}").get(qn("w:start")), "1")
+
+    def test_a_chapter_ending_in_a_table_keeps_its_break(self):
+        source = source_document()
+        table = source.add_table(rows=1, cols=1)
+        table.cell(0, 0).text = "cell"
+        heading = [p for p in source.paragraphs if p.text == "References:"][0]
+        heading._p.addprevious(table._tbl)
+        _, out = self.build(source=source)
+        body = list(out.element.body)
+        end = L.chapter_map(body)["3"][1]
+        self.assertIsNotNone(body[end - 1].find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+        self.assertEqual(body[end - 2].tag, qn("w:tbl"))
+
+    def test_two_section_breaks_in_a_replaced_chapter_are_refused(self):
+        base = base_document()
+        M.section_break([p for p in base.paragraphs if p.text == "old three"][0])
+        self.refused("section breaks", base=base)
+
+    def test_a_section_break_in_the_source_is_refused(self):
+        source = source_document()
+        M.section_break([p for p in source.paragraphs if p.text == "new three"][0])
+        self.refused("section break", source=source)
+
+    def test_images_come_with_their_bytes(self):
+        _, out = self.build()
+        self.assertEqual(images(out), [M.png(30), M.png(20)])
+        blobs = [p.blob for p in out.part.package.iter_parts() if str(p.partname).startswith("/word/media/")]
+        self.assertNotIn(M.png(10), blobs, "the picture of a removed chapter does not stay in the file")
+
+    def test_drawing_numbers_stay_unique(self):
+        base = base_document()
+        kept = [e for e in base.element.body.iter(qn("wp:docPr"))][-1]
+        kept.set("id", "1")
+        _, out = self.build(base=base)
+        numbers = [d.get("id") for d in out.element.body.iter(qn("wp:docPr"))]
+        self.assertEqual(len(numbers), len(set(numbers)))
+
+    def test_links_come_with_their_address(self):
+        _, out = self.build()
+        self.assertEqual(links(out), ["https://new.example/", "https://kept.example/"])
+        targets = [r.target_ref for r in out.part.rels.values() if r.reltype == RT.HYPERLINK]
+        self.assertNotIn("https://old.example/", targets)
+
+    def test_a_relationship_of_another_kind_is_refused(self):
+        source = source_document()
+        styles = [i for i, r in source.part.rels.items() if r.reltype == RT.STYLES][0]
+        element = OxmlElement("w:object")
+        element.set(qn("r:id"), styles)
+        [p for p in source.paragraphs if p.text == "new three"][0]._p.append(element)
+        self.refused("relationship", source=source)
+
+    def test_a_missing_style_is_refused(self):
+        source = source_document()
+        source.styles.add_style("OnlyHere", 1)
+        M.para(source, "styled", "OnlyHere")
+        heading = [p for p in source.paragraphs if p.text == "References:"][0]
+        heading._p.addprevious(source.paragraphs[-1]._p)
+        self.refused("OnlyHere", source=source)
+
+    def test_a_different_list_numbering_is_refused(self):
+        source = source_document()
+        p = M.numbered(source, "item", 1)
+        [q for q in source.paragraphs if q.text == "new three"][0]._p.addnext(p._p)
+        numbering = source.part.numbering_part.element
+        abstract = numbering.find(qn("w:num")).find(qn("w:abstractNumId")).get(qn("w:val"))
+        level = [a for a in numbering.findall(qn("w:abstractNum")) if a.get(qn("w:abstractNumId")) == abstract][0].find(qn("w:lvl"))
+        level.find(qn("w:lvlText")).set(qn("w:val"), "changed")
+        self.refused("numbering", source=source)
+
+    def test_comments_and_notes_are_refused(self):
+        for tag in ("w:commentReference", "w:footnoteReference"):
+            source = source_document()
+            element = OxmlElement(tag)
+            element.set(qn("w:id"), "1")
+            [p for p in source.paragraphs if p.text == "new three"][0]._p.append(element)
+            self.refused("comment or note", source=source)
+
+    def test_a_bookmark_that_exists_is_refused(self):
+        base = base_document()
+        M.bookmark([p for p in base.paragraphs if p.text == "kept four"][0], "_ref_1", 7)
+        self.refused("_ref_1", base=base)
+
+    def test_a_chapter_that_is_missing_is_refused(self):
+        self.refused("chapter 5", take=("5",))
+
+
+class Outputs(Case):
+    def test_two_builds_give_the_same_file(self):
+        self.build()
+        first = sha(os.path.join(self.out, "thesis-v14.docx"))
+        other = os.path.join(self.dir, "again")
+        real = B.zipfile.time.time
+        B.zipfile.time.time = lambda: real() + 100000
+        try:
+            B.build(self.base, self.source, other, TAKE)
+        finally:
+            B.zipfile.time.time = real
+        self.assertEqual(sha(os.path.join(other, "thesis-v14.docx")), first)
+
+    def test_an_edited_output_is_not_overwritten(self):
+        self.build()
+        path = os.path.join(self.out, "thesis-v14.docx")
+        B.build(self.base, self.source, self.out, TAKE)
+        doc = Document(path)
+        M.para(doc, "typed in Word")
+        doc.save(path)
+        edited = sha(path)
+        with self.assertRaises(B.Refused):
+            B.build(self.base, self.source, self.out, TAKE)
+        self.assertEqual(sha(path), edited)
+        B.build(self.base, self.source, self.out, TAKE, force=True)
+        self.assertNotEqual(sha(path), edited)
+
+    def test_an_output_without_a_manifest_is_not_overwritten(self):
+        self.build()
+        os.remove(os.path.join(self.out, "manifest.json"))
+        with self.assertRaises(B.Refused):
+            B.build(self.base, self.source, self.out, TAKE)
+
+    def test_the_output_is_never_an_input(self):
+        self.make()
+        source = os.path.join(self.dir, "thesis-v14.docx")
+        shutil.copy(self.source, source)
+        before = sha(source)
+        with self.assertRaises(B.Refused):
+            B.build(self.base, source, self.dir, TAKE, force=True)
+        self.assertEqual(sha(source), before)
+
+    def test_the_manifest_has_hashes_and_counts_and_no_names(self):
+        manifest, _ = self.build()
+        with open(os.path.join(self.out, "manifest.json")) as f:
+            text = f.read()
+        self.assertEqual(json.loads(text), manifest)
+        self.assertEqual(manifest["base"]["sha256"], sha(self.base))
+        self.assertEqual(manifest["source"]["sha256"], sha(self.source))
+        self.assertEqual(manifest["output"]["sha256"], sha(os.path.join(self.out, "thesis-v14.docx")))
+        self.assertEqual(manifest["chapters_taken"], list(TAKE))
+        self.assertEqual((manifest["counts"]["base"]["pictures"], manifest["counts"]["output"]["pictures"]), (2, 2))
+        self.assertGreater(manifest["counts"]["output"]["paragraphs"], 0)
+        for private in ("thesis", "extract.docx", self.dir, "new two", "kept one"):
+            self.assertNotIn(private, text)
+
+    def test_the_text_difference(self):
+        self.build()
+        with open(os.path.join(self.out, "text-diff.txt")) as f:
+            lines = f.read().splitlines()
+        self.assertIn("-old two", lines)
+        self.assertIn("+new two [2]", lines)
+        self.assertNotIn("-kept four", lines)
+
+    def fake_office(self, body):
+        path = os.path.join(self.dir, "soffice")
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\n" + body)
+        os.chmod(path, 0o755)
+        return path
+
+    def test_the_pdf_is_rendered(self):
+        office = self.fake_office('[ "$1" = --version ] && { echo "Office 1.0"; exit 0; }\nwhile [ $# -gt 1 ]; do [ "$1" = --outdir ] && out="$2"; shift; done\n'
+                                  'echo pdf > "$out/$(basename "$1" .docx).pdf"\n')
+        manifest, _ = self.build(soffice=office)
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "thesis-v14.pdf")))
+        self.assertEqual(manifest["tool"]["office"], "Office 1.0")
+
+    def test_a_render_that_gives_no_pdf_fails(self):
+        office = self.fake_office("exit 0\n")
+        with self.assertRaises(B.Refused):
+            self.build(soffice=office)
+        self.assertEqual(os.listdir(self.out), [], "nothing of a failed build stays")
+
+    def test_the_pdf_of_an_earlier_build_does_not_stay(self):
+        self.build()
+        stale = os.path.join(self.out, "thesis-v14.pdf")
+        with open(stale, "w") as f:
+            f.write("of an earlier build")
+        B.build(self.base, self.source, self.out, TAKE)
+        self.assertFalse(os.path.exists(stale))
+
+    def test_the_command_line(self):
+        self.make()
+        args = ["--base", self.base, "--source", self.source, "--out", self.out, "--take", "2,3,references"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(B.main(args), 0)
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.assertEqual(B.main(args[:-1] + ["7"]), 1)
+        self.assertIn("REFUSED", errors.getvalue())
+
+
+DEFECTS = (
+    ("docxlib", "appendices are not chapters", 'r"appendix\\s+([a-z])\\b"', 'r"annex\\s+([a-z])\\b"'),
+    ("docxlib", "the last chapter takes the section of the body", "end = len(body) - 1 if body and body[-1].tag == w(\"sectPr\") else len(body)", "end = len(body)"),
+    ("docxlib", "a chapter twice passes", "if key in found:", "if False:"),
+    ("build", "the source takes nothing out of the base", "old.getparent().remove(old)", "pass"),
+    ("build", "the section break is lost", "        move_break(sections, new)", "        pass"),
+    ("build", "two section breaks pass", "if len(sections) > 1:", "if len(sections) > 2:"),
+    ("build", "a section break of the source is taken", "if any(list(e.iter(w(\"sectPr\"))) for e in moved):", "if False:"),
+    ("build", "a table takes the break", "if last.tag != w(\"p\"):", "if False:"),
+    ("build", "a picture keeps the number of the source", "element.set(name, new_id)", "pass"),
+    ("build", "unused pictures and links stay", "del document.part.rels[rid]", "pass"),
+    ("build", "any relationship is copied", 'else:\n                    raise Refused(f"a relationship', 'elif False:\n                    raise Refused(f"a relationship'),
+    ("build", "a missing style passes", "if missing:", "if False:"),
+    ("build", "another numbering passes", "if differs:", "if False:"),
+    ("build", "comments are taken", 'NOTES = ("commentReference", ', 'NOTES = ('),
+    ("build", "a bookmark can be there twice", "if twice:", "if False:"),
+    ("build", "the time is in the file", "info = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))", "info = zipfile.ZipInfo(item.filename, date_time=zipfile.time.localtime(zipfile.time.time())[:6])"),
+    ("build", "an edited output is overwritten", "if recorded != digest(target):", "if recorded is None:"),
+    ("build", "an input can be the output", "if os.path.realpath(target) in (os.path.realpath(base), os.path.realpath(source)):", "if False:"),
+    ("build", "the manifest names the file", '"base": {"sha256": digest(base)}', '"base": {"sha256": digest(base), "file": base}'),
+    ("build", "the difference shows nothing", "lineterm=\"\", n=1)", "lineterm=\"\", n=1) if False else []"),
+    ("build", "drawing numbers can collide", 'drawing.set("id", str(next_number))', "pass"),
+    ("build", "the PDF of an earlier build stays", "os.remove(stale)", "pass"),
+    ("build", "a render without a PDF passes", "if not os.path.isfile(pdf):", "if False:"),
+    ("build", "a refusal is a success", 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 1', 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 0'),
+)
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        import selftest
+        sys.exit(selftest.self_test("build", __file__, CODE, MODULES, DEFECTS))
+    unittest.main()

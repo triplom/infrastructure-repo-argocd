@@ -1,0 +1,16 @@
+# Tasks: thesis tooling (012)
+
+## 012a
+- [x] T001 The author approves the design (plan.md, d1-d4; approved 2026-12-26)
+- [x] T002 Compare Chapters 2 and 3 of the extract with today's v13; list what the transplant would change outside the parts spec 018 rewrote
+- [x] T003 Tests of the transplant on made-up documents (chapter bounds, section breaks, images, links), failing, with their deliberate defects
+- [x] T004 `thesis-tools/build.py`: copy, transplant, PDF, text difference, manifest
+- [x] T005 Tests of each audit check, failing; `thesis-tools/audit.py`
+- [x] T006 A real build; evidence E1 to E3; CI step
+- [ ] T007 Pull request; hosted CI green; the author's go-ahead to merge
+
+## 012b
+- [ ] T008 Tests of the Markdown converter (what it takes, what it refuses), failing
+- [ ] T009 Chapters from Markdown, tables and figures of spec 011, captions and cross-references
+- [ ] T010 Citations by key, numbering by first appearance, carried Mendeley citations
+- [ ] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14

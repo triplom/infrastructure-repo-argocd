@@ -1,0 +1,244 @@
+FF..F.F.F..FFF.FFFFFF.FFF
+======================================================================
+FAIL: test_a_citation_without_an_entry_and_an_entry_nobody_cites (__main__.Citations.test_a_citation_without_an_entry_and_an_entry_nobody_cites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 125, in test_a_citation_without_an_entry_and_an_entry_nobody_cites
+    self.assertEqual(self.found(document(six=six)), [("C-NOENTRY", "7")])
+AssertionError: Lists differ: [] != [('C-NOENTRY', '7')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('C-NOENTRY', '7')
+
+- []
++ [('C-NOENTRY', '7')]
+
+======================================================================
+FAIL: test_a_kept_sentence_that_now_cites_another_source (__main__.Citations.test_a_kept_sentence_that_now_cites_another_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 154, in test_a_kept_sentence_that_now_cites_another_source
+    self.assertEqual(self.found(doc, base=base), [("C-STALE", "1:1")])
+AssertionError: Lists differ: [] != [('C-STALE', '1:1')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('C-STALE', '1:1')
+
+- []
++ [('C-STALE', '1:1')]
+
+======================================================================
+FAIL: test_numbers_follow_the_first_citation (__main__.Citations.test_numbers_follow_the_first_citation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 148, in test_numbers_follow_the_first_citation
+    self.assertEqual(self.found(doc), [("C-ORDER", "1")])
+AssertionError: Lists differ: [] != [('C-ORDER', '1')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('C-ORDER', '1')
+
+- []
++ [('C-ORDER', '1')]
+
+======================================================================
+FAIL: test_a_figure_and_a_table_nobody_refers_to (__main__.References.test_a_figure_and_a_table_nobody_refers_to)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 70, in test_a_figure_and_a_table_nobody_refers_to
+    self.assertEqual(self.found(document(six=six)), [("F-UNREF", "2"), ("T-UNREF", "2")])
+AssertionError: Lists differ: [] != [('F-UNREF', '2'), ('T-UNREF', '2')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('F-UNREF', '2')
+
+- []
++ [('F-UNREF', '2'), ('T-UNREF', '2')]
+
+======================================================================
+FAIL: test_a_number_that_no_figure_or_table_has (__main__.References.test_a_number_that_no_figure_or_table_has)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 95, in test_a_number_that_no_figure_or_table_has
+    self.assertEqual(self.found(document(six=six)), [("F-MISSING", "9"), ("T-MISSING", "8")])
+AssertionError: Lists differ: [] != [('F-MISSING', '9'), ('T-MISSING', '8')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('F-MISSING', '9')
+
+- []
++ [('F-MISSING', '9'), ('T-MISSING', '8')]
+
+======================================================================
+FAIL: test_an_appendix_that_does_not_exist (__main__.References.test_an_appendix_that_does_not_exist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 118, in test_an_appendix_that_does_not_exist
+    self.assertEqual(self.found(document(extra=extra)), [("X-APPENDIX", "E")])
+AssertionError: Lists differ: [] != [('X-APPENDIX', 'E')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('X-APPENDIX', 'E')
+
+- []
++ [('X-APPENDIX', 'E')]
+
+======================================================================
+FAIL: test_links_without_a_target (__main__.References.test_links_without_a_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 107, in test_links_without_a_target
+    self.assertEqual(self.found(document(six=six)), [("L-BROKEN", "_Gone"), ("L-BROKEN", "_Nowhere")])
+AssertionError: Lists differ: [] != [('L-BROKEN', '_Gone'), ('L-BROKEN', '_Nowhere')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('L-BROKEN', '_Gone')
+
+- []
++ [('L-BROKEN', '_Gone'), ('L-BROKEN', '_Nowhere')]
+
+======================================================================
+FAIL: test_the_list_of_figures_is_no_reference (__main__.References.test_the_list_of_figures_is_no_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 101, in test_the_list_of_figures_is_no_reference
+    self.assertEqual(self.found(document(six=six)), [("F-UNREF", "2")])
+AssertionError: Lists differ: [] != [('F-UNREF', '2')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('F-UNREF', '2')
+
+- []
++ [('F-UNREF', '2')]
+
+======================================================================
+FAIL: test_accepted_findings_do_not_fail (__main__.Results.test_accepted_findings_do_not_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 213, in test_accepted_findings_do_not_fail
+    self.assertEqual(sorted((f.code, f.key, f.accepted) for f in findings), [("P-HOLDER", "TODO", True), ("X-ACCEPT", "F-UNREF 9", False)])
+AssertionError: Lists differ: [] != [('P-HOLDER', 'TODO', True), ('X-ACCEPT', 'F-UNREF 9', False)]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('P-HOLDER', 'TODO', True)
+
+- []
++ [('P-HOLDER', 'TODO', True), ('X-ACCEPT', 'F-UNREF 9', False)]
+
+======================================================================
+FAIL: test_an_acceptance_needs_a_reason (__main__.Results.test_an_acceptance_needs_a_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 217, in test_an_acceptance_needs_a_reason
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_the_command_line (__main__.Results.test_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 228, in test_the_command_line
+    self.assertEqual(code, 0)
+AssertionError: None != 0
+
+======================================================================
+FAIL: test_warnings_alone_do_not_fail (__main__.Results.test_warnings_alone_do_not_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 251, in test_warnings_alone_do_not_fail
+    self.assertEqual(code, 0)
+AssertionError: None != 0
+
+======================================================================
+FAIL: test_acronyms (__main__.Text.test_acronyms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 203, in test_acronyms
+    self.assertEqual(self.found(document(six=six, acronyms=("CD – Continuous Delivery", "SBOM – Software Bill of Materials"))),
+AssertionError: Lists differ: [] != [('A-ACRONYM', 'API'), ('A-UNUSED', 'SBOM')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('A-ACRONYM', 'API')
+
+- []
++ [('A-ACRONYM', 'API'), ('A-UNUSED', 'SBOM')]
+
+======================================================================
+FAIL: test_american_spelling (__main__.Text.test_american_spelling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 190, in test_american_spelling
+    self.assertEqual(self.found(document(six=six, entries=("[1] First", "[2] Containerization of color"))),
+AssertionError: Lists differ: [] != [('S-SPELLING', 'analyzed'), ('S-SPELLING'[70 chars]on')]
+
+Second list contains 4 additional elements.
+First extra element 0:
+('S-SPELLING', 'analyzed')
+
+- []
++ [('S-SPELLING', 'analyzed'),
++  ('S-SPELLING', 'behavior'),
++  ('S-SPELLING', 'optimized'),
++  ('S-SPELLING', 'organization')]
+
+======================================================================
+FAIL: test_numbers_of_the_evaluation_are_in_a_generated_table (__main__.Text.test_numbers_of_the_evaluation_are_in_a_generated_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 176, in test_numbers_of_the_evaluation_are_in_a_generated_table
+    self.assertEqual(self.found(doc, tables=[table]), [("N-UNTRACED", "40 %")])
+AssertionError: Lists differ: [] != [('N-UNTRACED', '40 %')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('N-UNTRACED', '40 %')
+
+- []
++ [('N-UNTRACED', '40 %')]
+
+======================================================================
+FAIL: test_placeholders (__main__.Text.test_placeholders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 167, in test_placeholders
+    self.assertEqual(self.found(document(six=six)), [("P-HOLDER", "Click or tap here"), ("P-HOLDER", "Error!"), ("P-HOLDER", "TODO")])
+AssertionError: Lists differ: [] != [('P-HOLDER', 'Click or tap here'), ('P-HO[34 chars]DO')]
+
+Second list contains 3 additional elements.
+First extra element 0:
+('P-HOLDER', 'Click or tap here')
+
+- []
++ [('P-HOLDER', 'Click or tap here'),
++  ('P-HOLDER', 'Error!'),
++  ('P-HOLDER', 'TODO')]
+
+======================================================================
+FAIL: test_portuguese_is_not_checked (__main__.Text.test_portuguese_is_not_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 198, in test_portuguese_is_not_checked
+    self.assertEqual(self.found(doc), [("S-SPELLING", "color")])
+AssertionError: Lists differ: [] != [('S-SPELLING', 'color')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('S-SPELLING', 'color')
+
+- []
++ [('S-SPELLING', 'color')]
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.751s
+
+FAILED (failures=17)
