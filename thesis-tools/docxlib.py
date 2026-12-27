@@ -37,13 +37,16 @@ def canonical(element):
 
 
 def chapter_start(element):
-    """The key of the chapter an element of the body starts ("2", "appendix-a", "references"), or None."""
+    """The key of the chapter an element of the body starts ("2", "appendix-a", "references"), or None. The divider page before the appendices has its
+    own key, "appendices", so that the chapter before it ends there."""
     if element.tag != w("p"):
         return None
     style, text = style_of(element), text_of(element).strip()
     if style == "05CAPTULO":
         number = re.match(r"chapter\s+(\d+)", text, re.I)
         return number.group(1) if number else None
+    if style == "02CAPITULOSINICIAISEFINAIS" and text.lower().startswith("appendices"):
+        return "appendices"
     if style == "06TITULOCAPITULO":
         letter = re.match(r"appendix\s+([a-z])\b", text, re.I)
         if letter:

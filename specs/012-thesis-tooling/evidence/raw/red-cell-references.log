@@ -1,0 +1,22 @@
+.............................F..
+======================================================================
+FAIL: test_references_in_a_cell_are_as_small_as_the_cell (__main__.TablesAndFigures.test_references_in_a_cell_are_as_small_as_the_cell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 242, in test_references_in_a_cell_are_as_small_as_the_cell
+    self.assertEqual((sizes(table), sizes(body)), ({("17",)}, {()}))
+AssertionError: Tuples differ: ({(), ('17',)}, {()}) != ({('17',)}, {()})
+
+First differing element 0:
+{(), ('17',)}
+{('17',)}
+
+- ({(), ('17',)}, {()})
+?   ----
+
++ ({('17',)}, {()})
+
+----------------------------------------------------------------------
+Ran 32 tests in 7.292s
+
+FAILED (failures=1)
