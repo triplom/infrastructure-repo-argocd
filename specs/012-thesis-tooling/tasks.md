@@ -32,4 +32,4 @@
 ## 012f
 - [x] T020 Tests of the digit-only numbering, of the audit of typed numbers and of code in table cells, failing
 - [x] T021 Sequence and cross-reference fields for the typed numbers; audit codes `F-TYPED`, `T-TYPED`; size of code in cells
-- [ ] T022 A real build; evidence; pull request; go-ahead
+- [x] T022 A real build; evidence; pull request; go-ahead
