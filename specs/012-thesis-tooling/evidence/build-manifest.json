@@ -6,7 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "1bd718c76f722f77c303613a95d926a5f7e59d6d89ba52e93580f2214f449904"
+    "sha256": "562fe32b6c062332b7259f55273fa4e7130ddf62256c15c705d6a9214745e817",
+    "sha256_before_word": "d268859492374465493689214e61be262ee987f1dc19151265708273f0d4dbe5"
   },
   "chapters_taken": [
     "2",
@@ -14,10 +15,10 @@
     "references"
   ],
   "text": {
-    "commit": "a1d526e65f68346b80d08e610531ce5c6afad77b",
+    "commit": "c73847e34d5e71b5367e990d6ce65531ece41c3b",
     "modified": false,
     "files": {
-      "chapter-6.md": "43ef0d78c2c338eebd256c1d0f783bf9eded7f21c36dc6384daf3c64849a59bc",
+      "chapter-6.md": "fb6defd9bc7c5df5e82a5594bde9afffd6f343556daa4b68fa2a5e02459c07ba",
       "references.tsv": "f2e22ba3711d64f83d8b00357227971de618de47beb3a43064eea90d11c24a8d"
     }
   },
@@ -39,12 +40,12 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "193021581e5acb81c428af3d1f622fdf0a8f3330",
+    "commit": "7a4d2e294e6731d353376d11ac04bb5d7a8acddc",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
     "lxml": "6.1.0",
-    "office": "LibreOffice 24.2.7.2 420(Build:2)"
+    "office": "Microsoft Word 16.0.20625"
   },
   "counts": {
     "base": {
@@ -54,7 +55,7 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6143,
+      "paragraphs": 6131,
       "tables": 35,
       "pictures": 34,
       "mendeley_citations": 15

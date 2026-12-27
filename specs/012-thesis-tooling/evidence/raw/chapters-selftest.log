@@ -11,8 +11,6 @@ ok   self-test: 'a comment is text' is caught
 ok   self-test: 'a table needs no caption' is caught
 ok   self-test: 'rows may be short' is caught
 ok   self-test: 'columns are as wide as their text' is caught
-ok   self-test: 'a tall row may not break across pages' is caught
-ok   self-test: 'every row may break across pages' is caught
 ok   self-test: 'every table has the same letters' is caught
 ok   self-test: 'a table is wider than the page' is caught
 ok   self-test: 'columns are as in the file' is caught
@@ -35,4 +33,4 @@ ok   self-test: 'a range keeps its ends' is caught
 ok   self-test: 'the list is not sorted' is caught
 ok   self-test: 'a range with words is two numbers' is caught
 ok   self-test: 'the text is not recorded' is caught
-chapters self-test: 36 defects, all caught
+chapters self-test: 34 defects, all caught

@@ -21,6 +21,16 @@ ok   self-test: 'the manifest names the file' is caught
 ok   self-test: 'the difference shows nothing' is caught
 ok   self-test: 'drawing numbers can collide' is caught
 ok   self-test: 'the PDF of an earlier build stays' is caught
-ok   self-test: 'a render without a PDF passes' is caught
+ok   self-test: 'a render without its files passes' is caught
+ok   self-test: 'Word may change the text' is caught
+ok   self-test: 'a picture Word loses passes' is caught
+ok   self-test: 'a table Word adds passes' is caught
+ok   self-test: 'a citation Word changes passes' is caught
+ok   self-test: 'a section break Word loses passes' is caught
+ok   self-test: 'the document of Word is not delivered' is caught
+ok   self-test: 'the manifest forgets the document before Word' is caught
+ok   self-test: 'the Windows directory is in the message' is caught
+ok   self-test: 'the copy of the thesis stays in Windows' is caught
+ok   self-test: 'a failed render passes' is caught
 ok   self-test: 'a refusal is a success' is caught
-build self-test: 24 defects, all caught
+build self-test: 34 defects, all caught
