@@ -24,7 +24,7 @@ import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits")
 TAKE = ("2", "3", "references")
 REFERENCES = "# keys of the made-up list\nalpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 

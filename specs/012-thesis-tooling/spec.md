@@ -23,12 +23,16 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
   American spelling; acronyms against the list of acronyms (the criteria of #14). Accepted findings are listed with a reason.
 - **FR-008** A build gives the Word file, a PDF and the difference in text against v13. The PDF comes from Microsoft Word on the author's Windows host, never from LibreOffice,
   which lays the pages out differently (the author, 2026-12-26). Word also makes the contents and the lists of figures and tables again, in the delivered Word file; if it changes anything else, the build is refused.
+- **FR-010** A paragraph that stays (a chapter of v13 or of the extract, or the front matter) is changed by naming it: the chapter and words only it holds. What can be done is
+  to replace words, set, delete or insert paragraphs, add or delete a table row, and restore a bookmark. Everything else of the document keeps its formatting. An edit that does
+  not find its paragraph or its words exactly once, that would lose a citation, field or picture without saying so, or that changes a chapter written in Markdown, is refused (012d).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria
 - **SC-001** Built twice from the same inputs, the document has the same content.
 - **SC-002** With no text file, v14 differs from v13 in Chapters 2 and 3 and the reference list only.
 - **SC-003** Every audit check is shown to fail on a document that has its defect.
+- **SC-004** A paragraph that no chapter file and no edit names is the same as in its source, numbers aside.
 
 ## Out of scope
 Writing the chapters (#17 to #23), the appendices from a release tag (#24, a later sub-spec), the references in Mendeley (#25), Compare Documents in Word (the author).

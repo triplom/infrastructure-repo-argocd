@@ -7,7 +7,7 @@ counts, no names and no text). An output edited since it was built is not overwr
 With --pdf, Microsoft Word on the Windows host (from WSL) makes the contents and the lists of figures and tables again; the document delivered is the one it
 saved, and the PDF is its export. Word changes nothing else, or the build is refused.
 
-With --text, each chapter-N.md of that directory replaces the content of chapter N (see thesis-tools/README.md for what the Markdown takes).
+With --text, each chapter-N.md of that directory replaces the content of chapter N, and edits.md changes paragraphs that stay (see thesis-tools/README.md).
 
 usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--pdf] [--powershell powershell.exe] [--force]
 """
