@@ -5,6 +5,7 @@ ok   self-test: 'lines are separate paragraphs' is caught
 ok   self-test: 'every heading is a section' is caught
 ok   self-test: 'bold is plain' is caught
 ok   self-test: 'inline code is prose' is caught
+ok   self-test: 'code in a cell is as large as prose' is caught
 ok   self-test: 'a numbered list goes on' is caught
 ok   self-test: 'second level is first' is caught
 ok   self-test: 'a language is ignored' is caught
@@ -41,4 +42,4 @@ ok   self-test: 'a range keeps its ends' is caught
 ok   self-test: 'the list is not sorted' is caught
 ok   self-test: 'a range with words is two numbers' is caught
 ok   self-test: 'the text is not recorded' is caught
-chapters self-test: 42 defects, all caught
+chapters self-test: 43 defects, all caught

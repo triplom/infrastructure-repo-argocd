@@ -2,6 +2,18 @@ ok   self-test: an unmodified copy passes
 ok   self-test: 'appendices are not chapters' is caught
 ok   self-test: 'the last chapter takes the section of the body' is caught
 ok   self-test: 'a chapter twice passes' is caught
+ok   self-test: 'typed captions keep their numbers' is caught
+ok   self-test: 'typed names keep their numbers' is caught
+ok   self-test: 'numbers of fields have no names' is caught
+ok   self-test: 'a bookmark inside a result' is caught
+ok   self-test: 'a bookmark inside a simple field' is caught
+ok   self-test: 'a field is read as typed text' is caught
+ok   self-test: 'a cited paper's table is renamed' is caught
+ok   self-test: 'only the first of a list of names' is caught
+ok   self-test: 'a letter nobody has passes' is caught
+ok   self-test: 'one number for two captions passes' is caught
+ok   self-test: 'the new number looks plain' is caught
+ok   self-test: 'no number is computed without a text' is caught
 ok   self-test: 'the source takes nothing out of the base' is caught
 ok   self-test: 'the section break is lost' is caught
 ok   self-test: 'two section breaks pass' is caught
@@ -33,4 +45,4 @@ ok   self-test: 'the Windows directory is in the message' is caught
 ok   self-test: 'the copy of the thesis stays in Windows' is caught
 ok   self-test: 'a failed render passes' is caught
 ok   self-test: 'a refusal is a success' is caught
-build self-test: 34 defects, all caught
+build self-test: 46 defects, all caught
