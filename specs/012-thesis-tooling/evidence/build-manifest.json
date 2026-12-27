@@ -6,7 +6,7 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "06d900bc3f6757aaa9837920e3f0f4160682af2146261fd29974c7c4ab49fcdf",
+    "sha256": "1120206c94f828039668b36ff3c623992bc23f5d7cbc0c9ff4ee94e96c5115bb",
     "sha256_before_word": "c26827b9b91896a17fba4349531b8b618faab84f227c87a9af08aa75d34c966b"
   },
   "chapters_taken": [
@@ -63,7 +63,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "bb10d333b05864b37a9e022498d307083f5b4b63",
+    "commit": "c0ec3c0691950cee5a049af978792cec4bb0deaf",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
