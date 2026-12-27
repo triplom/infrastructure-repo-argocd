@@ -140,11 +140,15 @@ def stretches(paragraph):
 
 
 def look_of(runs):
-    """A copy of the formatting of the first run that has text, or None."""
+    """A copy of the formatting that most of the words of these runs have (not that of a bold label they start with), or None."""
+    words, found = {}, {}
     for run in runs:
-        if L.text_of(run) and run.find(w("rPr")) is not None:
-            return copy.deepcopy(run.find(w("rPr")))
-    return None
+        properties = run.find(w("rPr"))
+        if L.text_of(run):
+            key = "" if properties is None else L.canonical(properties)
+            words[key] = words.get(key, 0) + len(L.text_of(run))
+            found.setdefault(key, properties)
+    return copy.deepcopy(found[max(words, key=words.get)]) if words else None
 
 
 def dress(made, look):

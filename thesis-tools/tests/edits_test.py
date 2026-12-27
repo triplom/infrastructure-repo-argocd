@@ -205,6 +205,19 @@ class Paragraphs(Case):
         self.assertEqual(L.text_of(p), "New question")
         self.assertEqual(formats(found(doc, "It is faster"))[0], ("It is faster ", False, "18"))
 
+    def test_set_takes_the_look_of_most_of_the_words_not_of_a_bold_label(self):
+        base = base_document()
+        p = found(base, "Old question")
+        label = p.find(qn("w:r"))
+        label.find(qn("w:t")).text = " and the words of the old question"
+        bold = copy.deepcopy(label)
+        bold.find(qn("w:t")).text = "Label:"
+        bold.insert(0, bold.makeelement(qn("w:rPr"), {}))
+        bold[0].append(bold.makeelement(qn("w:b"), {}))
+        label.addprevious(bold)
+        doc = self.build("@ 1 | Label:\nset\n**Label:** new words\n", base=base)
+        self.assertEqual([x[:2] for x in formats(found(doc, "Label:"))], [("Label:", True), (" new words", False)])
+
     def test_set_does_not_lose_a_citation(self):
         self.refused("[3]", "@ 1 | Cited by\nset\nNo source now.\n")
         doc = self.build("@ 1 | Cited by\nset\nStill cited [@mendeley:1].\n")
@@ -294,6 +307,7 @@ DEFECTS = (
     ("edits", "words may run into a link", "if found is None:", "if found is None and False:"),
     ("edits", "the new words lose the look of the old", "dress(made, look)\n        for item in made:\n            inside[0]", "for item in made:\n            inside[0]"),
     ("edits", "a paragraph is set with a citation lost", "if lost:", "if False:"),
+    ("edits", "the new words look like the first word", "found[max(words, key=words.get)]", "next(iter(found.values()))"),
     ("edits", "a paragraph with a picture is set", 'raise Refused(f"{where}: the paragraph holds a picture; replace', 'str(f"{where}: the paragraph holds a picture; replace'),
     ("edits", "a paragraph with a picture is deleted", 'raise Refused(f"{where}: the paragraph holds a picture and', 'str(f"{where}: the paragraph holds a picture and'),
     ("edits", "a paragraph with a field is set", 'raise Refused(f"{where}: the paragraph holds a field', 'str(f"{where}: the paragraph holds a field'),

@@ -51,7 +51,7 @@ hold the same words, `@ chapter | words | 2 of 2` means the second of the two. A
 | Lines that follow | Do |
 |---|---|
 | `- old words`, then `+ new words` | replace them (several pairs may follow; `+` alone removes them); the new words take the marks and citations of the table above |
-| `set`, then the new text | replace the whole text of the paragraph |
+| `set`, then the new text | replace the whole text of the paragraph; it takes the formatting most of the old words had, so mark a bold label with `**` |
 | `delete` / `delete row` | remove the paragraph / the table row that holds it |
 | `add row \| cell \| cell` | a row after that one, one cell for each column |
 | `insert`, then Markdown | what the Markdown gives, after the paragraph |
