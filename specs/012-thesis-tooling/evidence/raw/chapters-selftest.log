@@ -7,6 +7,14 @@ ok   self-test: 'bold is plain' is caught
 ok   self-test: 'inline code is prose' is caught
 ok   self-test: 'a numbered list goes on' is caught
 ok   self-test: 'second level is first' is caught
+ok   self-test: 'a language is ignored' is caught
+ok   self-test: 'every language is bash' is caught
+ok   self-test: 'an unknown language passes' is caught
+ok   self-test: 'lines of code run together' is caught
+ok   self-test: 'a heading may end a page' is caught
+ok   self-test: 'a label may end a page' is caught
+ok   self-test: 'a line that introduces may end a page' is caught
+ok   self-test: 'every paragraph is kept with the next' is caught
 ok   self-test: 'a comment is text' is caught
 ok   self-test: 'a table needs no caption' is caught
 ok   self-test: 'rows may be short' is caught
@@ -33,4 +41,4 @@ ok   self-test: 'a range keeps its ends' is caught
 ok   self-test: 'the list is not sorted' is caught
 ok   self-test: 'a range with words is two numbers' is caught
 ok   self-test: 'the text is not recorded' is caught
-chapters self-test: 34 defects, all caught
+chapters self-test: 42 defects, all caught

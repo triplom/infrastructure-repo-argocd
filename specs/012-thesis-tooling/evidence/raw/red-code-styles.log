@@ -1,0 +1,66 @@
+.F......F............F.......
+======================================================================
+FAIL: test_a_code_block_of_a_language_takes_the_style_of_v13 (__main__.Blocks.test_a_code_block_of_a_language_takes_the_style_of_v13)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 191, in test_a_code_block_of_a_language_takes_the_style_of_v13
+    self.assertEqual([L.style_of(p) for p in parts], ["FencedCodebash", "FencedCodeyaml"])
+AssertionError: Lists differ: ['', '', ''] != ['FencedCodebash', 'FencedCodeyaml']
+
+First differing element 0:
+''
+'FencedCodebash'
+
+First list contains 1 additional elements.
+First extra element 2:
+''
+
+- ['', '', '']
++ ['FencedCodebash', 'FencedCodeyaml']
+
+======================================================================
+FAIL: test_what_introduces_something_stays_with_it (__main__.Blocks.test_what_introduces_something_stays_with_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 202, in test_what_introduces_something_stays_with_it
+    self.assertEqual(kept, {"Section": True, "Sub": True, "A label": True, "Plain text.": False, "Bold at the start, and end": False,
+AssertionError: {'Section': False, 'Sub': False, 'A label': False, 'P[99 chars]alse} != {'Section': True, 'Sub': True, 'A label': True, 'Plai[95 chars]alse}
+- {'A label': False,
+?             ^^^^
+
++ {'A label': True,
+?             ^^^
+
+   'Bold at the start, and end': False,
+   'Last.': False,
+   'Plain text.': False,
+-  'Section': False,
+?             ^^^^
+
++  'Section': True,
+?             ^^^
+
+-  'Sub': False,
++  'Sub': True,
+-  'The tree:': False,
+?               ^^^^
+
++  'The tree:': True,
+?               ^^^
+
+   'a': False}
+
+======================================================================
+FAIL: test_what_is_not_understood (__main__.Refusals.test_what_is_not_understood) (markdown='# T\n\n```json\n{}\n```\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 358, in test_what_is_not_understood
+    self.refused(words, markdown)
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 101, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 29 tests in 6.460s
+
+FAILED (failures=3)

@@ -1,8 +1,9 @@
-# Figure map of the thesis tooling (spec 012a to 012d)
+# Figure map of the thesis tooling (spec 012a to 012e)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
-| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, and each audit check finds its defect (made-up documents) |
+| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/diagrams-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, the committed diagrams are those of their descriptions and can be read, and each audit check finds its defect (made-up documents) |
+| `docs/diagrams/*.png` and `.drawio` (repository root) | Chapter 4, the architecture figures | Drawn by `thesis-tools/diagrams.py`; the tree of applications is that of `root-app/values.yaml` |
 | `raw/red-*.log` | none (record of the method) | The tests failed before the code, or without it (see below) |
 | `build-manifest.json`, `raw/real-build.log` | Appendix E (which inputs made the document) | SHA-256 of v13, of the chapter extract, of the chapter files and tables read, and of the built v14; the commit of the private text repository |
 | `audit-counts-v14.tsv`, `audit-counts-v13.tsv`, `raw/audit-build.log`, `raw/audit-base.log` | none (state of the draft) | Findings by code in this v14 draft and in v13; the errors left are in chapters not yet rewritten |
@@ -21,5 +22,11 @@ table or a Mendeley citation that Word changes; in 012d: the refusal to insert i
 
 Targeted edits (012d): the 24 first tests failed before the code (`red-edits.log`); the two on naming one of several equal paragraphs failed before that was
 added (`red-edits-place.log`), and the one on the formatting of a set paragraph before its fix (`red-edits-look.log`).
+
+
+Diagrams, code styles and headings that stay with their text (012e): the tests were run before the code (no `diagrams` module; 2 tests of the code styles
+failed, and later 1 of the headings). `red-diagrams.log` and `red-code-styles.log` were taken **after** the code was written, against an empty module and
+against the code of `main`. Not seen failing on its own before the code: the check that no label covers the title of a group, added while the diagrams were
+drawn (it failed on the first layout of the pull diagram).
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

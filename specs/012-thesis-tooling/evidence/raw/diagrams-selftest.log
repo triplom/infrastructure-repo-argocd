@@ -1,0 +1,14 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'a wave ignores the entry' is caught
+ok   self-test: 'an application is in the next layer' is caught
+ok   self-test: 'the tree does not grow' is caught
+ok   self-test: 'the drawio file has no arrow' is caught
+ok   self-test: 'the drawio file has no corner' is caught
+ok   self-test: 'a dashed arrow is solid in drawio' is caught
+ok   self-test: 'no arrow is drawn' is caught
+ok   self-test: 'an arrow runs from the middle' is caught
+ok   self-test: 'a corner is cut' is caught
+ok   self-test: 'a picture that is stale passes' is caught
+ok   self-test: 'a missing picture passes' is caught
+ok   self-test: 'check never fails' is caught
+diagrams self-test: 12 defects, all caught

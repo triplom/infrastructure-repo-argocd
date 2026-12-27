@@ -26,6 +26,9 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-010** A paragraph that stays (a chapter of v13 or of the extract, or the front matter) is changed by naming it: the chapter and words only it holds. What can be done is
   to replace words, set, delete or insert paragraphs, add or delete a table row, and restore a bookmark. Everything else of the document keeps its formatting. An edit that does
   not find its paragraph or its words exactly once, that would lose a citation, field or picture without saying so, or that changes a chapter written in Markdown, is refused (012d).
+- **FR-011** The architecture diagrams of the thesis are drawn by a committed script, which writes each as a PNG and as an editable draw.io file from one description;
+  the application tree is read from `root-app/values.yaml` (012e, #20).
+- **FR-012** A code block with a language takes the code style that v13 uses for it (`FencedCodebash`, `FencedCodeyaml`), as one paragraph (012e).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria

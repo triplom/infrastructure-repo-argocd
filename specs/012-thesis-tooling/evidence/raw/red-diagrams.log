@@ -1,0 +1,253 @@
+EEEEEEEEEEEEEEEEEEE
+======================================================================
+ERROR: test_the_diagrams_of_the_repository_are_up_to_date (__main__.Committed.test_the_diagrams_of_the_repository_are_up_to_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 259, in test_the_diagrams_of_the_repository_are_up_to_date
+    self.assertEqual(D.main(["--values", os.path.join(REPO, "root-app", "values.yaml"), "--out", os.path.join(REPO, "docs", "diagrams"), "--check"]), 0)
+                     ^^^^^^
+AttributeError: module 'diagrams' has no attribute 'main'
+
+======================================================================
+ERROR: test_a_picture_and_a_drawio_file_of_every_diagram (__main__.Files.test_a_picture_and_a_drawio_file_of_every_diagram)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 204, in test_a_picture_and_a_drawio_file_of_every_diagram
+    for d in self.written():
+             ^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 200, in written
+    D.write(self.out, self.values)
+    ^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'write'
+
+======================================================================
+ERROR: test_arrows_are_drawn (__main__.Files.test_arrows_are_drawn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 226, in test_arrows_are_drawn
+    for d in self.written():
+             ^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 200, in written
+    D.write(self.out, self.values)
+    ^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'write'
+
+======================================================================
+ERROR: test_check_finds_what_is_not_up_to_date (__main__.Files.test_check_finds_what_is_not_up_to_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 237, in test_check_finds_what_is_not_up_to_date
+    self.written()
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 200, in written
+    D.write(self.out, self.values)
+    ^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'write'
+
+======================================================================
+ERROR: test_the_command_writes (__main__.Files.test_the_command_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 253, in test_the_command_writes
+    self.assertEqual(D.main(["--values", self.values, "--out", self.out]), 0)
+                     ^^^^^^
+AttributeError: module 'diagrams' has no attribute 'main'
+
+======================================================================
+ERROR: test_the_drawio_file_says_what_the_diagram_says (__main__.Files.test_the_drawio_file_says_what_the_diagram_says)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 211, in test_the_drawio_file_says_what_the_diagram_says
+    for d in self.written():
+             ^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 200, in written
+    D.write(self.out, self.values)
+    ^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'write'
+
+======================================================================
+ERROR: test_a_group_title_is_over_no_box_of_the_group_and_under_no_arrow (__main__.Layout.test_a_group_title_is_over_no_box_of_the_group_and_under_no_arrow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 112, in test_a_group_title_is_over_no_box_of_the_group_and_under_no_arrow
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_arrows_are_straight_lines_that_go_through_no_box (__main__.Layout.test_arrows_are_straight_lines_that_go_through_no_box)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 124, in test_arrows_are_straight_lines_that_go_through_no_box
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_arrows_start_and_end_on_their_boxes (__main__.Layout.test_arrows_start_and_end_on_their_boxes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 137, in test_arrows_start_and_end_on_their_boxes
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_every_text_is_inside_its_box (__main__.Layout.test_every_text_is_inside_its_box)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 104, in test_every_text_is_inside_its_box
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_everything_is_inside_the_canvas (__main__.Layout.test_everything_is_inside_the_canvas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 84, in test_everything_is_inside_the_canvas
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_no_box_is_over_another (__main__.Layout.test_no_box_is_over_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 94, in test_no_box_is_over_another
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_no_label_is_over_a_box_or_another_label (__main__.Layout.test_no_label_is_over_a_box_or_another_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 147, in test_no_label_is_over_a_box_or_another_label
+    for d in self.every():
+             ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 75, in every
+    return self.diagrams() + self.diagrams(os.path.join(REPO, "root-app", "values.yaml"))
+           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_the_diagrams_of_the_chapter (__main__.Layout.test_the_diagrams_of_the_chapter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 80, in test_the_diagrams_of_the_chapter
+    self.assertEqual([d.name for d in self.diagrams()],
+                                      ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_the_steps_of_the_two_flows (__main__.Layout.test_the_steps_of_the_two_flows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 162, in test_the_steps_of_the_two_flows
+    flows = {d.name: sorted(a.text for a in d.arrows if a.text) for d in self.diagrams() if d.name in ("push", "pull")}
+                                                                         ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_a_long_layer_still_fits (__main__.Tree.test_a_long_layer_still_fits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 193, in test_a_long_layer_still_fits
+    tree = next(d for d in self.diagrams() if d.name == "app-of-apps")
+                           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_an_application_is_in_the_layer_that_lists_it (__main__.Tree.test_an_application_is_in_the_layer_that_lists_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 185, in test_an_application_is_in_the_layer_that_lists_it
+    tree = next(d for d in self.diagrams() if d.name == "app-of-apps")
+                           ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_every_application_of_the_values_file_with_its_wave (__main__.Tree.test_every_application_of_the_values_file_with_its_wave)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 172, in test_every_application_of_the_values_file_with_its_wave
+    boxes, _ = self.texts()
+               ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 168, in texts
+    tree = next(d for d in self.diagrams(values) if d.name == "app-of-apps")
+                           ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+======================================================================
+ERROR: test_the_layers_and_their_projects (__main__.Tree.test_the_layers_and_their_projects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 178, in test_the_layers_and_their_projects
+    boxes, arrows = self.texts()
+                    ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 168, in texts
+    tree = next(d for d in self.diagrams(values) if d.name == "app-of-apps")
+                           ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/diagrams_test.py", line 71, in diagrams
+    return D.diagrams(values or self.values)
+           ^^^^^^^^^^
+AttributeError: module 'diagrams' has no attribute 'diagrams'
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.011s
+
+FAILED (errors=19)

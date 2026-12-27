@@ -1,0 +1,82 @@
+<mxfile>
+  <diagram name="app-of-apps" id="app-of-apps">
+    <mxGraphModel grid="0" page="1" pageWidth="1600" pageHeight="810">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="root" value="root application (app of apps)&#10;projects first: wave -20" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="500" y="20" width="600" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-platform" value="platform (AppProject)" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=left;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="210" width="500" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="app-gateway-api-crds" value="gateway-api-crds-&lt;env&gt;&#10;wave -10" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="35" y="280" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-cert-manager" value="cert-manager-&lt;env&gt;&#10;wave -9" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="35" y="380" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-issuers" value="issuers-&lt;env&gt;&#10;wave -8" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="35" y="480" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-traefik" value="traefik-&lt;env&gt;&#10;wave -7" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="35" y="580" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-gateway" value="gateway-&lt;env&gt;&#10;wave -6" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="35" y="680" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-monitoring" value="monitoring (AppProject)" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=left;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="550" y="210" width="500" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="app-kube-prometheus-stack" value="kube-prometheus-stack-&lt;env&gt;&#10;wave 0" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="565" y="280" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-metrics-server" value="metrics-server-&lt;env&gt;&#10;wave 0" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="565" y="380" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-monitoring-manifests" value="monitoring-manifests-&lt;env&gt;&#10;wave 1" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="565" y="480" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-argocd-metrics" value="argocd-metrics-&lt;env&gt;&#10;wave 2" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="565" y="580" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-apps" value="apps (AppProject)" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=left;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="210" width="500" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="app-app1" value="app1-&lt;env&gt;&#10;wave 10" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="280" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-app2" value="app2-&lt;env&gt;&#10;wave 10" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="380" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="app-php-web-app" value="php-web-app-&lt;env&gt;&#10;wave 10" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="480" width="470" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.93;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="root" target="layer-platform">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="165" />
+              <mxPoint x="485" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.93;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="root" target="layer-monitoring">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="165" />
+              <mxPoint x="1015" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.93;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="root" target="layer-apps">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="165" />
+              <mxPoint x="1545" y="165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

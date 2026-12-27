@@ -1,6 +1,6 @@
 # thesis-tools (spec 012, #14)
 
-Builds thesis v14 from a copy of v13 and audits it. v13 is only read. The rewritten chapters are Markdown files in the private repository `triplom/thesis-v14`. Needs `python-docx` and `lxml` (`requirements.txt`) and, for the PDF, WSL with Microsoft Word on the Windows host.
+Builds thesis v14 from a copy of v13 and audits it. v13 is only read. The rewritten chapters are Markdown files in the private repository `triplom/thesis-v14`. Needs the libraries of `requirements.txt` and, for the PDF, WSL with Microsoft Word on the Windows host.
 
 ```bash
 python3 thesis-tools/build.py --base V13.docx --source slr/122279-Marcel-Martins-MSc-2025-v14-SLR-chapters-2-3.docx --out BUILD_DIR --pdf
@@ -8,7 +8,7 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
     --numbers specs/011-analysis-and-figures/evidence/results/*.csv specs/011-analysis-and-figures/evidence/results/tables.md --report BUILD_DIR/audit.md
 ```
 
-Add `--text DIR --data specs/011-analysis-and-figures/evidence/results` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
+Add `--text DIR --data specs/011-analysis-and-figures/evidence/results --data docs` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
 
 The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
@@ -25,11 +25,11 @@ In Word, afterwards: Review > Compare against v13. Without `--pdf`, select all a
 | Write | Gives |
 |---|---|
 | `# Title` (first line) | the title of the chapter |
-| `##`, `###`, `####` | numbered headings; `## Title {#sec:id}` to refer to it |
+| `##`, `###`, `####` | numbered headings; `## Title {#sec:id}` to refer to it. Like a paragraph that is all bold or ends with `:`, a heading does not end a page |
 | a blank line between paragraphs | body paragraphs |
 | `- item`, `1. item` (two spaces more for a second level) | lists |
 | `**bold**`, `*italic*`, `` `code` ``, `[words](https://…)`, `\*` | the same in Word; a `\` keeps a mark as it is |
-| lines between three backquotes | a code block |
+| lines between three backquotes | a code block; after ```` ```bash ```` or ```` ```yaml ```` in the code style of v13, as one paragraph |
 | `[@key]`, `[@key; @key]` | citations, keys from `references.tsv`; `[@mendeley:3]` carries the third citation control of v13 |
 | `@fig:id`, `@tab:id`, `@sec:id` | the number of a figure, table or section: write `Figure @fig:id` |
 | `![Caption](file.png){#fig:id width=12cm}` | a figure; the file is looked up in DIR, then in `--data` |
@@ -61,6 +61,12 @@ Refused: words that are not found exactly once, or that run into a link, a citat
 section break without saying so; an edit of a chapter written in Markdown or of the reference list. A chapter that only has edits still counts as v13 for the
 numbering of the references.
 
+## Diagrams
+
+`thesis-tools/diagrams.py` draws the architecture diagrams of the thesis into `docs/diagrams/`, each as a PNG and as a draw.io file from one description; the
+tree of applications is read from `root-app/values.yaml`. Change the description in the script and run it again: the tests and `--check` fail while the
+committed files are not those of the script. A chapter uses them as `![Caption](diagrams/push.png){#fig:push}` with `--data docs`.
+
 ## Audit codes
 
 | Code | Finds |
@@ -73,4 +79,4 @@ numbering of the references.
 | `N-UNTRACED` | a number with a unit in Chapters 6 to 8 that no generated table has |
 | `S-SPELLING`, `A-ACRONYM`, `A-UNUSED` | American spelling; acronyms against the list of acronyms |
 
-Tests: `build_test.py`, `chapters_test.py`, `edits_test.py` and `audit_test.py` in `thesis-tools/tests/`, each with `--self-test`.
+Tests: `build_test.py`, `chapters_test.py`, `edits_test.py`, `diagrams_test.py` and `audit_test.py` in `thesis-tools/tests/`, each with `--self-test`.

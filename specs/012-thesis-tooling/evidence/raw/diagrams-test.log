@@ -1,0 +1,9 @@
+...not up to date, run thesis-tools/diagrams.py: push
+not up to date, run thesis-tools/diagrams.py: pull
+not up to date, run thesis-tools/diagrams.py: app-of-apps
+................
+----------------------------------------------------------------------
+Ran 19 tests in 2.394s
+
+OK
+written to /tmp/tmpy6hz4xb6/out

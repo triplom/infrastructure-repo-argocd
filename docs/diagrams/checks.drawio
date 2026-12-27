@@ -1,0 +1,52 @@
+<mxfile>
+  <diagram name="checks" id="checks">
+    <mxGraphModel grid="0" page="1" pageWidth="1400" pageHeight="610">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="developer" value="Developer" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFFFFF;strokeColor=#666666;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="30" y="265" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="request" value="Pull request&#10;on GitHub" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="300" y="255" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="gates" value="Quality gates" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=left;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="640" y="30" width="490" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-0" value="Lint of scripts, YAML&#10;and workflows" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="660" y="100" width="450" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-1" value="Secret scan" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="660" y="196" width="450" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-2" value="Render and validate&#10;the manifests" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="660" y="292" width="450" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-3" value="Repository rules&#10;and script tests" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="660" y="388" width="450" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-4" value="Dry run on a&#10;throw-away cluster" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="660" y="484" width="450" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="main&#10;branch" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="255" width="190" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="developer" target="request">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="request" target="gates">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gates" target="main">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

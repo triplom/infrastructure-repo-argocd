@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Evidence of the thesis tooling (spec 012), from a clean committed tree (docs/evidence.md). No network.
-#   E1: the tests and the deliberate defects of the builder, of the Markdown chapters, of the targeted edits and of the audit, on made-up documents.
+#   E1: the tests and the deliberate defects of the builder, of the Markdown chapters, of the targeted edits, of the diagrams and of the audit, on made-up documents.
 #   E2, E3 (with --base, on the author's machine): the manifest of a real build and the audit of its result, hashes and counts only. The built
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
 # Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
 #   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
-# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011,
+# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011 and from docs/,
 # and the audit of the build reads allow.tsv and accepted.tsv there.
 set -euo pipefail
 
@@ -54,6 +54,8 @@ run "chapter tests" chapters-test.log 0 python3 "${HERE}/chapters_test.py"
 run "chapter self-test" chapters-selftest.log 0 python3 "${HERE}/chapters_test.py" --self-test
 run "edit tests" edits-test.log 0 python3 "${HERE}/edits_test.py"
 run "edit self-test" edits-selftest.log 0 python3 "${HERE}/edits_test.py" --self-test
+run "diagram tests" diagrams-test.log 0 python3 "${HERE}/diagrams_test.py"
+run "diagram self-test" diagrams-selftest.log 0 python3 "${HERE}/diagrams_test.py" --self-test
 run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
 run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
 run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
@@ -61,7 +63,7 @@ run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
 if [ -n "${BASE}" ]; then
   results="${REPO}/specs/011-analysis-and-figures/evidence/results"
   chapters=()
-  [ -z "${TEXT}" ] || chapters=(--text "${TEXT}" --data "${results}")
+  [ -z "${TEXT}" ] || chapters=(--text "${TEXT}" --data "${results}" --data "${REPO}/docs")
   run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"

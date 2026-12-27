@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches
 
-PARAGRAPH_STYLES = ("02CAPITULOSINICIAISEFINAIS", "03NORMAL", "05CAPTULO", "06TITULOCAPITULO", "07SECCAO", "08SUBSECO", "Heading4", "FencedCodebash", "TOC1", "TableofFigures")
+PARAGRAPH_STYLES = ("02CAPITULOSINICIAISEFINAIS", "03NORMAL", "05CAPTULO", "06TITULOCAPITULO", "07SECCAO", "08SUBSECO", "Heading4", "FencedCodebash", "FencedCodeyaml", "TOC1", "TableofFigures")
 
 
 def new():

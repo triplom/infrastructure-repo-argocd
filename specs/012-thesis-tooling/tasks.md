@@ -22,4 +22,9 @@
 ## 012d
 - [x] T014 Tests of the targeted edits (what each does, what it refuses), failing
 - [x] T015 `thesis-tools/edits.py`; a caption paragraph with two figures gives each reference its own number
-- [ ] T016 (waits for the go-ahead) A real build with the edits of the front matter and Chapters 1 to 3; evidence; pull request; go-ahead
+- [x] T016 A real build with the edits of the front matter and Chapters 1 to 3; evidence; pull request; go-ahead
+
+## 012e
+- [x] T017 Tests of the diagrams and of the code styles, failing
+- [x] T018 `thesis-tools/diagrams.py` and `docs/diagrams/`; code blocks in the styles of v13
+- [ ] T019 A real build with Chapter 4; evidence; pull request; go-ahead

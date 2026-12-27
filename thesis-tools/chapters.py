@@ -1,7 +1,7 @@
 """Chapters written in Markdown become paragraphs, tables and figures in the styles of v13 (spec 012b). What is not understood is refused, with its file and
 line, never dropped.
 
-Blocks: `# Title` (first, once), `##`/`###`/`####` headings ({#sec:id}), paragraphs, `- ` and `1. ` lists (two levels), ``` code, <!-- comments -->,
+Blocks: `# Title` (first, once), `##`/`###`/`####` headings ({#sec:id}), paragraphs, `- ` and `1. ` lists (two levels), ``` code (```bash and ```yaml in the code styles of v13), <!-- comments -->,
 `![caption](file){#fig:id width=12cm}`, pipe tables and `::table file.csv {#tab:id}` (with `Columns: a; b`), each followed by `Table: caption`.
 Inline: **bold**, *italic*, `code`, [text](https://…), [@key; @key], [@mendeley:N] (the Nth citation control of v13), @fig:id, @tab:id, @sec:id.
 """
@@ -27,7 +27,8 @@ BODY = "03NORMAL"
 TABLE_STYLE = "GridTable5Dark-Accent1"
 TABLE_WIDTH = 9070  # twips: A4 with the margins of v13
 PICTURE_WIDTH = Cm(16)
-CELL_SIZE, CODE_SIZE = 17, 18  # half points
+CODE_STYLES = {"bash": "FencedCodebash", "yaml": "FencedCodeyaml"}  # the code blocks of v13
+CELL_SIZE, CODE_SIZE, STYLED_CODE_SIZE = 17, 18, 16  # half points
 CELL_MARGINS = 216  # twips, left and right of a cell
 TYPED = r"\[\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\]"
 HTML = r"<[A-Za-z/!]"
@@ -38,6 +39,7 @@ FIGURE = re.compile(r"!\[(.+)\]\(([^()\s]+)\)\{#fig:([\w-]+)(?:\s+width=(\d+(?:\
 DATA = re.compile(r"::table\s+(\S+)\s+\{#tab:([\w-]+)\}\s*$")
 CAPTION = r"Table:\s+(.+?)(?:\s+\{#tab:([\w-]+)\})?\s*$"
 ITEM = re.compile(r"(  )?(-|\d+\.) +(\S.*)$")
+LABEL = re.compile(r"\*\*(?:(?!\*\*).)+\*\*")  # a paragraph that is bold as a whole
 BLOCK_START = re.compile(r"#|```|<!--|!\[|::|\||Table:|Columns:|>|[*+]\s|---|\*\*\*|___|(?:  )?(?:-|\d+\.) ")
 
 
@@ -401,9 +403,20 @@ class Converter:
                 end = next((n for n in range(i + 1, len(lines)) if lines[n].startswith("```")), None)
                 if end is None:
                     raise Refused(f"{where}: a code block that is not closed")
-                for code in lines[i + 1:end]:
-                    out.append(paragraph(None, [run(code, mono=True, size=CODE_SIZE)], element("shd", val="clear", color="auto", fill="F4F6F7"),
-                                         element("spacing", after=0), element("ind", left=227)))
+                language = line[3:].strip()
+                if language and language not in CODE_STYLES:
+                    raise Refused(f"{where}: v13 has no code style for {language!r}")
+                if language:
+                    runs = []
+                    for code in lines[i + 1:end]:
+                        if runs:
+                            runs.append(element("r", element("br")))
+                        runs.append(run(code, size=STYLED_CODE_SIZE))
+                    out.append(paragraph(CODE_STYLES[language], runs, element("spacing", after=0)))
+                else:
+                    for code in lines[i + 1:end]:
+                        out.append(paragraph(None, [run(code, mono=True, size=CODE_SIZE)], element("shd", val="clear", color="auto", fill="F4F6F7"),
+                                             element("spacing", after=0), element("ind", left=227)))
                 i = end + 1
             elif heading:
                 level = len(heading.group(1))
@@ -412,7 +425,7 @@ class Converter:
                 runs = self.inline(heading.group(2), where)
                 if heading.group(3):
                     runs = self.bookmark("sec", heading.group(3), where, runs)
-                out.append(paragraph(HEADINGS[level], runs))
+                out.append(paragraph(HEADINGS[level], runs, element("keepNext")))
                 i += 1
             elif FIGURE.match(line):
                 out.extend(self.figure(FIGURE.match(line), where))
@@ -433,7 +446,10 @@ class Converter:
                 while i < len(lines) and lines[i].strip() and not BLOCK_START.match(lines[i]):
                     buffer.append(lines[i].strip())
                     i += 1
-                out.append(paragraph(BODY, self.inline(" ".join(buffer), where)))
+                text = " ".join(buffer)
+                # a label, and a line that introduces what follows, do not end a page
+                keep = [element("keepNext")] if LABEL.fullmatch(text) or text.endswith(":") else []
+                out.append(paragraph(BODY, self.inline(text, where), *keep))
         if titled and title is None:
             raise Refused(f"{name}:1: a chapter starts with its title (# Title)")
         return title, out
