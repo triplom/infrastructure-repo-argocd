@@ -1,8 +1,8 @@
-# Figure map of the thesis tooling (spec 012a to 012c)
+# Figure map of the thesis tooling (spec 012a to 012d)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
-| `raw/build-test.log`, `raw/chapters-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, and each audit check finds its defect (made-up documents) |
+| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, and each audit check finds its defect (made-up documents) |
 | `raw/red-*.log` | none (record of the method) | The tests failed before the code, or without it (see below) |
 | `build-manifest.json`, `raw/real-build.log` | Appendix E (which inputs made the document) | SHA-256 of v13, of the chapter extract, of the chapter files and tables read, and of the built v14; the commit of the private text repository |
 | `audit-counts-v14.tsv`, `audit-counts-v13.tsv`, `raw/audit-build.log`, `raw/audit-base.log` | none (state of the draft) | Findings by code in this v14 draft and in v13; the errors left are in chapters not yet rewritten |
@@ -17,6 +17,9 @@ How the tests were seen failing (tests written before the code in every case):
 
 Not seen failing on their own (the self-test shows that each fails for its defect): the tests added or corrected while the code was written (in 012a: a range of
 citations, a plural acronym, input as output, drawing numbers, the PDF of an earlier build, product names; in 012b: citations written "[3] to [5]"; in 012c: a
-table or a Mendeley citation that Word changes).
+table or a Mendeley citation that Word changes; in 012d: the refusal to insert into a table or after a section break).
+
+Targeted edits (012d): the 24 first tests failed before the code (`red-edits.log`); the two on naming one of several equal paragraphs failed before that was
+added (`red-edits-place.log`), and the one on the formatting of a set paragraph before its fix (`red-edits-look.log`).
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

@@ -22,4 +22,4 @@
 ## 012d
 - [x] T014 Tests of the targeted edits (what each does, what it refuses), failing
 - [x] T015 `thesis-tools/edits.py`; a caption paragraph with two figures gives each reference its own number
-- [ ] T016 A real build with the edits of the front matter and Chapters 1 to 3; evidence; pull request; go-ahead
+- [ ] T016 (waits for the go-ahead) A real build with the edits of the front matter and Chapters 1 to 3; evidence; pull request; go-ahead

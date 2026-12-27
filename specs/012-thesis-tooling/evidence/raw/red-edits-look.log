@@ -1,0 +1,24 @@
+..................F.........
+======================================================================
+FAIL: test_set_takes_the_look_of_most_of_the_words_not_of_a_bold_label (__main__.Paragraphs.test_set_takes_the_look_of_most_of_the_words_not_of_a_bold_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 219, in test_set_takes_the_look_of_most_of_the_words_not_of_a_bold_label
+    self.assertEqual([x[:2] for x in formats(found(doc, "Label:"))], [("Label:", True), (" new words", False)])
+AssertionError: Lists differ: [('Label:', True), (' new words', True)] != [('Label:', True), (' new words', False)]
+
+First differing element 1:
+(' new words', True)
+(' new words', False)
+
+- [('Label:', True), (' new words', True)]
+?                                   ^^^
+
++ [('Label:', True), (' new words', False)]
+?                                   ^^^^
+
+
+----------------------------------------------------------------------
+Ran 28 tests in 5.360s
+
+FAILED (failures=1)

@@ -1,0 +1,27 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'a paragraph is taken though two hold the words' is caught
+ok   self-test: 'the first is taken whatever the place' is caught
+ok   self-test: 'a place beyond the count passes' is caught
+ok   self-test: 'contents entries are found' is caught
+ok   self-test: 'words twice are taken' is caught
+ok   self-test: 'words may run into a link' is caught
+ok   self-test: 'the new words lose the look of the old' is caught
+ok   self-test: 'a paragraph is set with a citation lost' is caught
+ok   self-test: 'the new words look like the first word' is caught
+ok   self-test: 'a paragraph with a picture is set' is caught
+ok   self-test: 'a paragraph with a picture is deleted' is caught
+ok   self-test: 'a paragraph with a field is set' is caught
+ok   self-test: 'a section break is deleted' is caught
+ok   self-test: 'the only paragraph of a cell is deleted' is caught
+ok   self-test: 'something is inserted in a table' is caught
+ok   self-test: 'something is inserted after a section break' is caught
+ok   self-test: 'a deleted paragraph is edited' is caught
+ok   self-test: 'a row may be short' is caught
+ok   self-test: 'a chapter from Markdown is edited' is caught
+ok   self-test: 'the reference list is edited' is caught
+ok   self-test: 'a line after the operation is ignored' is caught
+ok   self-test: 'a bookmark twice passes' is caught
+ok   self-test: 'a comment is a line' is caught
+ok   self-test: 'edits are not recorded' is caught
+ok   self-test: 'two figures of a caption share a number' is caught
+edits self-test: 25 defects, all caught

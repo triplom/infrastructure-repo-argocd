@@ -1,0 +1,38 @@
+..............E...F........
+======================================================================
+ERROR: test_one_of_two_paragraphs_with_the_same_words_is_named_by_its_place (__main__.Paragraphs.test_one_of_two_paragraphs_with_the_same_words_is_named_by_its_place)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 185, in test_one_of_two_paragraphs_with_the_same_words_is_named_by_its_place
+    doc = self.build("@ 1 | The same words | 2 of 2\nset\nThe second.\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<at-4f3fc10>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<at-4f3fc10>/thesis-tools/chapters.py", line 498, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<at-4f3fc10>/thesis-tools/edits.py", line 171, in apply
+    targets = [self.target(paragraphs, *edit[:3]) for edit in edits]  # all of them before the first change
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<at-4f3fc10>/thesis-tools/edits.py", line 204, in target
+    raise Refused(f"{where}: {len(matches)} paragraphs of chapter {chapter} hold {words[:40]!r}; one must")
+docxlib.Refused: edits.md:1: 0 paragraphs of chapter 1 hold 'The same words | 2 of 2'; one must
+
+======================================================================
+FAIL: test_the_place_is_refused_unless_the_count_is_right (__main__.Paragraphs.test_the_place_is_refused_unless_the_count_is_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 189, in test_the_place_is_refused_unless_the_count_is_right
+    self.refused("2 paragraphs", "@ 1 | The same words | 1 of 3\ndelete\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: '2 paragraphs' not found in "edits.md:1: 0 paragraphs of chapter 1 hold 'The same words | 1 of 3'; one must"
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.079s
+
+FAILED (failures=1, errors=1)
