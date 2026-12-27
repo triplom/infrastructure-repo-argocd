@@ -83,11 +83,36 @@ class References(Case):
             M.para(doc, "Figures 2–4 show it.")
         self.assertEqual(self.found(document(six=six)), [])
 
-    def test_a_table_of_lettered_parts(self):
+    def test_a_caption_number_typed_by_hand(self):
         def six(doc):
             M.para(doc, "Table 2a - Searches", "Caption")
+            M.para(doc, "Figure 2 - Alone (Table 6 of [1])", "Caption")
+            M.para(doc, "As Table 2a and Figure 2 show.")
+        self.assertEqual(self.found(document(six=six)), [("F-TYPED", "2"), ("T-TYPED", "2a")])
+
+    def test_a_letter_after_a_field_is_typed_too(self):
+        def six(doc):
+            p = M.para(doc, "Table ", "Caption")
+            M.field(p, "SEQ Table \\* ARABIC", "2")
+            p.add_run("a - Searches")
             M.para(doc, "As Table 2a shows.")
+        self.assertEqual(self.found(document(six=six)), [("T-TYPED", "2a")])
+
+    def test_two_fields_number_two_captions_of_one_paragraph(self):
+        def six(doc):
+            p = M.caption(doc, "Figure", 2, "Left")
+            p.add_run(" Figure ")
+            M.field(p, "SEQ Figure \\* ARABIC", "3")
+            p.add_run(" - Right")
+            M.para(doc, "Figures 2 and 3 show them.")
         self.assertEqual(self.found(document(six=six)), [])
+
+    def test_a_typed_caption_beside_a_numbered_one(self):
+        def six(doc):
+            p = M.caption(doc, "Figure", 2, "Left")
+            p.add_run(" Figure 3 - Right")
+            M.para(doc, "Figures 2 and 3 show them.")
+        self.assertEqual(self.found(document(six=six)), [("F-TYPED", "3")])
 
     def test_a_number_that_no_figure_or_table_has(self):
         def six(doc):
@@ -257,6 +282,9 @@ class Results(Case):
 DEFECTS = (
     ("docxlib", "code is prose", "return monospaced > len(text) / 2", "return False"),
     ("docxlib", "a list of figures is text", 'style.startswith("TOC") or style == "TableofFigures"', 'style.startswith("TOC")'),
+    ("audit", "a typed number passes", "if numbered[kind] > sequence_fields(p.element, kind) or not number.isdigit():", "if not number.isdigit():"),
+    ("audit", "a letter after a number passes", "if numbered[kind] > sequence_fields(p.element, kind) or not number.isdigit():", "if numbered[kind] > sequence_fields(p.element, kind):"),
+    ("audit", "one field numbers every caption", "numbered[kind] += 1", "numbered[kind] = 1"),
     ("audit", "a figure needs no reference", "if (kind, number) not in used:", "if False:"),
     ("audit", "a reference field counts for nothing", "used.update(labels[t] for t in p.targets if t in labels)", "pass"),
     ("audit", "a range names its ends only", "numbers = expand(numbers)", "pass"),

@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "502c8a2a30f390c7017d1cc3397923b4b331e8a40d8adcd9db85ebb31369e23d",
-    "sha256_before_word": "cc740d8d9c715ae451edf6896714bb5154e874fba5b14ecd57693bef61d097fc"
+    "sha256": "06d900bc3f6757aaa9837920e3f0f4160682af2146261fd29974c7c4ab49fcdf",
+    "sha256_before_word": "c26827b9b91896a17fba4349531b8b618faab84f227c87a9af08aa75d34c966b"
   },
   "chapters_taken": [
     "2",
@@ -15,12 +15,13 @@
     "references"
   ],
   "text": {
-    "commit": "900b1fb8c0c479f82b9ea098f5cd67c94309a035",
+    "commit": "8f8deafecb34da301b2621b054ebfdbbeb3c986a",
     "modified": false,
     "files": {
-      "chapter-4.md": "208f5a0862ea6055d4c920a785e1f25a609b2d51f26fc818653bbc9383df86f1",
+      "chapter-4.md": "63364e616461e6ca25bc6903d75f7af13be0017b7d5faf2dad27029e600d2e04",
+      "chapter-5.md": "8ef02a07d7a0ad54049e6f6560adbf82723fdb8d75eb3277ddf90c3ffd01ef95",
       "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
-      "references.tsv": "3ddd9ddb850806cd119b138ec8d3b7ad0f8f911d6771341a0883b0e10f09af91",
+      "references.tsv": "789cb68c3e066621e10bba49d065c1887869ee1fe4cc0b8473cb9f503bbca1d9",
       "edits.md": "f668618751fa84fc75a3952b6b361fda4f784877d82569fcc77e1ff990442bbc"
     }
   },
@@ -32,6 +33,14 @@
     "diagrams/push.png": "2460cc643894617719b337aa0524677bd0bf50734e6754e611d5e01cb7fb98db",
     "diagrams/pull.png": "006d0082ad24fb9f220fce14ac6b09ecc691abe98fe6b66859c65c7426f54fac",
     "diagrams/app-of-apps.png": "d40f647c4a0ec6ef3c2e3f73874851989a89d1d2b2eee9fa5ef7853ca9dd9994",
+    "screenshots/kind-clusters.png": "511761fbcb3339a73700a8b1ad5f5ff3052156bdfca493d3d2942c10562a8203",
+    "screenshots/push-run.png": "f943dd9b231c1f5185a1c2eac9ba49b10962bc3a2102c39e9e139d8eb504769c",
+    "screenshots/push-promotion.png": "74eaec1f2a2e695cc327df18d1ceb95004b3e797970e7fc166a516b94aad74bb",
+    "screenshots/grafana-apps.png": "bbe90e3bce23b3f2ca692ce183f06d39d2e79002736f088fe8e88e717170178c",
+    "screenshots/grafana-resources.png": "08171160725392ae99fef0549096a061adf17c5f3b36a5d76a8cf9648bb9c45b",
+    "screenshots/argocd-root-tree.png": "03eae0a7389ebd0cd17f15c305b5c285c83c0adcdb8abe393c1b6c6bc677b190",
+    "screenshots/pull-request.png": "a34e39e441b42ae4531eaaaffa625db10664e3eea6cc488bb69b235e45ba7603",
+    "screenshots/argocd-app2.png": "832808b42d35c8afc35fee3698ce8f769c722e4faed3e03d29781a0e4f03c952",
     "T2-deployment-time.csv": "8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8",
     "screenshots/push-change.png": "af94331a666227f2879ebca3a3ec701ee909305cbc9624faf8c4e7a99c92940a",
     "figures/F1-deployment-time.png": "772c27508a3fa34d16275667afd7080830ccd32659892d030bd0dda4dde7dd69",
@@ -54,7 +63,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "c3fd5802d5256538de61a2378f1aff230fd8538b",
+    "commit": "bb10d333b05864b37a9e022498d307083f5b4b63",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -69,9 +78,9 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6193,
-      "tables": 37,
-      "pictures": 40,
+      "paragraphs": 5984,
+      "tables": 41,
+      "pictures": 37,
       "mendeley_citations": 15
     }
   }

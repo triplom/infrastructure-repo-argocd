@@ -220,6 +220,11 @@ class TablesAndFigures(Case):
         self.assertIsNotNone(table.findall(qn("w:tr"))[0].find(f"{qn('w:trPr')}/{qn('w:tblHeader')}"))
         self.assertEqual((L.style_of(caption), L.text_of(caption), L.text_of(text)), ("Caption", "Table 1 - Two rows", "See Table 1."))
 
+    def test_code_in_a_cell_is_as_small_as_the_cell(self):
+        table, _, body = self.chapter(self.build({"1": "# T\n\n| A | B |\n|---|---|\n| `x` | y |\nTable: One\n\nBody `z`.\n"}), "1")
+        size = {L.text_of(r): [s.get(qn("w:val")) for s in r.iter(qn("w:sz"))] for r in list(table.iter(qn("w:r"))) + list(body.iter(qn("w:r")))}
+        self.assertEqual((size["x"], size["y"], size["z"]), (["17"], ["17"], []))
+
     def test_a_generated_table_with_chosen_columns(self):
         self.write("cells.csv", 'Scenario,"Commit to Ready (s)",Other\nincremental,206.4,x\n"drift, live",12.0,y\n', self.data)
         doc = self.build({"1": "# T\n\nTable @tab:cells.\n\n::table cells.csv {#tab:cells}\nColumns: Commit to Ready (s); Scenario\nTable: The cells\n"})
@@ -396,7 +401,8 @@ DEFECTS = (
     ("chapters", "lines are separate paragraphs", '" ".join(buffer)', "buffer[0]"),
     ("chapters", "every heading is a section", 'HEADINGS = {2: "07SECCAO", 3: "08SUBSECO", 4: "Heading4"}', 'HEADINGS = {2: "07SECCAO", 3: "07SECCAO", 4: "07SECCAO"}'),
     ("chapters", "bold is plain", "bold = not bold", "pass"),
-    ("chapters", "inline code is prose", 'run(token[1:-1], mono=True)', 'run(token[1:-1])'),
+    ("chapters", "inline code is prose", 'run(token[1:-1], mono=True, size=size)', 'run(token[1:-1], size=size)'),
+    ("chapters", "code in a cell is as large as prose", 'run(token[1:-1], mono=True, size=size)', 'run(token[1:-1], mono=True)'),
     ("chapters", "a numbered list goes on", "self.numbered = None  # the next list starts again", "pass"),
     ("chapters", "second level is first", 'level = 1 if item.group(1) else 0', 'level = 0'),
     ("chapters", "a language is ignored", "if language:", "if False:"),

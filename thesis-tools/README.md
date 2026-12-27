@@ -10,7 +10,9 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
 
 Add `--text DIR --data specs/011-analysis-and-figures/evidence/results --data docs` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
 
-The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
+The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13.
+Figures and tables are numbered with digits only: a caption of the extract typed by hand (`Table 2a`) gets a sequence field, and each typed name of it a
+cross-reference, after the edits, so `edits.md` still uses the words of the extract. A table of a cited paper, written `Table 6 of [51]`, stays. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
 
 With `--pdf`, Word opens a copy of the built document, makes the contents and the lists of figures and tables again, saves it and exports the PDF. The `.docx` you get is
@@ -72,6 +74,7 @@ committed files are not those of the script. A chapter uses them as `![Caption](
 | Code | Finds |
 |---|---|
 | `F-UNREF`, `T-UNREF` | a figure or table the text never refers to |
+| `F-TYPED`, `T-TYPED` | a caption whose number is typed by hand or has a letter |
 | `F-MISSING`, `T-MISSING`, `X-APPENDIX` | a number or letter that no figure, table or appendix has |
 | `L-BROKEN` | a link or cross-reference without a target |
 | `C-NOENTRY`, `C-UNCITED`, `C-ORDER`, `C-STALE` | citations against the reference list; `C-STALE`: a sentence of v13 whose number now means another source |

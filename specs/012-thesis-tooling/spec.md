@@ -29,6 +29,9 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-011** The architecture diagrams of the thesis are drawn by a committed script, which writes each as a PNG and as an editable draw.io file from one description;
   the application tree is read from `root-app/values.yaml` (012e, #20).
 - **FR-012** A code block with a language takes the code style that v13 uses for it (`FencedCodebash`, `FencedCodeyaml`), as one paragraph (012e).
+- **FR-013** Figures and tables are numbered with digits only, in the order of the document (the author, 2026-12-27). The lettered captions of the extract and their
+  typed names become sequence and cross-reference fields. A letter that no caption has, or one number for two captions, is refused. The audit reports a caption
+  number that is typed by hand or has a letter (012f).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria
