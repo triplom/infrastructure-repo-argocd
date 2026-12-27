@@ -45,7 +45,8 @@ appearance once no chapter kept from v13 cites; until then they keep the numbers
 ## Editing paragraphs that stay
 
 `edits.md` changes a paragraph of the front matter or of a chapter that has no `chapter-N.md`, and leaves the rest of its formatting as it is. An edit starts with
-`@ chapter | words`: the chapter (`front`, `1`, `2`, …, `appendix-a`) and words that exactly one of its paragraphs holds. All paragraphs are found before the first change.
+`@ chapter | words`: the chapter (`front`, `1`, `2`, …, `appendix-a`) and words that exactly one of its paragraphs holds. Where several
+hold the same words, `@ chapter | words | 2 of 2` means the second of the two. All paragraphs are found before the first change.
 
 | Lines that follow | Do |
 |---|---|

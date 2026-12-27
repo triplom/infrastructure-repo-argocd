@@ -181,6 +181,15 @@ class Paragraphs(Case):
         self.refused("edits.md:1", "@ 1 | The same words\ndelete\n")
         self.refused("0 paragraphs", "@ 2 | To be removed\ndelete\n")
 
+    def test_one_of_two_paragraphs_with_the_same_words_is_named_by_its_place(self):
+        doc = self.build("@ 1 | The same words | 2 of 2\nset\nThe second.\n")
+        self.assertEqual([t for t in texts(doc) if t.startswith("The ")][:2], ["The same words", "The second."])
+
+    def test_the_place_is_refused_unless_the_count_is_right(self):
+        self.refused("2 paragraphs", "@ 1 | The same words | 1 of 3\ndelete\n")
+        self.refused("edits.md:1", "@ 1 | The same words | 3 of 2\ndelete\n")
+        self.refused("edits.md:1", "@ 1 | The same words | 0 of 2\ndelete\n")
+
     def test_entries_of_the_contents_are_not_edited(self):
         doc = self.build("@ 1 | To be removed\ndelete\n")
         self.assertEqual([p.text for p in L.paragraphs(doc.element.body) if "To be removed" in p.text and not p.contents], [])
@@ -277,7 +286,9 @@ class File(Case):
 
 
 DEFECTS = (
-    ("edits", "a paragraph is taken though two hold the words", "if len(matches) != 1:", "if not matches:"),
+    ("edits", "a paragraph is taken though two hold the words", "if len(matches) != count:", "if not matches:"),
+    ("edits", "the first is taken whatever the place", "return matches[number - 1]", "return matches[0]"),
+    ("edits", "a place beyond the count passes", "if count and not 1 <= int(place) <= int(count):", "if False:"),
     ("edits", "contents entries are found", "and not p.contents and", "and"),
     ("edits", "words twice are taken", "if total != 1:", "if total == 0:"),
     ("edits", "words may run into a link", "if found is None:", "if found is None and False:"),

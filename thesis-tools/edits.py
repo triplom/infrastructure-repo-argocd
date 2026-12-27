@@ -11,6 +11,8 @@ in it. The rest of the document keeps its formatting. What cannot be done exactl
     add row | a | b    a row after it, one cell for each column
     insert             the Markdown that follows, after the paragraph
     bookmark NAME Figure 1     puts a lost bookmark back around these words
+
+Where several paragraphs hold the same words, "@ 1 | words | 2 of 2" means the second of the two.
 """
 import copy
 import re
@@ -21,7 +23,7 @@ from docx.oxml.ns import qn
 import docxlib as L
 from docxlib import Refused, w
 
-HEAD = re.compile(r"@ (\S+) \| (.+)")
+HEAD = re.compile(r"@ (\S+) \| (.+?)(?: \| (\d+) of (\d+))?")
 BOOKMARK = re.compile(r"bookmark (\S+) (.+)")
 # what may stand between two runs of one sentence without ending it
 BETWEEN = (w("pPr"), w("proofErr"), w("bookmarkStart"), w("bookmarkEnd"))
@@ -37,7 +39,10 @@ def read(path):
             head = HEAD.fullmatch(line.rstrip())
             if not head:
                 raise Refused(f"edits.md:{n}: an edit starts with: @ chapter | words of the paragraph")
-            blocks.append([f"edits.md:{n}", head.group(1), head.group(2), []])
+            chapter, words, place, count = head.groups()
+            if count and not 1 <= int(place) <= int(count):
+                raise Refused(f"edits.md:{n}: there is no {place} of {count}")
+            blocks.append([f"edits.md:{n}", chapter, words, (int(place or 1), int(count or 1)), []])
             inserted = False
             continue
         if not inserted:  # the converter takes the comments of what is inserted
@@ -49,9 +54,9 @@ def read(path):
             if line.strip():
                 raise Refused(f"edits.md:{n}: an edit starts with: @ chapter | words of the paragraph")
             continue
-        blocks[-1][3].append((n, line))
+        blocks[-1][4].append((n, line))
         inserted = inserted or line.rstrip() == "insert"
-    return [(where, chapter, words, *operation(where, body)) for where, chapter, words, body in blocks]
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
 
 
 def operation(where, body):
@@ -168,9 +173,9 @@ class Editor:
         """The elements that the edits put into the document."""
         edits = read(path)
         paragraphs = list(L.paragraphs(self.converter.document.element.body))
-        targets = [self.target(paragraphs, *edit[:3]) for edit in edits]  # all of them before the first change
+        targets = [self.target(paragraphs, *edit[:4]) for edit in edits]  # all of them before the first change
         made, gone = [], set()
-        for (where, _, _, what, argument), paragraph in zip(edits, targets):
+        for (where, _, _, _, what, argument), paragraph in zip(edits, targets):
             if paragraph in gone:
                 raise Refused(f"{where}: an edit above deleted this paragraph")
             if what == "replace":
@@ -194,15 +199,16 @@ class Editor:
                     self.bookmark(paragraph, name, words, at)
         return made
 
-    def target(self, paragraphs, where, chapter, words):
+    def target(self, paragraphs, where, chapter, words, place):
         if chapter == "references":
             raise Refused(f"{where}: the reference list is changed in references.tsv")
         if chapter in self.written:
             raise Refused(f"{where}: chapter {chapter} is written from chapter-{chapter}.md; change it there")
         matches = [p.element for p in paragraphs if p.chapter == chapter and not p.contents and words in p.text]
-        if len(matches) != 1:
-            raise Refused(f"{where}: {len(matches)} paragraphs of chapter {chapter} hold {words[:40]!r}; one must")
-        return matches[0]
+        number, count = place
+        if len(matches) != count:
+            raise Refused(f"{where}: {len(matches)} paragraphs of chapter {chapter} hold {words[:40]!r}; {count} must")
+        return matches[number - 1]
 
     def replace(self, paragraph, old, new, where):
         total = L.text_of(paragraph).count(old) if old else 0
