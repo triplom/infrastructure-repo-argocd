@@ -8,9 +8,9 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
     --numbers specs/011-analysis-and-figures/evidence/results/*.csv specs/011-analysis-and-figures/evidence/results/tables.md --report BUILD_DIR/audit.md
 ```
 
-Add `--text DIR --data specs/011-analysis-and-figures/evidence/results` to write the chapters that have a `chapter-N.md` in DIR.
+Add `--text DIR --data specs/011-analysis-and-figures/evidence/results` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
 
-The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
+The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
 
 With `--pdf`, Word opens a copy of the built document, makes the contents and the lists of figures and tables again, saves it and exports the PDF. The `.docx` you get is
@@ -42,6 +42,25 @@ Anything else is refused with its file and line, and so is a citation typed as `
 `references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first
 appearance once no chapter kept from v13 cites; until then they keep the numbers of the extract and new ones are added at the end.
 
+## Editing paragraphs that stay
+
+`edits.md` changes a paragraph of the front matter or of a chapter that has no `chapter-N.md`, and leaves the rest of its formatting as it is. An edit starts with
+`@ chapter | words`: the chapter (`front`, `1`, `2`, …, `appendix-a`) and words that exactly one of its paragraphs holds. Where several
+hold the same words, `@ chapter | words | 2 of 2` means the second of the two. All paragraphs are found before the first change.
+
+| Lines that follow | Do |
+|---|---|
+| `- old words`, then `+ new words` | replace them (several pairs may follow; `+` alone removes them); the new words take the marks and citations of the table above |
+| `set`, then the new text | replace the whole text of the paragraph; it takes the formatting most of the old words had, so mark a bold label with `**` |
+| `delete` / `delete row` | remove the paragraph / the table row that holds it |
+| `add row \| cell \| cell` | a row after that one, one cell for each column |
+| `insert`, then Markdown | what the Markdown gives, after the paragraph |
+| `bookmark NAME Figure 1` | put a lost bookmark back around these words, so that its cross-references work |
+
+Refused: words that are not found exactly once, or that run into a link, a citation, a field or a picture; a change that would drop a citation, field, picture or
+section break without saying so; an edit of a chapter written in Markdown or of the reference list. A chapter that only has edits still counts as v13 for the
+numbering of the references.
+
 ## Audit codes
 
 | Code | Finds |
@@ -54,4 +73,4 @@ appearance once no chapter kept from v13 cites; until then they keep the numbers
 | `N-UNTRACED` | a number with a unit in Chapters 6 to 8 that no generated table has |
 | `S-SPELLING`, `A-ACRONYM`, `A-UNUSED` | American spelling; acronyms against the list of acronyms |
 
-Tests: `thesis-tools/tests/build_test.py` and `audit_test.py`, each with `--self-test`.
+Tests: `build_test.py`, `chapters_test.py`, `edits_test.py` and `audit_test.py` in `thesis-tools/tests/`, each with `--self-test`.

@@ -3,6 +3,8 @@ builder tests	0
 builder self-test	0
 chapter tests	0
 chapter self-test	0
+edit tests	0
+edit self-test	0
 audit tests	0
 audit self-test	0
 static checks	0

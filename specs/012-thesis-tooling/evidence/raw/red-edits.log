@@ -1,0 +1,328 @@
+FEFEFFFFFEEEEFFEEEEEFFEF
+======================================================================
+ERROR: test_each_figure_of_one_caption_is_referred_to_by_its_own_number (__main__.Bookmarks.test_each_figure_of_one_caption_is_referred_to_by_its_own_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 243, in test_each_figure_of_one_caption_is_referred_to_by_its_own_number
+    doc = self.build("@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_a_build_with_edits_only_records_them (__main__.File.test_a_build_with_edits_only_records_them)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 256, in test_a_build_with_edits_only_records_them
+    self.build("<!-- why -->\n\n@ 3 | user feedback\n- , with user feedback\n+\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_delete_removes_the_paragraph (__main__.Paragraphs.test_delete_removes_the_paragraph)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 213, in test_delete_removes_the_paragraph
+    doc = self.build("@ 1 | Old question\ndelete\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_entries_of_the_contents_are_not_edited (__main__.Paragraphs.test_entries_of_the_contents_are_not_edited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 184, in test_entries_of_the_contents_are_not_edited
+    doc = self.build("@ 1 | To be removed\ndelete\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_every_paragraph_is_found_before_the_first_change (__main__.Paragraphs.test_every_paragraph_is_found_before_the_first_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 188, in test_every_paragraph_is_found_before_the_first_change
+    doc = self.build("@ 1 | bolsters\n- bolsters\n+ helps\n@ 1 | bolsters\n- delivery\n+ release\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_insert_adds_markdown_after_the_paragraph (__main__.Paragraphs.test_insert_adds_markdown_after_the_paragraph)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 220, in test_insert_adds_markdown_after_the_paragraph
+    doc = self.build("@ 1 | Old question\ninsert\nA new paragraph [@beta].\n\n- one\n- two\n\n| A |\n|---|\n| b |\nTable: Made {#tab:made}\n\nSee Table @tab:made.\n@ 1 | To be removed\ndelete\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_set_keeps_the_paragraph_and_the_look_of_its_words (__main__.Paragraphs.test_set_keeps_the_paragraph_and_the_look_of_its_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 192, in test_set_keeps_the_paragraph_and_the_look_of_its_words
+    doc = self.build("@ 1 | Old question\nset\nNew\nquestion\n@ 1 | bolsters\nset\nIt is faster [@alpha].\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_several_pairs_and_an_empty_replacement (__main__.Replace.test_several_pairs_and_an_empty_replacement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 154, in test_several_pairs_and_an_empty_replacement
+    doc = self.build("@ front | We study\n- , security\n+\n- consistency\n+ reliability\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_the_new_words_take_marks_and_citations (__main__.Replace.test_the_new_words_take_marks_and_citations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 158, in test_the_new_words_take_marks_and_citations
+    doc = self.build("@ 1 | bolsters\n- speed\n+ **speed** [@new2026]\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_words_are_replaced_over_split_runs_and_the_formatting_stays (__main__.Replace.test_words_are_replaced_over_split_runs_and_the_formatting_stays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 148, in test_words_are_replaced_over_split_runs_and_the_formatting_stays
+    doc = self.build("@ 1 | bolsters\n- security and speed of\n+ the speed of\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_words_beside_a_link_can_be_replaced (__main__.Replace.test_words_beside_a_link_can_be_replaced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 174, in test_words_beside_a_link_can_be_replaced
+    doc = self.build("@ 1 | A claim\n- and words after it\n+ with nothing after it\n@ 1 | A claim\n- A claim\n+ One claim\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+ERROR: test_a_row_is_deleted_and_added_with_the_look_of_its_neighbour (__main__.Tables.test_a_row_is_deleted_and_added_with_the_look_of_its_neighbour)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 231, in test_a_row_is_deleted_and_added_with_the_look_of_its_neighbour
+    doc = self.build("@ 1 | Gaps\nadd row | Appendices | Reproduction\n@ 1 | Methodologies\ndelete row\n@ 1 | Gaps\n- Gaps\n+ Gap\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 115, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 249, in build
+    files, used = chapters.apply(document, text, data, controls, changed)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 462, in apply
+    raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+docxlib.Refused: no chapter-N.md in the text directory <tmp>/text
+
+======================================================================
+FAIL: test_a_bookmark_twice_is_refused (__main__.Bookmarks.test_a_bookmark_twice_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 251, in test_a_bookmark_twice_is_refused
+    self.refused("twice", "@ 1 | First\nbookmark _Ref_x Figure 1\nbookmark _Ref_x Figure 2\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'twice' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_words_that_are_not_there_are_refused (__main__.Bookmarks.test_words_that_are_not_there_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 248, in test_words_that_are_not_there_are_refused
+    self.refused("Figure 3", "@ 1 | First\nbookmark _Ref_third Figure 3\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'Figure 3' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_a_chapter_written_from_markdown_is_not_edited (__main__.File.test_a_chapter_written_from_markdown_is_not_edited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 260, in test_a_chapter_written_from_markdown_is_not_edited
+    self.refused("chapter-1.md", "@ 1 | Twice\ndelete\n", chapters={"1": "# New\n\nTwice here.\n"})
+  File "<repo>/thesis-tools/tests/edits_test.py", line 119, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_the_reference_list_is_not_edited (__main__.File.test_the_reference_list_is_not_edited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 263, in test_the_reference_list_is_not_edited
+    self.refused("references.tsv", "@ references | Source 1\ndelete\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'references.tsv' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_what_is_not_understood_is_refused_with_its_line (__main__.File.test_what_is_not_understood_is_refused_with_its_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 266, in test_what_is_not_understood_is_refused_with_its_line
+    self.refused("edits.md:1", "delete\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_a_paragraph_deleted_above_cannot_be_edited (__main__.Paragraphs.test_a_paragraph_deleted_above_cannot_be_edited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 217, in test_a_paragraph_deleted_above_cannot_be_edited
+    self.refused("deleted", "@ 1 | Old question\ndelete\n@ 1 | Old question\nset\nx\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'deleted' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_an_anchor_must_be_in_one_paragraph_of_its_chapter (__main__.Paragraphs.test_an_anchor_must_be_in_one_paragraph_of_its_chapter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 180, in test_an_anchor_must_be_in_one_paragraph_of_its_chapter
+    self.refused("edits.md:1", "@ 1 | The same words\ndelete\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_set_and_delete_refuse_what_they_would_lose (__main__.Paragraphs.test_set_and_delete_refuse_what_they_would_lose)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 206, in test_set_and_delete_refuse_what_they_would_lose
+    self.refused("picture", "@ 1 | beside a picture\nset\nx\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'picture' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_set_does_not_lose_a_citation (__main__.Paragraphs.test_set_does_not_lose_a_citation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 199, in test_set_does_not_lose_a_citation
+    self.refused("[3]", "@ 1 | Cited by\nset\nNo source now.\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: '[3]' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_words_that_are_not_there_or_are_there_twice_are_refused (__main__.Replace.test_words_that_are_not_there_or_are_there_twice_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 165, in test_words_that_are_not_there_or_are_there_twice_are_refused
+    self.refused("edits.md:2", "@ 1 | bolsters\n- no such words\n+ x\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:2' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_words_that_run_into_a_link_a_citation_or_a_field_are_refused (__main__.Replace.test_words_that_run_into_a_link_a_citation_or_a_field_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 169, in test_words_that_run_into_a_link_a_citation_or_a_field_are_refused
+    self.refused("link", "@ 1 | A claim\n- source [2] and\n+ x\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'link' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+======================================================================
+FAIL: test_a_row_needs_as_many_cells_and_a_table (__main__.Tables.test_a_row_needs_as_many_cells_and_a_table)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 237, in test_a_row_needs_as_many_cells_and_a_table
+    self.refused("2 cells", "@ 1 | Gaps\nadd row | only one\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 121, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: '2 cells' not found in 'no chapter-N.md in the text directory <tmp>/text'
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.684s
+
+FAILED (failures=12, errors=12)

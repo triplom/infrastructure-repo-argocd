@@ -19,6 +19,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Emu
 
 import docxlib as L
+import edits
 from docxlib import Refused, w
 
 HEADINGS = {2: "07SECCAO", 3: "08SUBSECO", 4: "Heading4"}
@@ -371,9 +372,13 @@ class Converter:
 
     def chapter(self, path):
         """(title, elements) of one Markdown file."""
-        name, title, out, i = os.path.basename(path), None, [], 0
         with open(path) as f:
             lines = f.read().split("\n")
+        return self.blocks(lines, os.path.basename(path), titled=True)
+
+    def blocks(self, lines, name, titled=False):
+        """(title, elements) of lines of Markdown; with `titled` the first block is the title."""
+        title, out, i = None, [], 0
         while i < len(lines):
             line, where = lines[i], f"{name}:{i + 1}"
             if not line.strip():
@@ -387,7 +392,7 @@ class Converter:
                 i += 1
                 continue
             heading = HEADING.match(line)
-            if title is None:
+            if titled and title is None:
                 if not heading or len(heading.group(1)) != 1:
                     raise Refused(f"{where}: a chapter starts with its title (# Title)")
                 title, i = heading.group(2), i + 1
@@ -429,7 +434,7 @@ class Converter:
                     buffer.append(lines[i].strip())
                     i += 1
                 out.append(paragraph(BODY, self.inline(" ".join(buffer), where)))
-        if title is None:
+        if titled and title is None:
             raise Refused(f"{name}:1: a chapter starts with its title (# Title)")
         return title, out
 
@@ -456,12 +461,13 @@ class Converter:
 
 
 def apply(document, text_dir, data_dirs, controls, changed):
-    """Writes every chapter that has a file chapter-N.md. Returns ({file of the text: SHA-256}, {table or picture read: SHA-256})."""
+    """Writes every chapter that has a file chapter-N.md and makes the edits of edits.md. Returns ({file of the text: SHA-256}, {table or picture read: SHA-256})."""
     paths = sorted(glob.glob(os.path.join(glob.escape(text_dir), "chapter-*.md")))
-    if not paths:
-        raise Refused(f"no chapter-N.md in the text directory {text_dir}")
+    targeted = os.path.join(text_dir, "edits.md")
+    if not paths and not os.path.isfile(targeted):
+        raise Refused(f"no chapter-N.md or edits.md in the text directory {text_dir}")
     converter = Converter(document, text_dir, data_dirs, controls, changed)
-    generated = []
+    generated, written = [], set()
     for path in paths:
         name = os.path.basename(path)
         number = re.fullmatch(r"chapter-(\d+)\.md", name)
@@ -487,6 +493,9 @@ def apply(document, text_dir, data_dirs, controls, changed):
             old.getparent().remove(old)
         L.move_break(sections, elements or [body[title]])
         generated += elements
+        written.add(number.group(1))
+    if os.path.isfile(targeted):
+        generated += edits.Editor(converter, written).apply(targeted)
     converter.finish()
     mine = set(generated)
     L.renumber_drawings([e for e in document.element.body if e not in mine], generated)
@@ -495,7 +504,7 @@ def apply(document, text_dir, data_dirs, controls, changed):
     if missing:
         raise Refused(f"styles that the base does not have: {', '.join(missing)}")
     files = {}
-    for path in paths + [p for p in [os.path.join(text_dir, "references.tsv")] if os.path.isfile(p)]:
+    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md")) if os.path.isfile(p)]:
         with open(path, "rb") as f:
             files[os.path.basename(path)] = hashlib.sha256(f.read()).hexdigest()
     return files, converter.used

@@ -48,21 +48,41 @@ def show(results, value):
         t.text = ""
 
 
+def around(paragraph, results):
+    """The names of the bookmarks of a paragraph that are open where the cached result of a field starts."""
+    open_marks = {}
+    for item in paragraph.iter():
+        if results and item is results[0]:
+            return list(open_marks.values())
+        if item.tag == w("bookmarkStart"):
+            open_marks[item.get(w("id"))] = item.get(w("name"))
+        elif item.tag == w("bookmarkEnd"):
+            open_marks.pop(item.get(w("id")), None)
+    return []
+
+
 def number_fields(document):
     """Figures and tables are numbered in the order of the document; cross-references follow them."""
     body = list(L.paragraphs(document.element.body))
     counters, marked, captions = {"Figure": 0, "Table": 0}, {}, set()
     chapter, depth = None, [0, 0, 0]
     for p in body:
+        last = None
         for instruction, results in fields(p.element):
             match = re.match(r"\s*SEQ\s+(Figure|Table)\b", instruction)
             if match and not p.contents:
                 kind = match.group(1)
                 counters[kind] += 1
-                show(results, str(counters[kind]))
-                for mark in p.element.iter(w("bookmarkStart")):
-                    marked[mark.get(w("name"))] = str(counters[kind])
-                    captions.add(mark.get(w("name")))
+                last = str(counters[kind])
+                show(results, last)
+                enclosing = around(p.element, results)
+                for mark in enclosing:
+                    marked[mark] = last
+                    captions.add(mark)
+        if last:  # a bookmark beside the numbers of a caption means that caption too
+            for mark in p.element.iter(w("bookmarkStart")):
+                marked.setdefault(mark.get(w("name")), last)
+                captions.add(mark.get(w("name")))
         if p.chapter != chapter:
             chapter, depth = p.chapter, [0, 0, 0]
         level = LEVELS.get(p.style)

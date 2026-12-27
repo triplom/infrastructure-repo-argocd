@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Evidence of the thesis tooling (spec 012), from a clean committed tree (docs/evidence.md). No network.
-#   E1: the tests and the deliberate defects of the builder, of the Markdown chapters and of the audit, on made-up documents.
+#   E1: the tests and the deliberate defects of the builder, of the Markdown chapters, of the targeted edits and of the audit, on made-up documents.
 #   E2, E3 (with --base, on the author's machine): the manifest of a real build and the audit of its result, hashes and counts only. The built
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
@@ -52,6 +52,8 @@ run "builder tests" build-test.log 0 python3 "${HERE}/build_test.py"
 run "builder self-test" build-selftest.log 0 python3 "${HERE}/build_test.py" --self-test
 run "chapter tests" chapters-test.log 0 python3 "${HERE}/chapters_test.py"
 run "chapter self-test" chapters-selftest.log 0 python3 "${HERE}/chapters_test.py" --self-test
+run "edit tests" edits-test.log 0 python3 "${HERE}/edits_test.py"
+run "edit self-test" edits-selftest.log 0 python3 "${HERE}/edits_test.py" --self-test
 run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
 run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
 run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"

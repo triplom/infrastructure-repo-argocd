@@ -3,12 +3,14 @@
 **Branch**: `012-thesis-tooling` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
 ## Summary
-`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` 6.1.0 (pinned); Microsoft Word, reached from WSL through PowerShell, for the PDF. In two steps, each with its own pull request, as spec 013 was split:
+`thesis-tools/build.py` and `thesis-tools/audit.py`, Python with `python-docx` 1.2.0 and `lxml` 6.1.0 (pinned); Microsoft Word, reached from WSL through PowerShell, for the PDF. In steps, each with its own pull request, as spec 013 was split:
 
 | Step | Gives | Needed by |
 |---|---|---|
 | 012a | v14 = v13 with the new Chapters 2, 3 and references; audit; PDF; text difference | a first v14 to read, and the audit of what v13 still has wrong |
 | 012b | chapters from Markdown, with tables, figures, cross-references and citations | the writing of Chapters 1 and 4 to 8 |
+| 012c | Microsoft Word renders the built document | a PDF with the layout of the thesis |
+| 012d | targeted edits of paragraphs that stay | the front matter and Chapters 1 to 3 (#17, #18, #19) |
 
 The appendices from a release tag come with #24.
 
@@ -18,6 +20,8 @@ The appendices from a release tag come with #24.
    Kept chapters are not edited: a citation in them that now means another source is an audit error (`C-STALE`, [extract-findings.md](extract-findings.md)).
 3. (012b) Replace every chapter that has a Markdown file, using the styles of v13 (`chapters.py`), then give figures, tables, sections and references their
    numbers (`numbering.py`): the cached values F9 would give.
+   (012d) Then make the targeted edits of `edits.md` in the text directory (`edits.py`). All paragraphs are found before the first one is changed.
+   A chapter changed by edits still counts as kept for the numbering of the references; how it is renumbered at the end is decided with #25.
 4. Save. With `--pdf`, `word.ps1` opens a copy in a new Word, updates the contents and the lists only, saves it and exports the PDF; the build compares the two documents
    outside those lists. Then write the text difference and a manifest (hashes and counts).
 

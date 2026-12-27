@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "562fe32b6c062332b7259f55273fa4e7130ddf62256c15c705d6a9214745e817",
-    "sha256_before_word": "d268859492374465493689214e61be262ee987f1dc19151265708273f0d4dbe5"
+    "sha256": "10fcd023b30b32431070d711a8860aa3831f50abbbbd02db1a92837b5435dab8",
+    "sha256_before_word": "b3c0f4ed6817b0ea2511e33926c56de2c46a95339eaf5cf7845ce91fd5e46d6f"
   },
   "chapters_taken": [
     "2",
@@ -15,32 +15,38 @@
     "references"
   ],
   "text": {
-    "commit": "c73847e34d5e71b5367e990d6ce65531ece41c3b",
+    "commit": "e4fe0bee95365b402b322d54ee352522f1e4bc0c",
     "modified": false,
     "files": {
-      "chapter-6.md": "fb6defd9bc7c5df5e82a5594bde9afffd6f343556daa4b68fa2a5e02459c07ba",
-      "references.tsv": "f2e22ba3711d64f83d8b00357227971de618de47beb3a43064eea90d11c24a8d"
+      "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
+      "references.tsv": "f2e22ba3711d64f83d8b00357227971de618de47beb3a43064eea90d11c24a8d",
+      "edits.md": "f668618751fa84fc75a3952b6b361fda4f784877d82569fcc77e1ff990442bbc"
     }
   },
   "data": {
-    "figures/F5-outcomes.png": "93c600dcd2cab2b3797cc39fe0a7f176e35e936670af1f3b0353ab634e46ffc1",
     "T2-deployment-time.csv": "8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8",
+    "screenshots/push-change.png": "af94331a666227f2879ebca3a3ec701ee909305cbc9624faf8c4e7a99c92940a",
     "figures/F1-deployment-time.png": "772c27508a3fa34d16275667afd7080830ccd32659892d030bd0dda4dde7dd69",
+    "screenshots/argocd-bootstrap.png": "172ca41fdf356dcf9e2d29d6bca7237cdb9a5fa54f809c97f12dbff5f99236c7",
     "T3-change-detection.csv": "6d67a7d875ca3f31765e541198894d39d82d4cde336780f7198bb5ab4a3be218",
     "figures/F2-change-detection.png": "69b8379707432d8148e760defe814716f0c1c51f43dd74a09a19b2fd7e28e3b7",
-    "T5-faults.csv": "cc2cd797cd306252a681252384dc120eaa268d1fa8a378687ebf5aa5ab6644d5",
+    "T8a-argocd-loaded.csv": "5e9fbc5ad7f11b98c6c87ff5cd56b2b73d4a193031a6f180323503b9d7164abf",
+    "T8b-argocd-install.csv": "47601b8ab62c1ec174c8b3b43fd779e77a7a9b5e1e4487cfe7d63123b09c3a55",
+    "T7-scale.csv": "52a60cd94b8bebbd251e6c904154103504868b17fce3b67e6c06b733a54d76da",
+    "figures/F4-scale.png": "0a540377ad4ddf5527912bbf32befd81912061d3ded3823b1fe98e1f35087bf3",
     "T4-drift.csv": "aff91db006afa574ff18fb93491c040275aeaa31826df4de51a6ce2352dafe9f",
     "figures/F3-drift.png": "68ee57b0a900a27d05da528c8dade4f8a48c5d7e6cfcd8d6b811c978380a095d",
     "T6-effort.csv": "93915d07f1fbaf2ba0ea48e0aefd7832dc8fd2af23d83ffb5ddd6c59a1de978d",
-    "T7-scale.csv": "52a60cd94b8bebbd251e6c904154103504868b17fce3b67e6c06b733a54d76da",
-    "figures/F4-scale.png": "0a540377ad4ddf5527912bbf32befd81912061d3ded3823b1fe98e1f35087bf3",
-    "T8a-argocd-loaded.csv": "5e9fbc5ad7f11b98c6c87ff5cd56b2b73d4a193031a6f180323503b9d7164abf",
-    "T8b-argocd-install.csv": "47601b8ab62c1ec174c8b3b43fd779e77a7a9b5e1e4487cfe7d63123b09c3a55",
+    "T5-faults.csv": "cc2cd797cd306252a681252384dc120eaa268d1fa8a378687ebf5aa5ab6644d5",
+    "screenshots/push-bad-release.png": "9e914911a91fe65c6288f919890b5d9f538b14b2233bba23fa3862c041e947d8",
+    "screenshots/argocd-drift-delete.png": "ad31e12d512737e1c82feed5d62a3b01e3880b9deb8a525e12d1088c6d332ba9",
+    "screenshots/push-api-outage.png": "66019a03e9c2fddd21dbdcc6a601b6d2e16a8f09d232c8d14939cff1b18fea2e",
+    "figures/F5-outcomes.png": "93c600dcd2cab2b3797cc39fe0a7f176e35e936670af1f3b0353ab634e46ffc1",
     "T9-hypotheses.csv": "205ca8a551daf9d253d30c4122d3787781b471f661b9405de9fcc540cda7588b"
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "7a4d2e294e6731d353376d11ac04bb5d7a8acddc",
+    "commit": "64568db860046d17ca07d9e3cbfb1fdf76f87f03",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -55,9 +61,9 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6131,
-      "tables": 35,
-      "pictures": 34,
+      "paragraphs": 6215,
+      "tables": 36,
+      "pictures": 39,
       "mendeley_citations": 15
     }
   }

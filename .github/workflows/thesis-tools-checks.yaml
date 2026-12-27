@@ -1,6 +1,6 @@
 name: Thesis tooling checks
 
-# Spec 012. Tests of the builder of thesis v14, of the Markdown chapters and of the audit on made-up documents, and the proof that they fail when the code is defective (--self-test).
+# Spec 012. Tests of the builder of thesis v14, of the Markdown chapters, of the targeted edits and of the audit on made-up documents, and the proof that they fail when the code is defective (--self-test).
 # The thesis itself is not on the runner: a real build is made on the author's machine.
 on:
   pull_request:
@@ -48,6 +48,11 @@ jobs:
         run: |
           python3 thesis-tools/tests/chapters_test.py
           python3 thesis-tools/tests/chapters_test.py --self-test
+
+      - name: Tests of the targeted edits and proof that they fail when the code is defective
+        run: |
+          python3 thesis-tools/tests/edits_test.py
+          python3 thesis-tools/tests/edits_test.py --self-test
 
       - name: Tests of the audit and proof that they fail when the code is defective
         run: |
