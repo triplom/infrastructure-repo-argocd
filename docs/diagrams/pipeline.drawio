@@ -1,0 +1,88 @@
+<mxfile>
+  <diagram name="pipeline" id="pipeline">
+    <mxGraphModel grid="0" page="1" pageWidth="1400" pageHeight="610">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="developer" value="Developer" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFFFFF;strokeColor=#666666;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="repository" value="Git repository:&#10;code and manifests" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="430" y="30" width="420" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="CI/CD server" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=right;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="200" width="1360" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="source" value="Source" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="50" y="280" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="build" value="Build" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="318" y="280" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="test" value="Test" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="586" y="280" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="release" value="Release" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="854" y="280" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="deploy" value="Deploy" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="280" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="registry" value="Container&#10;registry" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="834" y="490" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster" value="Kubernetes&#10;cluster" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1132" y="490" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-0" value="commit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="developer" target="repository">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="repository" target="source">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="175" />
+              <mxPoint x="160" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="source" target="build">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="build" target="test">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="test" target="release">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="release" target="deploy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-6" value="push" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="release" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-7" value="apply" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="deploy" target="cluster">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="registry" target="cluster">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

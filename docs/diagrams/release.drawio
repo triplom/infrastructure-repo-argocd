@@ -1,0 +1,72 @@
+<mxfile>
+  <diagram name="release" id="release">
+    <mxGraphModel grid="0" page="1" pageWidth="1400" pageHeight="600">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="repository" value="Git repository,&#10;main branch" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="45" y="30" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="runner" value="GitHub-hosted runner" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=right;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="190" width="1340" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="step-0" value="Tag from the&#10;source tree" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="45" y="260" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="step-1" value="Build the image&#10;if the tag is new" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="375" y="260" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="step-2" value="Smoke test&#10;the image" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="705" y="260" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="step-3" value="Publish the&#10;image" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="260" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="commit" value="Commit the new tag to&#10;the dev overlay" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="450" y="470" width="500" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="registry" value="Container&#10;registry" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1035" y="470" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="repository" target="step-0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="step-0" target="step-1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="step-1" target="step-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="step-2" target="step-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="step-3" target="registry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="runner" target="commit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-6" value="new commit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="commit" target="repository">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="520" />
+              <mxPoint x="15" y="85" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

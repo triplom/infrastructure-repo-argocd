@@ -11,6 +11,7 @@
 | 012b | chapters from Markdown, with tables, figures, cross-references and citations | the writing of Chapters 1 and 4 to 8 |
 | 012c | Microsoft Word renders the built document | a PDF with the layout of the thesis |
 | 012d | targeted edits of paragraphs that stay | the front matter and Chapters 1 to 3 (#17, #18, #19) |
+| 012e | architecture diagrams; the code styles of v13 | Chapter 4 (#20) |
 
 The appendices from a release tag come with #24.
 

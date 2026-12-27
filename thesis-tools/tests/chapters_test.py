@@ -185,6 +185,23 @@ class Blocks(Case):
         self.assertTrue(all(mono for p in parts for _, _, _, mono in runs(p)))
         self.assertTrue(all(p.find(f"{qn('w:pPr')}/{qn('w:shd')}") is not None for p in parts))
 
+    def test_a_code_block_of_a_language_takes_the_style_of_v13(self):
+        doc = self.build({"1": "# T\n\n```bash\nrepo/\n  apps/  # [1] *x*\n```\n\n```yaml\nkind: Service\n```\n"})
+        parts = self.chapter(doc, "1")
+        self.assertEqual([L.style_of(p) for p in parts], ["FencedCodebash", "FencedCodeyaml"])
+        first = parts[0]
+        self.assertEqual(len(first.findall(f"{qn('w:r')}/{qn('w:br')}")), 1)
+        self.assertEqual([t.text for t in first.iter(qn("w:t"))], ["repo/", "  apps/  # [1] *x*"])
+        sizes = [r.find(f"{qn('w:rPr')}/{qn('w:sz')}") for r in first.findall(qn("w:r")) if r.find(qn("w:t")) is not None]
+        self.assertEqual([s.get(qn("w:val")) for s in sizes], ["16", "16"])
+        self.assertEqual(first.find(f"{qn('w:pPr')}/{qn('w:spacing')}").get(qn("w:after")), "0")
+
+    def test_what_introduces_something_stays_with_it(self):
+        doc = self.build({"1": "# T\n\n## Section\n\n### Sub\n\n**A label**\n\nPlain text.\n\n**Bold** at the start, **and end**\n\nThe tree:\n\n```bash\na\n```\n\nLast.\n"})
+        kept = {L.text_of(p): p.find(f"{qn('w:pPr')}/{qn('w:keepNext')}") is not None for p in self.chapter(doc, "1")}
+        self.assertEqual(kept, {"Section": True, "Sub": True, "A label": True, "Plain text.": False, "Bold at the start, and end": False,
+                                "The tree:": True, "a": False, "Last.": False})
+
     def test_comments_are_left_out(self):
         doc = self.build({"1": "# T\n\n<!-- a note\nover two lines -->\n\nText.\n"})
         self.assertEqual([L.text_of(p) for p in self.chapter(doc, "1")], ["Text."])
@@ -329,7 +346,8 @@ class Refusals(Case):
     def test_what_is_not_understood(self):
         for markdown, words in (
                 ("Text first.\n", "chapter-1.md:1"), ("# T\n\n# Another\n", "one title"), ("# T\n\n##### Five\n", ":3"), ("# T\n\n> quoted\n", ":3"),
-                ("# T\n\n* star list\n", ":3"), ("# T\n\n---\n", ":3"), ("# T\n\n```\nnever closed\n", "not closed"), ("# T\n\n<!-- open\n", "not closed"),
+                ("# T\n\n* star list\n", ":3"), ("# T\n\n---\n", ":3"), ("# T\n\n```\nnever closed\n", "not closed"), ("# T\n\n```json\n{}\n```\n", "json"),
+                ("# T\n\n<!-- open\n", "not closed"),
                 ("# T\n\n| a |\n| b |\n", "separator"), ("# T\n\n| a |\n|---|\n| 1 |\n\nText.\n", "caption"), ("# T\n\n| a | b |\n|---|---|\n| 1 |\nTable: x\n", "cells"),
                 ("# T\n\nTable: stray\n", ":3"), ("# T\n\n![x](missing.png){#fig:x}\n", "missing.png"), ("# T\n\n![x](a.png)\n", ":3"),
                 ("# T\n\nA [3] typed.\n", "by key"), ("# T\n\nSome <br> html.\n", "HTML"), ("# T\n\nA note[^1].\n", "footnote"),
@@ -381,6 +399,14 @@ DEFECTS = (
     ("chapters", "inline code is prose", 'run(token[1:-1], mono=True)', 'run(token[1:-1])'),
     ("chapters", "a numbered list goes on", "self.numbered = None  # the next list starts again", "pass"),
     ("chapters", "second level is first", 'level = 1 if item.group(1) else 0', 'level = 0'),
+    ("chapters", "a language is ignored", "if language:", "if False:"),
+    ("chapters", "every language is bash", "CODE_STYLES[language]", 'CODE_STYLES["bash"]'),
+    ("chapters", "an unknown language passes", "if language and language not in CODE_STYLES:", "if False:"),
+    ("chapters", "lines of code run together", 'runs.append(element("r", element("br")))', "pass"),
+    ("chapters", "a heading may end a page", 'HEADINGS[level], runs, element("keepNext")', "HEADINGS[level], runs"),
+    ("chapters", "a label may end a page", "if LABEL.fullmatch(text) or", "if"),
+    ("chapters", "a line that introduces may end a page", 'or text.endswith(":") else', "else"),
+    ("chapters", "every paragraph is kept with the next", 'if LABEL.fullmatch(text) or text.endswith(":") else []', "if True else []"),
     ("chapters", "a comment is text", 'if line.startswith("<!--"):', 'if line.startswith("<!--x"):'),
     ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
     ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),

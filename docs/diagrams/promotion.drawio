@@ -1,0 +1,56 @@
+<mxfile>
+  <diagram name="promotion" id="promotion">
+    <mxGraphModel grid="0" page="1" pageWidth="1400" pageHeight="500">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="repository" value="Git repository, main branch" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#F7F7F7;strokeColor=#999999;fontColor=#141414;verticalAlign=top;align=left;fontStyle=1;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="30" width="1360" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="overlay-dev" value="dev overlay" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="50" y="110" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="overlay-qa" value="qa overlay" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="550" y="110" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="overlay-prod" value="prod overlay" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#FFF2CC;strokeColor=#D6B656;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="110" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster-dev" value="dev cluster" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="50" y="370" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster-qa" value="qa cluster" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="550" y="370" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster-prod" value="prod cluster" style="rounded=1;arcSize=10;html=0;fontSize=28;fillColor=#D5E8D4;strokeColor=#82B366;fontColor=#141414;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="370" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-0" value="promote" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="overlay-dev" target="overlay-qa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-1" value="promote" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="overlay-qa" target="overlay-prod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-2" value="deliver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="overlay-dev" target="cluster-dev">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-3" value="deliver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="overlay-qa" target="cluster-qa">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arrow-4" value="deliver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;fontSize=28;endArrow=block;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="overlay-prod" target="cluster-prod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
