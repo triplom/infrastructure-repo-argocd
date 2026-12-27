@@ -1,4 +1,4 @@
-# Figure map of the thesis tooling (spec 012a to 012e)
+# Figure map of the thesis tooling (spec 012a to 012f)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
@@ -28,5 +28,11 @@ Diagrams, code styles and headings that stay with their text (012e): the tests w
 failed, and later 1 of the headings). `red-diagrams.log` and `red-code-styles.log` were taken **after** the code was written, against an empty module and
 against the code of `main`. Not seen failing on its own before the code: the check that no label covers the title of a group, added while the diagrams were
 drawn (it failed on the first layout of the pull diagram).
+
+Numbers with digits only and code in table cells (012f): 8 tests failed before the code (`red-plain-numbers-build.log` 5, `-audit.log` 2, `-chapters.log` 1).
+A later one failed before its fix: a bookmark inside the result of an existing field, which Word would drop on F9 (`red-plain-numbers-bookmark.log`).
+Not seen failing on their own (added or strengthened after the self-test showed a defect that no test caught): the typed caption beside a numbered one, and
+the name of a cited paper's table that has the number of a table of the thesis,
+and the bookmark around a simple field. The test that a name which is already a field stays passed before the code.
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

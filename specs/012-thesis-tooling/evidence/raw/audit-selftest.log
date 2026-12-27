@@ -1,6 +1,9 @@
 ok   self-test: an unmodified copy passes
 ok   self-test: 'code is prose' is caught
 ok   self-test: 'a list of figures is text' is caught
+ok   self-test: 'a typed number passes' is caught
+ok   self-test: 'a letter after a number passes' is caught
+ok   self-test: 'one field numbers every caption' is caught
 ok   self-test: 'a figure needs no reference' is caught
 ok   self-test: 'a reference field counts for nothing' is caught
 ok   self-test: 'a range names its ends only' is caught
@@ -27,4 +30,4 @@ ok   self-test: 'accepted findings still fail' is caught
 ok   self-test: 'an acceptance for nothing is silent' is caught
 ok   self-test: 'a reason may be empty' is caught
 ok   self-test: 'errors exit with success' is caught
-audit self-test: 28 defects, all caught
+audit self-test: 31 defects, all caught

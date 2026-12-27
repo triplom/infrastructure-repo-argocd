@@ -275,6 +275,117 @@ class Transplant(Case):
         self.refused("chapter 5", take=("5",))
 
 
+def numbered_base():
+    doc = M.new()
+    M.chapter(doc, 1, "Introduction")
+    M.caption(doc, "Table", 1, "Roadmap")
+    M.chapter(doc, 2, "Literature Review")
+    M.para(doc, "old two")
+    M.chapter(doc, 3, "Methodology")
+    M.para(doc, "old three")
+    M.chapter(doc, 4, "Proposed Solution")
+    M.caption(doc, "Figure", 7, "Pipeline")
+    M.caption(doc, "Table", 2, "Principles")
+    M.heading(doc, "References:")
+    M.para(doc, "[1] old entry")
+    return doc
+
+
+def numbered_source(*more):
+    """Chapters 2 and 3 as the extract has them: numbers typed by hand, with letters, beside numbers of fields."""
+    doc = M.new()
+    M.chapter(doc, 1, "Introduction")
+    M.para(doc, "note")
+    M.chapter(doc, 2, "Literature Review")
+    M.para(doc, "Table 1a - Studies", "Caption")
+    p = M.para(doc, "As Table ")
+    p.add_run("1a").italic = True
+    p.add_run(" and Table 2 show, see Table 2 of [51].")
+    M.para(doc, "Table 1b - Metrics (Table 6 of [51])", "Caption")
+    M.para(doc, "Tables 1a and 1b, Figure 8 and Figure 8a.")
+    M.field(M.para(doc, "shown in "), "REF _Ref_elsewhere \\h", "Table 2")
+    for text, style in more:
+        M.para(doc, text, style)
+    M.chapter(doc, 3, "Methodology")
+    M.caption(doc, "Table", 2, "Strings")
+    M.para(doc, "Figure 8a - Hits", "Caption")
+    M.caption(doc, "Figure", 8, "PRISMA")
+    M.heading(doc, "References:")
+    M.para(doc, "[1] new entry")
+    return doc
+
+
+def instructions(paragraph):
+    return [i.text.strip() for i in paragraph.iter(qn("w:instrText"))]
+
+
+class Numbers(Case):
+    def found(self, doc, start):
+        return next(p for p in doc.element.body.iter(qn("w:p")) if L.text_of(p).startswith(start))
+
+    def test_captions_are_numbered_by_fields_in_the_order_of_the_document(self):
+        _, out = self.build(numbered_base(), numbered_source())
+        captions = [p for p in out.element.body.iter(qn("w:p")) if L.style_of(p) == "Caption"]
+        self.assertEqual([L.text_of(p) for p in captions],
+                         ["Table 1 - Roadmap", "Table 2 - Studies", "Table 3 - Metrics (Table 6 of [51])", "Table 4 - Strings", "Figure 1 - Hits",
+                          "Figure 2 - PRISMA", "Figure 3 - Pipeline", "Table 5 - Principles"])
+        for p in captions:
+            self.assertEqual([i.split()[0] for i in instructions(p)], ["SEQ"], L.text_of(p))
+
+    def test_typed_names_follow_their_captions(self):
+        _, out = self.build(numbered_base(), numbered_source())
+        first = self.found(out, "As Table")
+        self.assertEqual(L.text_of(first), "As Table 2 and Table 4 show, see Table 2 of [51].")
+        self.assertEqual(L.text_of(self.found(out, "Tables ")), "Tables 2 and 3, Figure 2 and Figure 1.")
+        targets = [i.split()[1] for i in instructions(first)]
+        self.assertEqual([i.split()[0] for i in instructions(first)], ["REF", "REF"])
+        marked = {m.get(qn("w:name")): m.getparent() for m in out.element.body.iter(qn("w:bookmarkStart"))}
+        self.assertEqual([L.text_of(marked[t]) for t in targets], ["Table 2 - Studies", "Table 4 - Strings"])
+        number = next(r for r in first.iter(qn("w:r")) if L.text_of(r) == "2")
+        self.assertIsNotNone(number.find(f"{qn('w:rPr')}/{qn('w:i')}"), "the number keeps the look of the typed one")
+
+    def test_a_name_keeps_its_number_when_word_makes_the_fields_again(self):
+        _, out = self.build(numbered_base(), numbered_source())
+        body = out.element.body
+        ends = {e.get(qn("w:id")): e for e in body.iter(qn("w:bookmarkEnd"))}
+        marks = [m for m in body.iter(qn("w:bookmarkStart")) if m.get(qn("w:name")).startswith("_Ref_typed_")]
+        self.assertEqual(len(marks), 5)  # Word replaces the result of a field, and a bookmark inside it goes with it
+        for mark in marks:
+            edges = (mark.getnext(), ends[mark.get(qn("w:id"))].getprevious())
+            self.assertEqual([c.get(qn("w:fldCharType")) for edge in edges for c in edge.iter(qn("w:fldChar"))], ["begin", "end"])
+
+    def test_a_bookmark_goes_around_a_simple_field(self):
+        source = numbered_source(("Table ", "Caption"))
+        caption = next(p for p in source.paragraphs if p.text == "Table ")
+        simple = OxmlElement("w:fldSimple")
+        simple.set(qn("w:instr"), " SEQ Table \\* ARABIC ")
+        simple.append(caption.add_run("9")._r)
+        caption._p.append(simple)
+        caption.add_run(" - Simple")
+        _, out = self.build(numbered_base(), source)
+        marks = [m for m in out.element.body.iter(qn("w:bookmarkStart")) if m.get(qn("w:name")).startswith("_Ref_typed_")]
+        self.assertEqual(len([m for m in marks if m.getnext().tag == qn("w:fldSimple")]), 1)
+
+    def test_a_name_that_is_already_a_field_stays(self):
+        _, out = self.build(numbered_base(), numbered_source())
+        shown = self.found(out, "shown in ")
+        self.assertEqual((L.text_of(shown), instructions(shown)), ("shown in Table 2", ["REF _Ref_elsewhere \\h"]))
+
+    def test_names_are_taken_after_the_edits(self):
+        text = os.path.join(self.dir, "text")
+        os.makedirs(text)
+        with open(os.path.join(text, "edits.md"), "w") as f:
+            f.write("@ 2 | As Table\n- Table 1a and\n+ Table 1a, then\n")
+        _, out = self.build(numbered_base(), numbered_source(), text=text)
+        self.assertEqual(L.text_of(self.found(out, "As Table")), "As Table 2, then Table 4 show, see Table 2 of [51].")
+
+    def test_a_letter_that_no_caption_has_is_refused(self):
+        self.refused("names no", numbered_base(), numbered_source(("See Table 9z.", None)))
+
+    def test_two_captions_with_one_number_are_refused(self):
+        self.refused("twice", numbered_base(), numbered_source(("Table 1a - Again", "Caption")))
+
+
 class Outputs(Case):
     def test_two_builds_give_the_same_file(self):
         self.build()
@@ -425,6 +536,18 @@ DEFECTS = (
     ("docxlib", "appendices are not chapters", 'r"appendix\\s+([a-z])\\b"', 'r"annex\\s+([a-z])\\b"'),
     ("docxlib", "the last chapter takes the section of the body", "end = len(body) - 1 if body and body[-1].tag == w(\"sectPr\") else len(body)", "end = len(body)"),
     ("docxlib", "a chapter twice passes", "if key in found:", "if False:"),
+    ("numbering", "typed captions keep their numbers", "as_field(runs, match.start(2), match.end(2), f\"SEQ {kind} \\\\* ARABIC\"))", "(runs[0], runs[0]))"),
+    ("numbering", "typed names keep their numbers", "as_field(runs, start, end, f\"REF {name} \\\\h\")", "pass"),
+    ("numbering", "numbers of fields have no names", "mark((kind, shown), *field_edges(run))", "pass"),
+    ("numbering", "a bookmark inside a result", "mark((kind, shown), *field_edges(run))", "mark((kind, shown), run, run)"),
+    ("numbering", "a bookmark inside a simple field", "return [run.getparent()] * 2", "return [run] * 2"),
+    ("numbering", "a field is read as typed text", "if not marks and depth == 0 and edits.plain(child):", "if not marks and edits.plain(child):"),
+    ("numbering", "a cited paper's table is renamed", "if re.match(r\"\\s+of\\s+\\[\", text[names.end():]):", "if False:"),
+    ("numbering", "only the first of a list of names", "for number in re.finditer(TYPED_LABEL, names.group(2)):", "for number in list(re.finditer(TYPED_LABEL, names.group(2)))[:1]:"),
+    ("numbering", "a letter nobody has passes", "elif number.group(0)[-1].isalpha():", "elif False:"),
+    ("numbering", "one number for two captions passes", "if label in labels:\n            raise", "if False:\n            raise"),
+    ("numbering", "the new number looks plain", "if look is not None:", "if False:"),
+    ("build", "no number is computed without a text", "if text or typed:", "if text:"),
     ("build", "the source takes nothing out of the base", "old.getparent().remove(old)", "pass"),
     ("build", "the section break is lost", "        L.move_break(sections, new)", "        pass"),
     ("build", "two section breaks pass", "if len(sections) > 1:", "if len(sections) > 2:"),

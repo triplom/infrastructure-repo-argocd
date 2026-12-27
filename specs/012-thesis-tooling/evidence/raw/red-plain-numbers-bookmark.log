@@ -1,0 +1,20 @@
+...F...................................
+======================================================================
+FAIL: test_a_name_keeps_its_number_when_word_makes_the_fields_again (__main__.Numbers.test_a_name_keeps_its_number_when_word_makes_the_fields_again)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 355, in test_a_name_keeps_its_number_when_word_makes_the_fields_again
+    self.assertEqual([c.get(qn("w:fldCharType")) for edge in edges for c in edge.iter(qn("w:fldChar"))], ["begin", "end"])
+AssertionError: Lists differ: [] != ['begin', 'end']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'begin'
+
+- []
++ ['begin', 'end']
+
+----------------------------------------------------------------------
+Ran 39 tests in 8.959s
+
+FAILED (failures=1)
