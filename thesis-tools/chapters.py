@@ -228,7 +228,7 @@ class Converter:
             elif kind == "italic":
                 italic = not italic
             elif kind == "code":
-                out.append(run(token[1:-1], mono=True))
+                out.append(run(token[1:-1], mono=True, size=size))
             elif kind == "cite":
                 out.extend(self.cite(token, where))
             elif kind == "ref":

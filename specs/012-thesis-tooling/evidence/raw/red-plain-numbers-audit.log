@@ -1,0 +1,35 @@
+.....F..F..................
+======================================================================
+FAIL: test_a_caption_number_typed_by_hand (__main__.References.test_a_caption_number_typed_by_hand)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 91, in test_a_caption_number_typed_by_hand
+    self.assertEqual(self.found(document(six=six)), [("F-TYPED", "2"), ("T-TYPED", "2a")])
+AssertionError: Lists differ: [] != [('F-TYPED', '2'), ('T-TYPED', '2a')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('F-TYPED', '2')
+
+- []
++ [('F-TYPED', '2'), ('T-TYPED', '2a')]
+
+======================================================================
+FAIL: test_a_letter_after_a_field_is_typed_too (__main__.References.test_a_letter_after_a_field_is_typed_too)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/audit_test.py", line 99, in test_a_letter_after_a_field_is_typed_too
+    self.assertEqual(self.found(document(six=six)), [("T-TYPED", "2a")])
+AssertionError: Lists differ: [] != [('T-TYPED', '2a')]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('T-TYPED', '2a')
+
+- []
++ [('T-TYPED', '2a')]
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.096s
+
+FAILED (failures=2)

@@ -12,6 +12,7 @@
 | 012c | Microsoft Word renders the built document | a PDF with the layout of the thesis |
 | 012d | targeted edits of paragraphs that stay | the front matter and Chapters 1 to 3 (#17, #18, #19) |
 | 012e | architecture diagrams; the code styles of v13 | Chapter 4 (#20) |
+| 012f | numbers with digits only; code in table cells at the size of the cell | the caption rule of the author; Chapter 5 (#21) |
 
 The appendices from a release tag come with #24.
 

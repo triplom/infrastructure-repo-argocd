@@ -248,10 +248,14 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
         changed = L.changed_entries(listed, L.references(L.paragraphs(document.element.body)))
         files, used = chapters.apply(document, text, data, controls, changed)
         L.drop_unused(document, (RT.IMAGE, RT.HYPERLINK))
-        numbering.number_fields(document)
-        numbered = numbering.number_citations(document, of_base)
         commit, modified = revision(text)
         written = {"commit": commit, "modified": modified, "files": files}
+    # after the edits, which find paragraphs by the words as the source has them
+    typed = numbering.typed_numbers(document, [key for key in take if key != "references"])
+    if text or typed:
+        numbering.number_fields(document)
+    if text:
+        numbered = numbering.number_citations(document, of_base)
     os.makedirs(out_dir, exist_ok=True)
     stale = os.path.splitext(target)[0] + ".pdf"
     with tempfile.TemporaryDirectory(dir=out_dir) as stage:

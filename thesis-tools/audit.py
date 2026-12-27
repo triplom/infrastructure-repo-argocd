@@ -88,13 +88,22 @@ def prose(body):
     return [p for p in body if not (p.code or p.contents or p.chapter == "references")]
 
 
+def sequence_fields(element, kind):
+    instructions = [i.text or "" for i in element.iter(w("instrText"))] + [f.get(w("instr")) or "" for f in element.iter(w("fldSimple"))]
+    return sum(bool(re.match(rf"\s*SEQ\s+{kind}\b", i)) for i in instructions)
+
+
 def check_figures(body, found):
     captions, labels, used, mentioned = [], {}, set(), []
     for p in body:
         if p.contents or not is_caption(p):
             continue
+        numbered = {kind: 0 for kind in CODES}
         for match in CAPTION.finditer(p.text):
             kind, number = match.group(1) or match.group(3), match.group(2) or match.group(4)
+            numbered[kind] += 1
+            if numbered[kind] > sequence_fields(p.element, kind) or not number.isdigit():
+                found.add(f"{CODES[kind]}-TYPED", number, place(p))
             captions.append((kind, number))
             labels.update({m.get(w("name")): (kind, number) for m in p.element.iter(w("bookmarkStart"))})
     for p in prose(body):
