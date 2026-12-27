@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "10fcd023b30b32431070d711a8860aa3831f50abbbbd02db1a92837b5435dab8",
-    "sha256_before_word": "b3c0f4ed6817b0ea2511e33926c56de2c46a95339eaf5cf7845ce91fd5e46d6f"
+    "sha256": "502c8a2a30f390c7017d1cc3397923b4b331e8a40d8adcd9db85ebb31369e23d",
+    "sha256_before_word": "cc740d8d9c715ae451edf6896714bb5154e874fba5b14ecd57693bef61d097fc"
   },
   "chapters_taken": [
     "2",
@@ -15,15 +15,23 @@
     "references"
   ],
   "text": {
-    "commit": "e4fe0bee95365b402b322d54ee352522f1e4bc0c",
+    "commit": "900b1fb8c0c479f82b9ea098f5cd67c94309a035",
     "modified": false,
     "files": {
+      "chapter-4.md": "208f5a0862ea6055d4c920a785e1f25a609b2d51f26fc818653bbc9383df86f1",
       "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
-      "references.tsv": "f2e22ba3711d64f83d8b00357227971de618de47beb3a43064eea90d11c24a8d",
+      "references.tsv": "3ddd9ddb850806cd119b138ec8d3b7ad0f8f911d6771341a0883b0e10f09af91",
       "edits.md": "f668618751fa84fc75a3952b6b361fda4f784877d82569fcc77e1ff990442bbc"
     }
   },
   "data": {
+    "diagrams/pipeline.png": "0add7b59d34f72a1ebb95c07c5dfbed3d725250d85569b68c1b70d93f395fc53",
+    "diagrams/checks.png": "8d2d2e33b06fe9764052d4f9a5952e2877612be5998d4ea351e68f0598a089f7",
+    "diagrams/release.png": "8d9485463f77400491275f511e77364f0ba3808acc17ad131e7824f72cef80e6",
+    "diagrams/promotion.png": "a5cd6ab0ecc0167c05d72b5436aa96d2b28347c815eda8dc597ece9e3f24f74f",
+    "diagrams/push.png": "2460cc643894617719b337aa0524677bd0bf50734e6754e611d5e01cb7fb98db",
+    "diagrams/pull.png": "006d0082ad24fb9f220fce14ac6b09ecc691abe98fe6b66859c65c7426f54fac",
+    "diagrams/app-of-apps.png": "d40f647c4a0ec6ef3c2e3f73874851989a89d1d2b2eee9fa5ef7853ca9dd9994",
     "T2-deployment-time.csv": "8a074ccbf9548da7c434f9ccf51a075f82c0f92d200dbf0dea72221de18cdec8",
     "screenshots/push-change.png": "af94331a666227f2879ebca3a3ec701ee909305cbc9624faf8c4e7a99c92940a",
     "figures/F1-deployment-time.png": "772c27508a3fa34d16275667afd7080830ccd32659892d030bd0dda4dde7dd69",
@@ -46,7 +54,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "64568db860046d17ca07d9e3cbfb1fdf76f87f03",
+    "commit": "c3fd5802d5256538de61a2378f1aff230fd8538b",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -61,9 +69,9 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 6215,
-      "tables": 36,
-      "pictures": 39,
+      "paragraphs": 6193,
+      "tables": 37,
+      "pictures": 40,
       "mendeley_citations": 15
     }
   }

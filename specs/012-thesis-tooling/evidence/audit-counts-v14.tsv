@@ -1,5 +1,5 @@
 code	severity	open	accepted
-A-ACRONYM	warning	76	0
+A-ACRONYM	warning	77	0
 A-UNUSED	warning	10	0
 C-ORDER	warning	24	0
 C-STALE	error	2	0
@@ -8,4 +8,4 @@ F-UNREF	warning	12	0
 L-BROKEN	error	5	0
 N-UNTRACED	error	3	0
 S-SPELLING	warning	9	0
-T-UNREF	warning	8	0
+T-UNREF	warning	7	0
