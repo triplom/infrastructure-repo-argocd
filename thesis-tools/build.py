@@ -2,11 +2,14 @@
 """Thesis v14 from a copy of v13 (spec 012): the named chapters are replaced by those of another document, everything else stays as it is. The base is only read.
 
 What cannot be carried over is refused, never dropped. The output directory gets the .docx, the difference in text against the base, manifest.json (hashes and
-counts, no names and no text) and, with --pdf, the PDF rendered by LibreOffice. An output edited since it was built is not overwritten without --force.
+counts, no names and no text). An output edited since it was built is not overwritten without --force.
+
+With --pdf, Microsoft Word on the Windows host (from WSL) makes the contents and the lists of figures and tables again; the document delivered is the one it
+saved, and the PDF is its export. Word changes nothing else, or the build is refused.
 
 With --text, each chapter-N.md of that directory replaces the content of chapter N (see thesis-tools/README.md for what the Markdown takes).
 
-usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--pdf] [--office soffice] [--force]
+usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--pdf] [--powershell powershell.exe] [--force]
 """
 import argparse
 import copy
@@ -16,6 +19,7 @@ import io
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -148,13 +152,49 @@ def save(document, path):
             out.writestr(info, written.read(item.filename))
 
 
-def render(path, directory, office):
-    with tempfile.TemporaryDirectory() as profile:
-        command = [office, f"-env:UserInstallation=file://{profile}", "--headless", "--convert-to", "pdf", "--outdir", directory, path]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=900)
-    pdf = os.path.splitext(path)[0] + ".pdf"
-    if not os.path.isfile(pdf):
-        raise Refused(f"LibreOffice made no PDF (exit {result.returncode}): {result.stderr.strip()[-300:]}")
+def render(built, updated, pdf, powershell):
+    """Runs word.ps1 on a copy of `built` in the Windows temporary directory and writes `updated` and `pdf`. Returns the name and version of Word."""
+    def said(*command, hide=None):
+        program = os.path.basename(command[0])
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=900)
+        except OSError:
+            raise Refused(f"no render: {program} cannot be run")
+        except subprocess.TimeoutExpired:
+            raise Refused(f"no render: {program} did not answer; a hidden Word may still be running")
+        if result.returncode != 0:
+            error = result.stderr.strip()
+            error = error.replace(hide, "<temp>") if hide else error
+            raise Refused(f"no render: {program} exit {result.returncode}: {error[-300:]}")
+        return result.stdout.strip()
+
+    shell = (powershell, "-NoProfile", "-NonInteractive")
+    temp = said(*shell, "-Command", "[IO.Path]::GetTempPath()")
+    with tempfile.TemporaryDirectory(dir=said("wslpath", "-u", temp), prefix="thesis-render-", ignore_cleanup_errors=True) as work:
+        shutil.copyfile(built, os.path.join(work, "in.docx"))
+        shutil.copyfile(os.path.join(HERE, "word.ps1"), os.path.join(work, "word.ps1"))
+        names = {name: said("wslpath", "-w", os.path.join(work, name)) for name in ("word.ps1", "in.docx", "out.docx", "out.pdf")}
+        version = said(*shell, "-ExecutionPolicy", "Bypass", "-File", names["word.ps1"], "-Source", names["in.docx"], "-Updated", names["out.docx"],
+                       "-Pdf", names["out.pdf"], hide=temp)
+        for name, target in (("out.docx", updated), ("out.pdf", pdf)):
+            made = os.path.join(work, name)
+            if not os.path.isfile(made):
+                raise Refused(f"no render: Word made no {name.rsplit('.', 1)[1]}")
+            shutil.copyfile(made, target)
+    return version.splitlines()[-1] if version else None
+
+
+def beyond_the_lists(built, updated):
+    """What differs between the two documents outside the contents and the lists of figures and tables."""
+    def kept(path):
+        body = Document(path).element.body
+        return {"text": [p.text for p in L.paragraphs(body) if not p.contents],
+                "tables": len(list(body.iter(w("tbl")))),
+                "pictures": len(list(body.iter(qn("a:blip")))),
+                "Mendeley citations": [t.get(w("val")) for t in body.iter(w("tag")) if (t.get(w("val")) or "").startswith("MENDELEY")],
+                "section breaks": len(list(body.iter(w("sectPr"))))}
+    before, after = kept(built), kept(updated)
+    return [what for what in before if before[what] != after[what]]
 
 
 def counts(document):
@@ -164,15 +204,9 @@ def counts(document):
 
 
 def tool(office):
-    def said(*command):
-        try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=120)
-        except OSError:
-            return None
-        return result.stdout.strip() if result.returncode == 0 else None
     commit, modified = revision(HERE)
     return {"commit": commit, "modified": modified, "python": platform.python_version(),
-            "python-docx": docx.__version__, "lxml": lxml.etree.__version__, "office": said(office, "--version") if office else None}
+            "python-docx": docx.__version__, "lxml": lxml.etree.__version__, "office": office}
 
 
 def revision(directory):
@@ -188,7 +222,7 @@ def texts(document):
     return [L.text_of(p) for p in document.element.body.iter(w("p"))]
 
 
-def build(base, source, out_dir, take, soffice=None, force=False, text=None, data=()):
+def build(base, source, out_dir, take, powershell=None, force=False, text=None, data=()):
     """Returns the manifest. Nothing in `out_dir` changes unless the whole build succeeds."""
     name = os.path.basename(base)
     name = name.replace("v13", "v14") if "v13" in name else os.path.splitext(name)[0] + "-v14.docx"
@@ -223,13 +257,20 @@ def build(base, source, out_dir, take, soffice=None, force=False, text=None, dat
     with tempfile.TemporaryDirectory(dir=out_dir) as stage:
         built = os.path.join(stage, name)
         save(document, built)
-        if soffice:
-            render(built, stage, soffice)
+        output, office, delivered = {"sha256": digest(built)}, None, document
+        if powershell:
+            updated = os.path.join(stage, "updated.docx")
+            office = render(built, updated, os.path.splitext(built)[0] + ".pdf", powershell)
+            changed = beyond_the_lists(built, updated)
+            if changed:
+                raise Refused(f"Word changed more than the contents and the lists: {', '.join(changed)}")
+            os.replace(updated, built)
+            output, delivered = {"sha256": digest(built), "sha256_before_word": output["sha256"]}, Document(built)
         with open(os.path.join(stage, "text-diff.txt"), "w") as f:
             difference = difflib.unified_diff(before_texts, texts(document), "base", "output", lineterm="", n=1)
             f.write("\n".join(difference) + "\n")
-        manifest = {"base": {"sha256": digest(base)}, "source": {"sha256": digest(source)}, "output": {"sha256": digest(built)},
-                    "chapters_taken": list(take), "text": written, "data": used, "numbering": numbered, "tool": tool(soffice), "counts": {"base": before_counts, "output": counts(document)}}
+        manifest = {"base": {"sha256": digest(base)}, "source": {"sha256": digest(source)}, "output": output,
+                    "chapters_taken": list(take), "text": written, "data": used, "numbering": numbered, "tool": tool(office), "counts": {"base": before_counts, "output": counts(delivered)}}
         with open(os.path.join(stage, "manifest.json"), "w") as f:
             json.dump(manifest, f, indent=2)
             f.write("\n")
@@ -248,12 +289,12 @@ def main(argv):
     parser.add_argument("--take", default="2,3,references", help="chapters to take from the source")
     parser.add_argument("--text", help="directory with chapter-N.md and references.tsv; those chapters are written from it")
     parser.add_argument("--data", action="append", default=[], help="where tables and figures are read from, after --text; may be repeated")
-    parser.add_argument("--pdf", action="store_true", help="also render a PDF with LibreOffice")
-    parser.add_argument("--office", default="soffice")
+    parser.add_argument("--pdf", action="store_true", help="make the contents and lists again in Microsoft Word and export a PDF")
+    parser.add_argument("--powershell", default="powershell.exe", help="the PowerShell of the Windows host that has Word")
     parser.add_argument("--force", action="store_true", help="overwrite an output that was edited")
     args = parser.parse_args(argv)
     try:
-        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.office if args.pdf else None, args.force, args.text, args.data)
+        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.powershell if args.pdf else None, args.force, args.text, args.data)
     except Refused as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return 1

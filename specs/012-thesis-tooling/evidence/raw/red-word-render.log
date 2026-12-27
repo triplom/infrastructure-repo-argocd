@@ -1,0 +1,116 @@
+..EEEEEE...usage: build_test.py [-h] --base BASE --source SOURCE --out OUT [--take TAKE]
+                     [--text TEXT] [--data DATA] [--pdf] [--office OFFICE]
+                     [--force]
+build_test.py: error: unrecognized arguments: --powershell <tmp>/powershell.exe
+E.....EE................
+======================================================================
+ERROR: test_a_failed_render_says_why_without_the_windows_directory (__main__.Outputs.test_a_failed_render_says_why_without_the_windows_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 388, in test_a_failed_render_says_why_without_the_windows_directory
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_a_render_that_gives_no_pdf_or_no_document_fails (__main__.Outputs.test_a_render_that_gives_no_pdf_or_no_document_fails) [pdf]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 382, in test_a_render_that_gives_no_pdf_or_no_document_fails
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_a_render_that_gives_no_pdf_or_no_document_fails (__main__.Outputs.test_a_render_that_gives_no_pdf_or_no_document_fails) [docx]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 382, in test_a_render_that_gives_no_pdf_or_no_document_fails
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_a_word_that_changes_more_than_the_lists_is_refused (__main__.Outputs.test_a_word_that_changes_more_than_the_lists_is_refused) [text]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 375, in test_a_word_that_changes_more_than_the_lists_is_refused
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_a_word_that_changes_more_than_the_lists_is_refused (__main__.Outputs.test_a_word_that_changes_more_than_the_lists_is_refused) [pictures]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 375, in test_a_word_that_changes_more_than_the_lists_is_refused
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_a_word_that_changes_more_than_the_lists_is_refused (__main__.Outputs.test_a_word_that_changes_more_than_the_lists_is_refused) [section breaks]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 375, in test_a_word_that_changes_more_than_the_lists_is_refused
+    self.build(powershell=self.fake_word(body))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_the_command_line_renders_with_word (__main__.Outputs.test_the_command_line_renders_with_word)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 417, in test_the_command_line_renders_with_word
+    self.assertEqual(B.main(args), 0)
+                     ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 254, in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/argparse.py", line 1911, in parse_args
+    self.error(msg % ' '.join(argv))
+  File "/usr/lib/python3.12/argparse.py", line 2677, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+  File "/usr/lib/python3.12/argparse.py", line 2664, in exit
+    _sys.exit(status)
+SystemExit: 2
+
+======================================================================
+ERROR: test_without_word_the_render_is_refused (__main__.Outputs.test_without_word_the_render_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 393, in test_without_word_the_render_is_refused
+    self.build(powershell=os.path.join(self.dir, "no-such-powershell"))
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+======================================================================
+ERROR: test_word_makes_the_lists_and_renders_the_pdf (__main__.Outputs.test_word_makes_the_lists_and_renders_the_pdf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/build_test.py", line 357, in test_word_makes_the_lists_and_renders_the_pdf
+    manifest, out = self.build(powershell=self.fake_word(body))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/build_test.py", line 118, in build
+    manifest = B.build(self.base, self.source, self.out, TAKE, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'powershell'
+
+----------------------------------------------------------------------
+Ran 32 tests in 4.387s
+
+FAILED (errors=9)

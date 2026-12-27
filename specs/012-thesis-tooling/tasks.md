@@ -13,4 +13,8 @@
 - [x] T008 Tests of the Markdown converter (what it takes, what it refuses), failing
 - [x] T009 Chapters from Markdown, tables and figures of spec 011, captions and cross-references
 - [x] T010 Citations by key, numbering by first appearance, carried Mendeley citations
-- [ ] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14
+- [x] T011 A real build with one sample chapter; evidence; pull request; go-ahead; close #14
+
+## 012c
+- [x] T012 Tests of the render in Word, failing; `build.py` renders through `word.ps1` in place of LibreOffice and refuses a Word that changes more than the lists
+- [ ] T013 A real build rendered by Word; evidence; pull request; go-ahead

@@ -6,7 +6,8 @@
 #
 # Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
 #   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
-# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011.
+# With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011,
+# and the audit of the build reads allow.tsv and accepted.tsv there.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,15 +63,25 @@ if [ -n "${BASE}" ]; then
   run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
+  # the numbers from elsewhere and the findings kept on purpose are lists beside the text
+  lists=()
+  [ ! -f "${TEXT}/allow.tsv" ] || lists+=(--allow "${TEXT}/allow.tsv")
+  [ ! -f "${TEXT}/accepted.tsv" ] || lists+=(--accept "${TEXT}/accepted.tsv")
   # exit 1 is a finding, not a failure of the tool: the state of the document is the evidence
   run "audit of the build" audit-build.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${built}" --base "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
-    --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"
+    "${lists[@]}" --report "${BUILD}/audit.md" --counts "${OUT}/audit-counts-v14.tsv"
   run "audit of the base" audit-base.log "0 1" python3 "${REPO}/thesis-tools/audit.py" "${BASE}" --numbers "${results}"/*.csv "${results}/tables.md" \
     --report "${BUILD}/audit-base.md" --counts "${OUT}/audit-counts-v13.tsv"
 fi
 
 find "${REPO}/thesis-tools" -name __pycache__ -type d -prune -exec rm -rf {} +
 # nothing of the host or of the user may be in the evidence (docs/evidence.md)
-if grep -rIlF -e "${HOME}" -e "$(id -un)" -e "$(hostname)" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
+forbidden=(-e "${HOME}" -e "$(id -un)" -e "$(hostname)")
+if command -v powershell.exe >/dev/null; then # the render runs on Windows, where the user has another name
+  # shellcheck disable=SC2016 # a variable of PowerShell
+  windows_user="$(powershell.exe -NoProfile -NonInteractive -Command '$env:USERNAME' | tr -d '\r\n')"
+  [ -z "${windows_user}" ] || forbidden+=(-e "${windows_user}")
+fi
+if grep -rIlF "${forbidden[@]}" "${OUT}"; then echo "REFUSING: the files above hold the home directory, the user or the host name (docs/evidence.md)" >&2; exit 1; fi
 (cd "${OUT}" && find . -type f ! -name SHA256SUMS ! -name figure-map.md | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
 echo "evidence written to ${OUT}"

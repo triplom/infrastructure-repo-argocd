@@ -28,6 +28,24 @@ import make_docs as M  # noqa: E402
 
 MODULES = ("build", "docxlib", "chapters", "numbering")
 TAKE = ("2", "3", "references")
+FAKE_POWERSHELL = """#!{python}
+import os, shutil, sys
+from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+TEMP = {temp!r}
+args = sys.argv[1:]
+if "-Command" in args:
+    print(TEMP)
+    sys.exit(0)
+script = args.index("-File") + 1
+assert os.path.isfile(args[script]) and args[script].endswith("word.ps1"), "the script of Word is not there"
+a = dict(zip(args[script + 1::2], args[script + 2::2]))
+{body}
+print("Microsoft Word 16.0.1")
+"""
+SAVES = 'shutil.copyfile(a["-Source"], a["-Updated"])\n'
+PDF = 'open(a["-Pdf"], "w").write("pdf")\n'
 
 
 def sha(path):
@@ -321,25 +339,61 @@ class Outputs(Case):
         self.assertIn("+new two [2]", lines)
         self.assertNotIn("-kept four", lines)
 
-    def fake_office(self, body):
-        path = os.path.join(self.dir, "soffice")
-        with open(path, "w") as f:
-            f.write("#!/bin/sh\n" + body)
-        os.chmod(path, 0o755)
-        return path
+    def fake_word(self, body=SAVES + PDF):
+        """A powershell.exe whose "Word" runs `body` in place of word.ps1, and a wslpath that leaves paths as they are."""
+        temp = os.path.join(self.dir, "windows-temp")
+        os.makedirs(temp, exist_ok=True)
+        for name, text in (("powershell.exe", FAKE_POWERSHELL.format(python=sys.executable, temp=temp, body=body)), ("wslpath", '#!/bin/sh\necho "$2"\n')):
+            path = os.path.join(self.dir, name)
+            with open(path, "w") as f:
+                f.write(text)
+            os.chmod(path, 0o755)
+        if self.dir not in os.environ["PATH"].split(os.pathsep):
+            self.addCleanup(os.environ.__setitem__, "PATH", os.environ["PATH"])
+            os.environ["PATH"] = self.dir + os.pathsep + os.environ["PATH"]
+        return os.path.join(self.dir, "powershell.exe")
 
-    def test_the_pdf_is_rendered(self):
-        office = self.fake_office('[ "$1" = --version ] && { echo "Office 1.0"; exit 0; }\nwhile [ $# -gt 1 ]; do [ "$1" = --outdir ] && out="$2"; shift; done\n'
-                                  'echo pdf > "$out/$(basename "$1" .docx).pdf"\n')
-        manifest, _ = self.build(soffice=office)
+    def test_word_makes_the_lists_and_renders_the_pdf(self):
+        body = SAVES + PDF + 'd = Document(a["-Updated"])\n[p for p in d.element.body.iter(qn("w:t")) if p.text == "Literature Review 3"][0].text = "Literature Review 9"\nd.save(a["-Updated"])\n'
+        manifest, out = self.build(powershell=self.fake_word(body))
+        self.assertIn("Literature Review 9", B.texts(out), "the document Word saved is the one delivered")
         self.assertTrue(os.path.isfile(os.path.join(self.out, "thesis-v14.pdf")))
-        self.assertEqual(manifest["tool"]["office"], "Office 1.0")
+        self.assertEqual(manifest["tool"]["office"], "Microsoft Word 16.0.1")
+        self.assertEqual(manifest["output"]["sha256"], sha(os.path.join(self.out, "thesis-v14.docx")))
+        alone = B.build(self.base, self.source, os.path.join(self.dir, "alone"), TAKE)
+        self.assertEqual(manifest["output"]["sha256_before_word"], alone["output"]["sha256"])
+        self.assertEqual(os.listdir(os.path.join(self.dir, "windows-temp")), [], "no copy of the thesis stays in Windows")
+        self.assertEqual(sorted(os.listdir(self.out)), ["manifest.json", "text-diff.txt", "thesis-v14.docx", "thesis-v14.pdf"])
 
-    def test_a_render_that_gives_no_pdf_fails(self):
-        office = self.fake_office("exit 0\n")
-        with self.assertRaises(B.Refused):
-            self.build(soffice=office)
-        self.assertEqual(os.listdir(self.out), [], "nothing of a failed build stays")
+    def test_a_word_that_changes_more_than_the_lists_is_refused(self):
+        changes = {"text": '[t for t in d.element.body.iter(qn("w:t")) if t.text == "kept four"][0].text = "Error! Reference source not found."',
+                   "pictures": 'b = next(d.element.body.iter(qn("a:blip")))\nb.getparent().remove(b)',
+                   "section breaks": 's = d.element.body.find(qn("w:p") + "/" + qn("w:pPr") + "/" + qn("w:sectPr"))\ns.getparent().remove(s)',
+                   "tables": "d.add_table(1, 1)",
+                   "Mendeley citations": 't = OxmlElement("w:tag")\nt.set(qn("w:val"), "MENDELEY_CITATION_v3_x")\nd.element.body[0].append(t)'}
+        for what, change in changes.items():
+            with self.subTest(what):
+                body = SAVES + PDF + 'd = Document(a["-Updated"])\n' + change + '\nd.save(a["-Updated"])\n'
+                with self.assertRaisesRegex(B.Refused, what):
+                    self.build(powershell=self.fake_word(body))
+                self.assertEqual(os.listdir(self.out), [], "nothing of a failed build stays")
+
+    def test_a_render_that_gives_no_pdf_or_no_document_fails(self):
+        for body, what in ((SAVES, "pdf"), (PDF, "docx")):
+            with self.subTest(what):
+                with self.assertRaisesRegex(B.Refused, what):
+                    self.build(powershell=self.fake_word(body))
+                self.assertEqual(os.listdir(self.out), [], "nothing of a failed build stays")
+
+    def test_a_failed_render_says_why_without_the_windows_directory(self):
+        body = SAVES + PDF + 'sys.stderr.write(TEMP + "/x is locked")\nsys.exit(1)\n'
+        with self.assertRaisesRegex(B.Refused, "is locked") as caught:
+            self.build(powershell=self.fake_word(body))
+        self.assertNotIn("windows-temp", str(caught.exception))
+
+    def test_without_word_the_render_is_refused(self):
+        with self.assertRaisesRegex(B.Refused, "no-such-powershell"):
+            self.build(powershell=os.path.join(self.dir, "no-such-powershell"))
 
     def test_the_pdf_of_an_earlier_build_does_not_stay(self):
         self.build()
@@ -358,6 +412,13 @@ class Outputs(Case):
         with contextlib.redirect_stderr(errors):
             self.assertEqual(B.main(args[:-1] + ["7"]), 1)
         self.assertIn("REFUSED", errors.getvalue())
+
+    def test_the_command_line_renders_with_word(self):
+        self.make()
+        args = ["--base", self.base, "--source", self.source, "--out", self.out, "--take", "2,3,references", "--pdf", "--powershell", self.fake_word()]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(B.main(args), 0)
+        self.assertTrue(os.path.isfile(os.path.join(self.out, "thesis-v14.pdf")))
 
 
 DEFECTS = (
@@ -383,7 +444,17 @@ DEFECTS = (
     ("build", "the difference shows nothing", "lineterm=\"\", n=1)", "lineterm=\"\", n=1) if False else []"),
     ("docxlib", "drawing numbers can collide", 'drawing.set("id", str(next_number))', "pass"),
     ("build", "the PDF of an earlier build stays", "os.remove(stale)", "pass"),
-    ("build", "a render without a PDF passes", "if not os.path.isfile(pdf):", "if False:"),
+    ("build", "a render without its files passes", "if not os.path.isfile(made):", "if False:"),
+    ("build", "Word may change the text", "if changed:", "if False:"),
+    ("build", "a picture Word loses passes", '"pictures": len(list(body.iter(qn("a:blip")))),\n                "Mendeley', '"pictures": 0,\n                "Mendeley'),
+    ("build", "a table Word adds passes", '"tables": len(list(body.iter(w("tbl")))),\n                "pictures"', '"tables": 0,\n                "pictures"'),
+    ("build", "a citation Word changes passes", '"Mendeley citations": [t.get(w("val")) for t in body.iter(w("tag")) if (t.get(w("val")) or "").startswith("MENDELEY")],', '"Mendeley citations": [],'),
+    ("build", "a section break Word loses passes", '"section breaks": len(list(body.iter(w("sectPr"))))}', '"section breaks": 0}'),
+    ("build", "the document of Word is not delivered", "os.replace(updated, built)", "os.remove(updated)"),
+    ("build", "the manifest forgets the document before Word", '"sha256_before_word": output["sha256"]}', '"sha256_before_word": digest(built)}'),
+    ("build", "the Windows directory is in the message", 'error = error.replace(hide, "<temp>") if hide else error', "pass"),
+    ("build", "the copy of the thesis stays in Windows", 'prefix="thesis-render-", ignore_cleanup_errors=True) as work:', 'prefix="thesis-render-", delete=False) as work:'),
+    ("build", "a failed render passes", "if result.returncode != 0:", "if False:"),
     ("build", "a refusal is a success", 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 1', 'print(f"REFUSED: {error}", file=sys.stderr)\n        return 0'),
 )
 
