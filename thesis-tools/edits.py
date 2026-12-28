@@ -11,6 +11,9 @@ in it. The rest of the document keeps its formatting. What cannot be done exactl
     add row | a | b    a row after it, one cell for each column
     insert             the Markdown that follows, after the paragraph
     bookmark NAME Figure 1     puts a lost bookmark back around these words
+    label tab:NAME     the number of the caption in this paragraph gets a name for @tab:NAME; fig:NAME likewise
+    like other words   the paragraph gets the look of the paragraph of the same chapter that holds these other words
+    split columns      a caption paragraph with two figures, below their two pictures: a table without borders, each picture over its own caption
 
 Where several paragraphs hold the same words, "@ 1 | words | 2 of 2" means the second of the two.
 """
@@ -25,6 +28,9 @@ from docxlib import Refused, w
 
 HEAD = re.compile(r"@ (\S+) \| (.+?)(?: \| (\d+) of (\d+))?")
 BOOKMARK = re.compile(r"bookmark (\S+) (.+)")
+LABEL = re.compile(r"label (tab|fig):([A-Za-z][\w-]*)")
+LIKE = re.compile(r"like (.+)")
+CAPTIONS = {"tab": "Table", "fig": "Figure"}
 # what may stand between two runs of one sentence without ending it
 BETWEEN = (w("pPr"), w("proofErr"), w("bookmarkStart"), w("bookmarkEnd"))
 
@@ -73,11 +79,15 @@ def operation(where, body):
         if not rest:
             raise Refused(f"{where}: set without the new text")
         return "set", " ".join(line.strip() for _, line in rest)
-    if first in ("delete", "delete row") or first.startswith("add row |"):
+    if first in ("delete", "delete row", "split columns") or first.startswith("add row |") or LABEL.fullmatch(first) or LIKE.fullmatch(first):
         if rest:
             raise Refused(f"edits.md:{rest[0][0]}: a line after the operation")
         if first.startswith("add row |"):
             return "add row", [c.strip() for c in first.split("|")[1:]]
+        if LABEL.fullmatch(first):
+            return "label", LABEL.fullmatch(first).groups()
+        if LIKE.fullmatch(first):
+            return "like", LIKE.fullmatch(first).group(1)
         return first, None
     if BOOKMARK.fullmatch(first):
         found = []
@@ -139,6 +149,49 @@ def stretches(paragraph):
     return [s for s in out if s]
 
 
+def sequences(paragraph, kind):
+    """(first run, last run) of every field of the paragraph that counts the captions of `kind`."""
+    found, depth, begin, instruction = [], 0, None, ""
+    for child in paragraph.findall(w("r")):
+        for part in child:
+            if part.tag == w("fldChar") and part.get(w("fldCharType")) == "begin":
+                depth += 1
+                if depth == 1:
+                    begin, instruction = child, ""
+            elif part.tag == w("fldChar") and part.get(w("fldCharType")) == "end":
+                depth -= 1
+                if depth == 0 and re.match(rf"\s*SEQ\s+{kind}\b", instruction):
+                    found.append((begin, child))
+            elif part.tag == w("instrText") and depth == 1:
+                instruction += part.text or ""
+    return found
+
+
+def centred(paragraph):
+    properties = paragraph.get_or_add_pPr()
+    properties._remove_ind()
+    properties.get_or_add_jc().set(w("val"), "center")
+
+
+def node(tag, *children, **attributes):
+    e = OxmlElement(f"w:{tag}")
+    for name, value in attributes.items():
+        e.set(qn(f"w:{name}"), str(value))
+    e.extend(children)
+    return e
+
+
+def text_width(paragraph):
+    """The width between the margins, in twips, of the section the paragraph is in."""
+    body = paragraph.getparent()
+    later = [s for e in [paragraph, *paragraph.itersiblings()] for s in e.iter(w("sectPr"))]
+    for section in later + body.findall(w("sectPr")):
+        page, margins = section.find(w("pgSz")), section.find(w("pgMar"))
+        if page is not None and margins is not None:
+            return int(page.get(w("w"))) - sum(int(margins.get(w(side), 0)) for side in ("left", "right", "gutter"))
+    raise Refused("no section says how wide a page is")
+
+
 def look_of(runs):
     """A copy of the formatting that most of the words of these runs have (not that of a bold label they start with), or None."""
     words, found = {}, {}
@@ -179,7 +232,7 @@ class Editor:
         paragraphs = list(L.paragraphs(self.converter.document.element.body))
         targets = [self.target(paragraphs, *edit[:4]) for edit in edits]  # all of them before the first change
         made, gone = [], set()
-        for (where, _, _, _, what, argument), paragraph in zip(edits, targets):
+        for (where, chapter, _, _, what, argument), paragraph in zip(edits, targets):
             if paragraph in gone:
                 raise Refused(f"{where}: an edit above deleted this paragraph")
             if what == "replace":
@@ -198,6 +251,12 @@ class Editor:
                 made.append(self.add_row(paragraph, argument, where))
             elif what == "insert":
                 made += self.insert(paragraph, argument, where)
+            elif what == "label":
+                self.label(paragraph, *argument, where)
+            elif what == "like":
+                self.like(paragraph, argument, chapter, where)
+            elif what == "split columns":
+                self.columns(paragraph, where)
             else:
                 for at, name, words in argument:
                     self.bookmark(paragraph, name, words, at)
@@ -342,3 +401,90 @@ class Editor:
                     children[last].addnext(end)
                     return
         raise Refused(f"{where}: the paragraph has no words {words!r} to bookmark")
+
+    def label(self, paragraph, kind, name, where):
+        found = sequences(paragraph, CAPTIONS[kind])
+        if len(found) != 1:
+            raise Refused(f"{where}: label {kind}: takes a paragraph with one {CAPTIONS[kind].lower()} caption; this one has {len(found)}")
+        (begin, end), (start, stop) = found[0], self.converter.bookmark(kind, name, where, [])
+        begin.addprevious(start)
+        end.addnext(stop)
+
+    def like(self, paragraph, words, chapter, where):
+        paragraphs = L.paragraphs(self.converter.document.element.body)
+        models = [p.element for p in paragraphs if p.chapter == chapter and words in p.text and p.element is not paragraph and not p.contents]
+        if len(models) != 1:
+            raise Refused(f"{where}: {len(models)} other paragraphs of chapter {chapter} hold {words[:40]!r}; 1 must")
+        properties = copy.deepcopy(models[0].find(w("pPr")))
+        if properties is None:
+            properties = node("pPr")
+        for section in properties.findall(w("sectPr")):
+            properties.remove(section)
+        old = paragraph.find(w("pPr"))
+        if old is not None:
+            properties.extend(old.findall(w("sectPr")))
+            paragraph.remove(old)
+        paragraph.insert(0, properties)
+        look = look_of(models[0].iter(w("r")))
+        for run in paragraph.iter(w("r")):
+            if run.find(f"{w('rPr')}/{w('rStyle')}") is not None:
+                continue
+            for mine in run.findall(w("rPr")):
+                run.remove(mine)
+            if look is not None:
+                run.insert(0, copy.deepcopy(look))
+
+    def columns(self, paragraph, where):
+        refused = Refused(f"{where}: split columns takes a paragraph with two figure captions, below a paragraph with their two pictures")
+        pictures, captions = paragraph.getprevious(), sequences(paragraph, "Figure")
+        if pictures is None or pictures.tag != w("p") or len(captions) != 2 or L.text_of(pictures).strip():
+            raise refused
+        drawings = [r for r in pictures.findall(w("r")) if holds(r, "drawing")]
+        if len(drawings) != 2:
+            raise refused
+        # the second caption starts with the word before its number, and with the bookmarks that start there
+        children = list(paragraph)
+        at, words = children.index(captions[1][0]), ""
+        while words.strip() != "Figure":
+            at -= 1
+            words = L.text_of(children[at]) + words
+            if not "Figure ".endswith(words.lstrip()) or holds(children[at], "tab"):
+                raise refused
+        while children[at - 1].tag == w("bookmarkStart"):
+            at -= 1
+        second = node("p")
+        properties = paragraph.find(w("pPr"))
+        if properties is not None:
+            second.append(copy.deepcopy(properties))
+        second.extend(children[at:])
+        started = {m.get(w("id")) for m in second.iter(w("bookmarkStart"))}
+        for end in second.findall(w("bookmarkEnd")):
+            if end.get(w("id")) not in started:
+                paragraph.append(end)
+        for tab in list(paragraph.iter(w("tab"))):
+            if tab.getparent().tag == w("r"):
+                tab.getparent().remove(tab)
+        widths = [round(int(d.find(f".//{qn('wp:extent')}").get("cx")) / 635) + 216 for d in drawings]
+        spare = text_width(paragraph) - sum(widths)
+        if spare < 0:
+            raise Refused(f"{where}: the two pictures do not fit side by side")
+        widths = [width + spare // 2 for width in widths]
+        first_picture = node("p")
+        if pictures.find(w("pPr")) is not None:
+            first_picture.append(copy.deepcopy(pictures.find(w("pPr"))))
+        second_picture = copy.deepcopy(first_picture)
+        borders = node("tblBorders", *[node(side, val="nil") for side in ("top", "left", "bottom", "right", "insideH", "insideV")])
+        table = node("tbl", node("tblPr", node("tblW", w=0, type="auto"), node("jc", val="center"), borders, node("tblLayout", type="fixed")),
+                     node("tblGrid", *[node("gridCol", w=width) for width in widths]))
+        paragraph.addprevious(table)
+        first_picture.append(drawings[0])
+        second_picture.append(drawings[1])
+        for cells in ((first_picture, second_picture), (paragraph, second)):
+            row = node("tr", node("trPr", node("cantSplit")))
+            for cell, width in zip(cells, widths):
+                centred(cell)
+                row.append(node("tc", node("tcPr", node("tcW", w=width, type="dxa"), node("vAlign", val="bottom")), cell))
+            table.append(row)
+        for p in (first_picture, second_picture):
+            p.get_or_add_pPr().get_or_add_keepNext()
+        pictures.getparent().remove(pictures)

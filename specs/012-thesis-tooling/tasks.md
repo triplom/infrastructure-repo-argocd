@@ -46,8 +46,8 @@
 - [x] T029 A real build with the appendices; evidence; pull request; go-ahead
 
 ## 012i
-- [ ] T030 Tests of the form of the document (page numbers, headings, floating table, acronym list), failing
-- [ ] T031 `thesis-tools/layout.py`, run by the build after the edits
-- [ ] T032 Tests of `label`, `like` and `split columns` in `edits.md`, failing; then the operations
+- [x] T030 Tests of the form of the document (page numbers, headings, floating table, acronym list), failing
+- [x] T031 `thesis-tools/layout.py`, run by the build after the edits
+- [x] T032 Tests of `label`, `like` and `split columns` in `edits.md`, failing; then the operations
 - [ ] T033 Text of #26: spelling, names, references to Table 1 and Figure 6, the acronym list
 - [ ] T034 A real build; evidence; pull request; go-ahead

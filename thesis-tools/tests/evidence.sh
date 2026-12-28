@@ -63,6 +63,8 @@ run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
 run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
 run "appendix check tests" appendix-check-test.log 0 python3 "${HERE}/appendix_check_test.py"
 run "appendix check self-test" appendix-check-selftest.log 0 python3 "${HERE}/appendix_check_test.py" --self-test
+run "layout tests" layout-test.log 0 python3 "${HERE}/layout_test.py"
+run "layout self-test" layout-selftest.log 0 python3 "${HERE}/layout_test.py" --self-test
 run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
 
 if [ -n "${BASE}" ]; then

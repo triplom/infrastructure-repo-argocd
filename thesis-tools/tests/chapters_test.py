@@ -546,7 +546,6 @@ DEFECTS = (
     ("chapters", "every language is bash", "CODE_STYLES[language]", 'CODE_STYLES["bash"]'),
     ("chapters", "an unknown language passes", "if language and language not in CODE_STYLES:", "if False:"),
     ("chapters", "lines of code run together", 'runs.append(element("r", element("br")))', "pass"),
-    ("chapters", "a heading may end a page", 'HEADINGS[level], runs, element("keepNext")', "HEADINGS[level], runs"),
     ("chapters", "a label may end a page", "if LABEL.fullmatch(text) or", "if"),
     ("chapters", "a line that introduces may end a page", 'or text.endswith(":") else', "else"),
     ("chapters", "every paragraph is kept with the next", 'if LABEL.fullmatch(text) or text.endswith(":") else []', "if True else []"),

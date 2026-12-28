@@ -4,6 +4,7 @@
 usage: edits_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
 """
 import copy
+import io
 import json
 import os
 import shutil
@@ -17,7 +18,7 @@ sys.path[:0] = [CODE, HERE]
 
 from docx import Document  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
-from docx.shared import Pt  # noqa: E402
+from docx.shared import Inches, Pt  # noqa: E402
 
 import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
@@ -278,6 +279,88 @@ class Bookmarks(Case):
         self.refused("twice", "@ 1 | First\nbookmark _Ref_x Figure 1\nbookmark _Ref_x Figure 2\n")
 
 
+def with_captions():
+    """The base with one table caption in chapter 1, and the two pictures of the two figures above their caption."""
+    doc = base_document()
+    one = M.caption(doc, "Table", 1, "Roadmap")
+    anchor = next(p for p in doc.paragraphs if p.text == "Twice here, twice here")
+    anchor._p.addnext(one._p)
+    pictures = M.image(doc, 11)
+    pictures.add_run().add_picture(io.BytesIO(M.png(12)), width=Inches(2))
+    next(p for p in doc.paragraphs if " - First" in p.text)._p.addprevious(pictures._p)
+    return doc
+
+
+class Labels(Case):
+    def test_a_caption_of_v13_is_referred_to_by_its_number(self):
+        doc = self.build("@ 1 | Roadmap\nlabel tab:roadmap\n@ 1 | Twice here\ninsert\nTable @tab:roadmap outlines it.\n", base=with_captions())
+        self.assertIn("Table 1 outlines it.", texts(doc))
+        caption = found(doc, "Roadmap")
+        start = next(m for m in caption.iter(qn("w:bookmarkStart")) if m.get(qn("w:name")) == "_Ref_tab_roadmap")
+        inside, e = "", start.getnext()
+        while e.tag != qn("w:bookmarkEnd"):
+            inside, e = inside + L.text_of(e), e.getnext()
+        self.assertEqual(inside, "1")
+
+    def test_a_label_takes_a_paragraph_with_one_caption_of_its_kind(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\nlabel fig:roadmap\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | First\nlabel fig:first\n", base=with_captions())
+        self.refused("twice", "@ 1 | Roadmap\nlabel tab:x\n@ 1 | Roadmap\nlabel tab:x\n", base=with_captions())
+
+
+class Like(Case):
+    def test_a_paragraph_gets_the_look_of_another(self):
+        doc = self.build("@ 1 | Twice here\nlike bolsters\n")
+        p = found(doc, "Twice here")
+        self.assertEqual((L.style_of(p), L.text_of(p)), ("03NORMAL", "Twice here, twice here"))
+        self.assertEqual(formats(p), [("Twice here, twice here", False, "18")])
+
+    def test_the_section_break_stays_where_it_is(self):
+        doc = self.build("@ 1 | Twice here\nlike With a break\n@ 1 | With a break\nlike bolsters\n")
+        self.assertIsNone(found(doc, "Twice here").find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+        self.assertIsNotNone(found(doc, "With a break").find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+
+    def test_the_other_paragraph_must_be_one(self):
+        self.refused("edits.md:1", "@ 1 | Twice here\nlike no such words\n")
+        self.refused("edits.md:1", "@ 1 | Twice here\nlike The same words\n")
+
+
+class Columns(Case):
+    def test_two_figures_of_one_caption_each_go_over_their_own(self):
+        edits = "@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n@ 1 | First\nsplit columns\n"
+        doc = self.build(edits, base=with_captions())
+        table = next(t for t in doc.tables if any(t._tbl.iter(qn("w:drawing"))))
+        rows = [[cell._tc for cell in row.cells] for row in table.rows]
+        self.assertEqual([[len(list(c.iter(qn("w:drawing")))) for c in row] for row in rows], [[1, 1], [0, 0]])
+        self.assertEqual([L.text_of(c) for c in rows[1]], ["Figure 1 - First", "Figure 2 - Second"])
+        self.assertEqual(list(table._tbl.iter(qn("w:tab"))), [])
+        for cell in rows[1]:
+            p = cell.find(qn("w:p"))
+            self.assertEqual((L.style_of(p), p.find(f"{qn('w:pPr')}/{qn('w:jc')}").get(qn("w:val"))), ("Caption", "center"))
+        borders = table._tbl.tblPr.find(qn("w:tblBorders"))
+        self.assertEqual({b.get(qn("w:val")) for b in borders}, {"nil"})
+        widths = [int(c.get(qn("w:w"))) for c in table._tbl.tblGrid.findall(qn("w:gridCol"))]
+        section = doc.sections[-1]
+        self.assertLessEqual(sum(widths), (section.page_width - section.left_margin - section.right_margin) // 635)
+        self.assertTrue(widths[0] >= 1440 + 216 and widths[1] >= 2880 + 216, widths)
+        self.assertEqual(widths[1] - widths[0], 1440, "each column is as wide as its picture, with the same room to spare")
+        cached = ["".join(t.text or "" for t in result) for _, result in numbering.fields(found(doc, "See "))]
+        self.assertEqual(cached, ["Figure 1", "Figure 2"])
+        self.assertEqual(len(list(doc.element.body.iter(qn("a:blip")))), 3)
+
+    def test_it_takes_two_captions_below_their_two_pictures(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\nsplit columns\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | First\nsplit columns\n")
+        one_picture = with_captions()
+        pictures = next(p for p in one_picture.paragraphs if " - First" in p.text)._p.getprevious()
+        pictures.remove(pictures.findall(qn("w:r"))[-1])
+        self.refused("edits.md:1", "@ 1 | First\nsplit columns\n", base=one_picture)
+        one_caption = with_captions()
+        alone = M.caption(one_caption, "Figure", 3, "Alone")
+        next(p for p in one_caption.paragraphs if " - First" in p.text)._p.addprevious(alone._p)
+        self.refused("edits.md:1", "@ 1 | Alone\nsplit columns\n", base=one_caption)
+
+
 class File(Case):
     def test_a_build_with_edits_only_records_them(self):
         self.build("<!-- why -->\n\n@ 3 | user feedback\n- , with user feedback\n+\n")
@@ -322,7 +405,20 @@ DEFECTS = (
     ("edits", "a line after the operation is ignored", "        if rest:\n            raise Refused(f\"edits.md", "        if False:\n            raise Refused(f\"edits.md"),
     ("edits", "a bookmark twice passes", "if name in marks:", "if False:"),
     ("edits", "a comment is a line", "if comment:", "if False:"),
-    ("chapters", "edits are not recorded", '("references.tsv", "edits.md")', '("references.tsv",)'),
+    ("edits", "a caption of another kind is labelled", "if depth == 0 and re.match(rf\"\\s*SEQ\\s+{kind}\\b\", instruction):", "if depth == 0:"),
+    ("edits", "one of two captions is labelled", "if len(found) != 1:", "if not found:"),
+    ("edits", "the label holds the word too", "begin.addprevious(start)", "paragraph.insert(1, start)"),
+    ("edits", "like takes the first of several", "if len(models) != 1:", "if not models:"),
+    ("edits", "like drops the section break", 'properties.extend(old.findall(w("sectPr")))', "pass"),
+    ("edits", "like takes the section break of the other", 'for section in properties.findall(w("sectPr")):\n            properties.remove(section)', 'pass'),
+    ("edits", "like leaves the runs", "                run.insert(0, copy.deepcopy(look))", "                pass"),
+    ("edits", "one caption is split", "or len(captions) != 2 or", "or not captions or"),
+    ("edits", "one picture is split", "if len(drawings) != 2:", "if not drawings:"),
+    ("edits", "the tabs stay", "tab.getparent().remove(tab)\n        widths", "pass\n        widths"),
+    ("edits", "the columns are equal", 'round(int(d.find(f".//{qn(\'wp:extent\')}").get("cx")) / 635) + 216', "4000"),
+    ("edits", "the table has borders", 'node("tblW", w=0, type="auto"), node("jc", val="center"), borders,', 'node("tblW", w=0, type="auto"), node("jc", val="center"),'),
+    ("edits", "the captions are not centred", "                centred(cell)", "                pass"),
+    ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv")', '("references.tsv", "acronyms.tsv")'),
     ("numbering", "two figures of a caption share a number", "for mark in enclosing:", 'for mark in [m.get(w("name")) for m in p.element.iter(w("bookmarkStart"))]:'),
 )
 
