@@ -34,6 +34,10 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
   number that is typed by hand or has a letter (012f).
 - **FR-014** The divider page before the appendices belongs to no chapter: a chapter that is rewritten ends before it (012g).
 - **FR-015** A cross-reference or a citation written in a table cell has the size of the cell, also after Word has updated the field (012g).
+- **FR-016** An appendix is written from a file `appendix-X.md`: what v13 has below the title of that appendix is replaced, and one v13 does not have is added
+  before the reference list. Its headings have no automatic number, as in v13, and each appendix after the first starts a page (012h, #24).
+- **FR-017** A file listed in an appendix is read from a named tag of a repository, never typed. The commit of the tag and the SHA-256 of each file are in the manifest,
+  and what cannot be read as asked is refused (012h, #24).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria
@@ -43,4 +47,4 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **SC-004** A paragraph that no chapter file and no edit names is the same as in its source, numbers aside.
 
 ## Out of scope
-Writing the chapters (#17 to #23), the appendices from a release tag (#24, a later sub-spec), the references in Mendeley (#25), Compare Documents in Word (the author).
+Writing the chapters (#17 to #23), the references in Mendeley (#25), Compare Documents in Word (the author).

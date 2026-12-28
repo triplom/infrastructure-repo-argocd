@@ -38,3 +38,8 @@
 - [x] T023 Tests of the divider before the appendices and of the size of references in cells, failing
 - [x] T024 The divider ends the chapter before it; the code of a field and a citation in a cell have the size of the cell
 - [x] T025 A real build; evidence; pull request; go-ahead
+
+## 012h
+- [x] T026 Tests of the appendices and of the listings from a tag, failing
+- [x] T027 `appendix-X.md` and `::source name@tag:path`; `--repo` in the build and in the evidence script
+- [ ] T028 A real build with the appendices; evidence; pull request; go-ahead

@@ -1,0 +1,72 @@
+EEEEEE................................
+======================================================================
+ERROR: test_a_later_appendix_starts_a_page_and_a_new_one_goes_before_the_references (__main__.Appendices.test_a_later_appendix_starts_a_page_and_a_new_one_goes_before_the_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 185, in test_a_later_appendix_starts_a_page_and_a_new_one_goes_before_the_references
+    doc = self.write_appendices({"b": "# Appendix B — Flows\n\nFlows.\n", "e": "# Appendix E — Data\n\nData.\n"})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 164, in write_appendices
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'repos'
+
+======================================================================
+ERROR: test_a_listing_is_the_file_at_the_tag (__main__.Appendices.test_a_listing_is_the_file_at_the_tag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 203, in test_a_listing_is_the_file_at_the_tag
+    doc = self.write_appendices({"a": "# Appendix A — T\n\n::source push@v1:run.sh\n"}, {"push": root}, source)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 164, in write_appendices
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'repos'
+
+======================================================================
+ERROR: test_a_listing_that_cannot_be_made_is_refused (__main__.Appendices.test_a_listing_that_cannot_be_made_is_refused) [other@v1:run.sh]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 217, in test_a_listing_that_cannot_be_made_is_refused
+    self.write_appendices({"a": f"# Appendix A — T\n\n::source {line}\n"}, {"push": root})
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 164, in write_appendices
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'repos'
+
+======================================================================
+ERROR: test_a_listing_that_cannot_be_made_is_refused (__main__.Appendices.test_a_listing_that_cannot_be_made_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 218, in test_a_listing_that_cannot_be_made_is_refused
+    self.assertIn(words, str(r.exception))
+                             ^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+ERROR: test_an_appendix_is_written_and_its_headings_are_not_numbered (__main__.Appendices.test_an_appendix_is_written_and_its_headings_are_not_numbered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 176, in test_an_appendix_is_written_and_its_headings_are_not_numbered
+    doc = self.write_appendices({"a": "# Appendix A — Tools\n\n## A.1 setup\n\nText.\n"})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 164, in write_appendices
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'repos'
+
+======================================================================
+ERROR: test_an_appendix_with_another_title_is_refused (__main__.Appendices.test_an_appendix_with_another_title_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 193, in test_an_appendix_with_another_title_is_refused
+    self.write_appendices({"a": "# Tools\n\nText.\n"})
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 164, in write_appendices
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'repos'
+
+----------------------------------------------------------------------
+Ran 37 tests in 7.384s
+
+FAILED (errors=6)

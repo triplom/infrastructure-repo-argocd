@@ -207,7 +207,8 @@ class Editor:
         if chapter == "references":
             raise Refused(f"{where}: the reference list is changed in references.tsv")
         if chapter in self.written:
-            raise Refused(f"{where}: chapter {chapter} is written from chapter-{chapter}.md; change it there")
+            name = f"{chapter}.md" if chapter.startswith("appendix") else f"chapter-{chapter}.md"
+            raise Refused(f"{where}: {chapter if chapter.startswith('appendix') else 'chapter ' + chapter} is written from {name}; change it there")
         matches = [p.element for p in paragraphs if p.chapter == chapter and not p.contents and words in p.text]
         number, count = place
         if len(matches) != count:

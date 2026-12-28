@@ -5,16 +5,17 @@
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
 # Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
-#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR]]
+#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR] [--repo NAME=DIR]...]
 # With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011 and from docs/,
-# and the audit of the build reads allow.tsv and accepted.tsv there.
+# and the audit of the build reads allow.tsv and accepted.tsv there. --repo names a repository whose files the appendices list (build.py --repo).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 OUT="" BASE="" SOURCE="" BUILD="" TEXT=""
-usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR [--text DIR]]"
+repos=()
+usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR [--text DIR] [--repo NAME=DIR]...]"
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:-}"; shift 2 ;;
@@ -22,6 +23,7 @@ while [ $# -gt 0 ]; do
     --source) SOURCE="${2:-}"; shift 2 ;;
     --build) BUILD="${2:-}"; shift 2 ;;
     --text) TEXT="${2:-}"; shift 2 ;;
+    --repo) repos+=(--repo "${2:-}"); shift 2 ;;
     *) echo "${usage}" >&2; exit 2 ;;
   esac
 done
@@ -64,7 +66,7 @@ if [ -n "${BASE}" ]; then
   results="${REPO}/specs/011-analysis-and-figures/evidence/results"
   chapters=()
   [ -z "${TEXT}" ] || chapters=(--text "${TEXT}" --data "${results}" --data "${REPO}/docs")
-  run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" --pdf
+  run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" "${repos[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
   # the numbers from elsewhere and the findings kept on purpose are lists beside the text

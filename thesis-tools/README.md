@@ -10,7 +10,9 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
 
 Add `--text DIR --data specs/011-analysis-and-figures/evidence/results --data docs` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
 
-The build replaces Chapters 2 and 3, the reference list and the chapters written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13.
+The appendices are written from `appendix-X.md` in the same way. Where they list files, also give the repositories: `--repo push=DIR --repo pull=DIR`.
+
+The build replaces Chapters 2 and 3, the reference list and the chapters and appendices written in Markdown, makes the edits of `edits.md`, and leaves everything else as in v13.
 Figures and tables are numbered with digits only: a caption of the extract typed by hand (`Table 2a`) gets a sequence field, and each typed name of it a
 cross-reference, after the edits, so `edits.md` still uses the words of the extract. A table of a cited paper, written `Table 6 of [51]`, stays. It writes the `.docx`, the PDF, `text-diff.txt` and
 `manifest.json` (hashes and counts). A v14 edited in Word is not overwritten without `--force`: every build starts from v13 again, so edit in Word last.
@@ -37,9 +39,13 @@ In Word, afterwards: Review > Compare against v13. Without `--pdf`, select all a
 | `![Caption](file.png){#fig:id width=12cm}` | a figure; the file is looked up in DIR, then in `--data` |
 | a pipe table, then `Table: caption {#tab:id}` | a table |
 | `::table file.csv {#tab:id}`, optionally `Columns: A; B`, then `Table: caption` | a table from a generated file |
+| `::source push@thesis-v14:path/in/repo` | a bar with the path and the lines of that file as the tag has them (`--repo push=DIR`); the file is never typed |
 | `<!-- note -->` | nothing |
 
 Anything else is refused with its file and line, and so is a citation typed as `[12]`.
+
+An appendix file is named `appendix-a.md` and its title starts `Appendix A`. It replaces what v13 has below that title; a letter v13 does not have is added before
+the reference list. The headings have no automatic number, so type it (`## A.1 …`), and each appendix after the first starts a page.
 
 `references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first
 appearance once no chapter kept from v13 cites; until then they keep the numbers of the extract and new ones are added at the end.
