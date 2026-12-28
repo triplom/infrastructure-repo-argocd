@@ -24,7 +24,7 @@ import docxlib as L  # noqa: E402
 import layout  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout", "bibliography")
 
 
 def element(tag, **attributes):

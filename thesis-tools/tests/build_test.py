@@ -26,7 +26,7 @@ import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "edits", "layout")
+MODULES = ("build", "docxlib", "chapters", "numbering", "edits", "layout", "bibliography")
 TAKE = ("2", "3", "references")
 FAKE_POWERSHELL = """#!{python}
 import os, shutil, sys
