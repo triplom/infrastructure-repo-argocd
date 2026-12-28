@@ -558,7 +558,7 @@ def new_appendix(body, name):
 
 def apply(document, text_dir, data_dirs, controls, changed, repos=None):
     """Writes every chapter that has a file chapter-N.md or appendix-X.md and makes the edits of edits.md.
-    Returns ({file of the text: SHA-256}, {table, picture or listed file read: SHA-256}, {repository@tag: commit})."""
+    Returns ({file of the text: SHA-256}, {table, picture or listed file read: SHA-256}, {repository@tag: commit}, {key of a reference: its number})."""
     paths = [p for kind in ("chapter", "appendix") for p in sorted(glob.glob(os.path.join(glob.escape(text_dir), f"{kind}-*.md")))]
     targeted = os.path.join(text_dir, "edits.md")
     if not paths and not os.path.isfile(targeted):
@@ -615,7 +615,7 @@ def apply(document, text_dir, data_dirs, controls, changed, repos=None):
     if missing:
         raise Refused(f"styles that the base does not have: {', '.join(missing)}")
     files = {}
-    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md", "acronyms.tsv")) if os.path.isfile(p)]:
+    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")) if os.path.isfile(p)]:
         with open(path, "rb") as f:
             files[os.path.basename(path)] = hashlib.sha256(f.read()).hexdigest()
-    return files, converter.used, converter.tags
+    return files, converter.used, converter.tags, {**converter.keys, **converter.appended}

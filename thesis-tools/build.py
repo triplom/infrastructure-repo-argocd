@@ -9,7 +9,10 @@ saved, and the PDF is its export. Word changes nothing else, or the build is ref
 
 With --text, each chapter-N.md of that directory replaces the content of chapter N, and edits.md changes paragraphs that stay (see thesis-tools/README.md).
 
-usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--pdf] [--powershell powershell.exe] [--force]
+With --mendeley, every citation becomes a citation of Mendeley Cite and the references are numbered in the order of first citation (bibliography.py).
+
+usage: build.py --base V13.docx --source CHAPTERS.docx --out DIR [--take 2,3,references] [--text DIR] [--data DIR ...] [--mendeley ITEMS.docx] [--pdf]
+       [--powershell powershell.exe] [--force]
 """
 import argparse
 import copy
@@ -32,6 +35,7 @@ from docx.image.exceptions import UnrecognizedImageError
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml.ns import qn
 
+import bibliography
 import chapters
 import docxlib as L
 import layout
@@ -223,13 +227,15 @@ def texts(document):
     return [L.text_of(p) for p in document.element.body.iter(w("p"))]
 
 
-def build(base, source, out_dir, take, powershell=None, force=False, text=None, data=(), repos=None):
+def build(base, source, out_dir, take, powershell=None, force=False, text=None, data=(), repos=None, mendeley=None):
     """Returns the manifest. Nothing in `out_dir` changes unless the whole build succeeds."""
     name = os.path.basename(base)
     name = name.replace("v13", "v14") if "v13" in name else os.path.splitext(name)[0] + "-v14.docx"
     target, record = os.path.join(out_dir, name), os.path.join(out_dir, "manifest.json")
     if os.path.realpath(target) in (os.path.realpath(base), os.path.realpath(source)):
         raise Refused("the output would be one of the inputs")
+    if mendeley and not text:
+        raise Refused("--mendeley needs --text, which has the keys of the references")
     if os.path.exists(target) and not force:
         try:
             with open(record) as f:
@@ -247,7 +253,7 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
     written, used, numbered = None, {}, None
     if text:
         changed = L.changed_entries(listed, L.references(L.paragraphs(document.element.body)))
-        files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+        files, used, tags, keys = chapters.apply(document, text, data, controls, changed, repos)
         L.drop_unused(document, (RT.IMAGE, RT.HYPERLINK))
         listing = os.path.join(text, "acronyms.tsv")
         if os.path.isfile(listing):
@@ -261,7 +267,10 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
     typed = numbering.typed_numbers(document, [key for key in take if key != "references"])
     if text or typed:
         numbering.number_fields(document)
-    if text:
+    record = None
+    if mendeley:
+        numbered, record = "mendeley", bibliography.apply(document, text, keys, controls, mendeley)
+    elif text:
         numbered = numbering.number_citations(document, of_base)
     os.makedirs(out_dir, exist_ok=True)
     stale = os.path.splitext(target)[0] + ".pdf"
@@ -281,7 +290,7 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
             difference = difflib.unified_diff(before_texts, texts(document), "base", "output", lineterm="", n=1)
             f.write("\n".join(difference) + "\n")
         manifest = {"base": {"sha256": digest(base)}, "source": {"sha256": digest(source)}, "output": output,
-                    "chapters_taken": list(take), "text": written, "data": used, "numbering": numbered, "tool": tool(office), "counts": {"base": before_counts, "output": counts(delivered)}}
+                    "chapters_taken": list(take), "text": written, "data": used, "numbering": numbered, "bibliography": record, "tool": tool(office), "counts": {"base": before_counts, "output": counts(delivered)}}
         with open(os.path.join(stage, "manifest.json"), "w") as f:
             json.dump(manifest, f, indent=2)
             f.write("\n")
@@ -301,6 +310,7 @@ def main(argv):
     parser.add_argument("--text", help="directory with chapter-N.md and references.tsv; those chapters are written from it")
     parser.add_argument("--data", action="append", default=[], help="where tables and figures are read from, after --text; may be repeated")
     parser.add_argument("--repo", action="append", default=[], help="NAME=DIR: a git repository whose files ::source lists; may be repeated")
+    parser.add_argument("--mendeley", help="a .docx whose Mendeley citations hold the sources; the citations of the whole thesis become Mendeley citations")
     parser.add_argument("--pdf", action="store_true", help="make the contents and lists again in Microsoft Word and export a PDF")
     parser.add_argument("--powershell", default="powershell.exe", help="the PowerShell of the Windows host that has Word")
     parser.add_argument("--force", action="store_true", help="overwrite an output that was edited")
@@ -309,7 +319,7 @@ def main(argv):
         parser.error("--repo is NAME=DIR")
     try:
         manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.powershell if args.pdf else None, args.force, args.text, args.data,
-                         dict(r.split("=", 1) for r in args.repo))
+                         dict(r.split("=", 1) for r in args.repo), args.mendeley)
     except Refused as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return 1

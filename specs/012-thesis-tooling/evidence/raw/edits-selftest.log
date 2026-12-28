@@ -38,5 +38,11 @@ ok   self-test: 'the captions are not centred' is caught
 ok   self-test: 'another column is changed' is caught
 ok   self-test: 'nothing to replace passes' is caught
 ok   self-test: 'edits are not recorded' is caught
+ok   self-test: 'appended words lose the look' is caught
+ok   self-test: 'appended words go first' is caught
+ok   self-test: 'the second picture stays' is caught
+ok   self-test: 'the second caption stays' is caught
+ok   self-test: 'the words before the reference stay' is caught
+ok   self-test: 'a reference without parentheses is dropped' is caught
 ok   self-test: 'two figures of a caption share a number' is caught
-edits self-test: 40 defects, all caught
+edits self-test: 46 defects, all caught

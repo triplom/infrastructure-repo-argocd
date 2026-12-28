@@ -1,0 +1,35 @@
+EF
+======================================================================
+ERROR: test_words_inside_a_control_of_v13_stay (__main__.Citations.test_words_inside_a_control_of_v13_stay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 179, in test_words_inside_a_control_of_v13_stay
+    doc = self.build(base=base)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 272, in build
+    numbered, record = "mendeley", bibliography.apply(document, text, keys, controls, mendeley)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/bibliography.py", line 300, in apply
+    found.extend(take(p.element))
+                 ^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/bibliography.py", line 175, in take
+    raise Refused(f"a citation runs into a link, a field or other words: {match.group(0)} in {text[:80]!r}")
+docxlib.Refused: a citation runs into a link, a field or other words: [1] in 'Held together [1].'
+
+======================================================================
+FAIL: test_a_control_around_a_whole_paragraph_is_refused (__main__.Citations.test_a_control_around_a_whole_paragraph_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 190, in test_a_control_around_a_whole_paragraph_is_refused
+    self.refused("Mendeley", base=base)
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 145, in refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.344s
+
+FAILED (failures=1, errors=1)

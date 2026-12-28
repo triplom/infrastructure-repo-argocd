@@ -1,8 +1,8 @@
-# Figure map of the thesis tooling (spec 012a to 012i)
+# Figure map of the thesis tooling (spec 012a to 012j)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
-| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/diagrams-test.log`, `raw/audit-test.log`, `raw/appendix-check-test.log`, `raw/layout-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, the committed diagrams are those of their descriptions and can be read, and each audit check finds its defect (made-up documents) |
+| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/diagrams-test.log`, `raw/audit-test.log`, `raw/appendix-check-test.log`, `raw/layout-test.log`, `raw/bibliography-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, a reference that is cited nowhere or has no Mendeley item is refused, the committed diagrams are those of their descriptions and can be read, and each audit check finds its defect (made-up documents) |
 | `docs/diagrams/*.png` and `.drawio` (repository root) | Chapter 4, the architecture figures | Drawn by `thesis-tools/diagrams.py`; the tree of applications is that of `root-app/values.yaml` |
 | `raw/appendix-check.log` | Appendices A to C | Every script, workflow, manifest and application source of the tag `thesis-v14` is listed or linked, and every link leads to something the tag has |
 | `raw/red-*.log` | none (record of the method) | The tests failed before the code, or without it (see below) |
@@ -50,5 +50,11 @@ lost its automatic number, and Word printed "Section 0".
 The form of the document (012i): `red-layout.log` is the new tests against an empty module (10 of 11 fail; the eleventh says that the footer of the cover
 stays empty, which an empty module also gives, and the defect "the cover gets a number" covers it). `red-edit-layout.log` and `red-edit-column.log` are the
 tests of the new operations of `edits.md`, refused as unknown operations.
+
+The references and the dropped figure (012j): `red-bibliography.log` and `red-drop-figure.log` are the tests at the commit that added them, before the code (all 17
+for the same reason, that the build had no `mendeley` option; 3 of the edit tests, refused as unknown operations). `red-append.log` is the same for the two
+tests of `append`, added later. `red-citation-controls.log` and
+`red-italics.log` are the later tests against the finished code without the part that makes them pass. The first was found on v13, which has controls that hold
+a full stop too, the second on a page of a real build, where an entry written again was all in italics.
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

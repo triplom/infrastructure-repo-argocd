@@ -1,0 +1,209 @@
+EEEEEEEEEEEEEEEEE
+======================================================================
+ERROR: test_a_citation_of_v13_brings_its_item (__main__.Citations.test_a_citation_of_v13_brings_its_item)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 182, in test_a_citation_of_v13_brings_its_item
+    doc = self.build(items=(BETA, DELTA))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_a_range_stays_a_range (__main__.Citations.test_a_range_stays_a_range)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 187, in test_a_range_stays_a_range
+    doc = self.build("alpha\tdrop\n", source=source, base=without_typed())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_a_range_that_no_longer_runs_is_refused (__main__.Citations.test_a_range_that_no_longer_runs_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 192, in test_a_range_that_no_longer_runs_is_refused
+    self.refused("range", source=source_document(two=("studies ", 3, " to ", 4, ".")))
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 146, in refused
+    self.build(changes, **more)
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_code_is_not_a_citation (__main__.Citations.test_code_is_not_a_citation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 173, in test_code_is_not_a_citation
+    doc = self.build()
+          ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_each_citation_is_a_mendeley_citation_of_its_sources (__main__.Citations.test_each_citation_is_a_mendeley_citation_of_its_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 159, in test_each_citation_is_a_mendeley_citation_of_its_sources
+    doc = self.build()
+          ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_mendeley_cite_lists_the_same_citations (__main__.Citations.test_mendeley_cite_lists_the_same_citations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 195, in test_mendeley_cite_lists_the_same_citations
+    doc = self.build()
+          ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_references_are_numbered_in_the_order_of_first_citation (__main__.Citations.test_references_are_numbered_in_the_order_of_first_citation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 152, in test_references_are_numbered_in_the_order_of_first_citation
+    doc = self.build()
+          ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_the_document_wins_over_the_citations_of_v13 (__main__.Citations.test_the_document_wins_over_the_citations_of_v13)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 178, in test_the_document_wins_over_the_citations_of_v13
+    doc = self.build(items=(dict(ALPHA, issued={"date-parts": [[2020]]}), BETA, GAMMA, DELTA))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_a_dropped_reference_leaves_the_list_and_its_citations (__main__.List.test_a_dropped_reference_leaves_the_list_and_its_citations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 227, in test_a_dropped_reference_leaves_the_list_and_its_citations
+    doc = self.build("delta\tdrop\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_a_new_source_of_a_chapter_is_numbered_where_it_is_cited (__main__.List.test_a_new_source_of_a_chapter_is_numbered_where_it_is_cited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 249, in test_a_new_source_of_a_chapter_is_numbered_where_it_is_cited
+    doc = self.build(items=(ALPHA, BETA, GAMMA, DELTA, EPSILON), chapters={"3": "# Methodology\n\nNew work [@epsilon; @gamma].\n"})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_an_entry_and_its_item_are_corrected (__main__.List.test_an_entry_and_its_item_are_corrected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 241, in test_an_entry_and_its_item_are_corrected
+    doc = self.build("gamma\tentry\tC. Right and D. Also, *Gamma handbook*, [https://gamma.example](https://gamma.example).\n"
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_an_uncited_reference_can_be_dropped (__main__.List.test_an_uncited_reference_can_be_dropped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 269, in test_an_uncited_reference_can_be_dropped
+    doc = self.build("uncited\tdrop\n", source=uncited)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_one_reference_can_stand_for_another (__main__.List.test_one_reference_can_stand_for_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 235, in test_one_reference_can_stand_for_another
+    doc = self.build("delta\tas\tgamma\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_the_list_follows_the_numbers_inside_the_bibliography_of_mendeley (__main__.List.test_the_list_follows_the_numbers_inside_the_bibliography_of_mendeley)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 216, in test_the_list_follows_the_numbers_inside_the_bibliography_of_mendeley
+    doc = self.build()
+          ^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_the_manifest_says_what_was_done (__main__.List.test_the_manifest_says_what_was_done)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 273, in test_the_manifest_says_what_was_done
+    self.build("delta\tdrop\n")
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_the_references_need_the_text_directory (__main__.List.test_the_references_need_the_text_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 261, in test_the_references_need_the_text_directory
+    self.build()
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+======================================================================
+ERROR: test_what_cannot_be_done_is_refused (__main__.List.test_what_cannot_be_done_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 254, in test_what_cannot_be_done_is_refused
+    self.refused("zeta", "zeta\tdrop\n")
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 146, in refused
+    self.build(changes, **more)
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 141, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, force=True, text=self.text, data=(), mendeley=self.items if mendeley else None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: build() got an unexpected keyword argument 'mendeley'
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.975s
+
+FAILED (errors=17)

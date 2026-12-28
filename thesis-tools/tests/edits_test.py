@@ -25,7 +25,7 @@ import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 import numbering  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout", "bibliography")
 TAKE = ("2", "3", "references")
 REFERENCES = "alpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 
@@ -186,6 +186,18 @@ class Paragraphs(Case):
         doc = self.build("@ 1 | The same words | 2 of 2\nset\nThe second.\n")
         self.assertEqual([t for t in texts(doc) if t.startswith("The ")][:2], ["The same words", "The second."])
 
+    def test_words_are_appended_after_everything_in_the_paragraph(self):
+        base = base_document()
+        p = found(base, "Cited by the manager")
+        p.remove(p.findall(qn("w:r"))[-1])
+        doc = self.build("@ 1 | Cited by the manager\nappend .\n@ 1 | bolsters\nappend  Done.\n", base=base)
+        self.assertEqual(L.text_of(found(doc, "Cited by the manager")), "Cited by the manager [3].")
+        self.assertEqual(formats(found(doc, "bolsters"))[-1], (" Done.", False, "18"))
+
+    def test_append_needs_its_words(self):
+        self.refused("edits.md:2", "@ 1 | bolsters\nappend\n")
+        self.refused("edits.md:3", "@ 1 | bolsters\nappend .\nand more\n")
+
     def test_the_place_is_refused_unless_the_count_is_right(self):
         self.refused("2 paragraphs", "@ 1 | The same words | 1 of 3\ndelete\n")
         self.refused("edits.md:1", "@ 1 | The same words | 3 of 2\ndelete\n")
@@ -303,6 +315,42 @@ def with_captions():
     return doc
 
 
+def with_mention(before="GitOps (See ", after=") introduces an approach."):
+    """with_captions() and a paragraph that refers to the second figure in parentheses."""
+    doc = with_captions()
+    p = M.para(doc, before, "03NORMAL")
+    M.field(p, "REF _Ref_second \\h", "Figure 2")
+    p.add_run(after)
+    next(p for p in doc.paragraphs if p.text == "Twice here, twice here")._p.addprevious(p._p)
+    return doc
+
+
+class Drops(Case):
+    def test_the_second_figure_and_its_caption_are_removed(self):
+        doc = self.build("@ 1 | First\ndrop second figure\n", base=with_captions())
+        self.assertIn("Figure 1 - First", texts(doc))
+        self.assertNotIn("Second", " ".join(texts(doc)))
+        self.assertEqual(len(list(doc.element.body.iter(qn("a:blip")))), 2)
+        caption = found(doc, "First")
+        self.assertEqual(list(caption.iter(qn("w:tab"))), [])
+        for p in (caption, caption.getprevious()):
+            self.assertEqual(p.find(f"{qn('w:pPr')}/{qn('w:jc')}").get(qn("w:val")), "center")
+        self.assertEqual(len(list(caption.getprevious().iter(qn("a:blip")))), 1)
+
+    def test_a_reference_in_parentheses_is_removed_with_them(self):
+        doc = self.build("@ 1 | GitOps (See\ndrop reference _Ref_second\n", base=with_mention())
+        p = found(doc, "introduces")
+        self.assertEqual(L.text_of(p), "GitOps introduces an approach.")
+        self.assertEqual(list(p.iter(qn("w:fldChar"))), [])
+
+    def test_what_cannot_be_dropped_is_refused(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\ndrop second figure\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | Twice here\ndrop reference _Ref_second\n")
+        self.refused("edits.md:1", "@ 1 | GitOps (See\ndrop reference _Ref_first\n", base=with_mention())
+        self.refused("edits.md:1", "@ 1 | GitOps and\ndrop reference _Ref_second\n", base=with_mention(before="GitOps and "))
+        self.refused("edits.md:1", "@ 1 | GitOps (See\ndrop reference _Ref_second\n", base=with_mention(after=", which introduces."))
+
+
 class Labels(Case):
     def test_a_caption_of_v13_is_referred_to_by_its_number(self):
         doc = self.build("@ 1 | Roadmap\nlabel tab:roadmap\n@ 1 | Twice here\ninsert\nTable @tab:roadmap outlines it.\n", base=with_captions())
@@ -418,7 +466,7 @@ DEFECTS = (
     ("edits", "a bookmark twice passes", "if name in marks:", "if False:"),
     ("edits", "a comment is a line", "if comment:", "if False:"),
     ("edits", "a caption of another kind is labelled", "if depth == 0 and re.match(rf\"\\s*SEQ\\s+{kind}\\b\", instruction):", "if depth == 0:"),
-    ("edits", "one of two captions is labelled", "if len(found) != 1:", "if not found:"),
+    ("edits", "one of two captions is labelled", 'if len(found) != 1:\n            raise Refused(f"{where}: label', 'if not found:\n            raise Refused(f"{where}: label'),
     ("edits", "the label holds the word too", "begin.addprevious(start)", "paragraph.insert(1, start)"),
     ("edits", "like takes the first of several", "if len(models) != 1:", "if not models:"),
     ("edits", "like drops the section break", 'properties.extend(old.findall(w("sectPr")))', "pass"),
@@ -432,7 +480,13 @@ DEFECTS = (
     ("edits", "the captions are not centred", "                centred(cell)", "                pass"),
     ("edits", "another column is changed", 'for t in below.findall(w("tc"))[at].iter(w("t")):', 'for t in below.iter(w("t")):'),
     ("edits", "nothing to replace passes", "if not changed:", "if False:"),
-    ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv")', '("references.tsv", "acronyms.tsv")'),
+    ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")', '("references.tsv", "acronyms.tsv")'),
+    ("edits", "appended words lose the look", '        dress(made, look_of(paragraph.findall(w("r"))))\n        for item in made:\n            paragraph.append(item)', "        for item in made:\n            paragraph.append(item)"),
+    ("edits", "appended words go first", "            paragraph.append(item)\n\n    def drop_figure", "            paragraph.insert(1, item)\n\n    def drop_figure"),
+    ("edits", "the second picture stays", "drawings[1].getparent().remove(drawings[1])", "pass"),
+    ("edits", "the second caption stays", "                paragraph.remove(child)\n        for p in (pictures, paragraph):", "                pass\n        for p in (pictures, paragraph):"),
+    ("edits", "the words before the reference stay", "trim_end(before, len(opening.group(0)))", "pass"),
+    ("edits", "a reference without parentheses is dropped", "if not opening or not closing:", "if False:"),
     ("numbering", "two figures of a caption share a number", "for mark in enclosing:", 'for mark in [m.get(w("name")) for m in p.element.iter(w("bookmarkStart"))]:'),
 )
 
