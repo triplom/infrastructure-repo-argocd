@@ -266,6 +266,18 @@ class Tables(Case):
         self.refused("table", "@ 1 | Old question\ndelete row\n")
 
 
+class Column(Case):
+    def test_words_are_replaced_in_every_cell_below_a_header_and_only_there(self):
+        doc = self.build("@ 1 | Chapter\ncolumn\n- o\n+ 0\n- Meth\n+ Way\n")
+        table = doc.tables[0]
+        self.assertEqual([[c.text for c in row.cells] for row in table.rows], [["Chapter", "Outcome"], ["One: Way0d0l0gies", "Context"], ["Tw0", "Gaps"]])
+
+    def test_a_column_needs_a_cell_and_words_that_are_in_it(self):
+        self.refused("edits.md:1", "@ 1 | bolsters\ncolumn\n- speed\n+ pace\n")
+        self.refused("edits.md:3", "@ 1 | Chapter\ncolumn\n- Context\n+ x\n")
+        self.refused("edits.md:2", "@ 1 | Chapter\ncolumn\n")
+
+
 class Bookmarks(Case):
     def test_each_figure_of_one_caption_is_referred_to_by_its_own_number(self):
         doc = self.build("@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n")
@@ -418,6 +430,8 @@ DEFECTS = (
     ("edits", "the columns are equal", 'round(int(d.find(f".//{qn(\'wp:extent\')}").get("cx")) / 635) + 216', "4000"),
     ("edits", "the table has borders", 'node("tblW", w=0, type="auto"), node("jc", val="center"), borders,', 'node("tblW", w=0, type="auto"), node("jc", val="center"),'),
     ("edits", "the captions are not centred", "                centred(cell)", "                pass"),
+    ("edits", "another column is changed", 'for t in below.findall(w("tc"))[at].iter(w("t")):', 'for t in below.iter(w("t")):'),
+    ("edits", "nothing to replace passes", "if not changed:", "if False:"),
     ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv")', '("references.tsv", "acronyms.tsv")'),
     ("numbering", "two figures of a caption share a number", "for mark in enclosing:", 'for mark in [m.get(w("name")) for m in p.element.iter(w("bookmarkStart"))]:'),
 )

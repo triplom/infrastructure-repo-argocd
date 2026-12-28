@@ -13,6 +13,7 @@ in it. The rest of the document keeps its formatting. What cannot be done exactl
     bookmark NAME Figure 1     puts a lost bookmark back around these words
     label tab:NAME     the number of the caption in this paragraph gets a name for @tab:NAME; fig:NAME likewise
     like other words   the paragraph gets the look of the paragraph of the same chapter that holds these other words
+    column             one or more pairs follow, as above: the words are replaced everywhere in the cells below the header cell that is named
     split columns      a caption paragraph with two figures, below their two pictures: a table without borders, each picture over its own caption
 
 Where several paragraphs hold the same words, "@ 1 | words | 2 of 2" means the second of the two.
@@ -97,18 +98,27 @@ def operation(where, body):
                 raise Refused(f"edits.md:{i}: not a bookmark line")
             found.append((f"edits.md:{i}", match.group(1), match.group(2)))
         return "bookmark", found
+    if first == "column":
+        if not rest:
+            raise Refused(f"edits.md:{n}: column without the words to replace")
+        return "column", pairs_of(rest)
     if first.startswith("-"):
-        lines, pairs = [(n, body[0][1]), *rest], []
-        if len(lines) % 2:
-            raise Refused(f"edits.md:{lines[-1][0]}: old words without their new ones")
-        for (i, old), (j, new) in zip(lines[::2], lines[1::2]):
-            if not old.startswith("- "):
-                raise Refused(f"edits.md:{i}: old words start with '- '")
-            if not (new == "+" or new.startswith("+ ")):
-                raise Refused(f"edits.md:{j}: new words start with '+ '")
-            pairs.append((f"edits.md:{i}", old[2:], new[2:]))
-        return "replace", pairs
+        return "replace", pairs_of([(n, body[0][1]), *rest])
     raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+
+
+def pairs_of(lines):
+    """[(where, old words, new words)] of the lines "- old" and "+ new"."""
+    if len(lines) % 2:
+        raise Refused(f"edits.md:{lines[-1][0]}: old words without their new ones")
+    pairs = []
+    for (i, old), (j, new) in zip(lines[::2], lines[1::2]):
+        if not old.startswith("- "):
+            raise Refused(f"edits.md:{i}: old words start with '- '")
+        if not (new == "+" or new.startswith("+ ")):
+            raise Refused(f"edits.md:{j}: new words start with '+ '")
+        pairs.append((f"edits.md:{i}", old[2:], new[2:]))
+    return pairs
 
 
 def holds(paragraph, *tags):
@@ -257,6 +267,10 @@ class Editor:
                 self.like(paragraph, argument, chapter, where)
             elif what == "split columns":
                 self.columns(paragraph, where)
+            elif what == "column":
+                self.row(paragraph, where)
+                for at, old, new in argument:
+                    self.column(paragraph, old, new, at)
             else:
                 for at, name, words in argument:
                     self.bookmark(paragraph, name, words, at)
@@ -488,3 +502,15 @@ class Editor:
         for p in (first_picture, second_picture):
             p.get_or_add_pPr().get_or_add_keepNext()
         pictures.getparent().remove(pictures)
+
+    def column(self, paragraph, old, new, where):
+        row = self.row(paragraph, where)
+        at, changed = row.findall(w("tc")).index(paragraph.getparent()), 0
+        for below in row.itersiblings(w("tr")):
+            for t in below.findall(w("tc"))[at].iter(w("t")):
+                if old and old in (t.text or ""):
+                    t.text = t.text.replace(old, new)
+                    t.set(qn("xml:space"), "preserve")
+                    changed += 1
+        if not changed:
+            raise Refused(f"{where}: no cell of the column holds {old[:40]!r}")

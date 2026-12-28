@@ -76,6 +76,7 @@ hold the same words, `@ chapter | words | 2 of 2` means the second of the two. A
 | `bookmark NAME Figure 1` | put a lost bookmark back around these words, so that its cross-references work |
 | `label tab:NAME` / `label fig:NAME` | name the number of the caption in the paragraph, so that `@tab:NAME` or `@fig:NAME` refers to it |
 | `like other words` | give the paragraph the look (style, alignment, size) of the paragraph of the same chapter that holds these other words |
+| `column`, then `- old` / `+ new` pairs | replace the words in every cell below the header cell the edit names (`@ 3 \| GitOps tool \| 1 of 4`) |
 | `split columns` | for a caption paragraph with two figures below their two pictures: a table without borders, each picture over its own caption, so that the List of Figures has both |
 
 Refused: words that are not found exactly once, or that run into a link, a citation, a field or a picture; a change that would drop a citation, field, picture or
