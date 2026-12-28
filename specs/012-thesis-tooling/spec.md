@@ -53,7 +53,8 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
   the order of first citation and listed in that order inside its bibliography control, and Mendeley Cite's own list of citations is written with them. An entry that nothing
   cites or that has no item, a range that no longer runs and a citation that cannot be converted are refused. A file beside the text drops an entry, lets another one stand
   for it, or corrects its words and its item (012j, #25).
-- **FR-025** `edits.md` can remove the second of two figures that share a caption paragraph, and a cross-reference together with the parentheses around it (012j, #25).
+- **FR-025** `edits.md` can remove the second of two figures that share a caption paragraph, and a cross-reference together with the parentheses around it, and can add
+  words at the end of a paragraph, after a citation too (012j, #25).
 
 ## Success criteria
 - **SC-001** Built twice from the same inputs, the document has the same content.

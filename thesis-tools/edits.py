@@ -17,6 +17,7 @@ in it. The rest of the document keeps its formatting. What cannot be done exactl
     split columns      a caption paragraph with two figures, below their two pictures: a table without borders, each picture over its own caption
     drop second figure     the same paragraph: the second picture and its caption are removed
     drop reference NAME    the cross-reference to the bookmark NAME and the parentheses around it, "(See …)", are removed
+    append WORDS       the words are added at the end of the paragraph, after a citation or a link too
 
 Where several paragraphs hold the same words, "@ 1 | words | 2 of 2" means the second of the two.
 """
@@ -34,6 +35,7 @@ BOOKMARK = re.compile(r"bookmark (\S+) (.+)")
 LABEL = re.compile(r"label (tab|fig):([A-Za-z][\w-]*)")
 LIKE = re.compile(r"like (.+)")
 DROP = re.compile(r"drop reference (\S+)")
+APPEND = re.compile(r"append (.+)")
 CAPTIONS = {"tab": "Table", "fig": "Figure"}
 # what may stand between two runs of one sentence without ending it
 BETWEEN = (w("pPr"), w("proofErr"), w("bookmarkStart"), w("bookmarkEnd"))
@@ -84,7 +86,7 @@ def operation(where, body):
             raise Refused(f"{where}: set without the new text")
         return "set", " ".join(line.strip() for _, line in rest)
     plain_operation = first in ("delete", "delete row", "split columns", "drop second figure") or first.startswith("add row |")
-    if plain_operation or LABEL.fullmatch(first) or LIKE.fullmatch(first) or DROP.fullmatch(first):
+    if plain_operation or LABEL.fullmatch(first) or LIKE.fullmatch(first) or DROP.fullmatch(first) or APPEND.fullmatch(first):
         if rest:
             raise Refused(f"edits.md:{rest[0][0]}: a line after the operation")
         if first.startswith("add row |"):
@@ -95,6 +97,8 @@ def operation(where, body):
             return "like", LIKE.fullmatch(first).group(1)
         if DROP.fullmatch(first):
             return "drop reference", DROP.fullmatch(first).group(1)
+        if APPEND.fullmatch(first):
+            return "append", APPEND.fullmatch(first).group(1)
         return first, None
     if BOOKMARK.fullmatch(first):
         found = []
@@ -294,6 +298,8 @@ class Editor:
                 self.drop_figure(paragraph, where)
             elif what == "drop reference":
                 self.drop_reference(paragraph, argument, where)
+            elif what == "append":
+                self.append(paragraph, argument, where)
             elif what == "column":
                 self.row(paragraph, where)
                 for at, old, new in argument:
@@ -534,6 +540,12 @@ class Editor:
         for p in (first_picture, second_picture):
             p.get_or_add_pPr().get_or_add_keepNext()
         pictures.getparent().remove(pictures)
+
+    def append(self, paragraph, words, where):
+        made = self.converter.inline(words, where)
+        dress(made, look_of(paragraph.findall(w("r"))))
+        for item in made:
+            paragraph.append(item)
 
     def drop_figure(self, paragraph, where):
         refused = Refused(f"{where}: drop second figure takes a paragraph with two figure captions, below a paragraph with their two pictures")

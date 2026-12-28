@@ -80,6 +80,7 @@ hold the same words, `@ chapter | words | 2 of 2` means the second of the two. A
 | `split columns` | for a caption paragraph with two figures below their two pictures: a table without borders, each picture over its own caption, so that the List of Figures has both |
 | `drop second figure` | for the same paragraph: remove the second picture and its caption |
 | `drop reference NAME` | remove the cross-reference to the bookmark `NAME` and the parentheses around it, `(See …)` |
+| `append words` | add the words at the end of the paragraph, after a citation or a link too |
 
 Refused: words that are not found exactly once, or that run into a link, a citation, a field or a picture; a change that would drop a citation, field, picture or
 section break without saying so; an edit of a chapter written in Markdown or of the reference list. A chapter that only has edits still counts as v13 for the

@@ -481,6 +481,8 @@ DEFECTS = (
     ("edits", "another column is changed", 'for t in below.findall(w("tc"))[at].iter(w("t")):', 'for t in below.iter(w("t")):'),
     ("edits", "nothing to replace passes", "if not changed:", "if False:"),
     ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")', '("references.tsv", "acronyms.tsv")'),
+    ("edits", "appended words lose the look", '        dress(made, look_of(paragraph.findall(w("r"))))\n        for item in made:\n            paragraph.append(item)', "        for item in made:\n            paragraph.append(item)"),
+    ("edits", "appended words go first", "            paragraph.append(item)\n\n    def drop_figure", "            paragraph.insert(1, item)\n\n    def drop_figure"),
     ("edits", "the second picture stays", "drawings[1].getparent().remove(drawings[1])", "pass"),
     ("edits", "the second caption stays", "                paragraph.remove(child)\n        for p in (pictures, paragraph):", "                pass\n        for p in (pictures, paragraph):"),
     ("edits", "the words before the reference stay", "trim_end(before, len(opening.group(0)))", "pass"),

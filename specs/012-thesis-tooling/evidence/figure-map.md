@@ -52,7 +52,8 @@ stays empty, which an empty module also gives, and the defect "the cover gets a 
 tests of the new operations of `edits.md`, refused as unknown operations.
 
 The references and the dropped figure (012j): `red-bibliography.log` and `red-drop-figure.log` are the tests at the commit that added them, before the code (all 17
-for the same reason, that the build had no `mendeley` option; 3 of the edit tests, refused as unknown operations). `red-citation-controls.log` and
+for the same reason, that the build had no `mendeley` option; 3 of the edit tests, refused as unknown operations). `red-append.log` is the same for the two
+tests of `append`, added later. `red-citation-controls.log` and
 `red-italics.log` are the later tests against the finished code without the part that makes them pass. The first was found on v13, which has controls that hold
 a full stop too, the second on a page of a real build, where an entry written again was all in italics.
 
