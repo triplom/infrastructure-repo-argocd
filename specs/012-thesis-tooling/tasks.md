@@ -37,4 +37,4 @@
 ## 012g
 - [x] T023 Tests of the divider before the appendices and of the size of references in cells, failing
 - [x] T024 The divider ends the chapter before it; the code of a field and a citation in a cell have the size of the cell
-- [ ] T025 A real build; evidence; pull request; go-ahead
+- [x] T025 A real build; evidence; pull request; go-ahead
