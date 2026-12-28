@@ -475,10 +475,9 @@ class Converter:
                     raise Refused(f"{where}: a heading of an appendix has no automatic number, so Word would show 0 for @sec; type its number instead")
                 if heading.group(3):
                     runs = self.bookmark("sec", heading.group(3), where, runs)
-                made = paragraph(HEADINGS[level], runs, element("keepNext"))
+                made = paragraph(HEADINGS[level], runs)
                 if HEADINGS[level] in self.looks:  # an appendix: as v13 has them, without an automatic number
                     made.replace(made.pPr, copy.deepcopy(self.looks[HEADINGS[level]]))
-                    made.pPr.get_or_add_keepNext()
                 out.append(made)
                 i += 1
             elif FIGURE.match(line):
@@ -616,7 +615,7 @@ def apply(document, text_dir, data_dirs, controls, changed, repos=None):
     if missing:
         raise Refused(f"styles that the base does not have: {', '.join(missing)}")
     files = {}
-    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md")) if os.path.isfile(p)]:
+    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md", "acronyms.tsv")) if os.path.isfile(p)]:
         with open(path, "rb") as f:
             files[os.path.basename(path)] = hashlib.sha256(f.read()).hexdigest()
     return files, converter.used, converter.tags

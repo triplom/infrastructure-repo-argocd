@@ -8,7 +8,8 @@ python3 thesis-tools/audit.py BUILD_DIR/…-v14.docx --base V13.docx \
     --numbers specs/011-analysis-and-figures/evidence/results/*.csv specs/011-analysis-and-figures/evidence/results/tables.md --report BUILD_DIR/audit.md
 ```
 
-Add `--text DIR --data specs/011-analysis-and-figures/evidence/results --data docs` to write the chapters that have a `chapter-N.md` in DIR and to make the edits of `DIR/edits.md`.
+Add `--text DIR --data specs/011-analysis-and-figures/evidence/results --data docs` to write the chapters that have a `chapter-N.md` in DIR, to make the edits of
+`DIR/edits.md` and to give the document its form (below).
 
 The appendices are written from `appendix-X.md` in the same way. Where they list files, also give the repositories: `--repo push=DIR --repo pull=DIR`.
 
@@ -73,10 +74,24 @@ hold the same words, `@ chapter | words | 2 of 2` means the second of the two. A
 | `add row \| cell \| cell` | a row after that one, one cell for each column |
 | `insert`, then Markdown | what the Markdown gives, after the paragraph |
 | `bookmark NAME Figure 1` | put a lost bookmark back around these words, so that its cross-references work |
+| `label tab:NAME` / `label fig:NAME` | name the number of the caption in the paragraph, so that `@tab:NAME` or `@fig:NAME` refers to it |
+| `like other words` | give the paragraph the look (style, alignment, size) of the paragraph of the same chapter that holds these other words |
+| `column`, then `- old` / `+ new` pairs | replace the words in every cell below the header cell the edit names (`@ 3 \| GitOps tool \| 1 of 4`) |
+| `split columns` | for a caption paragraph with two figures below their two pictures: a table without borders, each picture over its own caption, so that the List of Figures has both |
 
 Refused: words that are not found exactly once, or that run into a link, a citation, a field or a picture; a change that would drop a citation, field, picture or
 section break without saying so; an edit of a chapter written in Markdown or of the reference list. A chapter that only has edits still counts as v13 for the
 numbering of the references.
+
+## The form of the document
+
+With `--text`, the build also does what holds for the whole text, whatever its words (`thesis-tools/layout.py`):
+
+- a footer that says its page number with typed text, or says nothing, gets a `PAGE` field; the front matter is numbered in lower roman without a restart, and a
+  section break in place of the page break before Chapter 1 starts it on page 1;
+- a heading loses the spaces and the colon at its ends and stays with the paragraph that follows it;
+- a floating table and a framed caption are set in the text, the table kept on one page;
+- with `acronyms.tsv` in the text directory (`acronym<TAB>meaning`), the List of Acronyms is written from it, in alphabetical order and in the look of v13.
 
 ## Diagrams
 

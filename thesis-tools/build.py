@@ -34,6 +34,7 @@ from docx.oxml.ns import qn
 
 import chapters
 import docxlib as L
+import layout
 import numbering
 from docxlib import Refused, w
 
@@ -248,6 +249,12 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
         changed = L.changed_entries(listed, L.references(L.paragraphs(document.element.body)))
         files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
         L.drop_unused(document, (RT.IMAGE, RT.HYPERLINK))
+        listing = os.path.join(text, "acronyms.tsv")
+        if os.path.isfile(listing):
+            layout.acronyms(document, listing)
+        layout.headings(document)
+        layout.unfloat(document)
+        layout.page_numbers(document)
         commit, modified = revision(text)
         written = {"commit": commit, "modified": modified, "files": files, "tags": tags}
     # after the edits, which find paragraphs by the words as the source has them

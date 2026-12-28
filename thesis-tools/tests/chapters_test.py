@@ -26,7 +26,7 @@ import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout")
 TAKE = ("2", "3", "references")
 REFERENCES = "# keys of the made-up list\nalpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 
@@ -183,7 +183,7 @@ class Appendices(Case):
 
     def test_a_later_appendix_starts_a_page_and_a_new_one_goes_before_the_references(self):
         doc = self.write_appendices({"b": "# Appendix B — Flows\n\nFlows.\n", "e": "# Appendix E — Data\n\nData.\n"})
-        self.assertEqual(self.after(doc, "Appendix B — Flows")[:5], ["Appendix B — Flows", "Flows.", "Appendix E — Data", "Data.", "References:"])
+        self.assertEqual(self.after(doc, "Appendix B — Flows")[:5], ["Appendix B — Flows", "Flows.", "Appendix E — Data", "Data.", "References"])
         for title in ("Appendix B — Flows", "Appendix E — Data"):
             self.assertIsNotNone(self.paragraph_of(doc, title).find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"), title)
         self.assertIn("appendix-e", L.chapter_map(list(doc.element.body)))
@@ -546,7 +546,6 @@ DEFECTS = (
     ("chapters", "every language is bash", "CODE_STYLES[language]", 'CODE_STYLES["bash"]'),
     ("chapters", "an unknown language passes", "if language and language not in CODE_STYLES:", "if False:"),
     ("chapters", "lines of code run together", 'runs.append(element("r", element("br")))', "pass"),
-    ("chapters", "a heading may end a page", 'HEADINGS[level], runs, element("keepNext")', "HEADINGS[level], runs"),
     ("chapters", "a label may end a page", "if LABEL.fullmatch(text) or", "if"),
     ("chapters", "a line that introduces may end a page", 'or text.endswith(":") else', "else"),
     ("chapters", "every paragraph is kept with the next", 'if LABEL.fullmatch(text) or text.endswith(":") else []', "if True else []"),
