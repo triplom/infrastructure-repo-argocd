@@ -22,6 +22,21 @@ ok   self-test: 'the reference list is edited' is caught
 ok   self-test: 'a line after the operation is ignored' is caught
 ok   self-test: 'a bookmark twice passes' is caught
 ok   self-test: 'a comment is a line' is caught
+ok   self-test: 'a caption of another kind is labelled' is caught
+ok   self-test: 'one of two captions is labelled' is caught
+ok   self-test: 'the label holds the word too' is caught
+ok   self-test: 'like takes the first of several' is caught
+ok   self-test: 'like drops the section break' is caught
+ok   self-test: 'like takes the section break of the other' is caught
+ok   self-test: 'like leaves the runs' is caught
+ok   self-test: 'one caption is split' is caught
+ok   self-test: 'one picture is split' is caught
+ok   self-test: 'the tabs stay' is caught
+ok   self-test: 'the columns are equal' is caught
+ok   self-test: 'the table has borders' is caught
+ok   self-test: 'the captions are not centred' is caught
+ok   self-test: 'another column is changed' is caught
+ok   self-test: 'nothing to replace passes' is caught
 ok   self-test: 'edits are not recorded' is caught
 ok   self-test: 'two figures of a caption share a number' is caught
-edits self-test: 25 defects, all caught
+edits self-test: 40 defects, all caught

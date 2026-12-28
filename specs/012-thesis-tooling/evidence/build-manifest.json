@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "51157378dee427f0a287443cf16d3ff0540d82d231579a77d213e3e1c5b3059f",
-    "sha256_before_word": "d53478ecef5db0111bff8d16b3c02c84aaf84357361cff0e44c4612ab5bab5a4"
+    "sha256": "eee27df0111ea97b48855a9225e0673cdf3df1405227ce6dbdfddef339504a0c",
+    "sha256_before_word": "1861a8255596e791fe7e3c9e9b5ab2e558134757bc58886971a29f8016d6e8e6"
   },
   "chapters_taken": [
     "2",
@@ -15,11 +15,11 @@
     "references"
   ],
   "text": {
-    "commit": "a77c67dcd4ec4a3b19dd170cd3f4e0c6f3822688",
+    "commit": "ebf747e81abc26fb5673aded0f864bca564e9778",
     "modified": false,
     "files": {
-      "chapter-4.md": "63364e616461e6ca25bc6903d75f7af13be0017b7d5faf2dad27029e600d2e04",
-      "chapter-5.md": "8ef02a07d7a0ad54049e6f6560adbf82723fdb8d75eb3277ddf90c3ffd01ef95",
+      "chapter-4.md": "3b60320db355e5501339b01f6468b5f34efed828896bf4951c8e5634b5783911",
+      "chapter-5.md": "f419e6d82c97b80ca7da23269bcc4f7c417f9fdb50e602afcd4f311604dd427c",
       "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
       "chapter-7.md": "9d56ecbedd187251d10414d74a23be3606122614a08de9dd6614ded5488f2411",
       "chapter-8.md": "bfb52dc4b1b3e1be60a8903f82735bfc2df072974d0e44dd49098e4f883dc60b",
@@ -29,7 +29,8 @@
       "appendix-d.md": "4d9ef638cb9bafcc81afe1a13c3daaf2103e512a36aef0e7f8b894f3aea6be06",
       "appendix-e.md": "b4b8a6c78040c5ee3f0fc8f0130aee8f254d4af0022459944305905ef6a23e0e",
       "references.tsv": "4d5b249da810da4334d8f88f37ad0e7f01eb1432518bf468051f864cc03861a7",
-      "edits.md": "79acec6f1b5c0b7f356f5d1178397ec8e3954de8717f670a64c20ecd3c394259"
+      "edits.md": "fd9d8bd90e66addfec2a4c6bcc3c80a01bd37e13930f103f33b19483131b44d1",
+      "acronyms.tsv": "40cf85072c4d1674a1e78f8153dbe75bc9fecb692c9a3b346c0e726306da8969"
     },
     "tags": {
       "push@thesis-v14": "e9061b72362c951586ffabf1471a798cf3634225",
@@ -104,7 +105,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "5f1f57630f6bdfef4e8b72136c50c42f1964bd9c",
+    "commit": "cb0cae29349e258347664d24956b085e16085bc4",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -119,8 +120,8 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 5635,
-      "tables": 52,
+      "paragraphs": 5646,
+      "tables": 53,
       "pictures": 37,
       "mendeley_citations": 15
     }

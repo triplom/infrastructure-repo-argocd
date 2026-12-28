@@ -49,5 +49,5 @@
 - [x] T030 Tests of the form of the document (page numbers, headings, floating table, acronym list), failing
 - [x] T031 `thesis-tools/layout.py`, run by the build after the edits
 - [x] T032 Tests of `label`, `like` and `split columns` in `edits.md`, failing; then the operations
-- [ ] T033 Text of #26: spelling, names, references to Table 1 and Figure 6, the acronym list
-- [ ] T034 A real build; evidence; pull request; go-ahead
+- [x] T033 Text of #26: spelling, names, references to Table 1 and Figure 6, the acronym list
+- [ ] T034 A real build; evidence; pull request; go-ahead (built and evidence done)
