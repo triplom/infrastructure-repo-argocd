@@ -43,4 +43,11 @@
 - [x] T026 Tests of the appendices and of the listings from a tag, failing
 - [x] T027 `appendix-X.md` and `::source name@tag:path`; `--repo` in the build and in the evidence script
 - [x] T028 Tests of the check of the appendices against the tag, failing; `thesis-tools/appendix_check.py`, in the evidence script and in CI
-- [ ] T029 A real build with the appendices; evidence; pull request; go-ahead (built and evidence done)
+- [x] T029 A real build with the appendices; evidence; pull request; go-ahead
+
+## 012i
+- [ ] T030 Tests of the form of the document (page numbers, headings, floating table, acronym list), failing
+- [ ] T031 `thesis-tools/layout.py`, run by the build after the edits
+- [ ] T032 Tests of `label`, `like` and `split columns` in `edits.md`, failing; then the operations
+- [ ] T033 Text of #26: spelling, names, references to Table 1 and Figure 6, the acronym list
+- [ ] T034 A real build; evidence; pull request; go-ahead

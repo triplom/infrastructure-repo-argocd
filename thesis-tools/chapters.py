@@ -616,7 +616,7 @@ def apply(document, text_dir, data_dirs, controls, changed, repos=None):
     if missing:
         raise Refused(f"styles that the base does not have: {', '.join(missing)}")
     files = {}
-    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md")) if os.path.isfile(p)]:
+    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md", "acronyms.tsv")) if os.path.isfile(p)]:
         with open(path, "rb") as f:
             files[os.path.basename(path)] = hashlib.sha256(f.read()).hexdigest()
     return files, converter.used, converter.tags

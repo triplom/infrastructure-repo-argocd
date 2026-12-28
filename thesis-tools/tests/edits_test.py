@@ -24,7 +24,7 @@ import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 import numbering  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout")
 TAKE = ("2", "3", "references")
 REFERENCES = "alpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 

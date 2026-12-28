@@ -41,6 +41,14 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-018** A check reports a script, workflow, manifest or application source of the tag that no appendix lists or links, a link that leads nowhere and a link to
   another revision (012h, #24).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
+- **FR-019** The page number in a footer is a field, never typed text. The front matter is numbered in lower roman without a restart and Chapter 1 starts on page 1:
+  a section break takes the place of the page break between the List of Acronyms and Chapter 1, as in the ISCTE template (012i, #26).
+- **FR-020** A heading has no space or colon at either end and stays on the page of the text that follows it (012i, #26).
+- **FR-021** No table floats and no caption is in a frame: such a table is set in the text, kept on one page, with its caption after it (012i, #26).
+- **FR-022** The List of Acronyms is written from `acronyms.tsv`, in alphabetical order and in the look of v13; an entry given twice or without its meaning is
+  refused (012i, #26).
+- **FR-023** `edits.md` can label a caption of v13 so that `@tab:` and `@fig:` refer to it, give a paragraph the look of another one, and set two figures that
+  share one caption paragraph each over its own caption, so that each has its own entry in the List of Figures (012i, #26).
 
 ## Success criteria
 - **SC-001** Built twice from the same inputs, the document has the same content.
