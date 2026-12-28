@@ -260,6 +260,7 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
             layout.acronyms(document, listing)
         layout.headings(document)
         layout.unfloat(document)
+        layout.references_first(document)
         layout.page_numbers(document)
         commit, modified = revision(text)
         written = {"commit": commit, "modified": modified, "files": files, "tags": tags}

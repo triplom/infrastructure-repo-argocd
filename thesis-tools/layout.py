@@ -1,6 +1,6 @@
 """The form of the document (spec 012i), whatever its words: page numbers are fields, the front matter is numbered in lower roman without a restart and Chapter 1
 starts on page 1; a heading has no space or colon at either end and stays with what follows it; no table floats and no caption is in a frame; the List of
-Acronyms is that of acronyms.tsv.
+Acronyms is that of acronyms.tsv; the references come before the appendices.
 """
 import copy
 import re
@@ -91,6 +91,20 @@ def page_field(part):
             run.append(copy.deepcopy(look))
         run.append(content)
         target.append(run)
+
+
+def references_first(document):
+    """The ISCTE template puts the references after the conclusions: the list and its title go before the divider page of the appendices."""
+    body = document.element.body
+    found = L.chapter_map(list(body))
+    if "references" not in found or "appendices" not in found or found["references"][0] < found["appendices"][0]:
+        return
+    elements = list(body)
+    divider, moved = elements[found["appendices"][0]], elements[slice(*found["references"])]
+    if any(section_of(e) is not None for e in moved):
+        raise Refused("a section ends inside the reference list, which cannot be moved before the appendices")
+    for e in moved:
+        divider.addprevious(e)
 
 
 def page_numbers(document):

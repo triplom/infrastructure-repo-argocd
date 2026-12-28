@@ -226,6 +226,37 @@ class Acronyms(unittest.TestCase):
         self.assertIn("Words between", str(r.exception))
 
 
+def with_appendices():
+    """thesis() with the divider page and an appendix between Chapter 2 and the references, as v13 has them."""
+    doc = thesis()
+    title = next(p for p in doc.paragraphs if p.text == "References:")
+    for text, style in (("Appendices", "02CAPITULOSINICIAISEFINAIS"), ("Appendix A — Scripts", "06TITULOCAPITULO"), ("a listing", None)):
+        title._p.addprevious(M.para(doc, text, style)._p)
+    return doc
+
+
+class References(unittest.TestCase):
+    def test_the_list_comes_before_the_divider_of_the_appendices(self):
+        doc = with_appendices()
+        layout.references_first(doc)
+        self.assertEqual(words(doc)[-6:], ["old two", "References:", "[1] A source", "Appendices", "Appendix A — Scripts", "a listing"])
+        self.assertEqual(doc.element.body[-1].tag, qn("w:sectPr"))
+        layout.references_first(doc)
+        self.assertEqual(words(doc)[-5:], ["References:", "[1] A source", "Appendices", "Appendix A — Scripts", "a listing"])
+
+    def test_without_appendices_nothing_moves(self):
+        doc = thesis()
+        before = words(doc)
+        layout.references_first(doc)
+        self.assertEqual(words(doc), before)
+
+    def test_a_section_that_ends_in_the_list_is_refused(self):
+        doc = with_appendices()
+        M.section_break(next(p for p in doc.paragraphs if p.text == "[1] A source"))
+        with self.assertRaises(L.Refused):
+            layout.references_first(doc)
+
+
 class Built(unittest.TestCase):
     def test_a_build_with_a_text_gives_the_form_and_records_the_list(self):
         directory = tempfile.mkdtemp()
@@ -249,6 +280,23 @@ class Built(unittest.TestCase):
         self.assertIn("new one", words(doc))
         self.assertEqual(numbering_of(sections(doc)[4]), {"start": "1"})
 
+    def test_a_build_with_a_text_puts_the_references_before_the_appendices(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory)
+        text, out = os.path.join(directory, "text"), os.path.join(directory, "out")
+        os.makedirs(text)
+        with open(os.path.join(text, "edits.md"), "w") as f:
+            f.write("@ 1 | old one\n- old\n+ new\n")
+        base = M.save(with_appendices(), os.path.join(directory, "thesis-v13.docx"))
+        source = M.new()
+        M.chapter(source, 2, "Literature Review")
+        M.para(source, "new two [1]")
+        M.heading(source, "References:")
+        M.para(source, "[1] A source")
+        B.build(base, M.save(source, os.path.join(directory, "extract.docx")), out, ("2", "references"), text=text)
+        found = words(Document(os.path.join(out, "thesis-v14.docx")))
+        self.assertLess(next(i for i, t in enumerate(found) if "A source" in t), found.index("Appendices"))
+
 
 DEFECTS = (
     ("layout", "typed page numbers stay", "if not TYPED_NUMBER.fullmatch(words) or", "if words or"),
@@ -271,6 +319,9 @@ DEFECTS = (
     ("layout", "other paragraphs of the list are dropped", "if not ENTRY.match(L.text_of(e)):", "if False:"),
     ("build", "the list is not written", "layout.acronyms(document, listing)", "pass"),
     ("build", "the headings are left", "layout.headings(document)", "pass"),
+    ("layout", "the references stay last", "    for e in moved:\n        divider.addprevious(e)", "    for e in moved:\n        pass"),
+    ("layout", "a section break moves with the list", "if any(section_of(e) is not None for e in moved):", "if False:"),
+    ("build", "the references are not moved", "layout.references_first(document)", "pass"),
     ("chapters", "the list is not recorded", '("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")', '("references.tsv", "edits.md", "bibliography.tsv")'),
 )
 

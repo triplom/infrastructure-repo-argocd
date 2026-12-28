@@ -55,6 +55,7 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
   for it, or corrects its words and its item (012j, #25).
 - **FR-025** `edits.md` can remove the second of two figures that share a caption paragraph, and a cross-reference together with the parentheses around it, and can add
   words at the end of a paragraph, after a citation too (012j, #25).
+- **FR-026** With the text directory, the reference list and its title come before the divider page of the appendices (the author, 2026-12-28; 012k, #25).
 
 ## Success criteria
 - **SC-001** Built twice from the same inputs, the document has the same content.
