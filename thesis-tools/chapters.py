@@ -241,7 +241,9 @@ class Converter:
                 of, name = token[1:].split(":")
                 target = f"_Ref_{of}_{name.replace('-', '_')}"
                 self.wanted.append((token[1:], target, where))
-                out.extend(field(f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h", size=size))
+                # in a cell: a reference to a caption takes the look of the caption when Word updates it, unless it is told to take that of its code
+                look = " \\* CHARFORMAT" if size else ""
+                out.extend(field((f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h") + look, size=size))
             else:
                 words, url = token[1:-1].split("](")
                 link = element("hyperlink", run(words, header or bold, italic, style="Hyperlink", size=size))

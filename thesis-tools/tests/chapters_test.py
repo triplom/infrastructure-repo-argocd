@@ -240,6 +240,9 @@ class TablesAndFigures(Case):
         _, table, _, body = self.chapter(self.build({"1": text}), "1")
         sizes = lambda e: {tuple(s.get(qn("w:val")) for s in r.iter(qn("w:sz"))) for r in e.iter(qn("w:r"))}
         self.assertEqual((sizes(table), sizes(body)), ({("17",)}, {()}))
+        # a reference to a caption copies the look of the caption when Word updates it, unless the field asks for the look of its code
+        asked = lambda e: {"\\* CHARFORMAT" in i.text for i in e.iter(qn("w:instrText"))}
+        self.assertEqual((asked(table), asked(body)), ({True}, {False}))
 
     def test_a_generated_table_with_chosen_columns(self):
         self.write("cells.csv", 'Scenario,"Commit to Ready (s)",Other\nincremental,206.4,x\n"drift, live",12.0,y\n', self.data)
@@ -433,6 +436,7 @@ DEFECTS = (
     ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
     ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),
     ("chapters", "a cross-reference that Word updates in a cell is as large as prose", 'return element("r", *look, child)', 'return element("r", child)'),
+    ("chapters", "a reference to a caption takes the size of the caption", 'look = " \\\\* CHARFORMAT" if size else ""', 'look = ""'),
     ("chapters", "a citation in a cell is as large as prose", "out.extend(self.cite(token, where, size))", "out.extend(self.cite(token, where))"),
     ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
     ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
