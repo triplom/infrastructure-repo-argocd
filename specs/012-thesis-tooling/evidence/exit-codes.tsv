@@ -5,6 +5,8 @@ chapter tests	0
 chapter self-test	0
 edit tests	0
 edit self-test	0
+reference tests	0
+reference self-test	0
 diagram tests	0
 diagram self-test	0
 audit tests	0
@@ -16,5 +18,5 @@ layout self-test	0
 static checks	0
 real build	0
 appendices against the tag	0
-audit of the build	1
+audit of the build	0
 audit of the base	1

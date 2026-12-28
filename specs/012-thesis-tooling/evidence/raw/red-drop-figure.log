@@ -1,0 +1,67 @@
+.......EEF..............................
+======================================================================
+ERROR: test_a_reference_in_parentheses_is_removed_with_them (__main__.Drops.test_a_reference_in_parentheses_is_removed_with_them)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 329, in test_a_reference_in_parentheses_is_removed_with_them
+    doc = self.build("@ 1 | GitOps (See\ndrop reference _Ref_second\n", base=with_mention())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 609, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 241, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 66, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 107, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'drop reference _Ref_second'
+
+======================================================================
+ERROR: test_the_second_figure_and_its_caption_are_removed (__main__.Drops.test_the_second_figure_and_its_caption_are_removed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 318, in test_the_second_figure_and_its_caption_are_removed
+    doc = self.build("@ 1 | First\ndrop second figure\n", base=with_captions())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 609, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 241, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 66, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 107, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'drop second figure'
+
+======================================================================
+FAIL: test_what_cannot_be_dropped_is_refused (__main__.Drops.test_what_cannot_be_dropped_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 335, in test_what_cannot_be_dropped_is_refused
+    self.refused("edits.md:1", "@ 1 | Roadmap\ndrop second figure\n", base=with_captions())
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in "edits.md:2: not an operation: 'drop second figure'"
+
+----------------------------------------------------------------------
+Ran 40 tests in 8.571s
+
+FAILED (failures=1, errors=2)

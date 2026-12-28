@@ -1,0 +1,24 @@
+F
+======================================================================
+FAIL: test_an_entry_written_again_is_italic_only_where_its_text_says (__main__.List.test_an_entry_written_again_is_italic_only_where_its_text_says)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/bibliography_test.py", line 279, in test_an_entry_written_again_is_italic_only_where_its_text_says
+    self.assertEqual([L.text_of(r) for r in entry.iter(qn("w:r")) if r.find(f"{qn('w:rPr')}/{qn('w:i')}") is not None], ["Gamma handbook of operations"])
+AssertionError: Lists differ: ['C. Right, ', 'Gamma handbook of operations', ', a publisher, 2010.'] != ['Gamma handbook of operations']
+
+First differing element 0:
+'C. Right, '
+'Gamma handbook of operations'
+
+First list contains 2 additional elements.
+First extra element 1:
+'Gamma handbook of operations'
+
+- ['C. Right, ', 'Gamma handbook of operations', ', a publisher, 2010.']
++ ['Gamma handbook of operations']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.203s
+
+FAILED (failures=1)
