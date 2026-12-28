@@ -1,0 +1,20 @@
+....................................F.
+======================================================================
+FAIL: test_the_address_of_a_link_does_not_widen_its_column (__main__.TablesAndFigures.test_the_address_of_a_link_does_not_widen_its_column)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 372, in test_the_address_of_a_link_does_not_widen_its_column
+    self.assertEqual(widths(f"[run.sh]({address}), **`teardown.sh`**"), widths("run.sh, teardown.sh"))
+AssertionError: Lists differ: [5021, 4048] != [2309, 6760]
+
+First differing element 0:
+5021
+2309
+
+- [5021, 4048]
++ [2309, 6760]
+
+----------------------------------------------------------------------
+Ran 38 tests in 8.381s
+
+FAILED (failures=1)

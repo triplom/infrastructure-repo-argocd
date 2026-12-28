@@ -103,6 +103,11 @@ def retitle(heading, title):
         heading.remove(child)
 
 
+def visible(cell):
+    """A cell as it reads: without the address of a link and the marks of code and bold."""
+    return re.sub(r"\[([^\[\]]+)\]\(https?://[^()\s]+\)", r"\1", cell).replace("`", "").replace("**", "")
+
+
 def column_widths(rows, size):
     """Every column holds its longest word (Word breaks after a hyphen or a slash); what is left goes to the columns with more text."""
     columns = range(len(rows[0]))
@@ -321,7 +326,7 @@ class Converter:
     def table(self, rows, caption, mark, where, written):
         columns = len(rows[0])
         size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14
-        widths = column_widths(rows, size)
+        widths = column_widths([[visible(cell) for cell in row] for row in rows], size)
         numeric = [all(re.fullmatch(r"-?\d+(?:\.\d+)?|-", r[c].strip()) for r in rows[1:]) for c in range(len(rows[0]))]
         properties = element("tblPr", element("tblStyle", val=TABLE_STYLE), element("tblW", w=sum(widths), type="dxa"), element("jc", val="center"),
                              element("tblLayout", type="fixed"),

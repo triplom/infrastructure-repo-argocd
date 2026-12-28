@@ -362,6 +362,15 @@ class TablesAndFigures(Case):
         self.assertGreater(widths[1], widths[0])
         self.assertEqual(sizes, {"17"})
 
+    def test_the_address_of_a_link_does_not_widen_its_column(self):
+        def widths(cell):
+            text = "# T\n\n| File | Purpose |\n|---|---|\n| " + cell + " | " + "many words that wrap " * 3 + "|\nTable: W {#tab:w}\n\nSee @tab:w.\n"
+            table = self.chapter(self.build({"1": text}), "1")[0]
+            return [int(c.get(qn("w:w"))) for c in table.find(qn("w:tblGrid"))]
+
+        address = "https://github.com/owner/repository/blob/v1/scripts/a_directory_with_a_long_name/run.sh"
+        self.assertEqual(widths(f"[run.sh]({address}), **`teardown.sh`**"), widths("run.sh, teardown.sh"))
+
     def test_a_wide_table_has_smaller_letters_and_fits(self):
         widths, sizes = self.widths(["incremental-change"] * 11, ["1"] * 11)
         self.assertLessEqual(sum(widths), 9070)
@@ -546,6 +555,7 @@ DEFECTS = (
     ("chapters", "a file that is not text is listed", 'raise Refused(f"{where}: {path} is not text")', "pass"),
     ("chapters", "a tab in a listing stays", "line.expandtabs(4)", "line"),
     ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
+    ("chapters", "the address of a link widens its column", "[[visible(cell) for cell in row] for row in rows]", "rows"),
     ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
     ("chapters", "a table is wider than the page", "return [TABLE_WIDTH * x // sum(least) for x in least]", "return least"),
     ("chapters", "columns are as in the file", "picked = [header.index(c) for c in columns]", "picked = list(range(len(columns)))"),
