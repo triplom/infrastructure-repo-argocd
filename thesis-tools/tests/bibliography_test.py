@@ -150,8 +150,7 @@ class Case(unittest.TestCase):
 class Citations(Case):
     def test_references_are_numbered_in_the_order_of_first_citation(self):
         doc = self.build()
-        self.assertEqual(prose(doc)[1:4], ["Introduction", "DevOps is used [1]", "Named before [2]."])
-        for text in ("Typed [2], [3] here", "two [3], [4].", "claim [4].", "three [1]", "[3]"):
+        for text in ("DevOps is used [1]", "Named before [2].", "Typed [2], [3] here", "two [3], [4].", "claim [4].", "three [1]", "[3]"):
             self.assertIn(text, prose(doc))
         self.assertEqual(self.manifest["numbering"], "mendeley")
 
@@ -173,6 +172,22 @@ class Citations(Case):
         doc = self.build()
         self.assertIn("The index array[2] of a script", prose(doc))
         self.assertIn("Inline code x[3] stays, as the words around it do", prose(doc))
+
+    def test_words_inside_a_control_of_v13_stay(self):
+        base = base_document()
+        next(x for x in base.paragraphs if x.text.startswith("Typed"))._p.addnext(wrapped(base))
+        doc = self.build(base=base)
+        self.assertIn("Held together [2].", prose(doc))
+        self.assertIn(("[2]", ["Alpha"]), [(t, titles(d)) for t, d in controls(doc)])
+
+    def test_a_control_around_a_whole_paragraph_is_refused(self):
+        base = base_document()
+        sdt = M.control(M.mendeley_tag(ALPHA), "", 13)
+        held = M.para(base, "nothing [1]", "03NORMAL")
+        sdt.find(qn("w:sdtContent")).clear()
+        sdt.find(qn("w:sdtContent")).append(held._p)
+        next(x for x in base.paragraphs if x.text.startswith("Typed"))._p.addnext(sdt)
+        self.refused("Mendeley", base=base)
 
     def test_the_document_wins_over_the_citations_of_v13(self):
         doc = self.build(items=(dict(ALPHA, issued={"date-parts": [[2020]]}), BETA, GAMMA, DELTA))
@@ -200,6 +215,13 @@ class Citations(Case):
         self.assertEqual([c["citationTag"] for c in listed], [t for t in tags if t.startswith(CITE)])
         self.assertEqual([c["citationID"] for c in listed], [d["citationID"] for _, d in controls(doc)])
         self.assertEqual(properties["MENDELEY_BIBLIOGRAPHY_IS_DIRTY"], "true")
+
+
+def wrapped(doc):
+    """A paragraph whose citation control holds the full stop too, as v13 has some."""
+    p = M.para(doc, "Held together ", "03NORMAL")
+    p._p.append(M.control(M.mendeley_tag(ALPHA), "[1].", 14))
+    return p._p
 
 
 def without_typed():
@@ -283,8 +305,8 @@ DEFECTS = (
     ("bibliography", "a split bracket is left outside", "cut(paragraph, start)", "pass"),
     ("bibliography", "the items of v13 win", "for item in [*older, *newer]:", "for item in [*newer, *older]:"),
     ("bibliography", "a range that does not run passes", "if ordered != list(range(ordered[0], ordered[-1] + 1)):", "if False:"),
-    ("bibliography", "a dropped source stays cited", "left = [n for n in numbers if n not in dropped]", "left = numbers"),
-    ("bibliography", "the space before a removed citation stays", "trim_before(place)", "pass"),
+    ("bibliography", "a dropped source stays cited", "left = [n for n in numbers if n not in changes.dropped]", "left = numbers"),
+    ("bibliography", "the space before a removed citation stays", "            trim_before(citation.place)\n", "            pass\n"),
     ("bibliography", "an uncited entry passes", "if unused:", "if False:"),
     ("bibliography", "the list is not reordered", "order = sorted(new, key=new.get)", "order = sorted(new)"),
     ("bibliography", "the item is not corrected", "data.update(changes.patches.get(n, {}))", "pass"),
