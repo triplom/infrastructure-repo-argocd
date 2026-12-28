@@ -70,13 +70,12 @@ def section(doc, paragraph, footers, start=None, fmt=None, title_page=False):
 def thesis(acronyms=("AKS – Azure Kubernetes Service", "VM – Virtual Machine")):
     """A cover, two front sections that both start at 1, the List of Acronyms and Chapter 1 in one section that starts at 0, as v13 has them."""
     doc = M.new()
-    for name in ("Heading1", "Caption"):
-        if name not in {s.style_id for s in doc.styles}:
-            doc.styles.add_style(name, 1)
+    if "Caption" not in {s.style_id for s in doc.styles}:
+        doc.styles.add_style("Caption", 1)
     section(doc, M.para(doc, "Title"), {"default": ""})
     section(doc, M.para(doc, "Abstract"), {"even": "PAGE", "default": "PAGE"}, start=1, fmt="lowerRoman")
     section(doc, M.para(doc, "Contents"), {"even": "viii", "default": "ix"}, start=1, fmt="lowerRoman")
-    M.para(doc, "List of Acronyms", "Heading1")
+    M.para(doc, "List of Acronyms", "Heading 1")  # the style id is Heading1, as in v13
     for entry in acronyms:
         short, rest = entry.split(" ", 1)
         p = M.para(doc)
@@ -86,7 +85,7 @@ def thesis(acronyms=("AKS – Azure Kubernetes Service", "VM – Virtual Machine
     M.para(doc, "").paragraph_format.page_break_before = True
     M.chapter(doc, 1, "Introduction")
     M.heading(doc, " Objectives")
-    p = M.para(doc, "Context", "Heading4")
+    p = M.para(doc, "Context", "Heading 4")
     p.add_run(":")
     M.para(doc, "Words that end in a colon:", "03NORMAL")
     section(doc, M.para(doc, "old one"), {"first": "1+xii", "even": "PAGE", "default": ""}, start=0, title_page=True)

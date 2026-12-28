@@ -341,7 +341,7 @@ class Columns(Case):
     def test_two_figures_of_one_caption_each_go_over_their_own(self):
         edits = "@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n@ 1 | First\nsplit columns\n"
         doc = self.build(edits, base=with_captions())
-        table = next(t for t in doc.tables if any(t._tbl.iter(qn("w:drawing"))))
+        table = next(t for t in doc.tables if next(t._tbl.iter(qn("w:drawing")), None) is not None)
         rows = [[cell._tc for cell in row.cells] for row in table.rows]
         self.assertEqual([[len(list(c.iter(qn("w:drawing")))) for c in row] for row in rows], [[1, 1], [0, 0]])
         self.assertEqual([L.text_of(c) for c in rows[1]], ["Figure 1 - First", "Figure 2 - Second"])
