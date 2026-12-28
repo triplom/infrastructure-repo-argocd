@@ -183,7 +183,7 @@ class Appendices(Case):
         self.assertIsNone(self.paragraph_of(doc, "Appendix A — Tools").find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"))
 
     def test_a_new_appendix_is_placed_before_the_reference_list(self):
-        body = base_with_appendices().element.body
+        body = list(base_with_appendices().element.body)
         title = chapters.new_appendix(body, "appendix-e.md")
         self.assertEqual(L.chapter_start(title.getnext()), "references")
 
