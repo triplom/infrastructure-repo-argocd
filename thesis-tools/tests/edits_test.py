@@ -186,6 +186,18 @@ class Paragraphs(Case):
         doc = self.build("@ 1 | The same words | 2 of 2\nset\nThe second.\n")
         self.assertEqual([t for t in texts(doc) if t.startswith("The ")][:2], ["The same words", "The second."])
 
+    def test_words_are_appended_after_everything_in_the_paragraph(self):
+        base = base_document()
+        p = found(base, "Cited by the manager")
+        p.remove(p.findall(qn("w:r"))[-1])
+        doc = self.build("@ 1 | Cited by the manager\nappend .\n@ 1 | bolsters\nappend  Done.\n", base=base)
+        self.assertEqual(L.text_of(found(doc, "Cited by the manager")), "Cited by the manager [3].")
+        self.assertEqual(formats(found(doc, "bolsters"))[-1], (" Done.", False, "18"))
+
+    def test_append_needs_its_words(self):
+        self.refused("edits.md:2", "@ 1 | bolsters\nappend\n")
+        self.refused("edits.md:3", "@ 1 | bolsters\nappend .\nand more\n")
+
     def test_the_place_is_refused_unless_the_count_is_right(self):
         self.refused("2 paragraphs", "@ 1 | The same words | 1 of 3\ndelete\n")
         self.refused("edits.md:1", "@ 1 | The same words | 3 of 2\ndelete\n")
