@@ -33,3 +33,8 @@
 - [x] T020 Tests of the digit-only numbering, of the audit of typed numbers and of code in table cells, failing
 - [x] T021 Sequence and cross-reference fields for the typed numbers; audit codes `F-TYPED`, `T-TYPED`; size of code in cells
 - [x] T022 A real build; evidence; pull request; go-ahead
+
+## 012g
+- [x] T023 Tests of the divider before the appendices and of the size of references in cells, failing
+- [x] T024 The divider ends the chapter before it; the code of a field and a citation in a cell have the size of the cell
+- [x] T025 A real build; evidence; pull request; go-ahead

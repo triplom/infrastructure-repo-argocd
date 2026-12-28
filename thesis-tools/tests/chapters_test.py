@@ -130,6 +130,16 @@ class Blocks(Case):
         self.assertEqual(styles(self.chapter(doc, "1")), ["03NORMAL", "03NORMAL"])
         self.assertIn("kept four", texts)
 
+    def test_the_divider_before_the_appendices_stays(self):
+        base = base_document()
+        references = next(p for p in base.paragraphs if p.text == "References:")
+        references.insert_paragraph_before("Appendices", "02CAPITULOSINICIAISEFINAIS")
+        references.insert_paragraph_before("Appendix A — Scripts", "06TITULOCAPITULO")
+        out = self.build({"4": "# T\n\nBody.\n"}, base=base)
+        texts = [L.text_of(e) for e in out.element.body]
+        at = texts.index("Body.")
+        self.assertEqual(texts[at + 1:at + 3], ["Appendices", "Appendix A — Scripts"])
+
     def test_the_section_break_of_a_written_chapter_stays(self):
         doc = self.build({"3": "# Methodology\n\nWritten three.\n"})
         last = self.chapter(doc, "3")[-1]
@@ -224,6 +234,15 @@ class TablesAndFigures(Case):
         table, _, body = self.chapter(self.build({"1": "# T\n\n| A | B |\n|---|---|\n| `x` | y |\nTable: One\n\nBody `z`.\n"}), "1")
         size = {L.text_of(r): [s.get(qn("w:val")) for s in r.iter(qn("w:sz"))] for r in list(table.iter(qn("w:r"))) + list(body.iter(qn("w:r")))}
         self.assertEqual((size["x"], size["y"], size["z"]), (["17"], ["17"], []))
+
+    def test_references_in_a_cell_are_as_small_as_the_cell(self):
+        text = "# T\n\n## S {#sec:s}\n\n| A | B |\n|---|---|\n| Table @tab:one | Section @sec:s [@alpha; @beta] |\nTable: One {#tab:one}\n\nBody Table @tab:one [@alpha].\n"
+        _, table, _, body = self.chapter(self.build({"1": text}), "1")
+        sizes = lambda e: {tuple(s.get(qn("w:val")) for s in r.iter(qn("w:sz"))) for r in e.iter(qn("w:r"))}
+        self.assertEqual((sizes(table), sizes(body)), ({("17",)}, {()}))
+        # a reference to a caption copies the look of the caption when Word updates it, unless the field asks for the look of its code
+        asked = lambda e: {"\\* CHARFORMAT" in i.text for i in e.iter(qn("w:instrText"))}
+        self.assertEqual((asked(table), asked(body)), ({True}, {False}))
 
     def test_a_generated_table_with_chosen_columns(self):
         self.write("cells.csv", 'Scenario,"Commit to Ready (s)",Other\nincremental,206.4,x\n"drift, live",12.0,y\n', self.data)
@@ -416,6 +435,9 @@ DEFECTS = (
     ("chapters", "a comment is text", 'if line.startswith("<!--"):', 'if line.startswith("<!--x"):'),
     ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
     ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),
+    ("chapters", "a cross-reference that Word updates in a cell is as large as prose", 'return element("r", *look, child)', 'return element("r", child)'),
+    ("chapters", "a reference to a caption takes the size of the caption", 'look = " \\\\* CHARFORMAT" if size else ""', 'look = ""'),
+    ("chapters", "a citation in a cell is as large as prose", "out.extend(self.cite(token, where, size))", "out.extend(self.cite(token, where))"),
     ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
     ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
     ("chapters", "a table is wider than the page", "return [TABLE_WIDTH * x // sum(least) for x in least]", "return least"),
@@ -437,6 +459,7 @@ DEFECTS = (
     ("numbering", "links keep their old target", 'h.set(w("anchor"), f"_ref_{mapping[int(match.group(1))]}")', "pass"),
     ("numbering", "a range keeps its ends", "if ranged:", "if False:"),
     ("numbering", "the list is not sorted", "for entry in sorted(used, key=lambda e: mapping[number_of[e]]):", "for entry in used:"),
+    ("docxlib", "the chapter before the appendices takes their divider", 'return "appendices"', "return None"),
     ("docxlib", "a range with words is two numbers", r'r"\]\s*(?:[-–]|\bto\b)\s*\["', r'r"\]\s*[-–]\s*\["'),
     ("build", "the text is not recorded", '"text": written,', '"text": None,'),
 )

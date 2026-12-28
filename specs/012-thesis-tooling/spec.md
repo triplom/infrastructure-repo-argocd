@@ -32,6 +32,8 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
 - **FR-013** Figures and tables are numbered with digits only, in the order of the document (the author, 2026-12-27). The lettered captions of the extract and their
   typed names become sequence and cross-reference fields. A letter that no caption has, or one number for two captions, is refused. The audit reports a caption
   number that is typed by hand or has a letter (012f).
+- **FR-014** The divider page before the appendices belongs to no chapter: a chapter that is rewritten ends before it (012g).
+- **FR-015** A cross-reference or a citation written in a table cell has the size of the cell, also after Word has updated the field (012g).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria

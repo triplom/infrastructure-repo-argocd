@@ -73,12 +73,18 @@ def paragraph(style, runs, *properties):
     return element("p", element("pPr", *first, *properties), *runs)
 
 
-def field(instruction, **marks):
+def field(instruction, size=None):
+    """A field with "?" as its result. Its code has the size of the result: Word gives a result that it updates the look of the code."""
     instr = element("instrText")
     instr.text = f" {instruction} "
     instr.set(qn("xml:space"), "preserve")
-    return [element("r", element("fldChar", fldCharType="begin")), element("r", instr), element("r", element("fldChar", fldCharType="separate")),
-            run("?", **marks), element("r", element("fldChar", fldCharType="end"))]
+
+    def code(child):
+        look = [element("rPr", element("sz", val=size), element("szCs", val=size))] if size else []
+        return element("r", *look, child)
+
+    return [code(element("fldChar", fldCharType="begin")), code(instr), code(element("fldChar", fldCharType="separate")),
+            run("?", size=size), code(element("fldChar", fldCharType="end"))]
 
 
 def retitle(heading, title):
@@ -181,19 +187,19 @@ class Converter:
             identity.set(w("val"), str(self.control_id()))
         return control
 
-    def cite(self, token, where):
+    def cite(self, token, where, size=None):
         out = []
         for n, item in enumerate(token[1:-1].split(";")):
             key = re.fullmatch(r"\s*@(mendeley:\d+|[A-Za-z][\w.-]*)\s*", item)
             if not key:
                 raise Refused(f"{where}: not a citation: {token}")
             if n:
-                out.append(run(", "))
+                out.append(run(", ", size=size))
             if key.group(1).startswith("mendeley:"):
                 out.append(self.carry(int(key.group(1).split(":")[1]), where))
             else:
                 number = self.number(key.group(1), where)
-                out.append(element("hyperlink", run(f"[{number}]", style="Hyperlink"), anchor=f"_ref_{number}", history=1))
+                out.append(element("hyperlink", run(f"[{number}]", style="Hyperlink", size=size), anchor=f"_ref_{number}", history=1))
         return out
 
     def inline(self, text, where, header=False, size=None):
@@ -230,12 +236,14 @@ class Converter:
             elif kind == "code":
                 out.append(run(token[1:-1], mono=True, size=size))
             elif kind == "cite":
-                out.extend(self.cite(token, where))
+                out.extend(self.cite(token, where, size))
             elif kind == "ref":
                 of, name = token[1:].split(":")
                 target = f"_Ref_{of}_{name.replace('-', '_')}"
                 self.wanted.append((token[1:], target, where))
-                out.extend(field(f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h", size=size))
+                # in a cell: a reference to a caption takes the look of the caption when Word updates it, unless it is told to take that of its code
+                look = " \\* CHARFORMAT" if size else ""
+                out.extend(field((f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h") + look, size=size))
             else:
                 words, url = token[1:-1].split("](")
                 link = element("hyperlink", run(words, header or bold, italic, style="Hyperlink", size=size))

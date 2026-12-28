@@ -19,6 +19,9 @@ ok   self-test: 'every paragraph is kept with the next' is caught
 ok   self-test: 'a comment is text' is caught
 ok   self-test: 'a table needs no caption' is caught
 ok   self-test: 'rows may be short' is caught
+ok   self-test: 'a cross-reference that Word updates in a cell is as large as prose' is caught
+ok   self-test: 'a reference to a caption takes the size of the caption' is caught
+ok   self-test: 'a citation in a cell is as large as prose' is caught
 ok   self-test: 'columns are as wide as their text' is caught
 ok   self-test: 'every table has the same letters' is caught
 ok   self-test: 'a table is wider than the page' is caught
@@ -40,6 +43,7 @@ ok   self-test: 'what nobody cites is listed' is caught
 ok   self-test: 'links keep their old target' is caught
 ok   self-test: 'a range keeps its ends' is caught
 ok   self-test: 'the list is not sorted' is caught
+ok   self-test: 'the chapter before the appendices takes their divider' is caught
 ok   self-test: 'a range with words is two numbers' is caught
 ok   self-test: 'the text is not recorded' is caught
-chapters self-test: 43 defects, all caught
+chapters self-test: 47 defects, all caught

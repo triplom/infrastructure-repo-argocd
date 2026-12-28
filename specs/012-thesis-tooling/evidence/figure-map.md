@@ -1,4 +1,4 @@
-# Figure map of the thesis tooling (spec 012a to 012f)
+# Figure map of the thesis tooling (spec 012a to 012g)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
@@ -34,5 +34,10 @@ A later one failed before its fix: a bookmark inside the result of an existing f
 Not seen failing on their own (added or strengthened after the self-test showed a defect that no test caught): the typed caption beside a numbered one, and
 the name of a cited paper's table that has the number of a table of the thesis,
 and the bookmark around a simple field. The test that a name which is already a field stays passed before the code.
+
+The divider before the appendices and references in table cells (012g): each test failed before its fix (`red-appendices-divider.log`,
+`red-cell-references.log`). The first fix left references to tables large in the render, and the switch that corrects them had its test fail first
+(`red-cell-references-switch.log`). All of this was found by looking at the pages Word rendered. That the render now shows the right size was checked on a real
+build; no test runs Word.
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

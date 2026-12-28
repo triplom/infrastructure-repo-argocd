@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "1120206c94f828039668b36ff3c623992bc23f5d7cbc0c9ff4ee94e96c5115bb",
-    "sha256_before_word": "c26827b9b91896a17fba4349531b8b618faab84f227c87a9af08aa75d34c966b"
+    "sha256": "da9d65ca9308c14bfb371488bf04bee77e6638bd8168d459621a013e393ea911",
+    "sha256_before_word": "47e525ac03b2d2fb4f063049f23a0f83adb93bf53af8917f720330fbe8f8076d"
   },
   "chapters_taken": [
     "2",
@@ -15,13 +15,15 @@
     "references"
   ],
   "text": {
-    "commit": "8f8deafecb34da301b2621b054ebfdbbeb3c986a",
+    "commit": "e1daf346b736acf4ce178d8275fbc49960d208b2",
     "modified": false,
     "files": {
       "chapter-4.md": "63364e616461e6ca25bc6903d75f7af13be0017b7d5faf2dad27029e600d2e04",
       "chapter-5.md": "8ef02a07d7a0ad54049e6f6560adbf82723fdb8d75eb3277ddf90c3ffd01ef95",
       "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
-      "references.tsv": "789cb68c3e066621e10bba49d065c1887869ee1fe4cc0b8473cb9f503bbca1d9",
+      "chapter-7.md": "9d56ecbedd187251d10414d74a23be3606122614a08de9dd6614ded5488f2411",
+      "chapter-8.md": "bfb52dc4b1b3e1be60a8903f82735bfc2df072974d0e44dd49098e4f883dc60b",
+      "references.tsv": "4d5b249da810da4334d8f88f37ad0e7f01eb1432518bf468051f864cc03861a7",
       "edits.md": "f668618751fa84fc75a3952b6b361fda4f784877d82569fcc77e1ff990442bbc"
     }
   },
@@ -63,7 +65,7 @@
   },
   "numbering": "as-extract",
   "tool": {
-    "commit": "c0ec3c0691950cee5a049af978792cec4bb0deaf",
+    "commit": "38436734ebd91b9f66f78ce9ce556daabc9ce666",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -78,8 +80,8 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 5984,
-      "tables": 41,
+      "paragraphs": 5540,
+      "tables": 36,
       "pictures": 37,
       "mendeley_citations": 15
     }
