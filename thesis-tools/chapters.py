@@ -163,7 +163,7 @@ class Converter:
         self.identity = max((abs(int(i.get(w("val")))) for p in body.iter(w("sdtPr")) for i in p.findall(w("id"))), default=0)
         self.lists, self.numbered = {}, None
         self.repos, self.tags = repos or {}, {}
-        self.looks, self.heading_looks = {}, {}  # the properties of the headings of the appendices of the base; `looks` is set while one is written
+        self.appendix, self.looks = False, {}  # set while an appendix is written: its headings look like those of the appendices of the base
 
     def control_id(self):
         self.identity += 1
@@ -471,6 +471,8 @@ class Converter:
                 if level not in HEADINGS:
                     raise Refused(f"{where}: " + ("a chapter has one title" if level == 1 else "headings go to four levels"))
                 runs = self.inline(heading.group(2), where)
+                if heading.group(3) and self.appendix:
+                    raise Refused(f"{where}: a heading of an appendix has no automatic number, so Word would show 0 for @sec; type its number instead")
                 if heading.group(3):
                     runs = self.bookmark("sec", heading.group(3), where, runs)
                 made = paragraph(HEADINGS[level], runs, element("keepNext"))
@@ -572,7 +574,7 @@ def apply(document, text_dir, data_dirs, controls, changed, repos=None):
             raise Refused(f"{name}: not the name of a chapter or an appendix")
         number, letter = match.groups()
         key = number or f"appendix-{letter}"
-        converter.looks = looks if letter else {}
+        converter.appendix, converter.looks = bool(letter), looks if letter else {}
         body = list(document.element.body)
         found = L.chapter_map(body)
         if key in found:
@@ -603,6 +605,7 @@ def apply(document, text_dir, data_dirs, controls, changed, repos=None):
         L.move_break(sections, elements or [title])
         generated += elements
         written.add(key)
+    converter.appendix, converter.looks = False, {}  # what the edits insert goes into chapters
     if os.path.isfile(targeted):
         generated += edits.Editor(converter, written).apply(targeted)
     converter.finish()

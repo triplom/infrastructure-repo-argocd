@@ -188,6 +188,17 @@ class Appendices(Case):
             self.assertIsNotNone(self.paragraph_of(doc, title).find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"), title)
         self.assertIn("appendix-e", L.chapter_map(list(doc.element.body)))
 
+    def test_a_heading_that_an_edit_inserts_after_the_appendices_stays_numbered(self):
+        self.write("edits.md", "@ 4 | kept four\n\ninsert\n## A new section\n")
+        doc = self.write_appendices({"a": "# Appendix A — T\n\nText.\n"})
+        self.assertIsNone(self.paragraph_of(doc, "A new section").find(f"{qn('w:pPr')}/{qn('w:numPr')}"))
+
+    def test_a_heading_of_an_appendix_cannot_be_referred_to(self):
+        with self.assertRaises(L.Refused) as r:
+            self.write_appendices({"a": "# Appendix A — T\n\n## A.1 setup {#sec:setup}\n\nSee @sec:setup.\n"})
+        self.assertIn("appendix-a.md:3", str(r.exception))
+        self.assertIn("type its number", str(r.exception))
+
     def test_an_appendix_with_another_title_is_refused(self):
         with self.assertRaises(L.Refused) as r:
             self.write_appendices({"a": "# Tools\n\nText.\n"})
@@ -547,6 +558,8 @@ DEFECTS = (
     ("chapters", "a citation in a cell is as large as prose", "out.extend(self.cite(token, where, size))", "out.extend(self.cite(token, where))"),
     ("chapters", "appendices are not written", 'for kind in ("chapter", "appendix") for p', 'for kind in ("chapter",) for p'),
     ("chapters", "headings of an appendix are numbered", "made.replace(made.pPr, copy.deepcopy(self.looks[HEADINGS[level]]))", "pass"),
+    ("chapters", "what an edit inserts looks like an appendix", "converter.appendix, converter.looks = False, {}", "pass"),
+    ("chapters", "a heading of an appendix can be referred to", "if heading.group(3) and self.appendix:", "if False:"),
     ("chapters", "a later appendix shares the page", "title.pPr.get_or_add_pageBreakBefore()", "pass"),
     ("chapters", "a new appendix goes after the reference list", 'body[found["references"][0]].addprevious(title)', "body[-1].addprevious(title)"),
     ("chapters", "an appendix may have any title", "if letter and not re.match(", "if False and not re.match("),

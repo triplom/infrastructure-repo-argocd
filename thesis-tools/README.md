@@ -45,7 +45,8 @@ In Word, afterwards: Review > Compare against v13. Without `--pdf`, select all a
 Anything else is refused with its file and line, and so is a citation typed as `[12]`.
 
 An appendix file is named `appendix-a.md` and its title starts `Appendix A`. It replaces what v13 has below that title; a letter v13 does not have is added before
-the reference list. The headings have no automatic number, so type it (`## A.1 …`), and each appendix after the first starts a page.
+the reference list. The headings have no automatic number, so type it (`## A.1 …`) and refer to it in words: `@sec:` to such a heading is refused, because Word would
+show 0. Each appendix after the first starts a page.
 
 `references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first
 appearance once no chapter kept from v13 cites; until then they keep the numbers of the extract and new ones are added at the end.
