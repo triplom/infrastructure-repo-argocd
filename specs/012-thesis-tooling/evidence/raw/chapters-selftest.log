@@ -22,7 +22,19 @@ ok   self-test: 'rows may be short' is caught
 ok   self-test: 'a cross-reference that Word updates in a cell is as large as prose' is caught
 ok   self-test: 'a reference to a caption takes the size of the caption' is caught
 ok   self-test: 'a citation in a cell is as large as prose' is caught
+ok   self-test: 'appendices are not written' is caught
+ok   self-test: 'headings of an appendix are numbered' is caught
+ok   self-test: 'what an edit inserts looks like an appendix' is caught
+ok   self-test: 'a heading of an appendix can be referred to' is caught
+ok   self-test: 'a later appendix shares the page' is caught
+ok   self-test: 'a new appendix goes after the reference list' is caught
+ok   self-test: 'an appendix may have any title' is caught
+ok   self-test: 'a listing is not the file at the tag' is caught
+ok   self-test: 'the commit of a listing is not recorded' is caught
+ok   self-test: 'a file that is not text is listed' is caught
+ok   self-test: 'a tab in a listing stays' is caught
 ok   self-test: 'columns are as wide as their text' is caught
+ok   self-test: 'the address of a link widens its column' is caught
 ok   self-test: 'every table has the same letters' is caught
 ok   self-test: 'a table is wider than the page' is caught
 ok   self-test: 'columns are as in the file' is caught
@@ -46,4 +58,4 @@ ok   self-test: 'the list is not sorted' is caught
 ok   self-test: 'the chapter before the appendices takes their divider' is caught
 ok   self-test: 'a range with words is two numbers' is caught
 ok   self-test: 'the text is not recorded' is caught
-chapters self-test: 47 defects, all caught
+chapters self-test: 59 defects, all caught

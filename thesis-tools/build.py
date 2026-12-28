@@ -222,7 +222,7 @@ def texts(document):
     return [L.text_of(p) for p in document.element.body.iter(w("p"))]
 
 
-def build(base, source, out_dir, take, powershell=None, force=False, text=None, data=()):
+def build(base, source, out_dir, take, powershell=None, force=False, text=None, data=(), repos=None):
     """Returns the manifest. Nothing in `out_dir` changes unless the whole build succeeds."""
     name = os.path.basename(base)
     name = name.replace("v13", "v14") if "v13" in name else os.path.splitext(name)[0] + "-v14.docx"
@@ -246,10 +246,10 @@ def build(base, source, out_dir, take, powershell=None, force=False, text=None, 
     written, used, numbered = None, {}, None
     if text:
         changed = L.changed_entries(listed, L.references(L.paragraphs(document.element.body)))
-        files, used = chapters.apply(document, text, data, controls, changed)
+        files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
         L.drop_unused(document, (RT.IMAGE, RT.HYPERLINK))
         commit, modified = revision(text)
-        written = {"commit": commit, "modified": modified, "files": files}
+        written = {"commit": commit, "modified": modified, "files": files, "tags": tags}
     # after the edits, which find paragraphs by the words as the source has them
     typed = numbering.typed_numbers(document, [key for key in take if key != "references"])
     if text or typed:
@@ -293,12 +293,16 @@ def main(argv):
     parser.add_argument("--take", default="2,3,references", help="chapters to take from the source")
     parser.add_argument("--text", help="directory with chapter-N.md and references.tsv; those chapters are written from it")
     parser.add_argument("--data", action="append", default=[], help="where tables and figures are read from, after --text; may be repeated")
+    parser.add_argument("--repo", action="append", default=[], help="NAME=DIR: a git repository whose files ::source lists; may be repeated")
     parser.add_argument("--pdf", action="store_true", help="make the contents and lists again in Microsoft Word and export a PDF")
     parser.add_argument("--powershell", default="powershell.exe", help="the PowerShell of the Windows host that has Word")
     parser.add_argument("--force", action="store_true", help="overwrite an output that was edited")
     args = parser.parse_args(argv)
+    if not all("=" in r for r in args.repo):
+        parser.error("--repo is NAME=DIR")
     try:
-        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.powershell if args.pdf else None, args.force, args.text, args.data)
+        manifest = build(args.base, args.source, args.out, tuple(args.take.split(",")), args.powershell if args.pdf else None, args.force, args.text, args.data,
+                         dict(r.split("=", 1) for r in args.repo))
     except Refused as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         return 1

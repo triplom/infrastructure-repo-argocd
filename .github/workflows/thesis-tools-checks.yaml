@@ -67,3 +67,8 @@ jobs:
         run: |
           python3 thesis-tools/tests/audit_test.py
           python3 thesis-tools/tests/audit_test.py --self-test
+
+      - name: Tests of the check of the appendices against the repositories and proof that they fail when the code is defective
+        run: |
+          python3 thesis-tools/tests/appendix_check_test.py
+          python3 thesis-tools/tests/appendix_check_test.py --self-test

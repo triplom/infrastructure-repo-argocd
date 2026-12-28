@@ -9,7 +9,10 @@ diagram tests	0
 diagram self-test	0
 audit tests	0
 audit self-test	0
+appendix check tests	0
+appendix check self-test	0
 static checks	0
 real build	0
+appendices against the tag	0
 audit of the build	1
 audit of the base	1
