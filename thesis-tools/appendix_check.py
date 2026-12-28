@@ -53,12 +53,12 @@ def main(argv):
         for match in LINK.finditer(text):
             slug, kind, rest = match.groups()
             name = of_slug.get(slug)
-            found = name and rest.startswith(args.tag + "/")
+            found = name and (rest.startswith(args.tag + "/") or kind == "tree" and rest == args.tag)  # the root of the repository
             if not found:
                 wrong.append(f"NOT THE TAG {match.group(0)}")
                 continue
             path = rest[len(args.tag) + 1:].rstrip("/")
-            if path not in (files[name] if kind == "blob" else folders(files[name])):
+            if path and path not in (files[name] if kind == "blob" else folders(files[name])):
                 wrong.append(f"NOWHERE {name}:{path}")
             elif kind == "blob":  # a file
                 named.add((name, path))  # linked

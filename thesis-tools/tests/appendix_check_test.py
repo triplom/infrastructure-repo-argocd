@@ -76,6 +76,11 @@ class Check(unittest.TestCase):
         self.assertIn("NOWHERE one:none", out)
         self.assertNotIn("NOWHERE one:d\n", out)
 
+    def test_a_link_to_the_root_of_a_repository_at_the_tag_is_fine(self):
+        self.repository("one", {"run.sh": "a\n"})
+        code, out = self.run_check(link("one", "run.sh"), "[repository](https://github.com/me/one/tree/v1)")
+        self.assertEqual(code, 0, out)
+
     def test_a_link_to_another_revision_or_repository_is_reported(self):
         self.repository("one", {"run.sh": "a\n"})
         code, out = self.run_check(link("one", "run.sh"), link("one", "run.sh", revision="main"), link("two", "run.sh"))
@@ -113,8 +118,9 @@ DEFECTS = (
     ("appendix_check", "nothing is asked for", "missing.append(", "missing.count("),
     ("appendix_check", "a listing does not name its file", "named.add((name, path))  # listed", "pass"),
     ("appendix_check", "a link does not name its file", "named.add((name, path))  # linked", "pass"),
-    ("appendix_check", "a link may lead nowhere", "if path not in (files[name] if kind == \"blob\" else folders(files[name])):", "if False:"),
+    ("appendix_check", "a link may lead nowhere", "if path and path not in (files[name] if kind == \"blob\" else folders(files[name])):", "if False:"),
     ("appendix_check", "a directory names its files", "elif kind == \"blob\":  # a file", "for path in [p for p in files[name] if p.startswith(path)]:"),
+    ("appendix_check", "the root of a repository is refused", 'or kind == "tree" and rest == args.tag', ""),
     ("appendix_check", "any revision will do", "if not found:", "if False:"),
     ("appendix_check", "files alike count twice", "key = (path, files[name][path])", "key = (name, path, files[name][path])"),
     ("appendix_check", "everything is asked for", "if SCOPE.search(path) and not EXCLUDED.search(path):", "if True:"),
