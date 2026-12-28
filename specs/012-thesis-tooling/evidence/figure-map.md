@@ -1,4 +1,4 @@
-# Figure map of the thesis tooling (spec 012a to 012j)
+# Figure map of the thesis tooling (spec 012a to 012k)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
@@ -56,5 +56,7 @@ for the same reason, that the build had no `mendeley` option; 3 of the edit test
 tests of `append`, added later. `red-citation-controls.log` and
 `red-italics.log` are the later tests against the finished code without the part that makes them pass. The first was found on v13, which has controls that hold
 a full stop too, the second on a page of a real build, where an entry written again was all in italics.
+
+The references before the appendices (012k): `red-references-first.log` is the four new tests before the code.
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).

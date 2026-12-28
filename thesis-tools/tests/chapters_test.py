@@ -23,6 +23,7 @@ from docx.oxml.ns import qn  # noqa: E402
 
 import audit as A  # noqa: E402
 import build as B  # noqa: E402
+import chapters  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
@@ -181,9 +182,16 @@ class Appendices(Case):
         self.assertEqual(None if number is None else number.get(qn("w:val")), "0")
         self.assertIsNone(self.paragraph_of(doc, "Appendix A — Tools").find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"))
 
-    def test_a_later_appendix_starts_a_page_and_a_new_one_goes_before_the_references(self):
+    def test_a_new_appendix_is_placed_before_the_reference_list(self):
+        body = base_with_appendices().element.body
+        title = chapters.new_appendix(body, "appendix-e.md")
+        self.assertEqual(L.chapter_start(title.getnext()), "references")
+
+    def test_a_later_appendix_starts_a_page_and_a_new_one_goes_after_the_others(self):
         doc = self.write_appendices({"b": "# Appendix B — Flows\n\nFlows.\n", "e": "# Appendix E — Data\n\nData.\n"})
-        self.assertEqual(self.after(doc, "Appendix B — Flows")[:5], ["Appendix B — Flows", "Flows.", "Appendix E — Data", "Data.", "References"])
+        self.assertEqual(self.after(doc, "Appendix B — Flows")[:4], ["Appendix B — Flows", "Flows.", "Appendix E — Data", "Data."])
+        texts = [L.text_of(e) for e in doc.element.body]
+        self.assertLess(texts.index("References"), texts.index("Appendices"))
         for title in ("Appendix B — Flows", "Appendix E — Data"):
             self.assertIsNotNone(self.paragraph_of(doc, title).find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"), title)
         self.assertIn("appendix-e", L.chapter_map(list(doc.element.body)))
@@ -246,8 +254,9 @@ class Blocks(Case):
         references.insert_paragraph_before("Appendix A — Scripts", "06TITULOCAPITULO")
         out = self.build({"4": "# T\n\nBody.\n"}, base=base)
         texts = [L.text_of(e) for e in out.element.body]
-        at = texts.index("Body.")
-        self.assertEqual(texts[at + 1:at + 3], ["Appendices", "Appendix A — Scripts"])
+        at = texts.index("Appendices")
+        self.assertEqual(texts[at:at + 2], ["Appendices", "Appendix A — Scripts"])
+        self.assertLess(texts.index("Body."), at)
 
     def test_the_section_break_of_a_written_chapter_stays(self):
         doc = self.build({"3": "# Methodology\n\nWritten three.\n"})

@@ -113,6 +113,7 @@ With `--text`, the build also does what holds for the whole text, whatever its w
   section break in place of the page break before Chapter 1 starts it on page 1;
 - a heading loses the spaces and the colon at its ends and stays with the paragraph that follows it;
 - a floating table and a framed caption are set in the text, the table kept on one page;
+- the reference list comes before the divider page of the appendices, as after the conclusions in the ISCTE template;
 - with `acronyms.tsv` in the text directory (`acronym<TAB>meaning`), the List of Acronyms is written from it, in alphabetical order and in the look of v13.
 
 ## Diagrams
