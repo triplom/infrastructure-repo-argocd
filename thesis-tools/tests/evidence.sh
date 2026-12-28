@@ -5,17 +5,18 @@
 #   document, the PDF, the text difference and the full audit report quote the thesis: they stay in the build directory.
 #
 # Runs with the pinned libraries of thesis-tools/requirements.txt (a virtual environment first on PATH).
-#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR] [--repo NAME=DIR]...]
+#   thesis-tools/tests/evidence.sh --out EVIDENCE_DIR [--base V13.docx --source CHAPTERS.docx --build BUILD_DIR [--text DIR] [--repo NAME=DIR=OWNER/REPOSITORY]...]
 # With --text the chapters of that directory are written into the build, their tables and figures taken from the results of spec 011 and from docs/,
-# and the audit of the build reads allow.tsv and accepted.tsv there. --repo names a repository whose files the appendices list (build.py --repo).
+# and the audit of the build reads allow.tsv and accepted.tsv there. --repo names a repository whose files the appendices list (build.py --repo);
+# the appendices are then checked against the tag thesis-v14 of those repositories (appendix_check.py).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1
 OUT="" BASE="" SOURCE="" BUILD="" TEXT=""
-repos=()
-usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR [--text DIR] [--repo NAME=DIR]...]"
+repos=() listed=()
+usage="usage: $0 --out DIR [--base V13.docx --source CHAPTERS.docx --build DIR [--text DIR] [--repo NAME=DIR=OWNER/REPOSITORY]...]"
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="${2:-}"; shift 2 ;;
@@ -23,7 +24,7 @@ while [ $# -gt 0 ]; do
     --source) SOURCE="${2:-}"; shift 2 ;;
     --build) BUILD="${2:-}"; shift 2 ;;
     --text) TEXT="${2:-}"; shift 2 ;;
-    --repo) repos+=(--repo "${2:-}"); shift 2 ;;
+    --repo) repos+=(--repo "${2%=*}"); listed+=(--repo "${2:-}"); shift 2 ;;
     *) echo "${usage}" >&2; exit 2 ;;
   esac
 done
@@ -60,6 +61,8 @@ run "diagram tests" diagrams-test.log 0 python3 "${HERE}/diagrams_test.py"
 run "diagram self-test" diagrams-selftest.log 0 python3 "${HERE}/diagrams_test.py" --self-test
 run "audit tests" audit-test.log 0 python3 "${HERE}/audit_test.py"
 run "audit self-test" audit-selftest.log 0 python3 "${HERE}/audit_test.py" --self-test
+run "appendix check tests" appendix-check-test.log 0 python3 "${HERE}/appendix_check_test.py"
+run "appendix check self-test" appendix-check-selftest.log 0 python3 "${HERE}/appendix_check_test.py" --self-test
 run "static checks" static-checks.log 0 "${REPO}/argocd/tests/static-checks.sh"
 
 if [ -n "${BASE}" ]; then
@@ -68,6 +71,7 @@ if [ -n "${BASE}" ]; then
   [ -z "${TEXT}" ] || chapters=(--text "${TEXT}" --data "${results}" --data "${REPO}/docs")
   run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" "${repos[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
+  [ -z "${TEXT}" ] || [ "${#listed[@]}" -eq 0 ] || run "appendices against the tag" appendix-check.log 0 python3 "${REPO}/thesis-tools/appendix_check.py" --text "${TEXT}" --tag thesis-v14 "${listed[@]}"
   built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
   # the numbers from elsewhere and the findings kept on purpose are lists beside the text
   lists=()

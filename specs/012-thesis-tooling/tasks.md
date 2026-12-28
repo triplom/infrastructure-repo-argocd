@@ -42,4 +42,5 @@
 ## 012h
 - [x] T026 Tests of the appendices and of the listings from a tag, failing
 - [x] T027 `appendix-X.md` and `::source name@tag:path`; `--repo` in the build and in the evidence script
-- [ ] T028 A real build with the appendices; evidence; pull request; go-ahead
+- [x] T028 Tests of the check of the appendices against the tag, failing; `thesis-tools/appendix_check.py`, in the evidence script and in CI
+- [ ] T029 A real build with the appendices; evidence; pull request; go-ahead

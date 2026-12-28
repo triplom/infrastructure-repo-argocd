@@ -50,6 +50,14 @@ the reference list. The headings have no automatic number, so type it (`## A.1 â
 `references.tsv` has `key<TAB>=N` (entry N of the reference list of the extract) or `key<TAB>the entry` for a new source. References are numbered by first
 appearance once no chapter kept from v13 cites; until then they keep the numbers of the extract and new ones are added at the end.
 
+The appendices are checked against the tag: every script, workflow, manifest and application source must be listed or linked, and every link must lead to
+something the tag has.
+
+```bash
+python3 thesis-tools/appendix_check.py --text DIR --tag thesis-v14 \
+    --repo push=../../push-based/infrastructure-repo=triplom/infrastructure-repo --repo pull=.=triplom/infrastructure-repo-argocd
+```
+
 ## Editing paragraphs that stay
 
 `edits.md` changes a paragraph of the front matter or of a chapter that has no `chapter-N.md`, and leaves the rest of its formatting as it is. An edit starts with
@@ -88,4 +96,4 @@ committed files are not those of the script. A chapter uses them as `![Caption](
 | `N-UNTRACED` | a number with a unit in Chapters 6 to 8 that no generated table has |
 | `S-SPELLING`, `A-ACRONYM`, `A-UNUSED` | American spelling; acronyms against the list of acronyms |
 
-Tests: `build_test.py`, `chapters_test.py`, `edits_test.py`, `diagrams_test.py` and `audit_test.py` in `thesis-tools/tests/`, each with `--self-test`.
+Tests: `build_test.py`, `chapters_test.py`, `edits_test.py`, `diagrams_test.py`, `audit_test.py` and `appendix_check_test.py` in `thesis-tools/tests/`, each with `--self-test`.

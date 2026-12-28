@@ -38,6 +38,8 @@ One command builds thesis v14 from a copy of v13, the rewritten chapters and the
   before the reference list. Its headings have no automatic number, as in v13, and each appendix after the first starts a page (012h, #24).
 - **FR-017** A file listed in an appendix is read from a named tag of a repository, never typed. The commit of the tag and the SHA-256 of each file are in the manifest,
   and what cannot be read as asked is refused (012h, #24).
+- **FR-018** A check reports a script, workflow, manifest or application source of the tag that no appendix lists or links, a link that leads nowhere and a link to
+  another revision (012h, #24).
 - **FR-009** No thesis text, render or name of the author goes into the evidence of this repository: hashes, counts and finding codes only.
 
 ## Success criteria
