@@ -1,0 +1,12 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'nothing is asked for' is caught
+ok   self-test: 'a listing does not name its file' is caught
+ok   self-test: 'a link does not name its file' is caught
+ok   self-test: 'a link may lead nowhere' is caught
+ok   self-test: 'a directory names its files' is caught
+ok   self-test: 'the root of a repository is refused' is caught
+ok   self-test: 'any revision will do' is caught
+ok   self-test: 'files alike count twice' is caught
+ok   self-test: 'everything is asked for' is caught
+ok   self-test: 'no appendix passes' is caught
+appendix check self-test: 10 defects, all caught

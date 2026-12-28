@@ -1,9 +1,10 @@
-# Figure map of the thesis tooling (spec 012a to 012g)
+# Figure map of the thesis tooling (spec 012a to 012h)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
-| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/diagrams-test.log`, `raw/audit-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, the committed diagrams are those of their descriptions and can be read, and each audit check finds its defect (made-up documents) |
+| `raw/build-test.log`, `raw/chapters-test.log`, `raw/edits-test.log`, `raw/diagrams-test.log`, `raw/audit-test.log`, `raw/appendix-check-test.log`, their `*selftest.log`, `exit-codes.tsv` | Appendix B (tooling) | The builder cannot lose a chapter, a break, a picture or a link unnoticed, the Markdown it does not take is refused, an edit that cannot be made exactly is refused, the committed diagrams are those of their descriptions and can be read, and each audit check finds its defect (made-up documents) |
 | `docs/diagrams/*.png` and `.drawio` (repository root) | Chapter 4, the architecture figures | Drawn by `thesis-tools/diagrams.py`; the tree of applications is that of `root-app/values.yaml` |
+| `raw/appendix-check.log` | Appendices A to C | Every script, workflow, manifest and application source of the tag `thesis-v14` is listed or linked, and every link leads to something the tag has |
 | `raw/red-*.log` | none (record of the method) | The tests failed before the code, or without it (see below) |
 | `build-manifest.json`, `raw/real-build.log` | Appendix E (which inputs made the document) | SHA-256 of v13, of the chapter extract, of the chapter files and tables read, and of the built v14; the commit of the private text repository |
 | `audit-counts-v14.tsv`, `audit-counts-v13.tsv`, `raw/audit-build.log`, `raw/audit-base.log` | none (state of the draft) | Findings by code in this v14 draft and in v13; the errors left are in chapters not yet rewritten |
@@ -39,5 +40,11 @@ The divider before the appendices and references in table cells (012g): each tes
 `red-cell-references.log`). The first fix left references to tables large in the render, and the switch that corrects them had its test fail first
 (`red-cell-references-switch.log`). All of this was found by looking at the pages Word rendered. That the render now shows the right size was checked on a real
 build; no test runs Word.
+
+Appendices from Markdown, listings from a tag and the check against the tag (012h): each group of tests failed before its code (`red-appendices.log`: all six
+for the same reason, that the build had no `repos` option; `red-appendix-check.log`: 6 of 8 against an empty stub, the other 2 expect a clean pass;
+`red-link-columns.log`, `red-appendix-check-root.log`, `red-appendix-headings.log`). What each of the first six asserts was not seen red on its own; the
+deliberate defects show that each new behaviour is caught. The last one was found on the pages of a real build: what an edit inserted after the appendices had
+lost its automatic number, and Word printed "Section 0".
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).
