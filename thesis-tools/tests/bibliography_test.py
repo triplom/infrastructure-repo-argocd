@@ -313,6 +313,7 @@ class List(Case):
 DEFECTS = (
     ("bibliography", "the controls of v13 are not opened", "    unwrap(paragraph)\n", "    pass\n"),
     ("bibliography", "a control that is left passes", "!= len(listed):", "== -1:"),
+    ("bibliography", "the italics of the old entry stay", "        look.remove(mark)  #", "        pass  #"),
     ("bibliography", "numbers stay as they are", "new.setdefault(n, len(new) + 1)", "new.setdefault(n, n)"),
     ("bibliography", "code is converted", "if any(monospaced(r) for r in inside):", "if False:"),
     ("bibliography", "a split bracket is left outside", "cut(paragraph, start)", "pass"),

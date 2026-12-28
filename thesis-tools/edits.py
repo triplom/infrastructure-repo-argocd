@@ -15,6 +15,8 @@ in it. The rest of the document keeps its formatting. What cannot be done exactl
     like other words   the paragraph gets the look of the paragraph of the same chapter that holds these other words
     column             one or more pairs follow, as above: the words are replaced everywhere in the cells below the header cell that is named
     split columns      a caption paragraph with two figures, below their two pictures: a table without borders, each picture over its own caption
+    drop second figure     the same paragraph: the second picture and its caption are removed
+    drop reference NAME    the cross-reference to the bookmark NAME and the parentheses around it, "(See …)", are removed
 
 Where several paragraphs hold the same words, "@ 1 | words | 2 of 2" means the second of the two.
 """
@@ -31,6 +33,7 @@ HEAD = re.compile(r"@ (\S+) \| (.+?)(?: \| (\d+) of (\d+))?")
 BOOKMARK = re.compile(r"bookmark (\S+) (.+)")
 LABEL = re.compile(r"label (tab|fig):([A-Za-z][\w-]*)")
 LIKE = re.compile(r"like (.+)")
+DROP = re.compile(r"drop reference (\S+)")
 CAPTIONS = {"tab": "Table", "fig": "Figure"}
 # what may stand between two runs of one sentence without ending it
 BETWEEN = (w("pPr"), w("proofErr"), w("bookmarkStart"), w("bookmarkEnd"))
@@ -80,7 +83,8 @@ def operation(where, body):
         if not rest:
             raise Refused(f"{where}: set without the new text")
         return "set", " ".join(line.strip() for _, line in rest)
-    if first in ("delete", "delete row", "split columns") or first.startswith("add row |") or LABEL.fullmatch(first) or LIKE.fullmatch(first):
+    plain_operation = first in ("delete", "delete row", "split columns", "drop second figure") or first.startswith("add row |")
+    if plain_operation or LABEL.fullmatch(first) or LIKE.fullmatch(first) or DROP.fullmatch(first):
         if rest:
             raise Refused(f"edits.md:{rest[0][0]}: a line after the operation")
         if first.startswith("add row |"):
@@ -89,6 +93,8 @@ def operation(where, body):
             return "label", LABEL.fullmatch(first).groups()
         if LIKE.fullmatch(first):
             return "like", LIKE.fullmatch(first).group(1)
+        if DROP.fullmatch(first):
+            return "drop reference", DROP.fullmatch(first).group(1)
         return first, None
     if BOOKMARK.fullmatch(first):
         found = []
@@ -146,6 +152,23 @@ def element_text(words):
     t.text = words
     t.set(qn("xml:space"), "preserve")
     return t
+
+
+def trim_end(runs, characters):
+    """Removes that many characters from the end of the text of these runs."""
+    for t in reversed([t for r in runs for t in r.findall(w("t"))]):
+        cut_off = min(characters, len(t.text or ""))
+        t.text = (t.text or "")[:len(t.text or "") - cut_off]
+        t.set(qn("xml:space"), "preserve")
+        characters -= cut_off
+
+
+def trim_start(runs, characters):
+    for t in [t for r in runs for t in r.findall(w("t"))]:
+        cut_off = min(characters, len(t.text or ""))
+        t.text = (t.text or "")[cut_off:]
+        t.set(qn("xml:space"), "preserve")
+        characters -= cut_off
 
 
 def stretches(paragraph):
@@ -267,6 +290,10 @@ class Editor:
                 self.like(paragraph, argument, chapter, where)
             elif what == "split columns":
                 self.columns(paragraph, where)
+            elif what == "drop second figure":
+                self.drop_figure(paragraph, where)
+            elif what == "drop reference":
+                self.drop_reference(paragraph, argument, where)
             elif what == "column":
                 self.row(paragraph, where)
                 for at, old, new in argument:
@@ -448,8 +475,8 @@ class Editor:
             if look is not None:
                 run.insert(0, copy.deepcopy(look))
 
-    def columns(self, paragraph, where):
-        refused = Refused(f"{where}: split columns takes a paragraph with two figure captions, below a paragraph with their two pictures")
+    def two_figures(self, paragraph, refused):
+        """(paragraph of the two pictures, their runs, the children of the caption paragraph, where its second caption starts)."""
         pictures, captions = paragraph.getprevious(), sequences(paragraph, "Figure")
         if pictures is None or pictures.tag != w("p") or len(captions) != 2 or L.text_of(pictures).strip():
             raise refused
@@ -466,6 +493,11 @@ class Editor:
                 raise refused
         while children[at - 1].tag == w("bookmarkStart"):
             at -= 1
+        return pictures, drawings, children, at
+
+    def columns(self, paragraph, where):
+        refused = Refused(f"{where}: split columns takes a paragraph with two figure captions, below a paragraph with their two pictures")
+        pictures, drawings, children, at = self.two_figures(paragraph, refused)
         second = node("p")
         properties = paragraph.find(w("pPr"))
         if properties is not None:
@@ -502,6 +534,49 @@ class Editor:
         for p in (first_picture, second_picture):
             p.get_or_add_pPr().get_or_add_keepNext()
         pictures.getparent().remove(pictures)
+
+    def drop_figure(self, paragraph, where):
+        refused = Refused(f"{where}: drop second figure takes a paragraph with two figure captions, below a paragraph with their two pictures")
+        pictures, drawings, children, at = self.two_figures(paragraph, refused)
+        drawings[1].getparent().remove(drawings[1])
+        started = {m.get(w("id")) for m in children[at:] if m.tag == w("bookmarkStart")}
+        for child in children[at:]:
+            if child.tag != w("bookmarkEnd") or child.get(w("id")) in started:
+                paragraph.remove(child)
+        for p in (pictures, paragraph):
+            for tab in list(p.iter(w("tab"))):
+                if tab.getparent().tag == w("r"):
+                    tab.getparent().remove(tab)
+            centred(p)
+
+    def drop_reference(self, paragraph, name, where):
+        children = list(paragraph)
+        found, depth, begin, instructions = [], 0, None, []
+        for i, child in enumerate(children):
+            for part in child if child.tag == w("r") else ():
+                kind = part.get(w("fldCharType")) if part.tag == w("fldChar") else None
+                if kind == "begin":
+                    depth += 1
+                    if depth == 1:
+                        begin, instructions = i, []
+                elif kind == "end":
+                    depth -= 1
+                    if depth == 0 and any(x.split()[:2] == ["REF", name] for x in instructions):
+                        found.append((begin, i))
+                elif part.tag == w("instrText"):
+                    instructions.append(part.text or "")
+        if len(found) != 1:
+            raise Refused(f"{where}: the paragraph has {len(found)} cross-references to {name}; 1 must")
+        first, last = found[0]
+        before, after = [c for c in children[:first] if plain(c)], [c for c in children[last + 1:] if plain(c)]
+        opening = re.search(r" ?\((?:[Ss]ee )?$", "".join(L.text_of(r) for r in before))
+        closing = "".join(L.text_of(r) for r in after).startswith(")")
+        if not opening or not closing:
+            raise Refused(f"{where}: the cross-reference to {name} is not in parentheses of its own")
+        trim_end(before, len(opening.group(0)))
+        trim_start(after, 1)
+        for child in children[first:last + 1]:
+            paragraph.remove(child)
 
     def column(self, paragraph, old, new, where):
         row = self.row(paragraph, where)

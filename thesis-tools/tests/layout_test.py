@@ -271,7 +271,7 @@ DEFECTS = (
     ("layout", "other paragraphs of the list are dropped", "if not ENTRY.match(L.text_of(e)):", "if False:"),
     ("build", "the list is not written", "layout.acronyms(document, listing)", "pass"),
     ("build", "the headings are left", "layout.headings(document)", "pass"),
-    ("chapters", "the list is not recorded", '("references.tsv", "edits.md", "acronyms.tsv")', '("references.tsv", "edits.md")'),
+    ("chapters", "the list is not recorded", '("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")', '("references.tsv", "edits.md", "bibliography.tsv")'),
 )
 
 if __name__ == "__main__":

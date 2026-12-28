@@ -50,4 +50,10 @@
 - [x] T031 `thesis-tools/layout.py`, run by the build after the edits
 - [x] T032 Tests of `label`, `like` and `split columns` in `edits.md`, failing; then the operations
 - [x] T033 Text of #26: spelling, names, references to Table 1 and Figure 6, the acronym list
-- [ ] T034 A real build; evidence; pull request; go-ahead (built and evidence done)
+- [x] T034 A real build; evidence; pull request; go-ahead
+
+## 012j
+- [x] T035 Tests of the Mendeley references and of dropping a figure and its mention, failing
+- [x] T036 `thesis-tools/bibliography.py` and `build.py --mendeley`; `drop second figure` and `drop reference` in `edits.md`
+- [x] T037 Text of #25: `bibliography.tsv`; Figure 2 removed; the use of AI in Section 3.4 and Appendices F and G
+- [ ] T038 A real build; evidence; pull request; go-ahead

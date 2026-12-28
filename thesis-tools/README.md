@@ -78,10 +78,31 @@ hold the same words, `@ chapter | words | 2 of 2` means the second of the two. A
 | `like other words` | give the paragraph the look (style, alignment, size) of the paragraph of the same chapter that holds these other words |
 | `column`, then `- old` / `+ new` pairs | replace the words in every cell below the header cell the edit names (`@ 3 \| GitOps tool \| 1 of 4`) |
 | `split columns` | for a caption paragraph with two figures below their two pictures: a table without borders, each picture over its own caption, so that the List of Figures has both |
+| `drop second figure` | for the same paragraph: remove the second picture and its caption |
+| `drop reference NAME` | remove the cross-reference to the bookmark `NAME` and the parentheses around it, `(See …)` |
 
 Refused: words that are not found exactly once, or that run into a link, a citation, a field or a picture; a change that would drop a citation, field, picture or
 section break without saying so; an edit of a chapter written in Markdown or of the reference list. A chapter that only has edits still counts as v13 for the
 numbering of the references.
+
+## The references
+
+With `--mendeley ITEMS.docx` (and `--text`), every citation of the thesis, typed, linked or already a control, becomes a citation of Mendeley Cite
+(`thesis-tools/bibliography.py`). The references are numbered in the order of first citation and listed in that order inside the bibliography control, so that
+Mendeley Cite in Word can read and refresh them. The data of each source comes from the citations of `ITEMS.docx`, which wins, and of v13; an entry is matched to it
+by DOI, else by address, else by title and first author. To make `ITEMS.docx`, insert every source of the library once into an empty document with Mendeley Cite.
+
+`bibliography.tsv`, beside the text, changes the list; its keys are those of `references.tsv`:
+
+| Line (tabs between the parts) | Do |
+|---|---|
+| `key drop` | remove the entry and every citation of it |
+| `key as other-key` | cite the other entry wherever this one was cited |
+| `key entry text` | write the words of the entry again (inline Markdown) |
+| `key item {json}` | replace these fields of its Mendeley item |
+
+An entry that nothing cites or that has no item, and a range such as `[3] to [7]` that no longer runs, are refused. After a refresh in Word the list is made by
+Mendeley Cite from its own data, so a correction belongs in the library too.
 
 ## The form of the document
 
