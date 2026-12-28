@@ -267,6 +267,17 @@ class List(Case):
         self.assertEqual(controls(doc)[0][1]["citationItems"][0]["itemData"]["author"], [{"family": "Right"}])
         self.assertTrue(any(r.target_ref == "https://gamma.example" for r in doc.part.rels.values() if r.is_external))
 
+    def test_an_entry_written_again_is_italic_only_where_its_text_says(self):
+        source = source_document()
+        p = next(p for p in source.paragraphs if p.text.startswith("[3]"))
+        p.runs[0].text = "[3]"
+        p.add_run().add_tab()
+        p.add_run("C. Gamma, ")
+        p.add_run("Gamma handbook of operations, an old title in italics that is longer than the rest of the entry").italic = True
+        doc = self.build("gamma\tentry\tC. Right, *Gamma handbook of operations*, a publisher, 2010.\n", source=source)
+        entry = next(p.element for p in L.paragraphs(doc.element.body) if "Right" in p.text and p.chapter == "references")
+        self.assertEqual([L.text_of(r) for r in entry.iter(qn("w:r")) if r.find(f"{qn('w:rPr')}/{qn('w:i')}") is not None], ["Gamma handbook of operations"])
+
     def test_a_new_source_of_a_chapter_is_numbered_where_it_is_cited(self):
         doc = self.build(items=(ALPHA, BETA, GAMMA, DELTA, EPSILON), chapters={"3": "# Methodology\n\nNew work [@epsilon; @gamma].\n"})
         self.assertIn("New work [1], [5].", prose(doc))
@@ -300,6 +311,8 @@ class List(Case):
 
 
 DEFECTS = (
+    ("bibliography", "the controls of v13 are not opened", "    unwrap(paragraph)\n", "    pass\n"),
+    ("bibliography", "a control that is left passes", "!= len(listed):", "== -1:"),
     ("bibliography", "numbers stay as they are", "new.setdefault(n, len(new) + 1)", "new.setdefault(n, n)"),
     ("bibliography", "code is converted", "if any(monospaced(r) for r in inside):", "if False:"),
     ("bibliography", "a split bracket is left outside", "cut(paragraph, start)", "pass"),
