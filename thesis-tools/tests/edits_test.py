@@ -4,6 +4,7 @@
 usage: edits_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
 """
 import copy
+import io
 import json
 import os
 import shutil
@@ -17,14 +18,14 @@ sys.path[:0] = [CODE, HERE]
 
 from docx import Document  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
-from docx.shared import Pt  # noqa: E402
+from docx.shared import Inches, Pt  # noqa: E402
 
 import build as B  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 import numbering  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout", "bibliography")
 TAKE = ("2", "3", "references")
 REFERENCES = "alpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 
@@ -185,6 +186,18 @@ class Paragraphs(Case):
         doc = self.build("@ 1 | The same words | 2 of 2\nset\nThe second.\n")
         self.assertEqual([t for t in texts(doc) if t.startswith("The ")][:2], ["The same words", "The second."])
 
+    def test_words_are_appended_after_everything_in_the_paragraph(self):
+        base = base_document()
+        p = found(base, "Cited by the manager")
+        p.remove(p.findall(qn("w:r"))[-1])
+        doc = self.build("@ 1 | Cited by the manager\nappend .\n@ 1 | bolsters\nappend  Done.\n", base=base)
+        self.assertEqual(L.text_of(found(doc, "Cited by the manager")), "Cited by the manager [3].")
+        self.assertEqual(formats(found(doc, "bolsters"))[-1], (" Done.", False, "18"))
+
+    def test_append_needs_its_words(self):
+        self.refused("edits.md:2", "@ 1 | bolsters\nappend\n")
+        self.refused("edits.md:3", "@ 1 | bolsters\nappend .\nand more\n")
+
     def test_the_place_is_refused_unless_the_count_is_right(self):
         self.refused("2 paragraphs", "@ 1 | The same words | 1 of 3\ndelete\n")
         self.refused("edits.md:1", "@ 1 | The same words | 3 of 2\ndelete\n")
@@ -265,6 +278,18 @@ class Tables(Case):
         self.refused("table", "@ 1 | Old question\ndelete row\n")
 
 
+class Column(Case):
+    def test_words_are_replaced_in_every_cell_below_a_header_and_only_there(self):
+        doc = self.build("@ 1 | Chapter\ncolumn\n- o\n+ 0\n- Meth\n+ Way\n")
+        table = doc.tables[0]
+        self.assertEqual([[c.text for c in row.cells] for row in table.rows], [["Chapter", "Outcome"], ["One: Way0d0l0gies", "Context"], ["Tw0", "Gaps"]])
+
+    def test_a_column_needs_a_cell_and_words_that_are_in_it(self):
+        self.refused("edits.md:1", "@ 1 | bolsters\ncolumn\n- speed\n+ pace\n")
+        self.refused("edits.md:3", "@ 1 | Chapter\ncolumn\n- Context\n+ x\n")
+        self.refused("edits.md:2", "@ 1 | Chapter\ncolumn\n")
+
+
 class Bookmarks(Case):
     def test_each_figure_of_one_caption_is_referred_to_by_its_own_number(self):
         doc = self.build("@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n")
@@ -276,6 +301,124 @@ class Bookmarks(Case):
 
     def test_a_bookmark_twice_is_refused(self):
         self.refused("twice", "@ 1 | First\nbookmark _Ref_x Figure 1\nbookmark _Ref_x Figure 2\n")
+
+
+def with_captions():
+    """The base with one table caption in chapter 1, and the two pictures of the two figures above their caption."""
+    doc = base_document()
+    one = M.caption(doc, "Table", 1, "Roadmap")
+    anchor = next(p for p in doc.paragraphs if p.text == "Twice here, twice here")
+    anchor._p.addnext(one._p)
+    pictures = M.image(doc, 11)
+    pictures.add_run().add_picture(io.BytesIO(M.png(12)), width=Inches(2))
+    next(p for p in doc.paragraphs if " - First" in p.text)._p.addprevious(pictures._p)
+    return doc
+
+
+def with_mention(before="GitOps (See ", after=") introduces an approach."):
+    """with_captions() and a paragraph that refers to the second figure in parentheses."""
+    doc = with_captions()
+    p = M.para(doc, before, "03NORMAL")
+    M.field(p, "REF _Ref_second \\h", "Figure 2")
+    p.add_run(after)
+    next(p for p in doc.paragraphs if p.text == "Twice here, twice here")._p.addprevious(p._p)
+    return doc
+
+
+class Drops(Case):
+    def test_the_second_figure_and_its_caption_are_removed(self):
+        doc = self.build("@ 1 | First\ndrop second figure\n", base=with_captions())
+        self.assertIn("Figure 1 - First", texts(doc))
+        self.assertNotIn("Second", " ".join(texts(doc)))
+        self.assertEqual(len(list(doc.element.body.iter(qn("a:blip")))), 2)
+        caption = found(doc, "First")
+        self.assertEqual(list(caption.iter(qn("w:tab"))), [])
+        for p in (caption, caption.getprevious()):
+            self.assertEqual(p.find(f"{qn('w:pPr')}/{qn('w:jc')}").get(qn("w:val")), "center")
+        self.assertEqual(len(list(caption.getprevious().iter(qn("a:blip")))), 1)
+
+    def test_a_reference_in_parentheses_is_removed_with_them(self):
+        doc = self.build("@ 1 | GitOps (See\ndrop reference _Ref_second\n", base=with_mention())
+        p = found(doc, "introduces")
+        self.assertEqual(L.text_of(p), "GitOps introduces an approach.")
+        self.assertEqual(list(p.iter(qn("w:fldChar"))), [])
+
+    def test_what_cannot_be_dropped_is_refused(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\ndrop second figure\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | Twice here\ndrop reference _Ref_second\n")
+        self.refused("edits.md:1", "@ 1 | GitOps (See\ndrop reference _Ref_first\n", base=with_mention())
+        self.refused("edits.md:1", "@ 1 | GitOps and\ndrop reference _Ref_second\n", base=with_mention(before="GitOps and "))
+        self.refused("edits.md:1", "@ 1 | GitOps (See\ndrop reference _Ref_second\n", base=with_mention(after=", which introduces."))
+
+
+class Labels(Case):
+    def test_a_caption_of_v13_is_referred_to_by_its_number(self):
+        doc = self.build("@ 1 | Roadmap\nlabel tab:roadmap\n@ 1 | Twice here\ninsert\nTable @tab:roadmap outlines it.\n", base=with_captions())
+        self.assertIn("Table 1 outlines it.", texts(doc))
+        caption = found(doc, "Roadmap")
+        start = next(m for m in caption.iter(qn("w:bookmarkStart")) if m.get(qn("w:name")) == "_Ref_tab_roadmap")
+        inside, e = "", start.getnext()
+        while e.tag != qn("w:bookmarkEnd"):
+            inside, e = inside + L.text_of(e), e.getnext()
+        self.assertEqual(inside, "1")
+
+    def test_a_label_takes_a_paragraph_with_one_caption_of_its_kind(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\nlabel fig:roadmap\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | First\nlabel fig:first\n", base=with_captions())
+        self.refused("twice", "@ 1 | Roadmap\nlabel tab:x\n@ 1 | Roadmap\nlabel tab:x\n", base=with_captions())
+
+
+class Like(Case):
+    def test_a_paragraph_gets_the_look_of_another(self):
+        doc = self.build("@ 1 | Twice here\nlike bolsters\n")
+        p = found(doc, "Twice here")
+        self.assertEqual((L.style_of(p), L.text_of(p)), ("03NORMAL", "Twice here, twice here"))
+        self.assertEqual(formats(p), [("Twice here, twice here", False, "18")])
+
+    def test_the_section_break_stays_where_it_is(self):
+        doc = self.build("@ 1 | Twice here\nlike With a break\n@ 1 | With a break\nlike bolsters\n")
+        self.assertIsNone(found(doc, "Twice here").find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+        self.assertIsNotNone(found(doc, "With a break").find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+
+    def test_the_other_paragraph_must_be_one(self):
+        self.refused("edits.md:1", "@ 1 | Twice here\nlike no such words\n")
+        self.refused("edits.md:1", "@ 1 | Twice here\nlike The same words\n")
+
+
+class Columns(Case):
+    def test_two_figures_of_one_caption_each_go_over_their_own(self):
+        edits = "@ 1 | First\nbookmark _Ref_first Figure 1\nbookmark _Ref_second Figure 2\n@ 1 | First\nsplit columns\n"
+        doc = self.build(edits, base=with_captions())
+        table = next(t for t in doc.tables if next(t._tbl.iter(qn("w:drawing")), None) is not None)
+        rows = [[cell._tc for cell in row.cells] for row in table.rows]
+        self.assertEqual([[len(list(c.iter(qn("w:drawing")))) for c in row] for row in rows], [[1, 1], [0, 0]])
+        self.assertEqual([L.text_of(c) for c in rows[1]], ["Figure 1 - First", "Figure 2 - Second"])
+        self.assertEqual(list(table._tbl.iter(qn("w:tab"))), [])
+        for cell in rows[1]:
+            p = cell.find(qn("w:p"))
+            self.assertEqual((L.style_of(p), p.find(f"{qn('w:pPr')}/{qn('w:jc')}").get(qn("w:val"))), ("Caption", "center"))
+        borders = table._tbl.tblPr.find(qn("w:tblBorders"))
+        self.assertEqual({b.get(qn("w:val")) for b in borders}, {"nil"})
+        widths = [int(c.get(qn("w:w"))) for c in table._tbl.tblGrid.findall(qn("w:gridCol"))]
+        section = doc.sections[-1]
+        self.assertLessEqual(sum(widths), (section.page_width - section.left_margin - section.right_margin) // 635)
+        self.assertTrue(widths[0] >= 1440 + 216 and widths[1] >= 2880 + 216, widths)
+        self.assertEqual(widths[1] - widths[0], 1440, "each column is as wide as its picture, with the same room to spare")
+        cached = ["".join(t.text or "" for t in result) for _, result in numbering.fields(found(doc, "See "))]
+        self.assertEqual(cached, ["Figure 1", "Figure 2"])
+        self.assertEqual(len(list(doc.element.body.iter(qn("a:blip")))), 3)
+
+    def test_it_takes_two_captions_below_their_two_pictures(self):
+        self.refused("edits.md:1", "@ 1 | Roadmap\nsplit columns\n", base=with_captions())
+        self.refused("edits.md:1", "@ 1 | First\nsplit columns\n")
+        one_picture = with_captions()
+        pictures = next(p for p in one_picture.paragraphs if " - First" in p.text)._p.getprevious()
+        pictures.remove(pictures.findall(qn("w:r"))[-1])
+        self.refused("edits.md:1", "@ 1 | First\nsplit columns\n", base=one_picture)
+        one_caption = with_captions()
+        alone = M.caption(one_caption, "Figure", 3, "Alone")
+        next(p for p in one_caption.paragraphs if " - First" in p.text)._p.addprevious(alone._p)
+        self.refused("edits.md:1", "@ 1 | Alone\nsplit columns\n", base=one_caption)
 
 
 class File(Case):
@@ -322,7 +465,28 @@ DEFECTS = (
     ("edits", "a line after the operation is ignored", "        if rest:\n            raise Refused(f\"edits.md", "        if False:\n            raise Refused(f\"edits.md"),
     ("edits", "a bookmark twice passes", "if name in marks:", "if False:"),
     ("edits", "a comment is a line", "if comment:", "if False:"),
-    ("chapters", "edits are not recorded", '("references.tsv", "edits.md")', '("references.tsv",)'),
+    ("edits", "a caption of another kind is labelled", "if depth == 0 and re.match(rf\"\\s*SEQ\\s+{kind}\\b\", instruction):", "if depth == 0:"),
+    ("edits", "one of two captions is labelled", 'if len(found) != 1:\n            raise Refused(f"{where}: label', 'if not found:\n            raise Refused(f"{where}: label'),
+    ("edits", "the label holds the word too", "begin.addprevious(start)", "paragraph.insert(1, start)"),
+    ("edits", "like takes the first of several", "if len(models) != 1:", "if not models:"),
+    ("edits", "like drops the section break", 'properties.extend(old.findall(w("sectPr")))', "pass"),
+    ("edits", "like takes the section break of the other", 'for section in properties.findall(w("sectPr")):\n            properties.remove(section)', 'pass'),
+    ("edits", "like leaves the runs", "                run.insert(0, copy.deepcopy(look))", "                pass"),
+    ("edits", "one caption is split", "or len(captions) != 2 or", "or not captions or"),
+    ("edits", "one picture is split", "if len(drawings) != 2:", "if not drawings:"),
+    ("edits", "the tabs stay", "tab.getparent().remove(tab)\n        widths", "pass\n        widths"),
+    ("edits", "the columns are equal", 'round(int(d.find(f".//{qn(\'wp:extent\')}").get("cx")) / 635) + 216', "4000"),
+    ("edits", "the table has borders", 'node("tblW", w=0, type="auto"), node("jc", val="center"), borders,', 'node("tblW", w=0, type="auto"), node("jc", val="center"),'),
+    ("edits", "the captions are not centred", "                centred(cell)", "                pass"),
+    ("edits", "another column is changed", 'for t in below.findall(w("tc"))[at].iter(w("t")):', 'for t in below.iter(w("t")):'),
+    ("edits", "nothing to replace passes", "if not changed:", "if False:"),
+    ("chapters", "edits are not recorded", '("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")', '("references.tsv", "acronyms.tsv")'),
+    ("edits", "appended words lose the look", '        dress(made, look_of(paragraph.findall(w("r"))))\n        for item in made:\n            paragraph.append(item)', "        for item in made:\n            paragraph.append(item)"),
+    ("edits", "appended words go first", "            paragraph.append(item)\n\n    def drop_figure", "            paragraph.insert(1, item)\n\n    def drop_figure"),
+    ("edits", "the second picture stays", "drawings[1].getparent().remove(drawings[1])", "pass"),
+    ("edits", "the second caption stays", "                paragraph.remove(child)\n        for p in (pictures, paragraph):", "                pass\n        for p in (pictures, paragraph):"),
+    ("edits", "the words before the reference stay", "trim_end(before, len(opening.group(0)))", "pass"),
+    ("edits", "a reference without parentheses is dropped", "if not opening or not closing:", "if False:"),
     ("numbering", "two figures of a caption share a number", "for mark in enclosing:", 'for mark in [m.get(w("name")) for m in p.element.iter(w("bookmarkStart"))]:'),
 )
 

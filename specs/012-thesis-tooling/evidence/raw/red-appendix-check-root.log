@@ -1,0 +1,15 @@
+.....F...
+======================================================================
+FAIL: test_a_link_to_the_root_of_a_repository_at_the_tag_is_fine (__main__.Check.test_a_link_to_the_root_of_a_repository_at_the_tag_is_fine)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/appendix_check_test.py", line 82, in test_a_link_to_the_root_of_a_repository_at_the_tag_is_fine
+    self.assertEqual(code, 0, out)
+AssertionError: 1 != 0 : NOT THE TAG https://github.com/me/one/tree/v1
+appendices: 1 files at v1 to name, 0 not named, 1 links wrong
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.188s
+
+FAILED (failures=1)

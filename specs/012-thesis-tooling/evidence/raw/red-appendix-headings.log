@@ -1,0 +1,21 @@
+FF......................................
+======================================================================
+FAIL: test_a_heading_of_an_appendix_cannot_be_referred_to (__main__.Appendices.test_a_heading_of_an_appendix_cannot_be_referred_to)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 197, in test_a_heading_of_an_appendix_cannot_be_referred_to
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_heading_that_an_edit_inserts_after_the_appendices_stays_numbered (__main__.Appendices.test_a_heading_that_an_edit_inserts_after_the_appendices_stays_numbered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/chapters_test.py", line 194, in test_a_heading_that_an_edit_inserts_after_the_appendices_stays_numbered
+    self.assertIsNone(self.paragraph_of(doc, "A new section").find(f"{qn('w:pPr')}/{qn('w:numPr')}"))
+AssertionError: <CT_NumPr '<w:numPr>' at 0x7b0fd2697070> is not None
+
+----------------------------------------------------------------------
+Ran 40 tests in 8.334s
+
+FAILED (failures=2)

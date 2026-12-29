@@ -1,0 +1,130 @@
+<repo>/.tools/thesis-venv/lib/python3.12/site-packages/docx/styles/styles.py:125: UserWarning: style lookup by style_id is deprecated. Use style name as key instead.
+  return self._get_style_id_from_style(self[style_name], style_type)
+FFFF<repo>/.tools/thesis-venv/lib/python3.12/site-packages/docx/styles/styles.py:125: UserWarning: style lookup by style_id is deprecated. Use style name as key instead.
+  return self._get_style_id_from_style(self[style_name], style_type)
+EFF.FFF
+======================================================================
+ERROR: test_a_heading_loses_its_spaces_and_colon_and_stays_with_the_next_paragraph (__main__.Headings.test_a_heading_loses_its_spaces_and_colon_and_stays_with_the_next_paragraph)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 170, in test_a_heading_loses_its_spaces_and_colon_and_stays_with_the_next_paragraph
+    self.assertIsNotNone(paragraph(doc, text).find(f"{qn('w:pPr')}/{qn('w:keepNext')}"), text)
+                         ^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/layout_test.py", line 130, in paragraph
+    return next(p for p in doc.element.body.iter(qn("w:p")) if L.text_of(p) == text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+FAIL: test_a_paragraph_that_is_not_an_entry_is_not_dropped (__main__.Acronyms.test_a_paragraph_that_is_not_an_entry_is_not_dropped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 225, in test_a_paragraph_that_is_not_an_entry_is_not_dropped
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_an_entry_given_twice_or_without_its_meaning_is_refused (__main__.Acronyms.test_an_entry_given_twice_or_without_its_meaning_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 220, in test_an_entry_given_twice_or_without_its_meaning_is_refused
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_the_list_is_that_of_the_file_in_order_and_in_the_look_of_v13 (__main__.Acronyms.test_the_list_is_that_of_the_file_in_order_and_in_the_look_of_v13)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 211, in test_the_list_is_that_of_the_file_in_order_and_in_the_look_of_v13
+    self.assertEqual(listed[start + 1:start + 5], ["API – Application Programming Interface", "cd – small letters", "VM – Virtual Machine", ""])
+AssertionError: Lists differ: ['AKS – Azure Kubernetes Service', 'VM – Vir[26 chars]R 1'] != ['API – Application Programming Interface', [44 chars], '']
+
+First differing element 0:
+'AKS – Azure Kubernetes Service'
+'API – Application Programming Interface'
+
+- ['AKS – Azure Kubernetes Service', 'VM – Virtual Machine', '', 'CHAPTER 1']
++ ['API – Application Programming Interface',
++  'cd – small letters',
++  'VM – Virtual Machine',
++  '']
+
+======================================================================
+FAIL: test_a_build_with_a_text_gives_the_form_and_records_the_list (__main__.Built.test_a_build_with_a_text_gives_the_form_and_records_the_list)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 247, in test_a_build_with_a_text_gives_the_form_and_records_the_list
+    self.assertIn("acronyms.tsv", manifest["text"]["files"])
+AssertionError: 'acronyms.tsv' not found in {'edits.md': 'a84111dc76ab316acd6462fed720e92caf0fd5b8fbdb62d9430036ae969f4a6a'}
+
+======================================================================
+FAIL: test_a_typed_page_number_becomes_a_field (__main__.PageNumbers.test_a_typed_page_number_becomes_a_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 141, in test_a_typed_page_number_becomes_a_field
+    self.assertEqual(found, ("", True), f"{kind} of {numbering_of(sect)}")
+AssertionError: Tuples differ: ('ix', False) != ('', True)
+
+First differing element 0:
+'ix'
+''
+
+- ('ix', False)
++ ('', True) : default of {'start': '1', 'fmt': 'lowerRoman'}
+
+======================================================================
+FAIL: test_chapter_one_starts_a_section_on_page_one (__main__.PageNumbers.test_chapter_one_starts_a_section_on_page_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 152, in test_chapter_one_starts_a_section_on_page_one
+    self.assertIsNotNone(last.find(f"{qn('w:pPr')}/{qn('w:sectPr')}"))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_the_front_matter_is_numbered_without_a_restart (__main__.PageNumbers.test_the_front_matter_is_numbered_without_a_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 148, in test_the_front_matter_is_numbered_without_a_restart
+    self.assertEqual(front, [{"start": "1", "fmt": "lowerRoman"}, {"fmt": "lowerRoman"}, {"fmt": "lowerRoman"}])
+AssertionError: Lists differ: [{'st[22 chars]erRoman'}, {'start': '1', 'fmt': 'lowerRoman'}, {'start': '0'}] != [{'st[22 chars]erRoman'}, {'fmt': 'lowerRoman'}, {'fmt': 'lowerRoman'}]
+
+First differing element 1:
+{'start': '1', 'fmt': 'lowerRoman'}
+{'fmt': 'lowerRoman'}
+
+  [{'fmt': 'lowerRoman', 'start': '1'},
+-  {'fmt': 'lowerRoman', 'start': '1'},
+?                      --------------
+
++  {'fmt': 'lowerRoman'},
+-  {'start': '0'}]
++  {'fmt': 'lowerRoman'}]
+
+======================================================================
+FAIL: test_what_holds_something_is_not_taken_for_the_page_break (__main__.PageNumbers.test_what_holds_something_is_not_taken_for_the_page_break)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 160, in test_what_holds_something_is_not_taken_for_the_page_break
+    with self.assertRaises(L.Refused) as r:
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_a_floating_table_and_its_framed_caption_are_set_in_the_text (__main__.Unfloat.test_a_floating_table_and_its_framed_caption_are_set_in_the_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 187, in test_a_floating_table_and_its_framed_caption_are_set_in_the_text
+    self.assertEqual(list(doc.element.body.iter(qn("w:tblpPr"), qn("w:framePr"))), [])
+AssertionError: Lists differ: [<Element {http://schemas.openxmlformats.o[150 chars]a40>] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+<Element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}tblpPr at 0x7740e0534180>
+
++ []
+- [<Element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}tblpPr at 0x7740e0534180>,
+-  <Element {http://schemas.openxmlformats.org/wordprocessingml/2006/main}framePr at 0x7740e026ea40>]
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.194s
+
+FAILED (failures=9, errors=1)

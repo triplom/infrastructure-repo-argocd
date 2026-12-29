@@ -4,10 +4,12 @@ numbered and referred to, and that what is not understood is refused.
 
 usage: chapters_test.py [--self-test]   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each)
 """
+import hashlib
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,10 +23,11 @@ from docx.oxml.ns import qn  # noqa: E402
 
 import audit as A  # noqa: E402
 import build as B  # noqa: E402
+import chapters  # noqa: E402
 import docxlib as L  # noqa: E402
 import make_docs as M  # noqa: E402
 
-MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits")
+MODULES = ("build", "docxlib", "chapters", "numbering", "audit", "edits", "layout", "bibliography")
 TAKE = ("2", "3", "references")
 REFERENCES = "# keys of the made-up list\nalpha\t=1\nbeta\t=2\ngamma\t=3\nnew2026\tC. New, *A new source*, 2026.\n"
 
@@ -118,6 +121,120 @@ def runs(paragraph):
     return [x for x in out if x[0]]
 
 
+def base_with_appendices():
+    """A v13 with the divider and two appendices before the reference list; a heading of an appendix has no automatic number."""
+    doc = base_document()
+    references = next(p for p in doc.paragraphs if p.text == "References:")
+    add = references.insert_paragraph_before
+    add("Appendices", "02CAPITULOSINICIAISEFINAIS")
+    add("Appendix A — Scripts", "06TITULOCAPITULO")
+    numbering = add("A.1 old script", "07SECCAO")._p.get_or_add_pPr().get_or_add_numPr()
+    numbering.get_or_add_ilvl().val = 0
+    numbering.get_or_add_numId().val = 0
+    add("old listing")
+    add("Appendix B — Workflows", "06TITULOCAPITULO")
+    add("old workflow")
+    return doc
+
+
+class Appendices(Case):
+    def repository(self, files, tag):
+        """A git repository with `files` committed and tagged; returns its directory."""
+        root = os.path.join(self.dir, "repo")
+        os.makedirs(root, exist_ok=True)
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_AUTHOR_NAME": "a", "GIT_AUTHOR_EMAIL": "a@example.invalid",
+               "GIT_COMMITTER_NAME": "a", "GIT_COMMITTER_EMAIL": "a@example.invalid"}
+        git = lambda *args: subprocess.run(["git", "-C", root, *args], env=env, check=True, capture_output=True, text=True).stdout.strip()
+        if not os.path.isdir(os.path.join(root, ".git")):
+            git("init", "-q")
+        for name, content in files.items():
+            self.write(name, content, root)
+        git("add", "-A")
+        git("commit", "-q", "-m", "files")
+        if tag:
+            git("tag", "-a", tag, "-m", tag)
+        self.commit = git("rev-parse", "HEAD")
+        return root
+
+    def write_appendices(self, appendices, repos=None):
+        for letter, content in appendices.items():
+            self.write(f"appendix-{letter}.md", content)
+        v13, extract = os.path.join(self.dir, "thesis-v13.docx"), os.path.join(self.dir, "extract.docx")
+        M.save(base_with_appendices(), v13)
+        M.save(source_document(), extract)
+        self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=(self.data,), repos=repos or {})
+        return Document(os.path.join(self.out, "thesis-v14.docx"))
+
+    def after(self, doc, title):
+        """The texts of the body from the paragraph `title` on."""
+        texts = [L.text_of(e) for e in doc.element.body]
+        return texts[texts.index(title):]
+
+    def paragraph_of(self, doc, text):
+        return next(e for e in doc.element.body if L.text_of(e) == text)
+
+    def test_an_appendix_is_written_and_its_headings_are_not_numbered(self):
+        doc = self.write_appendices({"a": "# Appendix A — Tools\n\n## A.1 setup\n\nText.\n"})
+        texts = [L.text_of(e) for e in doc.element.body]
+        at = texts.index("Appendix A — Tools")
+        self.assertEqual(texts[at - 1:at + 4], ["Appendices", "Appendix A — Tools", "A.1 setup", "Text.", "Appendix B — Workflows"])
+        number = self.paragraph_of(doc, "A.1 setup").find(f"{qn('w:pPr')}/{qn('w:numPr')}/{qn('w:numId')}")
+        self.assertEqual(None if number is None else number.get(qn("w:val")), "0")
+        self.assertIsNone(self.paragraph_of(doc, "Appendix A — Tools").find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"))
+
+    def test_a_new_appendix_is_placed_before_the_reference_list(self):
+        body = list(base_with_appendices().element.body)
+        title = chapters.new_appendix(body, "appendix-e.md")
+        self.assertEqual(L.chapter_start(title.getnext()), "references")
+
+    def test_a_later_appendix_starts_a_page_and_a_new_one_goes_after_the_others(self):
+        doc = self.write_appendices({"b": "# Appendix B — Flows\n\nFlows.\n", "e": "# Appendix E — Data\n\nData.\n"})
+        self.assertEqual(self.after(doc, "Appendix B — Flows")[:4], ["Appendix B — Flows", "Flows.", "Appendix E — Data", "Data."])
+        texts = [L.text_of(e) for e in doc.element.body]
+        self.assertLess(texts.index("References"), texts.index("Appendices"))
+        for title in ("Appendix B — Flows", "Appendix E — Data"):
+            self.assertIsNotNone(self.paragraph_of(doc, title).find(f"{qn('w:pPr')}/{qn('w:pageBreakBefore')}"), title)
+        self.assertIn("appendix-e", L.chapter_map(list(doc.element.body)))
+
+    def test_a_heading_that_an_edit_inserts_after_the_appendices_stays_numbered(self):
+        self.write("edits.md", "@ 4 | kept four\n\ninsert\n## A new section\n")
+        doc = self.write_appendices({"a": "# Appendix A — T\n\nText.\n"})
+        self.assertIsNone(self.paragraph_of(doc, "A new section").find(f"{qn('w:pPr')}/{qn('w:numPr')}"))
+
+    def test_a_heading_of_an_appendix_cannot_be_referred_to(self):
+        with self.assertRaises(L.Refused) as r:
+            self.write_appendices({"a": "# Appendix A — T\n\n## A.1 setup {#sec:setup}\n\nSee @sec:setup.\n"})
+        self.assertIn("appendix-a.md:3", str(r.exception))
+        self.assertIn("type its number", str(r.exception))
+
+    def test_an_appendix_with_another_title_is_refused(self):
+        with self.assertRaises(L.Refused) as r:
+            self.write_appendices({"a": "# Tools\n\nText.\n"})
+        self.assertIn("starts with 'Appendix A'", str(r.exception))
+
+    def test_a_listing_is_the_file_at_the_tag(self):
+        code = '#!/bin/sh\necho "[1] Table 9"\n\techo two\n'
+        root = self.repository({"run.sh": code}, "v1")
+        commit = self.commit
+        self.repository({"run.sh": "changed after the tag\n"}, None)
+        doc = self.write_appendices({"a": "# Appendix A — T\n\n::source push@v1:run.sh\n"}, {"push": root})
+        lines = self.after(doc, "Appendix A — T")[1:5]
+        self.assertEqual(lines, ["  run.sh", "#!/bin/sh", 'echo "[1] Table 9"', "    echo two"])
+        listed = self.paragraph_of(doc, 'echo "[1] Table 9"')
+        self.assertTrue(runs(listed)[0][3], "the code font")
+        self.assertIsNone(listed.find(f".//{qn('w:fldChar')}"))
+        self.assertEqual(self.manifest["data"]["push@v1:run.sh"], hashlib.sha256(code.encode()).hexdigest())
+        self.assertEqual(self.manifest["text"]["tags"], {"push@v1": commit})
+
+    def test_a_listing_that_cannot_be_made_is_refused(self):
+        root = self.repository({"run.sh": "x\n", "picture.png": M.png(7)}, "v1")
+        for line, words in (("other@v1:run.sh", "no repository other"), ("push@v2:run.sh", "no tag v2"), ("push@v1:nothing.sh", "no file nothing.sh"),
+                            ("push@v1:picture.png", "not text")):
+            with self.subTest(line), self.assertRaises(L.Refused) as r:
+                self.write_appendices({"a": f"# Appendix A — T\n\n::source {line}\n"}, {"push": root})
+            self.assertIn(words, str(r.exception))
+
+
 class Blocks(Case):
     def test_the_text_replaces_the_chapter_and_keeps_its_heading(self):
         doc = self.build({"1": "# A new title\n\nFirst line\nof one paragraph.\n\nSecond paragraph.\n"})
@@ -129,6 +246,17 @@ class Blocks(Case):
         self.assertEqual([L.text_of(p) for p in self.chapter(doc, "1")], ["First line of one paragraph.", "Second paragraph."])
         self.assertEqual(styles(self.chapter(doc, "1")), ["03NORMAL", "03NORMAL"])
         self.assertIn("kept four", texts)
+
+    def test_the_divider_before_the_appendices_stays(self):
+        base = base_document()
+        references = next(p for p in base.paragraphs if p.text == "References:")
+        references.insert_paragraph_before("Appendices", "02CAPITULOSINICIAISEFINAIS")
+        references.insert_paragraph_before("Appendix A — Scripts", "06TITULOCAPITULO")
+        out = self.build({"4": "# T\n\nBody.\n"}, base=base)
+        texts = [L.text_of(e) for e in out.element.body]
+        at = texts.index("Appendices")
+        self.assertEqual(texts[at:at + 2], ["Appendices", "Appendix A — Scripts"])
+        self.assertLess(texts.index("Body."), at)
 
     def test_the_section_break_of_a_written_chapter_stays(self):
         doc = self.build({"3": "# Methodology\n\nWritten three.\n"})
@@ -225,6 +353,15 @@ class TablesAndFigures(Case):
         size = {L.text_of(r): [s.get(qn("w:val")) for s in r.iter(qn("w:sz"))] for r in list(table.iter(qn("w:r"))) + list(body.iter(qn("w:r")))}
         self.assertEqual((size["x"], size["y"], size["z"]), (["17"], ["17"], []))
 
+    def test_references_in_a_cell_are_as_small_as_the_cell(self):
+        text = "# T\n\n## S {#sec:s}\n\n| A | B |\n|---|---|\n| Table @tab:one | Section @sec:s [@alpha; @beta] |\nTable: One {#tab:one}\n\nBody Table @tab:one [@alpha].\n"
+        _, table, _, body = self.chapter(self.build({"1": text}), "1")
+        sizes = lambda e: {tuple(s.get(qn("w:val")) for s in r.iter(qn("w:sz"))) for r in e.iter(qn("w:r"))}
+        self.assertEqual((sizes(table), sizes(body)), ({("17",)}, {()}))
+        # a reference to a caption copies the look of the caption when Word updates it, unless the field asks for the look of its code
+        asked = lambda e: {"\\* CHARFORMAT" in i.text for i in e.iter(qn("w:instrText"))}
+        self.assertEqual((asked(table), asked(body)), ({True}, {False}))
+
     def test_a_generated_table_with_chosen_columns(self):
         self.write("cells.csv", 'Scenario,"Commit to Ready (s)",Other\nincremental,206.4,x\n"drift, live",12.0,y\n', self.data)
         doc = self.build({"1": "# T\n\nTable @tab:cells.\n\n::table cells.csv {#tab:cells}\nColumns: Commit to Ready (s); Scenario\nTable: The cells\n"})
@@ -244,6 +381,15 @@ class TablesAndFigures(Case):
         self.assertLessEqual(sum(widths), 9070)
         self.assertGreater(widths[1], widths[0])
         self.assertEqual(sizes, {"17"})
+
+    def test_the_address_of_a_link_does_not_widen_its_column(self):
+        def widths(cell):
+            text = "# T\n\n| File | Purpose |\n|---|---|\n| " + cell + " | " + "many words that wrap " * 3 + "|\nTable: W {#tab:w}\n\nSee @tab:w.\n"
+            table = self.chapter(self.build({"1": text}), "1")[0]
+            return [int(c.get(qn("w:w"))) for c in table.find(qn("w:tblGrid"))]
+
+        address = "https://github.com/owner/repository/blob/v1/scripts/a_directory_with_a_long_name/run.sh"
+        self.assertEqual(widths(f"[run.sh]({address}), **`teardown.sh`**"), widths("run.sh, teardown.sh"))
 
     def test_a_wide_table_has_smaller_letters_and_fits(self):
         widths, sizes = self.widths(["incremental-change"] * 11, ["1"] * 11)
@@ -396,8 +542,8 @@ class Manifest(Case):
 
 
 DEFECTS = (
-    ("chapters", "the heading paragraphs are replaced too", "replaced = body[title + 1:end]", "replaced = body[start:end]"),
-    ("chapters", "the old title stays", "retitle(body[title], heading)", "pass"),
+    ("chapters", "the heading paragraphs are replaced too", "replaced = body[body.index(title) + 1:end]", "replaced = body[start:end]"),
+    ("chapters", "the old title stays", "retitle(title, heading)", "pass"),
     ("chapters", "lines are separate paragraphs", '" ".join(buffer)', "buffer[0]"),
     ("chapters", "every heading is a section", 'HEADINGS = {2: "07SECCAO", 3: "08SUBSECO", 4: "Heading4"}', 'HEADINGS = {2: "07SECCAO", 3: "07SECCAO", 4: "07SECCAO"}'),
     ("chapters", "bold is plain", "bold = not bold", "pass"),
@@ -409,14 +555,28 @@ DEFECTS = (
     ("chapters", "every language is bash", "CODE_STYLES[language]", 'CODE_STYLES["bash"]'),
     ("chapters", "an unknown language passes", "if language and language not in CODE_STYLES:", "if False:"),
     ("chapters", "lines of code run together", 'runs.append(element("r", element("br")))', "pass"),
-    ("chapters", "a heading may end a page", 'HEADINGS[level], runs, element("keepNext")', "HEADINGS[level], runs"),
     ("chapters", "a label may end a page", "if LABEL.fullmatch(text) or", "if"),
     ("chapters", "a line that introduces may end a page", 'or text.endswith(":") else', "else"),
     ("chapters", "every paragraph is kept with the next", 'if LABEL.fullmatch(text) or text.endswith(":") else []', "if True else []"),
     ("chapters", "a comment is text", 'if line.startswith("<!--"):', 'if line.startswith("<!--x"):'),
-    ("chapters", "a table needs no caption", '    if not match:\n', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n'),
+    ("chapters", "a table needs no caption", '    if not match:\n        raise Refused(f"{where}: a table', '    if not match:\n        match = re.match(CAPTION, "Table: x")\n    if False:\n        raise Refused(f"{where}: a table'),
     ("chapters", "rows may be short", "if any(len(r) != len(rows[0]) for r in rows):", "if False:"),
+    ("chapters", "a cross-reference that Word updates in a cell is as large as prose", 'return element("r", *look, child)', 'return element("r", child)'),
+    ("chapters", "a reference to a caption takes the size of the caption", 'look = " \\\\* CHARFORMAT" if size else ""', 'look = ""'),
+    ("chapters", "a citation in a cell is as large as prose", "out.extend(self.cite(token, where, size))", "out.extend(self.cite(token, where))"),
+    ("chapters", "appendices are not written", 'for kind in ("chapter", "appendix") for p', 'for kind in ("chapter",) for p'),
+    ("chapters", "headings of an appendix are numbered", "made.replace(made.pPr, copy.deepcopy(self.looks[HEADINGS[level]]))", "pass"),
+    ("chapters", "what an edit inserts looks like an appendix", "converter.appendix, converter.looks = False, {}", "pass"),
+    ("chapters", "a heading of an appendix can be referred to", "if heading.group(3) and self.appendix:", "if False:"),
+    ("chapters", "a later appendix shares the page", "title.pPr.get_or_add_pageBreakBefore()", "pass"),
+    ("chapters", "a new appendix goes after the reference list", 'body[found["references"][0]].addprevious(title)', "body[-1].addprevious(title)"),
+    ("chapters", "an appendix may have any title", "if letter and not re.match(", "if False and not re.match("),
+    ("chapters", "a listing is not the file at the tag", 'found = self.git(name, "cat-file", "blob", f"{commit}:{path}")', 'found = self.git(name, "cat-file", "blob", f"HEAD:{path}")'),
+    ("chapters", "the commit of a listing is not recorded", 'self.tags[f"{name}@{tag}"] = commit', "pass"),
+    ("chapters", "a file that is not text is listed", 'raise Refused(f"{where}: {path} is not text")', "pass"),
+    ("chapters", "a tab in a listing stays", "line.expandtabs(4)", "line"),
     ("chapters", "columns are as wide as their text", "least = [x * size * 6 + CELL_MARGINS for x in words]", "least = [0 for x in words]"),
+    ("chapters", "the address of a link widens its column", "[[visible(cell) for cell in row] for row in rows]", "rows"),
     ("chapters", "every table has the same letters", "size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14", "size = CELL_SIZE"),
     ("chapters", "a table is wider than the page", "return [TABLE_WIDTH * x // sum(least) for x in least]", "return least"),
     ("chapters", "columns are as in the file", "picked = [header.index(c) for c in columns]", "picked = list(range(len(columns)))"),
@@ -437,6 +597,7 @@ DEFECTS = (
     ("numbering", "links keep their old target", 'h.set(w("anchor"), f"_ref_{mapping[int(match.group(1))]}")', "pass"),
     ("numbering", "a range keeps its ends", "if ranged:", "if False:"),
     ("numbering", "the list is not sorted", "for entry in sorted(used, key=lambda e: mapping[number_of[e]]):", "for entry in used:"),
+    ("docxlib", "the chapter before the appendices takes their divider", 'return "appendices"', "return None"),
     ("docxlib", "a range with words is two numbers", r'r"\]\s*(?:[-–]|\bto\b)\s*\["', r'r"\]\s*[-–]\s*\["'),
     ("build", "the text is not recorded", '"text": written,', '"text": None,'),
 )

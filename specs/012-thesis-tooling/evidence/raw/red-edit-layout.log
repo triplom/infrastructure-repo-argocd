@@ -1,0 +1,139 @@
+...FE....EFEFE.....................
+======================================================================
+ERROR: test_two_figures_of_one_caption_each_go_over_their_own (__main__.Columns.test_two_figures_of_one_caption_each_go_over_their_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 331, in test_two_figures_of_one_caption_each_go_over_their_own
+    doc = self.build(edits, base=with_captions())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 610, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 178, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 59, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 101, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:5: not an operation: 'split columns'
+
+======================================================================
+ERROR: test_a_caption_of_v13_is_referred_to_by_its_number (__main__.Labels.test_a_caption_of_v13_is_referred_to_by_its_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 296, in test_a_caption_of_v13_is_referred_to_by_its_number
+    doc = self.build("@ 1 | Roadmap\nlabel tab:roadmap\n@ 1 | Twice here\ninsert\nTable @tab:roadmap outlines it.\n", base=with_captions())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 610, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 178, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 59, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 101, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'label tab:roadmap'
+
+======================================================================
+ERROR: test_a_paragraph_gets_the_look_of_another (__main__.Like.test_a_paragraph_gets_the_look_of_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 313, in test_a_paragraph_gets_the_look_of_another
+    doc = self.build("@ 1 | Twice here\nlike bolsters\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 610, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 178, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 59, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 101, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'like bolsters'
+
+======================================================================
+ERROR: test_the_section_break_stays_where_it_is (__main__.Like.test_the_section_break_stays_where_it_is)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 319, in test_the_section_break_stays_where_it_is
+    doc = self.build("@ 1 | Twice here\nlike With a break\n@ 1 | With a break\nlike bolsters\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 610, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 178, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 59, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 101, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'like With a break'
+
+======================================================================
+FAIL: test_it_takes_two_captions_below_their_two_pictures (__main__.Columns.test_it_takes_two_captions_below_their_two_pictures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 351, in test_it_takes_two_captions_below_their_two_pictures
+    self.refused("edits.md:1", "@ 1 | Roadmap\nsplit columns\n", base=with_captions())
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in "edits.md:2: not an operation: 'split columns'"
+
+======================================================================
+FAIL: test_a_label_takes_a_paragraph_with_one_caption_of_its_kind (__main__.Labels.test_a_label_takes_a_paragraph_with_one_caption_of_its_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 306, in test_a_label_takes_a_paragraph_with_one_caption_of_its_kind
+    self.refused("edits.md:1", "@ 1 | Roadmap\nlabel fig:roadmap\n", base=with_captions())
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in "edits.md:2: not an operation: 'label fig:roadmap'"
+
+======================================================================
+FAIL: test_the_other_paragraph_must_be_one (__main__.Like.test_the_other_paragraph_must_be_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 324, in test_the_other_paragraph_must_be_one
+    self.refused("edits.md:1", "@ 1 | Twice here\nlike no such words\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in "edits.md:2: not an operation: 'like no such words'"
+
+----------------------------------------------------------------------
+Ran 35 tests in 6.861s
+
+FAILED (failures=3, errors=4)

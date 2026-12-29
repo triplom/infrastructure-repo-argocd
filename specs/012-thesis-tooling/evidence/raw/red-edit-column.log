@@ -1,0 +1,43 @@
+...FE.<repo>/thesis-tools/tests/edits_test.py:344: FutureWarning: Truth-testing of elements was a source of confusion and will always return True in future versions. Use specific 'len(elem)' or 'elem is not None' test instead.
+  table = next(t for t in doc.tables if any(t._tbl.iter(qn("w:drawing"))))
+...............................
+======================================================================
+ERROR: test_words_are_replaced_in_every_cell_below_a_header_and_only_there (__main__.Column.test_words_are_replaced_in_every_cell_below_a_header_and_only_there)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 271, in test_words_are_replaced_in_every_cell_below_a_header_and_only_there
+    doc = self.build("@ 1 | Chapter\ncolumn\n- o\n+ 0\n- Meth\n+ Way\n")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 250, in build
+    files, used, tags = chapters.apply(document, text, data, controls, changed, repos)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 609, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 231, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 65, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 111, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'column'
+
+======================================================================
+FAIL: test_a_column_needs_a_cell_and_words_that_are_in_it (__main__.Column.test_a_column_needs_a_cell_and_words_that_are_in_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 276, in test_a_column_needs_a_cell_and_words_that_are_in_it
+    self.refused("edits.md:1", "@ 1 | bolsters\ncolumn\n- speed\n+ pace\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:1' not found in "edits.md:2: not an operation: 'column'"
+
+----------------------------------------------------------------------
+Ran 37 tests in 7.620s
+
+FAILED (failures=1, errors=1)

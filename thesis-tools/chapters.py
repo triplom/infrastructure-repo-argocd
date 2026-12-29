@@ -2,7 +2,8 @@
 line, never dropped.
 
 Blocks: `# Title` (first, once), `##`/`###`/`####` headings ({#sec:id}), paragraphs, `- ` and `1. ` lists (two levels), ``` code (```bash and ```yaml in the code styles of v13), <!-- comments -->,
-`![caption](file){#fig:id width=12cm}`, pipe tables and `::table file.csv {#tab:id}` (with `Columns: a; b`), each followed by `Table: caption`.
+`![caption](file){#fig:id width=12cm}`, pipe tables and `::table file.csv {#tab:id}` (with `Columns: a; b`), each followed by `Table: caption`, and
+`::source name@tag:path`, the listing of a file as the tag of a repository has it.
 Inline: **bold**, *italic*, `code`, [text](https://…), [@key; @key], [@mendeley:N] (the Nth citation control of v13), @fig:id, @tab:id, @sec:id.
 """
 import copy
@@ -11,6 +12,7 @@ import glob
 import hashlib
 import os
 import re
+import subprocess
 
 from docx.image.image import Image
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
@@ -28,7 +30,7 @@ TABLE_STYLE = "GridTable5Dark-Accent1"
 TABLE_WIDTH = 9070  # twips: A4 with the margins of v13
 PICTURE_WIDTH = Cm(16)
 CODE_STYLES = {"bash": "FencedCodebash", "yaml": "FencedCodeyaml"}  # the code blocks of v13
-CELL_SIZE, CODE_SIZE, STYLED_CODE_SIZE = 17, 18, 16  # half points
+CELL_SIZE, CODE_SIZE, STYLED_CODE_SIZE, BAR_SIZE = 17, 18, 16, 20  # half points
 CELL_MARGINS = 216  # twips, left and right of a cell
 TYPED = r"\[\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\]"
 HTML = r"<[A-Za-z/!]"
@@ -37,6 +39,7 @@ INLINE = re.compile(r"(?P<escape>\\[\\`*\[\]@_|#<>.\-])|(?P<code>`[^`]+`)|(?P<ci
 HEADING = re.compile(r"(#{1,6}) +(.*?)(?:\s+\{#sec:([\w-]+)\})?\s*$")
 FIGURE = re.compile(r"!\[(.+)\]\(([^()\s]+)\)\{#fig:([\w-]+)(?:\s+width=(\d+(?:\.\d+)?)cm)?\}\s*$")
 DATA = re.compile(r"::table\s+(\S+)\s+\{#tab:([\w-]+)\}\s*$")
+SOURCE = re.compile(r"::source\s+([\w-]+)@([\w./-]+):(\S+)\s*$")
 CAPTION = r"Table:\s+(.+?)(?:\s+\{#tab:([\w-]+)\})?\s*$"
 ITEM = re.compile(r"(  )?(-|\d+\.) +(\S.*)$")
 LABEL = re.compile(r"\*\*(?:(?!\*\*).)+\*\*")  # a paragraph that is bold as a whole
@@ -73,12 +76,18 @@ def paragraph(style, runs, *properties):
     return element("p", element("pPr", *first, *properties), *runs)
 
 
-def field(instruction, **marks):
+def field(instruction, size=None):
+    """A field with "?" as its result. Its code has the size of the result: Word gives a result that it updates the look of the code."""
     instr = element("instrText")
     instr.text = f" {instruction} "
     instr.set(qn("xml:space"), "preserve")
-    return [element("r", element("fldChar", fldCharType="begin")), element("r", instr), element("r", element("fldChar", fldCharType="separate")),
-            run("?", **marks), element("r", element("fldChar", fldCharType="end"))]
+
+    def code(child):
+        look = [element("rPr", element("sz", val=size), element("szCs", val=size))] if size else []
+        return element("r", *look, child)
+
+    return [code(element("fldChar", fldCharType="begin")), code(instr), code(element("fldChar", fldCharType="separate")),
+            run("?", size=size), code(element("fldChar", fldCharType="end"))]
 
 
 def retitle(heading, title):
@@ -92,6 +101,11 @@ def retitle(heading, title):
         heading.append(new)
     for child in old:
         heading.remove(child)
+
+
+def visible(cell):
+    """A cell as it reads: without the address of a link and the marks of code and bold."""
+    return re.sub(r"\[([^\[\]]+)\]\(https?://[^()\s]+\)", r"\1", cell).replace("`", "").replace("**", "")
 
 
 def column_widths(rows, size):
@@ -139,7 +153,7 @@ def table_caption(lines, i, where):
 
 
 class Converter:
-    def __init__(self, document, text_dir, data_dirs, controls, changed):
+    def __init__(self, document, text_dir, data_dirs, controls, changed, repos=None):
         self.document, self.dirs, self.controls, self.changed = document, (text_dir, *data_dirs), controls, changed
         self.listed = L.references(L.paragraphs(document.element.body))
         self.keys, self.new = read_keys(os.path.join(text_dir, "references.tsv"), self.listed)
@@ -148,6 +162,8 @@ class Converter:
         self.marks = max((int(m.get(w("id"))) for m in body.iter(w("bookmarkStart"))), default=0)
         self.identity = max((abs(int(i.get(w("val")))) for p in body.iter(w("sdtPr")) for i in p.findall(w("id"))), default=0)
         self.lists, self.numbered = {}, None
+        self.repos, self.tags = repos or {}, {}
+        self.appendix, self.looks = False, {}  # set while an appendix is written: its headings look like those of the appendices of the base
 
     def control_id(self):
         self.identity += 1
@@ -181,19 +197,19 @@ class Converter:
             identity.set(w("val"), str(self.control_id()))
         return control
 
-    def cite(self, token, where):
+    def cite(self, token, where, size=None):
         out = []
         for n, item in enumerate(token[1:-1].split(";")):
             key = re.fullmatch(r"\s*@(mendeley:\d+|[A-Za-z][\w.-]*)\s*", item)
             if not key:
                 raise Refused(f"{where}: not a citation: {token}")
             if n:
-                out.append(run(", "))
+                out.append(run(", ", size=size))
             if key.group(1).startswith("mendeley:"):
                 out.append(self.carry(int(key.group(1).split(":")[1]), where))
             else:
                 number = self.number(key.group(1), where)
-                out.append(element("hyperlink", run(f"[{number}]", style="Hyperlink"), anchor=f"_ref_{number}", history=1))
+                out.append(element("hyperlink", run(f"[{number}]", style="Hyperlink", size=size), anchor=f"_ref_{number}", history=1))
         return out
 
     def inline(self, text, where, header=False, size=None):
@@ -230,12 +246,14 @@ class Converter:
             elif kind == "code":
                 out.append(run(token[1:-1], mono=True, size=size))
             elif kind == "cite":
-                out.extend(self.cite(token, where))
+                out.extend(self.cite(token, where, size))
             elif kind == "ref":
                 of, name = token[1:].split(":")
                 target = f"_Ref_{of}_{name.replace('-', '_')}"
                 self.wanted.append((token[1:], target, where))
-                out.extend(field(f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h", size=size))
+                # in a cell: a reference to a caption takes the look of the caption when Word updates it, unless it is told to take that of its code
+                look = " \\* CHARFORMAT" if size else ""
+                out.extend(field((f"REF {target} \\w \\h" if of == "sec" else f"REF {target} \\h") + look, size=size))
             else:
                 words, url = token[1:-1].split("](")
                 link = element("hyperlink", run(words, header or bold, italic, style="Hyperlink", size=size))
@@ -308,7 +326,7 @@ class Converter:
     def table(self, rows, caption, mark, where, written):
         columns = len(rows[0])
         size = CELL_SIZE if columns <= 6 else 15 if columns <= 8 else 14
-        widths = column_widths(rows, size)
+        widths = column_widths([[visible(cell) for cell in row] for row in rows], size)
         numeric = [all(re.fullmatch(r"-?\d+(?:\.\d+)?|-", r[c].strip()) for r in rows[1:]) for c in range(len(rows[0]))]
         properties = element("tblPr", element("tblStyle", val=TABLE_STYLE), element("tblW", w=sum(widths), type="dxa"), element("jc", val="center"),
                              element("tblLayout", type="fixed"),
@@ -372,6 +390,38 @@ class Converter:
         caption, mark = table_caption(lines, i, where)
         return self.table(rows, caption, mark, where, written=True), i + 1
 
+    def git(self, name, *command):
+        return subprocess.run(["git", "-C", self.repos[name], *command], capture_output=True)
+
+    def listing(self, match, where):
+        """A file as a tag has it, the way v13 lists code: a bar with the path, then one shaded line for each line of the file."""
+        name, tag, path = match.groups()
+        if name not in self.repos:
+            raise Refused(f"{where}: no repository {name}; give it with --repo {name}=DIR")
+        commit = self.git(name, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
+        if commit.returncode:
+            raise Refused(f"{where}: repository {name} has no tag {tag}")
+        commit = commit.stdout.decode().strip()
+        found = self.git(name, "cat-file", "blob", f"{commit}:{path}")
+        if found.returncode:
+            raise Refused(f"{where}: {name} has no file {path} at {tag}")
+        try:
+            text = found.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            text = "\0"
+        if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", text):
+            raise Refused(f"{where}: {path} is not text")
+        self.tags[f"{name}@{tag}"] = commit
+        self.used[f"{name}@{tag}:{path}"] = hashlib.sha256(found.stdout).hexdigest()
+        bar = paragraph(None, [run("  " + path, bold=True, size=BAR_SIZE)], element("keepNext"), element("shd", val="clear", color="auto", fill="1A5276"),
+                        element("spacing", before=160, after=0))
+        lines = text.replace("\r\n", "\n").removesuffix("\n").split("\n")
+        return [bar, *[self.code_line(line.expandtabs(4)) for line in lines]]
+
+    def code_line(self, code):
+        return paragraph(None, [run(code, mono=True, size=CODE_SIZE)], element("shd", val="clear", color="auto", fill="F4F6F7"),
+                         element("spacing", after=0), element("ind", left=227))
+
     def chapter(self, path):
         """(title, elements) of one Markdown file."""
         with open(path) as f:
@@ -414,21 +464,27 @@ class Converter:
                         runs.append(run(code, size=STYLED_CODE_SIZE))
                     out.append(paragraph(CODE_STYLES[language], runs, element("spacing", after=0)))
                 else:
-                    for code in lines[i + 1:end]:
-                        out.append(paragraph(None, [run(code, mono=True, size=CODE_SIZE)], element("shd", val="clear", color="auto", fill="F4F6F7"),
-                                             element("spacing", after=0), element("ind", left=227)))
+                    out.extend(self.code_line(code) for code in lines[i + 1:end])
                 i = end + 1
             elif heading:
                 level = len(heading.group(1))
                 if level not in HEADINGS:
                     raise Refused(f"{where}: " + ("a chapter has one title" if level == 1 else "headings go to four levels"))
                 runs = self.inline(heading.group(2), where)
+                if heading.group(3) and self.appendix:
+                    raise Refused(f"{where}: a heading of an appendix has no automatic number, so Word would show 0 for @sec; type its number instead")
                 if heading.group(3):
                     runs = self.bookmark("sec", heading.group(3), where, runs)
-                out.append(paragraph(HEADINGS[level], runs, element("keepNext")))
+                made = paragraph(HEADINGS[level], runs)
+                if HEADINGS[level] in self.looks:  # an appendix: as v13 has them, without an automatic number
+                    made.replace(made.pPr, copy.deepcopy(self.looks[HEADINGS[level]]))
+                out.append(made)
                 i += 1
             elif FIGURE.match(line):
                 out.extend(self.figure(FIGURE.match(line), where))
+                i += 1
+            elif SOURCE.match(line):
+                out.extend(self.listing(SOURCE.match(line), where))
                 i += 1
             elif DATA.match(line):
                 made, i = self.data_table(DATA.match(line), lines, i + 1, where)
@@ -476,40 +532,79 @@ class Converter:
             last = entry
 
 
-def apply(document, text_dir, data_dirs, controls, changed):
-    """Writes every chapter that has a file chapter-N.md and makes the edits of edits.md. Returns ({file of the text: SHA-256}, {table or picture read: SHA-256})."""
-    paths = sorted(glob.glob(os.path.join(glob.escape(text_dir), "chapter-*.md")))
+def heading_looks(body):
+    """{style: paragraph properties} of the headings the appendices of the base have."""
+    looks = {}
+    for key, (start, end) in L.chapter_map(body).items():
+        if key.startswith("appendix-"):
+            for e in body[start:end]:
+                if e.tag == w("p") and L.style_of(e) in HEADINGS.values() and L.text_of(e).strip():
+                    looks.setdefault(L.style_of(e), copy.deepcopy(e.pPr))
+    return looks
+
+
+def new_appendix(body, name):
+    """The empty title paragraph of an appendix the base does not have, placed before the reference list."""
+    found = L.chapter_map(body)
+    earlier = [start for key, (start, _) in found.items() if key.startswith("appendix-")]
+    if not earlier or "references" not in found:
+        raise Refused(f"{name}: the thesis has no appendix to add one after, or no reference list to add one before")
+    title = element("p", copy.deepcopy(body[max(earlier)].pPr))
+    for section in title.pPr.findall(w("sectPr")):
+        title.pPr.remove(section)
+    body[found["references"][0]].addprevious(title)
+    return title
+
+
+def apply(document, text_dir, data_dirs, controls, changed, repos=None):
+    """Writes every chapter that has a file chapter-N.md or appendix-X.md and makes the edits of edits.md.
+    Returns ({file of the text: SHA-256}, {table, picture or listed file read: SHA-256}, {repository@tag: commit}, {key of a reference: its number})."""
+    paths = [p for kind in ("chapter", "appendix") for p in sorted(glob.glob(os.path.join(glob.escape(text_dir), f"{kind}-*.md")))]
     targeted = os.path.join(text_dir, "edits.md")
     if not paths and not os.path.isfile(targeted):
-        raise Refused(f"no chapter-N.md or edits.md in the text directory {text_dir}")
-    converter = Converter(document, text_dir, data_dirs, controls, changed)
+        raise Refused(f"no chapter-N.md, appendix-X.md or edits.md in the text directory {text_dir}")
+    converter = Converter(document, text_dir, data_dirs, controls, changed, repos)
+    looks = heading_looks(list(document.element.body))
     generated, written = [], set()
     for path in paths:
         name = os.path.basename(path)
-        number = re.fullmatch(r"chapter-(\d+)\.md", name)
+        match = re.fullmatch(r"chapter-(\d+)\.md|appendix-([a-z])\.md", name)
+        if not match:
+            raise Refused(f"{name}: not the name of a chapter or an appendix")
+        number, letter = match.groups()
+        key = number or f"appendix-{letter}"
+        converter.appendix, converter.looks = bool(letter), looks if letter else {}
         body = list(document.element.body)
         found = L.chapter_map(body)
-        if not number or number.group(1) not in found:
-            raise Refused(f"{name}: the thesis has no chapter {number.group(1) if number else name}")
-        start, end = found[number.group(1)]
-        title = next((i for i in range(start, end) if L.style_of(body[i]) == "06TITULOCAPITULO" and L.text_of(body[i]).strip()), None)
-        if title is None:
-            raise Refused(f"{name}: chapter {number.group(1)} has no title paragraph")
+        if key in found:
+            start, end = found[key]
+            title = next((e for e in body[start:end] if L.style_of(e) == "06TITULOCAPITULO" and L.text_of(e).strip()), None)
+            if title is None:
+                raise Refused(f"{name}: {key} has no title paragraph")
+            replaced = body[body.index(title) + 1:end]
+        elif letter:
+            title, replaced = new_appendix(body, name), []
+        else:
+            raise Refused(f"{name}: the thesis has no chapter {number}")
         heading, elements = converter.chapter(path)
-        retitle(body[title], heading)
-        replaced = body[title + 1:end]
+        if letter and not re.match(rf"appendix\s+{letter}\b", heading, re.I):
+            raise Refused(f"{name}: the title of this appendix starts with 'Appendix {letter.upper()}'")
+        retitle(title, heading)
+        if letter and letter != "a" and not any(b.get(w("type")) == "page" for b in title.getprevious().iter(w("br"))):
+            title.pPr.get_or_add_pageBreakBefore()
         sections = [s for e in replaced for s in e.iter(w("sectPr"))]
         if len(sections) > 1:
-            raise Refused(f"chapter {number.group(1)} of the base has {len(sections)} section breaks")
-        last = body[title]
+            raise Refused(f"{key} of the base has {len(sections)} section breaks")
+        last = title
         for made in elements:
             last.addnext(made)
             last = made
         for old in replaced:
             old.getparent().remove(old)
-        L.move_break(sections, elements or [body[title]])
+        L.move_break(sections, elements or [title])
         generated += elements
-        written.add(number.group(1))
+        written.add(key)
+    converter.appendix, converter.looks = False, {}  # what the edits insert goes into chapters
     if os.path.isfile(targeted):
         generated += edits.Editor(converter, written).apply(targeted)
     converter.finish()
@@ -520,7 +615,7 @@ def apply(document, text_dir, data_dirs, controls, changed):
     if missing:
         raise Refused(f"styles that the base does not have: {', '.join(missing)}")
     files = {}
-    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md")) if os.path.isfile(p)]:
+    for path in paths + [p for p in (os.path.join(text_dir, n) for n in ("references.tsv", "edits.md", "acronyms.tsv", "bibliography.tsv")) if os.path.isfile(p)]:
         with open(path, "rb") as f:
             files[os.path.basename(path)] = hashlib.sha256(f.read()).hexdigest()
-    return files, converter.used
+    return files, converter.used, converter.tags, {**converter.keys, **converter.appended}

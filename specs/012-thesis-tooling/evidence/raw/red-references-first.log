@@ -1,0 +1,40 @@
+....F......EEE.
+======================================================================
+ERROR: test_a_section_that_ends_in_the_list_is_refused (__main__.References.test_a_section_that_ends_in_the_list_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 257, in test_a_section_that_ends_in_the_list_is_refused
+    layout.references_first(doc)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'layout' has no attribute 'references_first'
+
+======================================================================
+ERROR: test_the_list_comes_before_the_divider_of_the_appendices (__main__.References.test_the_list_comes_before_the_divider_of_the_appendices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 241, in test_the_list_comes_before_the_divider_of_the_appendices
+    layout.references_first(doc)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'layout' has no attribute 'references_first'
+
+======================================================================
+ERROR: test_without_appendices_nothing_moves (__main__.References.test_without_appendices_nothing_moves)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 250, in test_without_appendices_nothing_moves
+    layout.references_first(doc)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'layout' has no attribute 'references_first'
+
+======================================================================
+FAIL: test_a_build_with_a_text_puts_the_references_before_the_appendices (__main__.Built.test_a_build_with_a_text_puts_the_references_before_the_appendices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/layout_test.py", line 298, in test_a_build_with_a_text_puts_the_references_before_the_appendices
+    self.assertLess(next(i for i, t in enumerate(found) if "A source" in t), found.index("Appendices"))
+AssertionError: 19 not less than 15
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.281s
+
+FAILED (failures=1, errors=3)

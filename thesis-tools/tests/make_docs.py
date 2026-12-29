@@ -1,12 +1,16 @@
 """Made-up Word documents with the parts of the thesis the tools rely on: its chapter and caption styles, section breaks, images, links, bookmarks, fields and code."""
+import base64
 import copy
 import io
+import json
 import struct
 import zlib
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.opc.packuri import PackURI
+from docx.opc.part import Part
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches
@@ -164,6 +168,21 @@ def control(tag, text, number):
     sdt.append(properties)
     sdt.append(content)
     return sdt
+
+
+def mendeley_tag(*items):
+    """The tag of a citation control of Mendeley Cite that cites these items."""
+    data = {"citationID": "MENDELEY_CITATION_" + "-".join(i["id"] for i in items), "citationItems": [{"id": i["id"], "itemData": i} for i in items]}
+    return "MENDELEY_CITATION_v3_" + base64.b64encode(json.dumps(data, ensure_ascii=False).encode()).decode()
+
+
+def webextension(doc):
+    """The part in which Mendeley Cite lists the citations of a document."""
+    xml = ('<we:webextension xmlns:we="http://schemas.microsoft.com/office/webextensions/webextension/2010/11" id="{1}"><we:properties>'
+           '<we:property name="MENDELEY_BIBLIOGRAPHY_IS_DIRTY" value="false"/><we:property name="MENDELEY_CITATIONS" value="[]"/>'
+           '</we:properties></we:webextension>')
+    part = Part(PackURI("/word/webextensions/webextension1.xml"), "application/vnd.ms-office.webextension+xml", xml.encode(), doc.part.package)
+    doc.part.relate_to(part, "http://schemas.microsoft.com/office/2011/relationships/webextension")
 
 
 def body_texts(doc):

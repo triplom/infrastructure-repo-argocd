@@ -1,0 +1,41 @@
+.....................F...........E........
+======================================================================
+ERROR: test_words_are_appended_after_everything_in_the_paragraph (__main__.Paragraphs.test_words_are_appended_after_everything_in_the_paragraph)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 193, in test_words_are_appended_after_everything_in_the_paragraph
+    doc = self.build("@ 1 | Cited by the manager\nappend .\n@ 1 | bolsters\nappend  Done.\n", base=base)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/tests/edits_test.py", line 116, in build
+    self.manifest = B.build(v13, extract, self.out, TAKE, text=self.text, data=())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/build.py", line 256, in build
+    files, used, tags, keys = chapters.apply(document, text, data, controls, changed, repos)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/chapters.py", line 609, in apply
+    generated += edits.Editor(converter, written).apply(targeted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 264, in apply
+    edits = read(path)
+            ^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 69, in read
+    return [(where, chapter, words, place, *operation(where, body)) for where, chapter, words, place, body in blocks]
+                                            ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/thesis-tools/edits.py", line 113, in operation
+    raise Refused(f"edits.md:{n}: not an operation: {first[:40]!r}")
+docxlib.Refused: edits.md:2: not an operation: 'append .'
+
+======================================================================
+FAIL: test_append_needs_its_words (__main__.Paragraphs.test_append_needs_its_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/thesis-tools/tests/edits_test.py", line 199, in test_append_needs_its_words
+    self.refused("edits.md:3", "@ 1 | bolsters\nappend .\nand more\n")
+  File "<repo>/thesis-tools/tests/edits_test.py", line 122, in refused
+    self.assertIn(words, str(r.exception))
+AssertionError: 'edits.md:3' not found in "edits.md:2: not an operation: 'append .'"
+
+----------------------------------------------------------------------
+Ran 42 tests in 9.005s
+
+FAILED (failures=1, errors=1)

@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "1120206c94f828039668b36ff3c623992bc23f5d7cbc0c9ff4ee94e96c5115bb",
-    "sha256_before_word": "c26827b9b91896a17fba4349531b8b618faab84f227c87a9af08aa75d34c966b"
+    "sha256": "ea0106421870d643c9607f2f3ef08f11e96acaec9dfaf867689e764a59a459bd",
+    "sha256_before_word": "07195ca773a239089257a30cfb175225284f15c2b28d954a1fdbd132cd7ba536"
   },
   "chapters_taken": [
     "2",
@@ -15,14 +15,27 @@
     "references"
   ],
   "text": {
-    "commit": "8f8deafecb34da301b2621b054ebfdbbeb3c986a",
+    "commit": "5a4155bd287f74a0ee29e5b30e1579128d0be1a0",
     "modified": false,
     "files": {
-      "chapter-4.md": "63364e616461e6ca25bc6903d75f7af13be0017b7d5faf2dad27029e600d2e04",
-      "chapter-5.md": "8ef02a07d7a0ad54049e6f6560adbf82723fdb8d75eb3277ddf90c3ffd01ef95",
-      "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
-      "references.tsv": "789cb68c3e066621e10bba49d065c1887869ee1fe4cc0b8473cb9f503bbca1d9",
-      "edits.md": "f668618751fa84fc75a3952b6b361fda4f784877d82569fcc77e1ff990442bbc"
+      "chapter-4.md": "3b60320db355e5501339b01f6468b5f34efed828896bf4951c8e5634b5783911",
+      "chapter-5.md": "f419e6d82c97b80ca7da23269bcc4f7c417f9fdb50e602afcd4f311604dd427c",
+      "chapter-6.md": "92b5084a5574888e676130e1a7d52b132f21034ee5af96b25c27131ee00ae106",
+      "chapter-7.md": "9d56ecbedd187251d10414d74a23be3606122614a08de9dd6614ded5488f2411",
+      "chapter-8.md": "837a1ce73995e49a6de4d4addaccf9eb7b0f00802fbe876a985f3475edc42456",
+      "appendix-a.md": "320c9cff8388fc0ac12301601e0c17e02cade79872fe221209aaa7fd63089a2b",
+      "appendix-b.md": "4fdf5feed1bd497bf8d846d317758be7cc29dd4ee5ddfa9aa385228c1cc082dd",
+      "appendix-c.md": "b3a8c4ecba823b6d29e0449d9dd21a0d48a6e5906423eb5f14a44deca14de55d",
+      "appendix-d.md": "4d9ef638cb9bafcc81afe1a13c3daaf2103e512a36aef0e7f8b894f3aea6be06",
+      "appendix-e.md": "b4b8a6c78040c5ee3f0fc8f0130aee8f254d4af0022459944305905ef6a23e0e",
+      "references.tsv": "f5ea0ad6f713140c255028a52f4272b184396355a611fd42689545a04874e5c0",
+      "edits.md": "3b35ad350cb823952195cc58077320421196e7adce7a17c5f44b54d1a12251ca",
+      "acronyms.tsv": "40cf85072c4d1674a1e78f8153dbe75bc9fecb692c9a3b346c0e726306da8969",
+      "bibliography.tsv": "9965a183c8547d524d3a415c39824e26b9ced114c8a6180b28ab967c82ce24f2"
+    },
+    "tags": {
+      "push@thesis-v14": "e9061b72362c951586ffabf1471a798cf3634225",
+      "pull@thesis-v14": "afa50b6f632d8d5c3308d72e08db5e1517007863"
     }
   },
   "data": {
@@ -59,11 +72,55 @@
     "screenshots/argocd-drift-delete.png": "ad31e12d512737e1c82feed5d62a3b01e3880b9deb8a525e12d1088c6d332ba9",
     "screenshots/push-api-outage.png": "66019a03e9c2fddd21dbdcc6a601b6d2e16a8f09d232c8d14939cff1b18fea2e",
     "figures/F5-outcomes.png": "93c600dcd2cab2b3797cc39fe0a7f176e35e936670af1f3b0353ab634e46ffc1",
-    "T9-hypotheses.csv": "205ca8a551daf9d253d30c4122d3787781b471f661b9405de9fcc540cda7588b"
+    "T9-hypotheses.csv": "205ca8a551daf9d253d30c4122d3787781b471f661b9405de9fcc540cda7588b",
+    "push@thesis-v14:kind/setup-kind.sh": "67c87dee23f1a0543d5ee3fbfab3d307949147ab3c25306b0265d58a292f1a33",
+    "push@thesis-v14:scripts/cd/apply-env.sh": "a2ed83c913e209133b2291766bc5a151d5a2bf740fc7b8aef6741931071bbaa5",
+    "push@thesis-v14:scripts/cd/apply-platform.sh": "245dd89a596d22932939d7742abae3f3e9ca3479a1df0d07f243f3b81446bcd6",
+    "pull@thesis-v14:argocd/bootstrap.sh": "398a6a4a1fbc74a7560432d4a09a4de3fce715042eb1cf0fa0c9a1b01bf2ef0d",
+    "pull@thesis-v14:specs/010-final-pass/evidence/real/bootstrap/push/real.log": "5fd9862aa5bd37c9bcda1d2f01af54ab0307db4f84ef7f26d0d684ce4bcb1f19",
+    "pull@thesis-v14:specs/010-final-pass/evidence/real/bootstrap/pull-polling/real.log": "b8b1e9b1ee5a219c593d3fb33d9f7407f4cfe036b62b995ad6f30321629db6da",
+    "push@thesis-v14:.github/workflows/deploy-infrastructure.yaml": "d9a52fd96f198588edbd535dfbdfbeb5f47db6ea05ca7704d8d6772eda6d5bd1",
+    "push@thesis-v14:.github/workflows/deploy-apps.yaml": "a63d19435c5dbde4d79ec14f50d66d3e81e6f1728f7fbde94f7e8e914ada3216",
+    "push@thesis-v14:.github/workflows/promote-apps.yaml": "9714f2232885f008f0e0ea57c1829e7f64b00c35af4c4a9527ed2dc0653e63d1",
+    "pull@thesis-v14:.github/workflows/ci-pipeline.yaml": "a2b83bc889d6ffa50cf459d825593f957074ef0349eeb4e464befae345dc7761",
+    "pull@thesis-v14:.github/workflows/promote.yaml": "6bf6c6261b6ab1ea89e7703a55893716d10fb99702a45c879bdd762ebe04830e",
+    "push@thesis-v14:.github/workflows/build-images.yaml": "4717838731c742d417600cd63c3043aeb9311c02633620c48564d2cd10139320",
+    "push@thesis-v14:kind/clusters/dev-cluster-config.yaml": "0bfef21e493425707265b5f4ef5d3d873b32753cf1dabb683d2a81357e60d4d0",
+    "push@thesis-v14:apps/app1/base/deployment.yaml": "f13c422489b07a55905c6a170fede027ee4df34cc5c224f841d67cffbca5aac3",
+    "push@thesis-v14:apps/app1/base/service.yaml": "fc50105b92f3821cb7b8abb7d56133b999f711f8ee7521e8787adc2439bfb494",
+    "push@thesis-v14:apps/app1/base/kustomization.yaml": "3f8094854826ade07ed568e4dbecf1d5aeb6fbeb4a8fd6f876a7c3bcc5eb070b",
+    "push@thesis-v14:apps/app1/overlays/dev/kustomization.yaml": "c6c80bd13f70017d15c2d3ace9ec1af87cb2eff9c695e8458d7d639bc8a643df",
+    "push@thesis-v14:apps/app1/overlays/dev/patches.yaml": "42da7c32314a96624e9eba4459050a45af8bae29bfa88be3a8318d8f7f775c04",
+    "push@thesis-v14:apps/app1/overlays/dev/httproute.yaml": "4c1c8e1e21c94e001484cd9d5a90f1b86fb28f681ceec0208d4566a3b5295a4a",
+    "push@thesis-v14:apps/app1/overlays/prod/kustomization.yaml": "cf6d16fe74f968fca46aeb0bf64775fc056baee20036ec59e4eb9408509e993d",
+    "push@thesis-v14:infrastructure/cert-manager/issuers/issuers.yaml": "77ff4ccf3fec871f5096d111a00736831a46907fb7710a61109caa178d3dee60",
+    "push@thesis-v14:infrastructure/gateway/base/gateway.yaml": "4406e1cd9db91284d8acc3812889427d8e466487d57d9d403b37fde6e158b016",
+    "push@thesis-v14:infrastructure/gateway/base/http-redirect.yaml": "7d7b1e1c1002d78cf396df90e537f8250c08861f04ce3fba92766d2bd83102de",
+    "pull@thesis-v14:argocd/root/project.yaml": "6128cac595079509464056c569a86201800c7359c78b4036c0fc1022d245360f",
+    "pull@thesis-v14:argocd/root/application.yaml": "fcf6b84599067bb9384051e39542c6beb02571fca7328346a335aabab04f92c0",
+    "pull@thesis-v14:root-app/values.yaml": "69259854a3c21760d8dda4898eab502728c28f5ef30cd1f16c03b2c2c03cb999",
+    "pull@thesis-v14:root-app/templates/applications.yaml": "42bec6de0e4603d4c039b056634f67599ff9d84df239d2d3bfffdb68cdc8ffeb",
+    "pull@thesis-v14:root-app/templates/_helpers.tpl": "7fc1562f98360c864d2091ea664cd85080ea4b807333443d86ab146caad4776f",
+    "pull@thesis-v14:infrastructure/argocd/install/patches/argocd-cm.yaml": "f6f2b78b7be7367873dcbd2bb859e64e5c835eb641edf352fdbc8a63030c7d4c",
+    "push@thesis-v14:infrastructure/monitoring/manifests/base/prometheus-rules.yaml": "2d3e88d270a4841ef362dd38e163ce138c0214da18d27bbefd1dc2979c3e8f7c"
   },
-  "numbering": "as-extract",
+  "numbering": "mendeley",
+  "bibliography": {
+    "references": 65,
+    "citations": 260,
+    "dropped": [
+      5,
+      16,
+      17,
+      26,
+      27,
+      28,
+      29
+    ],
+    "items_sha256": "8a611d5605b4df53900a35e9c0fb85984024f39ba9452443df340462d9a2f2b0"
+  },
   "tool": {
-    "commit": "c0ec3c0691950cee5a049af978792cec4bb0deaf",
+    "commit": "aa3705f2c6fb9e1203a246443b6c3dc99b5f75d5",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -78,10 +135,10 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 5984,
-      "tables": 41,
-      "pictures": 37,
-      "mendeley_citations": 15
+      "paragraphs": 5637,
+      "tables": 52,
+      "pictures": 36,
+      "mendeley_citations": 260
     }
   }
 }

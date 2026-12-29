@@ -1,0 +1,26 @@
+ok   self-test: an unmodified copy passes
+ok   self-test: 'typed page numbers stay' is caught
+ok   self-test: 'an empty footer stays empty' is caught
+ok   self-test: 'the cover gets a number' is caught
+ok   self-test: 'a first footer without a title page is left' is caught
+ok   self-test: 'the front matter restarts' is caught
+ok   self-test: 'chapter 1 counts from where the lists stop' is caught
+ok   self-test: 'there is no section before chapter 1' is caught
+ok   self-test: 'anything may be taken for the page break' is caught
+ok   self-test: 'the colon of a heading stays' is caught
+ok   self-test: 'a heading may end a page' is caught
+ok   self-test: 'body text is trimmed' is caught
+ok   self-test: 'a table stays floating' is caught
+ok   self-test: 'a caption stays framed' is caught
+ok   self-test: 'a row may split' is caught
+ok   self-test: 'the list is in the order of the file' is caught
+ok   self-test: 'an entry may be given twice' is caught
+ok   self-test: 'an entry may have no meaning' is caught
+ok   self-test: 'other paragraphs of the list are dropped' is caught
+ok   self-test: 'the list is not written' is caught
+ok   self-test: 'the headings are left' is caught
+ok   self-test: 'the references stay last' is caught
+ok   self-test: 'a section break moves with the list' is caught
+ok   self-test: 'the references are not moved' is caught
+ok   self-test: 'the list is not recorded' is caught
+layout self-test: 24 defects, all caught
