@@ -102,8 +102,8 @@ by DOI, else by address, else by title and first author. To make `ITEMS.docx`, i
 | `key entry text` | write the words of the entry again (inline Markdown) |
 | `key item {json}` | replace these fields of its Mendeley item |
 
-An entry that nothing cites or that has no item, and a range such as `[3] to [7]` that no longer runs, are refused. After a refresh in Word the list is made by
-Mendeley Cite from its own data, so a correction belongs in the library too.
+An entry that nothing cites or that has no item, and a range such as `[3] to [7]` that no longer runs, are refused. A range is recorded as edited by hand, so that
+a refresh in Word keeps it as a range. After a refresh the list is made by Mendeley Cite from its library, so a correction belongs in the library too.
 
 ## The form of the document
 

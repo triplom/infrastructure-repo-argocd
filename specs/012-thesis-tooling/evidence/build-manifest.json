@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "a06ef8db42069b028895b6fd10daa9508053c1031f38385c15e0c964838f107e",
-    "sha256_before_word": "c71950a717590499f74070a4aa4b4e65859652c4e056e9012e9e62b3dcca5447"
+    "sha256": "9974ba0334f3028c611e9073e439e07e5e997bc746b4f51583d6409d3ed53fc8",
+    "sha256_before_word": "c01c22f233e370088840fff83bd0f2c8a11bb4cee5a34fa2fabf6c86af52b18c"
   },
   "chapters_taken": [
     "2",
@@ -15,23 +15,21 @@
     "references"
   ],
   "text": {
-    "commit": "19fa4f5909aa2c6b393b74a6c322c5ddc7e251a9",
+    "commit": "721f630200350f72060a0ef7d5edee22864d452a",
     "modified": false,
     "files": {
       "chapter-4.md": "3b60320db355e5501339b01f6468b5f34efed828896bf4951c8e5634b5783911",
       "chapter-5.md": "f419e6d82c97b80ca7da23269bcc4f7c417f9fdb50e602afcd4f311604dd427c",
-      "chapter-6.md": "1dba626a93900159bb08af3c84c726f3de18a6ad6a4649165fa36fef08c94517",
+      "chapter-6.md": "92b5084a5574888e676130e1a7d52b132f21034ee5af96b25c27131ee00ae106",
       "chapter-7.md": "9d56ecbedd187251d10414d74a23be3606122614a08de9dd6614ded5488f2411",
-      "chapter-8.md": "6832ae0d0540c9c5bd08062df64e72a272a331f8a4bf55517ced55aaa064c5cd",
+      "chapter-8.md": "837a1ce73995e49a6de4d4addaccf9eb7b0f00802fbe876a985f3475edc42456",
       "appendix-a.md": "320c9cff8388fc0ac12301601e0c17e02cade79872fe221209aaa7fd63089a2b",
       "appendix-b.md": "4fdf5feed1bd497bf8d846d317758be7cc29dd4ee5ddfa9aa385228c1cc082dd",
       "appendix-c.md": "b3a8c4ecba823b6d29e0449d9dd21a0d48a6e5906423eb5f14a44deca14de55d",
       "appendix-d.md": "4d9ef638cb9bafcc81afe1a13c3daaf2103e512a36aef0e7f8b894f3aea6be06",
       "appendix-e.md": "b4b8a6c78040c5ee3f0fc8f0130aee8f254d4af0022459944305905ef6a23e0e",
-      "appendix-f.md": "e50b520c8babac57e51591db53717d57c61e5ae532d4e0bf1ca8e0c141bb8838",
-      "appendix-g.md": "0481009f7a72c820625addc557cac10d13adb15601ffb9414d88d762330be210",
       "references.tsv": "1c51ffce5dc4859691739091711b0e19dbb8c13051917346878ebdb682fb7ac3",
-      "edits.md": "74e7a258a7c38b0718fb583f8f071b2de15c1e3d93e42b49408bdd725e7b54c7",
+      "edits.md": "ab88adec8858c923a6c8d7f292dfb8621a76f43d2f41d8d6e09cce271b08e5cd",
       "acronyms.tsv": "40cf85072c4d1674a1e78f8153dbe75bc9fecb692c9a3b346c0e726306da8969",
       "bibliography.tsv": "9965a183c8547d524d3a415c39824e26b9ced114c8a6180b28ab967c82ce24f2"
     },
@@ -122,7 +120,7 @@
     "items_sha256": "e96acfa94bc4db9e2b8f2e54e7d1e5262a210188e9cdd0ab7128ea72f60730b5"
   },
   "tool": {
-    "commit": "4e58693fb934a5703f891b10784f30315f009dc6",
+    "commit": "ba95e4c956215ff79b5aeb8d3e7181be33eb106f",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -137,8 +135,8 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 5739,
-      "tables": 54,
+      "paragraphs": 5636,
+      "tables": 52,
       "pictures": 36,
       "mendeley_citations": 259
     }
