@@ -6,8 +6,8 @@
     "sha256": "1fcf3990c2c724faa69988d2c5c4f08a1ba77cc163044ac8950ba67385421e52"
   },
   "output": {
-    "sha256": "9974ba0334f3028c611e9073e439e07e5e997bc746b4f51583d6409d3ed53fc8",
-    "sha256_before_word": "c01c22f233e370088840fff83bd0f2c8a11bb4cee5a34fa2fabf6c86af52b18c"
+    "sha256": "ea0106421870d643c9607f2f3ef08f11e96acaec9dfaf867689e764a59a459bd",
+    "sha256_before_word": "07195ca773a239089257a30cfb175225284f15c2b28d954a1fdbd132cd7ba536"
   },
   "chapters_taken": [
     "2",
@@ -15,7 +15,7 @@
     "references"
   ],
   "text": {
-    "commit": "721f630200350f72060a0ef7d5edee22864d452a",
+    "commit": "5a4155bd287f74a0ee29e5b30e1579128d0be1a0",
     "modified": false,
     "files": {
       "chapter-4.md": "3b60320db355e5501339b01f6468b5f34efed828896bf4951c8e5634b5783911",
@@ -28,8 +28,8 @@
       "appendix-c.md": "b3a8c4ecba823b6d29e0449d9dd21a0d48a6e5906423eb5f14a44deca14de55d",
       "appendix-d.md": "4d9ef638cb9bafcc81afe1a13c3daaf2103e512a36aef0e7f8b894f3aea6be06",
       "appendix-e.md": "b4b8a6c78040c5ee3f0fc8f0130aee8f254d4af0022459944305905ef6a23e0e",
-      "references.tsv": "1c51ffce5dc4859691739091711b0e19dbb8c13051917346878ebdb682fb7ac3",
-      "edits.md": "ab88adec8858c923a6c8d7f292dfb8621a76f43d2f41d8d6e09cce271b08e5cd",
+      "references.tsv": "f5ea0ad6f713140c255028a52f4272b184396355a611fd42689545a04874e5c0",
+      "edits.md": "3b35ad350cb823952195cc58077320421196e7adce7a17c5f44b54d1a12251ca",
       "acronyms.tsv": "40cf85072c4d1674a1e78f8153dbe75bc9fecb692c9a3b346c0e726306da8969",
       "bibliography.tsv": "9965a183c8547d524d3a415c39824e26b9ced114c8a6180b28ab967c82ce24f2"
     },
@@ -106,8 +106,8 @@
   },
   "numbering": "mendeley",
   "bibliography": {
-    "references": 64,
-    "citations": 259,
+    "references": 65,
+    "citations": 260,
     "dropped": [
       5,
       16,
@@ -117,10 +117,10 @@
       28,
       29
     ],
-    "items_sha256": "e96acfa94bc4db9e2b8f2e54e7d1e5262a210188e9cdd0ab7128ea72f60730b5"
+    "items_sha256": "8a611d5605b4df53900a35e9c0fb85984024f39ba9452443df340462d9a2f2b0"
   },
   "tool": {
-    "commit": "ba95e4c956215ff79b5aeb8d3e7181be33eb106f",
+    "commit": "aa3705f2c6fb9e1203a246443b6c3dc99b5f75d5",
     "modified": false,
     "python": "3.12.3",
     "python-docx": "1.2.0",
@@ -135,10 +135,10 @@
       "mendeley_citations": 29
     },
     "output": {
-      "paragraphs": 5636,
+      "paragraphs": 5637,
       "tables": 52,
       "pictures": 36,
-      "mendeley_citations": 259
+      "mendeley_citations": 260
     }
   }
 }
