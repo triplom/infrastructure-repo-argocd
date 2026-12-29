@@ -203,6 +203,13 @@ class Citations(Case):
         self.assertIn("studies [1] to [2].", prose(doc))
         self.assertEqual(titles(next(d for t, d in controls(doc) if t == "[1] to [2]")), ["Gamma", "Delta"])
 
+    def test_a_range_is_kept_as_a_range_by_a_refresh(self):
+        # Mendeley Cite writes a citation of several sources number by number, unless it was edited by hand
+        source = source_document(two=("studies ", 3, " to ", 4, "."))
+        doc = self.build("alpha\tdrop\n", source=source, base=without_typed())
+        data = next(d for t, d in controls(doc) if t == "[1] to [2]")
+        self.assertEqual(data["manualOverride"], {"isManuallyOverridden": True, "citeprocText": "[1], [2]", "manualOverrideText": "[1] to [2]"})
+
     def test_a_range_that_no_longer_runs_is_refused(self):
         self.refused("range", source=source_document(two=("studies ", 3, " to ", 4, ".")))
 
@@ -318,6 +325,7 @@ DEFECTS = (
     ("bibliography", "code is converted", "if any(monospaced(r) for r in inside):", "if False:"),
     ("bibliography", "a split bracket is left outside", "cut(paragraph, start)", "pass"),
     ("bibliography", "the items of v13 win", "for item in [*older, *newer]:", "for item in [*newer, *older]:"),
+    ("bibliography", "a range is written out at a refresh", "edited = visible != processed", "edited = False"),
     ("bibliography", "a range that does not run passes", "if ordered != list(range(ordered[0], ordered[-1] + 1)):", "if False:"),
     ("bibliography", "a dropped source stays cited", "left = [n for n in numbers if n not in changes.dropped]", "left = numbers"),
     ("bibliography", "the space before a removed citation stays", "            trim_before(citation.place)\n", "            pass\n"),

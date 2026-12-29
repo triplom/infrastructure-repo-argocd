@@ -207,10 +207,12 @@ def shown(numbers, word, where):
     return ", ".join(f"[{n}]" for n in ordered)
 
 
-def fill(citation, items, visible, index, identity):
-    """The control of a citation as Mendeley Cite makes it; returns what Mendeley Cite lists for it."""
+def fill(citation, items, visible, processed, index, identity):
+    """The control of a citation as Mendeley Cite makes it; returns what Mendeley Cite lists for it. Words other than the processed ones, those of a range, are
+    recorded as edited by hand: a refresh would otherwise write the range number by number."""
+    edited = visible != processed
     data = {"citationID": f"MENDELEY_CITATION_{uuid.uuid5(SPACE, str(index) + ''.join(str(i['id']) for i in items))}", "properties": {"noteIndex": 0},
-            "isEdited": False, "manualOverride": {"isManuallyOverridden": False, "citeprocText": visible, "manualOverrideText": ""},
+            "isEdited": False, "manualOverride": {"isManuallyOverridden": edited, "citeprocText": processed, "manualOverrideText": visible if edited else ""},
             "citationItems": [{"id": i["id"], "itemData": i, "isTemporary": False} for i in items]}
     tag = CITE + base64.b64encode(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()).decode()
     made = run(visible)
@@ -335,8 +337,9 @@ def apply(document, text_dir, keys, controls, items_path):
             continue
         identity += 1
         ordered = sorted(left, key=new.get)
-        visible = shown([new[n] for n in left], citation.word, f"(was {', '.join(f'[{n}]' for n in left)})")
-        listed.append(fill(citation, [sources[n] for n in ordered], visible, len(listed), identity))
+        numbers = [new[n] for n in left]
+        visible = shown(numbers, citation.word, f"(was {', '.join(f'[{n}]' for n in left)})")
+        listed.append(fill(citation, [sources[n] for n in ordered], visible, shown(numbers, None, ""), len(listed), identity))
     if sum(is_citation(s) for s in document.element.body.iter(w("sdt"))) - sum(is_citation(s) for p in paragraphs if p.contents for s in p.element.iter(w("sdt"))) != len(listed):
         raise Refused("a citation of Mendeley is around whole paragraphs or in a code block")
     converter = chapters.Converter(document, text_dir, [], [], set())
