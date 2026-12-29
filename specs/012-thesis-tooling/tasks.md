@@ -61,5 +61,5 @@
 ## 012k
 - [x] T039 Tests of the references before the appendices, failing
 - [x] T040 `layout.references_first`; the sentence on the origin of the Argo project now says what its source says
-- [ ] T041 A real build; evidence; pull request; go-ahead
-- [ ] T042 A range stays a range after a refresh in Word (failing test first); Section 3.4 and the mentions of AI use removed from the text, at the author's request
+- [x] T041 A real build; evidence; pull request; go-ahead
+- [x] T042 A range stays a range after a refresh in Word (failing test first); Section 3.4 and the mentions of AI use removed from the text, at the author's request
