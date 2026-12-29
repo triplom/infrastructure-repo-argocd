@@ -1,4 +1,4 @@
-# Figure map of the thesis tooling (spec 012a to 012k)
+# Figure map of the thesis tooling (spec 012a to 012l)
 
 | Artefact | Thesis location | Claim |
 |---|---|---|
@@ -60,3 +60,5 @@ a full stop too, the second on a page of a real build, where an entry written ag
 The references before the appendices (012k): `red-references-first.log` is the four new tests before the code.
 
 The built `.docx`, its PDF, the text difference and the full audit reports quote the thesis and are not here (FR-009).
+
+A range after a refresh (012l): the test failed before the code (`red-range.log`, taken with the module of `main`).

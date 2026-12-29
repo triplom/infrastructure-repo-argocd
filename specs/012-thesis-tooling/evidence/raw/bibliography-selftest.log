@@ -6,6 +6,7 @@ ok   self-test: 'numbers stay as they are' is caught
 ok   self-test: 'code is converted' is caught
 ok   self-test: 'a split bracket is left outside' is caught
 ok   self-test: 'the items of v13 win' is caught
+ok   self-test: 'a range is written out at a refresh' is caught
 ok   self-test: 'a range that does not run passes' is caught
 ok   self-test: 'a dropped source stays cited' is caught
 ok   self-test: 'the space before a removed citation stays' is caught
@@ -13,4 +14,4 @@ ok   self-test: 'an uncited entry passes' is caught
 ok   self-test: 'the list is not reordered' is caught
 ok   self-test: 'the item is not corrected' is caught
 ok   self-test: 'Mendeley Cite keeps the old list' is caught
-bibliography self-test: 14 defects, all caught
+bibliography self-test: 15 defects, all caught

@@ -1,0 +1,29 @@
+..F..................
+======================================================================
+FAIL: test_a_range_is_kept_as_a_range_by_a_refresh (__main__.Citations.test_a_range_is_kept_as_a_range_by_a_refresh)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/opencode/red/thesis-tools/tests/bibliography_test.py", line 211, in test_a_range_is_kept_as_a_range_by_a_refresh
+    self.assertEqual(data["manualOverride"], {"isManuallyOverridden": True, "citeprocText": "[1], [2]", "manualOverrideText": "[1] to [2]"})
+AssertionError: {'isM[15 chars]en': False, 'citeprocText': '[1] to [2]', 'man[16 chars]: ''} != {'isM[15 chars]en': True, 'citeprocText': '[1], [2]', 'manual[23 chars][2]'}
+- {'citeprocText': '[1] to [2]',
+?                      ^^^
+
++ {'citeprocText': '[1], [2]',
+?                      ^
+
+-  'isManuallyOverridden': False,
+?                          ^^^^
+
++  'isManuallyOverridden': True,
+?                          ^^^
+
+-  'manualOverrideText': ''}
++  'manualOverrideText': '[1] to [2]'}
+?                         ++++++++++
+
+
+----------------------------------------------------------------------
+Ran 21 tests in 4.140s
+
+FAILED (failures=1)
