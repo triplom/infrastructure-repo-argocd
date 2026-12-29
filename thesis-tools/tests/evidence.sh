@@ -80,7 +80,7 @@ if [ -n "${BASE}" ]; then
   run "real build" real-build.log 0 python3 "${REPO}/thesis-tools/build.py" --base "${BASE}" --source "${SOURCE}" --out "${BUILD}" "${chapters[@]}" "${repos[@]}" --pdf
   cp "${BUILD}/manifest.json" "${OUT}/build-manifest.json"
   [ -z "${TEXT}" ] || [ "${#listed[@]}" -eq 0 ] || run "appendices against the tag" appendix-check.log 0 python3 "${REPO}/thesis-tools/appendix_check.py" --text "${TEXT}" --tag thesis-v14 "${listed[@]}"
-  built="$(find "${BUILD}" -maxdepth 1 -name '*.docx' -print -quit)"
+  built="$(find "${BUILD}" -maxdepth 1 -name '*-v14.docx' -print -quit)" # the build directory may hold other documents
   # the numbers from elsewhere and the findings kept on purpose are lists beside the text
   lists=()
   [ ! -f "${TEXT}/allow.tsv" ] || lists+=(--allow "${TEXT}/allow.tsv")
